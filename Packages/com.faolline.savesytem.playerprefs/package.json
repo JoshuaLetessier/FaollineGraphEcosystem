@@ -1,0 +1,17 @@
+{
+  "name": "com.faolline.savesystem.playerprefs",
+  "version": "1.0.0",
+  "displayName": "Save System Module - PlayerPrefs",
+  "description": "Save System Module - PlayerPrefs",
+  "unity": "2020.3",
+  "author": {
+    "name": "Faolline",
+    "email": "faolline@gmail.com",
+    "url": "https://github.com/JoshuaLetessier/UnitySaveSystem.git"
+  },
+  "dependencies": {
+    "com.faolline.savesystem.core": "1.0.0"
+  },
+  "keywords": [ "save", "playerprefs"],
+  "license": "MIT"
+}
