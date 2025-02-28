@@ -1,0 +1,13 @@
+{
+    "name": "com.faolline.savesystem.playerperfs",
+    "references": [com.faolline.savesystem.core],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
