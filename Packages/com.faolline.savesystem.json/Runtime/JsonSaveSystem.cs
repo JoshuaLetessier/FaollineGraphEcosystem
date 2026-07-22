@@ -45,7 +45,17 @@ namespace SaveSystem
 
             public T Load(string key)
             {
-                string path = GetPath(key);
+                string path;
+                try
+                {
+                    path = GetPath(key);
+                }
+                catch (ArgumentException e)
+                {
+                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    return default;
+                }
+
                 if (!File.Exists(path))
                 {
                     Debug.LogError($"Fichier introuvable : {path}");
@@ -87,7 +97,17 @@ namespace SaveSystem
 
             public void Delete(string key)
             {
-                string path = GetPath(key);
+                string path;
+                try
+                {
+                    path = GetPath(key);
+                }
+                catch (ArgumentException e)
+                {
+                    Debug.LogError($"ERREUR lors de la suppression : {e.Message}");
+                    return;
+                }
+
                 if (File.Exists(path))
                 {
                     File.Delete(path);
@@ -106,12 +126,35 @@ namespace SaveSystem
 
             public bool Exists(string key)
             {
-                return File.Exists(GetPath(key));
+                try
+                {
+                    return File.Exists(GetPath(key));
+                }
+                catch (ArgumentException e)
+                {
+                    Debug.LogError($"ERREUR : {e.Message}");
+                    return false;
+                }
             }
 
             private string GetPath(string key)
             {
-                return Path.Combine(saveDirectory, $"{key}.json");
+                if (string.IsNullOrWhiteSpace(key))
+                    throw new ArgumentException("La clé de sauvegarde ne peut pas être vide.", nameof(key));
+
+                // 🔹 On interdit tout séparateur de chemin ou caractère invalide pour empêcher
+                // une clé du type "../../secret" de sortir du dossier de sauvegarde prévu.
+                string safeKey = Path.GetFileName(key);
+                if (safeKey != key || key.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                    throw new ArgumentException($"Clé de sauvegarde invalide : {key}", nameof(key));
+
+                string fullSaveDirectory = Path.GetFullPath(saveDirectory);
+                string fullPath = Path.GetFullPath(Path.Combine(fullSaveDirectory, $"{safeKey}.json"));
+
+                if (!fullPath.StartsWith(fullSaveDirectory, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException($"Clé de sauvegarde invalide : {key}", nameof(key));
+
+                return fullPath;
             }
 
             private string ComputeHash(string data)
