@@ -2,6 +2,7 @@
     "name": "SaveSystemJson.Tests",
     "rootNamespace": "SaveSystem.SSJson.Tests",
     "references": [
+        "SaveSystemCore",
         "SaveSystemJson",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

@@ -2,6 +2,7 @@
     "name": "SaveSystemPlayerprefs.Tests",
     "rootNamespace": "SaveSystem.SSPlayerPrefs.Tests",
     "references": [
+        "SaveSystemCore",
         "SaveSystemPlayerprefs",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

@@ -11,6 +11,10 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 ✅ **Automatic package installation** via Unity Package Manager (UPM).  
 ✅ **Built-in UI** to enable/disable save methods from Unity's Editor.  
 ✅ **Generic `SaveManager<T>` architecture**, compatible with any data type.  
+✅ **Fluent setup** – `new SaveManager<T>().WithJson().WithPlayerPrefs()`, no manual `Register()` boilerplate.  
+✅ **Async Save/Load** on top of the regular sync API, for large files without hitching the main thread.  
+✅ **JSON schema versioning** with a migration hook for when `T`'s shape changes between game versions.  
+✅ **Save Browser** Editor window to inspect, delete or wipe JSON save files without digging through `persistentDataPath`.  
 
 ---
 
@@ -48,10 +52,17 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 
 ### 📌 2️⃣ Declare a `SaveManager<T>`
 ```csharp
+SaveManager<GameSettings> settingsManager = new SaveManager<GameSettings>()
+    .WithJson()
+    .WithPlayerPrefs();
+```
+Equivalent to (and still fully supported, e.g. if you need to pass constructor arguments):
+```csharp
 SaveManager<GameSettings> settingsManager = new SaveManager<GameSettings>();
 settingsManager.Register(new JsonSaveSystem<GameSettings>());
 settingsManager.Register(new PlayerPrefsSaveSystem<GameSettings>());
 ```
+Each module also ships a **Basic Usage** sample (Package Manager → select the module → *Samples* tab → *Import*) with a runnable end-to-end example.
 
 ---
 
@@ -77,6 +88,17 @@ if (settingsManager.Exists("game_settings"))
 |-------------|------------|
 | **JSON Save System** | Saves data to JSON files. |
 | **PlayerPrefs Save System** | Uses Unity's PlayerPrefs system. |
+
+---
+
+## 🗂 Save Browser (JSON)
+
+Once the JSON module is installed, `Window > Save System > Save Browser (JSON)` opens an Editor
+window listing every `*.json` save file, with a raw content preview, per-file delete, and a
+"Wipe all saves" button for quick dev/test iteration. PlayerPrefs isn't covered here: PlayerPrefs
+has no key-enumeration API, so there's nothing to browse outside of a live
+`PlayerPrefsSaveSystem<T>` instance — use Unity's own **Edit > Clear All PlayerPrefs** for that
+backend in the meantime.
 
 ---
 
