@@ -22,19 +22,19 @@ namespace SaveSystem
                 PlayerPrefs.SetString(key, json);
                 AddToIndex(key);
                 PlayerPrefs.Save();
-                Debug.Log($"[PlayerPrefs] Sauvegarde : {key} = {json}");
+                SaveSystemLog.Info($"[PlayerPrefs] Sauvegarde : {key} = {json}");
             }
 
             public T Load(string key)
             {
                 if (!PlayerPrefs.HasKey(key))
                 {
-                    Debug.LogError($"[PlayerPrefs] Aucune donnée trouvée pour la clé '{key}'");
+                    SaveSystemLog.Error($"[PlayerPrefs] Aucune donnée trouvée pour la clé '{key}'");
                     return default;
                 }
 
                 string json = PlayerPrefs.GetString(key);
-                Debug.Log($"[PlayerPrefs] Chargé : {json}");
+                SaveSystemLog.Info($"[PlayerPrefs] Chargé : {json}");
                 return JsonConvert.DeserializeObject<T>(json);
             }
 
@@ -42,13 +42,13 @@ namespace SaveSystem
             {
                 PlayerPrefs.DeleteKey(key);
                 RemoveFromIndex(key);
-                Debug.Log($"[PlayerPrefs] Clé supprimée : {key}");
+                SaveSystemLog.Info($"[PlayerPrefs] Clé supprimée : {key}");
             }
 
             public void DeleteAll()
             {
                 PlayerPrefs.DeleteAll();
-                Debug.Log($"[PlayerPrefs] Toutes les clés ont été supprimées");
+                SaveSystemLog.Info($"[PlayerPrefs] Toutes les clés ont été supprimées");
             }
 
             public bool Exists(string key)

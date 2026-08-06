@@ -22,7 +22,7 @@ namespace SaveSystem
             private const string DataKey = "__data__";
             private const string ChecksumSeparator = "\n---CHECKSUM---\n";
 
-            private readonly string saveDirectory = Application.persistentDataPath + "/Saves/";
+            private readonly string saveDirectory;
             private readonly int _currentVersion;
             private readonly int _legacyVersion;
             private readonly Dictionary<int, Func<JObject, JObject>> _migrations = new();
@@ -39,15 +39,22 @@ namespace SaveSystem
             /// this keeps existing saves working with zero configuration. Pass an explicit lower
             /// value (e.g. 0) only if you also register migrations to bring them up to date.
             /// </param>
-            public JsonSaveSystem(int currentVersion = 1, int? legacyVersion = null)
+            /// <param name="saveDirectory">
+            /// Folder save files are written to and read from. Defaults to
+            /// <c>Application.persistentDataPath + "/Saves/"</c>.
+            /// </param>
+            public JsonSaveSystem(int currentVersion = 1, int? legacyVersion = null, string saveDirectory = null)
             {
                 _currentVersion = currentVersion;
                 _legacyVersion = legacyVersion ?? currentVersion;
+                this.saveDirectory = string.IsNullOrWhiteSpace(saveDirectory)
+                    ? Application.persistentDataPath + "/Saves/"
+                    : saveDirectory;
 
-                if (!Directory.Exists(saveDirectory))
+                if (!Directory.Exists(this.saveDirectory))
                 {
-                    Directory.CreateDirectory(saveDirectory);
-                    Debug.Log($"Dossier de sauvegarde créé : {saveDirectory}");
+                    Directory.CreateDirectory(this.saveDirectory);
+                    SaveSystemLog.Info($"Dossier de sauvegarde créé : {this.saveDirectory}");
                 }
             }
 
@@ -68,11 +75,11 @@ namespace SaveSystem
                 {
                     string path = GetPath(key);
                     File.WriteAllText(path, Serialize(data));
-                    Debug.Log($"Fichier sauvegardé : {path}");
+                    SaveSystemLog.Info($"Fichier sauvegardé : {path}");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"ERREUR lors de la sauvegarde : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors de la sauvegarde : {e.Message}");
                 }
             }
 
@@ -82,11 +89,11 @@ namespace SaveSystem
                 {
                     string path = GetPath(key);
                     await File.WriteAllTextAsync(path, Serialize(data), cancellationToken);
-                    Debug.Log($"Fichier sauvegardé : {path}");
+                    SaveSystemLog.Info($"Fichier sauvegardé : {path}");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"ERREUR lors de la sauvegarde : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors de la sauvegarde : {e.Message}");
                 }
             }
 
@@ -99,13 +106,13 @@ namespace SaveSystem
                 }
                 catch (ArgumentException e)
                 {
-                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors du chargement du fichier : {e.Message}");
                     return default;
                 }
 
                 if (!File.Exists(path))
                 {
-                    Debug.LogError($"Fichier introuvable : {path}");
+                    SaveSystemLog.Error($"Fichier introuvable : {path}");
                     return default;
                 }
 
@@ -117,7 +124,7 @@ namespace SaveSystem
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors du chargement du fichier : {e.Message}");
                     return default;
                 }
             }
@@ -131,13 +138,13 @@ namespace SaveSystem
                 }
                 catch (ArgumentException e)
                 {
-                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors du chargement du fichier : {e.Message}");
                     return default;
                 }
 
                 if (!File.Exists(path))
                 {
-                    Debug.LogError($"Fichier introuvable : {path}");
+                    SaveSystemLog.Error($"Fichier introuvable : {path}");
                     return default;
                 }
 
@@ -149,7 +156,7 @@ namespace SaveSystem
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors du chargement du fichier : {e.Message}");
                     return default;
                 }
             }
@@ -163,14 +170,14 @@ namespace SaveSystem
                 }
                 catch (ArgumentException e)
                 {
-                    Debug.LogError($"ERREUR lors de la suppression : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR lors de la suppression : {e.Message}");
                     return;
                 }
 
                 if (File.Exists(path))
                 {
                     File.Delete(path);
-                    Debug.Log($"Fichier supprimé : {path}");
+                    SaveSystemLog.Info($"Fichier supprimé : {path}");
                 }
             }
 
@@ -182,7 +189,7 @@ namespace SaveSystem
                 {
                     File.Delete(file);
                 }
-                Debug.Log("Tous les fichiers ont été supprimés.");
+                SaveSystemLog.Info("Tous les fichiers ont été supprimés.");
             }
 
             public bool Exists(string key)
@@ -193,7 +200,7 @@ namespace SaveSystem
                 }
                 catch (ArgumentException e)
                 {
-                    Debug.LogError($"ERREUR : {e.Message}");
+                    SaveSystemLog.Error($"ERREUR : {e.Message}");
                     return false;
                 }
             }
@@ -231,7 +238,7 @@ namespace SaveSystem
                 string[] parts = fullContent.Split(new[] { ChecksumSeparator }, StringSplitOptions.None);
                 if (parts.Length != 2)
                 {
-                    Debug.LogError("Fichier corrompu ou format invalide !");
+                    SaveSystemLog.Error("Fichier corrompu ou format invalide !");
                     return false;
                 }
 
@@ -240,7 +247,7 @@ namespace SaveSystem
 
                 if (ComputeHash(json) != savedChecksum)
                 {
-                    Debug.LogError("Données corrompues !");
+                    SaveSystemLog.Error("Données corrompues !");
                     return false;
                 }
 
@@ -264,13 +271,13 @@ namespace SaveSystem
                 {
                     if (dataToken is not JObject dataObject)
                     {
-                        Debug.LogError($"Impossible de migrer : les données à la version {v} ne sont pas un objet JSON.");
+                        SaveSystemLog.Error($"Impossible de migrer : les données à la version {v} ne sont pas un objet JSON.");
                         return false;
                     }
 
                     if (!_migrations.TryGetValue(v, out var migrate))
                     {
-                        Debug.LogError($"Aucune migration enregistrée de la version {v} vers {v + 1}.");
+                        SaveSystemLog.Error($"Aucune migration enregistrée de la version {v} vers {v + 1}.");
                         return false;
                     }
 

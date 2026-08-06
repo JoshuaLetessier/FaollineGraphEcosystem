@@ -180,6 +180,35 @@ namespace SaveSystem.SSJson.Tests
         }
 
         [Test]
+        public void CustomSaveDirectory_WritesAndReadsFilesThere()
+        {
+            string customDir = Path.Combine(Path.GetTempPath(), "unittest_savesystem_" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                var system = new JsonSaveSystem<Payload>(saveDirectory: customDir);
+
+                system.Save("roundtrip", new Payload { Value = 5, Text = "custom" });
+
+                Assert.IsTrue(File.Exists(Path.Combine(customDir, "roundtrip.json")));
+
+                var loaded = system.Load("roundtrip");
+                Assert.AreEqual(5, loaded.Value);
+                Assert.AreEqual("custom", loaded.Text);
+
+                // The default directory must stay untouched.
+                Assert.IsFalse(File.Exists(Path.Combine(SaveDirectory, "roundtrip.json")));
+            }
+            finally
+            {
+                if (Directory.Exists(customDir))
+                {
+                    Directory.Delete(customDir, recursive: true);
+                }
+            }
+        }
+
+        [Test]
         public async Task SaveAsync_ThenLoadAsync_RoundTripsData()
         {
             string key = TrackedKey("async_roundtrip");
