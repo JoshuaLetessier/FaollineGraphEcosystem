@@ -10,7 +10,7 @@ namespace SaveSystem
     /// </summary>
     public class SaveService
     {
-        private readonly Dictionary<Type, object> _managers = new();
+        private readonly Dictionary<Type, ISaveManager> _managers = new();
 
         /// <summary>
         /// Registers a SaveManager&lt;T&gt; for type T and returns it for chaining.
@@ -63,6 +63,55 @@ namespace SaveSystem
         public void Unregister<T>()
         {
             _managers.Remove(typeof(T));
+        }
+
+        // -----------------------------
+        // Slot operations: act on a save slot (key) across every registered SaveManager<T> at
+        // once, regardless of T. Useful when the same key represents one save slot spread
+        // across several data types (GameSettings, PlayerProgress, Inventory...).
+        // -----------------------------
+
+        /// <summary>
+        /// Deletes the given slot from every registered manager.
+        /// </summary>
+        public void DeleteSlot(string key)
+        {
+            foreach (var manager in _managers.Values)
+            {
+                manager.Delete(key);
+            }
+        }
+
+        /// <summary>
+        /// True if the given slot exists in at least one registered manager.
+        /// </summary>
+        public bool SlotExists(string key)
+        {
+            foreach (var manager in _managers.Values)
+            {
+                if (manager.Exists(key))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Union of every slot key across all registered managers - every save slot that
+        /// exists anywhere in the game, regardless of which SaveManager&lt;T&gt; wrote it.
+        /// </summary>
+        public IEnumerable<string> GetAllSlotKeys()
+        {
+            var keys = new HashSet<string>();
+            foreach (var manager in _managers.Values)
+            {
+                foreach (var key in manager.GetAllKeys())
+                {
+                    keys.Add(key);
+                }
+            }
+            return keys;
         }
     }
 }

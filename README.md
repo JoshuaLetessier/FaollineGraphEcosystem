@@ -16,6 +16,7 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 ✅ **JSON schema versioning** with a migration hook for when `T`'s shape changes between game versions.  
 ✅ **Save slot metadata** (date, playtime, slot name) and an optional screenshot per JSON save, readable without deserializing the full save data — handy for a "Load Game" menu.  
 ✅ **Save Browser** Editor window to inspect, delete or wipe JSON save files without digging through `persistentDataPath`.  
+✅ **Multiple save slots** out of the box (the `key` you pass to `Save`/`Load`/`Delete` *is* the slot), plus a `SaveService` to operate on one slot across several `SaveManager<T>` at once.  
 
 ---
 
@@ -102,6 +103,38 @@ foreach (var (key, metadata) in jsonSystem.GetAllKeysWithMetadata())
 `SavedAtUtc` is filled in automatically; `SlotName` and `PlaytimeSeconds` are game-specific and
 left to you to provide. Saving without metadata (the plain `Save(key, data)` overload) still
 works exactly as before.
+
+---
+
+### 📌 5️⃣ Multiple Save Slots
+There's no separate "slot" concept to learn: the `key` you pass to `Save`/`Load`/`Delete`/`Exists`
+*is* the slot. Each key is stored independently, so several playthroughs of the same game just
+mean calling the same manager with different keys:
+```csharp
+settingsManager.Save("slot1", data); // playthrough 1
+settingsManager.Save("slot2", data); // playthrough 2 - separate file/entry, no conflict
+
+foreach (var slot in settingsManager.GetAllKeys())
+{
+    Debug.Log($"Existing slot: {slot}");
+}
+```
+
+If your game has several `SaveManager<T>` for different data types (settings, progress,
+inventory...) and reuses the same key across all of them to represent one save slot, `SaveService`
+can act on that slot everywhere at once instead of going manager by manager:
+```csharp
+var saveService = new SaveService();
+saveService.Register(new SaveManager<GameSettings>().WithJson());
+saveService.Register(new SaveManager<PlayerProgress>().WithJson());
+
+saveService.For<GameSettings>().Save("slot1", settings);
+saveService.For<PlayerProgress>().Save("slot1", progress);
+
+saveService.SlotExists("slot1");     // true if any registered manager has it
+saveService.GetAllSlotKeys();        // union of every slot key across all managers
+saveService.DeleteSlot("slot1");     // deletes "slot1" from every registered manager
+```
 
 ---
 

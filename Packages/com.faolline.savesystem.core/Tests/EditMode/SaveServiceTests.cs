@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 
 namespace SaveSystem.Tests
@@ -92,6 +93,55 @@ namespace SaveSystem.Tests
 
             Assert.AreSame(settingsManager, service.For<SettingsPayload>());
             Assert.AreSame(progressManager, service.For<ProgressPayload>());
+        }
+
+        private static (SaveService service, SaveManager<SettingsPayload> settings, SaveManager<ProgressPayload> progress) BuildServiceWithTwoManagers()
+        {
+            var service = new SaveService();
+            var settingsManager = new SaveManager<SettingsPayload>();
+            var progressManager = new SaveManager<ProgressPayload>();
+            settingsManager.Register(new FakeSaveSystemA<SettingsPayload>());
+            progressManager.Register(new FakeSaveSystemA<ProgressPayload>());
+            service.Register(settingsManager);
+            service.Register(progressManager);
+            return (service, settingsManager, progressManager);
+        }
+
+        [Test]
+        public void DeleteSlot_DeletesFromEveryRegisteredManager()
+        {
+            var (service, settingsManager, progressManager) = BuildServiceWithTwoManagers();
+            settingsManager.Save("slot1", new SettingsPayload());
+            progressManager.Save("slot1", new ProgressPayload());
+
+            service.DeleteSlot("slot1");
+
+            Assert.IsFalse(settingsManager.Exists("slot1"));
+            Assert.IsFalse(progressManager.Exists("slot1"));
+        }
+
+        [Test]
+        public void SlotExists_TrueIfAnyRegisteredManagerHasIt()
+        {
+            var (service, _, progressManager) = BuildServiceWithTwoManagers();
+            progressManager.Save("slot1", new ProgressPayload());
+
+            Assert.IsTrue(service.SlotExists("slot1"));
+            Assert.IsFalse(service.SlotExists("slot2"));
+        }
+
+        [Test]
+        public void GetAllSlotKeys_ReturnsUnionAcrossRegisteredManagers()
+        {
+            var (service, settingsManager, progressManager) = BuildServiceWithTwoManagers();
+            settingsManager.Save("shared", new SettingsPayload());
+            settingsManager.Save("settingsOnly", new SettingsPayload());
+            progressManager.Save("shared", new ProgressPayload());
+            progressManager.Save("progressOnly", new ProgressPayload());
+
+            var keys = service.GetAllSlotKeys().ToList();
+
+            CollectionAssert.AreEquivalent(new[] { "shared", "settingsOnly", "progressOnly" }, keys);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace SaveSystem
     /// Allows saving, loading, checking and deleting data using registered systems.
     /// </summary>
     /// <typeparam name="T">The type of data to save and load.</typeparam>
-    public class SaveManager<T>
+    public class SaveManager<T> : ISaveManager
     {
         private readonly Dictionary<Type, ISaveSystem<T>> saveSystems = new();
 

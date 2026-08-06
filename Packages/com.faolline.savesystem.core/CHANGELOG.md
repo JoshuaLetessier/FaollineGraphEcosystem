@@ -26,7 +26,10 @@ members to keep compiling. Worth factoring in when picking the next version numb
   Fully backward compatible with saves written before this feature (no config needed).
 - `WithJson()` / `WithPlayerPrefs()` fluent extension methods on `SaveManager<T>`.
 - `SaveService`: aggregates multiple `SaveManager<T>` instances (one per data type) behind a
-  single entry point.
+  single entry point, with `DeleteSlot(key)` / `SlotExists(key)` / `GetAllSlotKeys()` to operate
+  on one save slot across every registered manager at once (e.g. when the same key represents
+  one save slot spread across `GameSettings`/`PlayerProgress`/`Inventory`). Backed by a new
+  non-generic `ISaveManager` interface implemented by `SaveManager<T>`.
 - Configurable `saveDirectory` on `JsonSaveSystem<T>` (still defaults to
   `Application.persistentDataPath + "/Saves/"`).
 - `SaveSystemLog.Verbose` flag to silence informational logs across both backends without
