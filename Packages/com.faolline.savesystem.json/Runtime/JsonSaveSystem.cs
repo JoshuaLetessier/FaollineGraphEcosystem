@@ -117,7 +117,9 @@ namespace SaveSystem
 
             public void DeleteAll()
             {
-                foreach (string file in Directory.GetFiles(saveDirectory))
+                // On ne supprime que les fichiers de sauvegarde (*.json) créés par ce système,
+                // pour éviter d'effacer un fichier tiers qui vivrait dans le même dossier.
+                foreach (string file in Directory.GetFiles(saveDirectory, "*.json"))
                 {
                     File.Delete(file);
                 }

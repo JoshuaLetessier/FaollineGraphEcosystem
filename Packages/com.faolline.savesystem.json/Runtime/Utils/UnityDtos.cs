@@ -47,11 +47,13 @@ namespace SaveSystem.SSJson.Utils
     }
 
     // ---------- TRANSFORM (state only, not reference) ----------
+    // NOTE: matches UnityDtoConverters.ToDto/FromDto(Transform), which reads/writes
+    // localPosition / localRotation / localScale. All fields are LOCAL space.
     [Serializable]
     public struct TransformDto
     {
-        public Vector3Dto position;   // world position
-        public QuaternionDto rotation; // world rotation
+        public Vector3Dto position;   // local position
+        public QuaternionDto rotation; // local rotation
         public Vector3Dto scale;      // local scale
     }
 
@@ -136,7 +138,7 @@ namespace SaveSystem.SSJson.Utils
     [Serializable]
     public struct GradientColorKeyDto
     {
-        public ColorDto color;  // r,g,b,a (même si Unity ignore parfois a côté color keys)
+        public ColorDto color;  // r,g,b,a (mÃªme si Unity ignore parfois a cÃ´tÃ© color keys)
         public float time;      // 0..1
     }
 

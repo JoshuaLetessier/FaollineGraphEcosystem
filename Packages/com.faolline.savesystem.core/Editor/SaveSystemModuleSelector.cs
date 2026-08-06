@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEditor;
 using System.IO;
@@ -5,6 +6,7 @@ using System.Collections.Generic;
 using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 public class SaveSystemModuleSelector : EditorWindow
 {
@@ -89,25 +91,50 @@ public class SaveSystemModuleSelector : EditorWindow
             return;
         }
 
-        string manifestContent = File.ReadAllText(manifestPath);
-
-        foreach (var module in moduleToggles.Keys)
+        try
         {
-            string packageUrl = moduleUrls[module];
+            string manifestContent = File.ReadAllText(manifestPath);
+            JObject manifest = JObject.Parse(manifestContent);
 
-            if (moduleToggles[module] && !manifestContent.Contains(packageUrl))
+            if (manifest["dependencies"] is not JObject dependencies)
             {
-                manifestContent = manifestContent.Replace("\"dependencies\": {", $"\"dependencies\": {{\n    \"{module}\": \"{packageUrl}\",");
+                dependencies = new JObject();
+                manifest["dependencies"] = dependencies;
             }
-            else if (!moduleToggles[module] && manifestContent.Contains(packageUrl))
+
+            bool changed = false;
+
+            foreach (var module in moduleToggles.Keys)
             {
-                manifestContent = manifestContent.Replace($"\"{module}\": \"{packageUrl}\",", "");
+                string packageUrl = moduleUrls[module];
+                bool alreadyPresent = dependencies[module] != null;
+
+                if (moduleToggles[module] && !alreadyPresent)
+                {
+                    dependencies[module] = packageUrl;
+                    changed = true;
+                }
+                else if (!moduleToggles[module] && alreadyPresent)
+                {
+                    dependencies.Remove(module);
+                    changed = true;
+                }
             }
+
+            if (!changed)
+            {
+                Debug.Log("ℹ️ No changes to apply to manifest.json.");
+                return;
+            }
+
+            File.WriteAllText(manifestPath, manifest.ToString(Formatting.Indented));
+            Debug.Log("✅ Package manifest updated. Refreshing UPM...");
+            Client.Resolve();
         }
-
-        File.WriteAllText(manifestPath, manifestContent);
-        Debug.Log("✅ Package manifest updated. Refreshing UPM...");
-        Client.Resolve();
+        catch (Exception e)
+        {
+            Debug.LogError($"❌ Failed to update manifest.json: {e.Message}");
+        }
     }
 
     private void Update()

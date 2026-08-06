@@ -1,7 +1,7 @@
 {
     "name": "com.faolline.savesystem.editor",
     "references": [
-        "com.faolline.savesystem"
+        "SaveSystemCore"
     ],
     "includePlatforms": [
         "Editor"
