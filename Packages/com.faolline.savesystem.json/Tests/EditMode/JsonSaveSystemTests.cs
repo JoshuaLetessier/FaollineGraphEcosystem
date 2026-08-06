@@ -277,6 +277,92 @@ namespace SaveSystem.SSJson.Tests
             Assert.AreEqual("old", loaded.Text);
         }
 
+        [Test]
+        public void Save_WithMetadata_ThenGetMetadata_ReturnsIt()
+        {
+            string key = TrackedKey("metadata");
+            var metadata = new SaveMetadata { SlotName = "Slot A", PlaytimeSeconds = 123.5 };
+
+            _system.Save(key, new Payload { Value = 1 }, metadata);
+            var read = _system.GetMetadata(key);
+
+            Assert.IsNotNull(read);
+            Assert.AreEqual("Slot A", read.SlotName);
+            Assert.AreEqual(123.5, read.PlaytimeSeconds);
+            Assert.AreEqual(metadata.SavedAtUtc, read.SavedAtUtc);
+        }
+
+        [Test]
+        public void Save_WithoutMetadata_GetMetadata_ReturnsNull()
+        {
+            string key = TrackedKey("no_metadata");
+            _system.Save(key, new Payload { Value = 1 }); // 2-arg overload: no metadata
+
+            Assert.IsNull(_system.GetMetadata(key));
+        }
+
+        [Test]
+        public void GetMetadata_MissingKey_ReturnsNull()
+        {
+            string key = TrackedKey("missing_metadata"); // never saved
+
+            Assert.IsNull(_system.GetMetadata(key));
+        }
+
+        [Test]
+        public void Save_WithScreenshot_ThenGetScreenshot_ReturnsSameBytes()
+        {
+            string key = TrackedKey("screenshot");
+            byte[] fakePng = { 1, 2, 3, 4, 5 };
+
+            _system.Save(key, new Payload { Value = 1 }, metadata: null, screenshotPng: fakePng);
+            var read = _system.GetScreenshot(key);
+
+            CollectionAssert.AreEqual(fakePng, read);
+        }
+
+        [Test]
+        public void GetScreenshot_NoScreenshotSaved_ReturnsNull()
+        {
+            string key = TrackedKey("no_screenshot");
+            _system.Save(key, new Payload { Value = 1 });
+
+            Assert.IsNull(_system.GetScreenshot(key));
+        }
+
+        [Test]
+        public void Delete_AlsoRemovesScreenshotSidecar()
+        {
+            string key = TrackedKey("delete_screenshot");
+            _system.Save(key, new Payload { Value = 1 }, metadata: null, screenshotPng: new byte[] { 9, 9 });
+
+            string screenshotPath = Path.Combine(SaveDirectory, $"{key}.png");
+            Assert.IsTrue(File.Exists(screenshotPath));
+
+            _system.Delete(key);
+
+            Assert.IsFalse(File.Exists(screenshotPath));
+        }
+
+        [Test]
+        public void GetAllKeysWithMetadata_PairsEachKeyWithItsMetadata()
+        {
+            string keyWithMetadata = TrackedKey("with_meta");
+            string keyWithoutMetadata = TrackedKey("without_meta");
+
+            _system.Save(keyWithMetadata, new Payload(), new SaveMetadata { SlotName = "Has metadata" });
+            _system.Save(keyWithoutMetadata, new Payload());
+
+            var pairs = _system.GetAllKeysWithMetadata().ToList();
+
+            var withMeta = pairs.Single(p => p.Key == keyWithMetadata);
+            Assert.IsNotNull(withMeta.Metadata);
+            Assert.AreEqual("Has metadata", withMeta.Metadata.SlotName);
+
+            var withoutMeta = pairs.Single(p => p.Key == keyWithoutMetadata);
+            Assert.IsNull(withoutMeta.Metadata);
+        }
+
         private static string ComputeHash(string data)
         {
             using var sha256 = SHA256.Create();

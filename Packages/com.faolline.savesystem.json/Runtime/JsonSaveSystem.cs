@@ -17,10 +17,12 @@ namespace SaveSystem
         public class JsonSaveSystem<T> : ISaveSystem<T>
         {
             // Envelope keys use a double-underscore convention to avoid colliding with a
-            // genuine field named "version" or "data" on T (see ToDto/DTO conventions).
+            // genuine field named "version"/"data"/"metadata" on T (see ToDto/DTO conventions).
             private const string VersionKey = "__version__";
             private const string DataKey = "__data__";
+            private const string MetadataKey = "__metadata__";
             private const string ChecksumSeparator = "\n---CHECKSUM---\n";
+            private const string ScreenshotExtension = "png";
 
             private readonly string saveDirectory;
             private readonly int _currentVersion;
@@ -69,12 +71,20 @@ namespace SaveSystem
                 _migrations[fromVersion] = migrate;
             }
 
-            public void Save(string key, T data)
+            public void Save(string key, T data) => Save(key, data, metadata: null, screenshotPng: null);
+
+            /// <summary>
+            /// Saves data along with optional slot metadata (date is auto-filled; slot name and
+            /// playtime are game-specific and up to the caller) and an optional screenshot,
+            /// written as a <c>&lt;key&gt;.png</c> sidecar next to the save file.
+            /// </summary>
+            public void Save(string key, T data, SaveMetadata metadata, byte[] screenshotPng = null)
             {
                 try
                 {
                     string path = GetPath(key);
-                    File.WriteAllText(path, Serialize(data));
+                    File.WriteAllText(path, Serialize(data, metadata));
+                    WriteScreenshot(key, screenshotPng);
                     SaveSystemLog.Info($"Fichier sauvegardé : {path}");
                 }
                 catch (Exception e)
@@ -83,12 +93,22 @@ namespace SaveSystem
                 }
             }
 
-            public async Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+            public Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+                => SaveAsync(key, data, metadata: null, screenshotPng: null, cancellationToken);
+
+            /// <summary>Asynchronous equivalent of <see cref="Save(string, T, SaveMetadata, byte[])"/>.</summary>
+            public async Task SaveAsync(string key, T data, SaveMetadata metadata, byte[] screenshotPng, CancellationToken cancellationToken = default)
             {
                 try
                 {
                     string path = GetPath(key);
-                    await File.WriteAllTextAsync(path, Serialize(data), cancellationToken);
+                    await File.WriteAllTextAsync(path, Serialize(data, metadata), cancellationToken);
+
+                    if (screenshotPng != null)
+                    {
+                        await File.WriteAllBytesAsync(GetPath(key, ScreenshotExtension), screenshotPng, cancellationToken);
+                    }
+
                     SaveSystemLog.Info($"Fichier sauvegardé : {path}");
                 }
                 catch (Exception e)
@@ -161,6 +181,83 @@ namespace SaveSystem
                 }
             }
 
+            /// <summary>
+            /// Reads a save slot's metadata (if any was written) without deserializing the full
+            /// T payload - cheap enough to call for every entry in a "Load Game" menu. Returns
+            /// null if the slot doesn't exist, is corrupted, or was saved without metadata.
+            /// </summary>
+            public SaveMetadata GetMetadata(string key)
+            {
+                string path;
+                try
+                {
+                    path = GetPath(key);
+                }
+                catch (ArgumentException e)
+                {
+                    SaveSystemLog.Error($"ERREUR : {e.Message}");
+                    return null;
+                }
+
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                try
+                {
+                    string fullContent = File.ReadAllText(path);
+                    if (!TryParseEnvelope(fullContent, out JToken root))
+                    {
+                        return null;
+                    }
+
+                    if (root is JObject rootObject && rootObject.TryGetValue(MetadataKey, out JToken metadataToken))
+                    {
+                        return metadataToken.ToObject<SaveMetadata>();
+                    }
+
+                    return null;
+                }
+                catch (Exception e)
+                {
+                    SaveSystemLog.Error($"ERREUR lors de la lecture des métadonnées : {e.Message}");
+                    return null;
+                }
+            }
+
+            /// <summary>
+            /// Reads the screenshot sidecar for a slot, if one was saved. Returns null if there
+            /// isn't one.
+            /// </summary>
+            public byte[] GetScreenshot(string key)
+            {
+                string path;
+                try
+                {
+                    path = GetPath(key, ScreenshotExtension);
+                }
+                catch (ArgumentException e)
+                {
+                    SaveSystemLog.Error($"ERREUR : {e.Message}");
+                    return null;
+                }
+
+                return File.Exists(path) ? File.ReadAllBytes(path) : null;
+            }
+
+            /// <summary>
+            /// Convenience for populating a "Load Game" menu: every existing key paired with its
+            /// metadata (null if that slot has none).
+            /// </summary>
+            public IEnumerable<(string Key, SaveMetadata Metadata)> GetAllKeysWithMetadata()
+            {
+                foreach (string key in GetAllKeys())
+                {
+                    yield return (key, GetMetadata(key));
+                }
+            }
+
             public void Delete(string key)
             {
                 string path;
@@ -179,15 +276,28 @@ namespace SaveSystem
                     File.Delete(path);
                     SaveSystemLog.Info($"Fichier supprimé : {path}");
                 }
+
+                string screenshotPath = GetPath(key, ScreenshotExtension);
+                if (File.Exists(screenshotPath))
+                {
+                    File.Delete(screenshotPath);
+                }
             }
 
             public void DeleteAll()
             {
                 // On ne supprime que les fichiers de sauvegarde (*.json) créés par ce système,
-                // pour éviter d'effacer un fichier tiers qui vivrait dans le même dossier.
+                // pour éviter d'effacer un fichier tiers qui vivrait dans le même dossier -
+                // et leur éventuel sidecar *.png de screenshot du même nom.
                 foreach (string file in Directory.GetFiles(saveDirectory, "*.json"))
                 {
                     File.Delete(file);
+
+                    string screenshotPath = Path.ChangeExtension(file, ScreenshotExtension);
+                    if (File.Exists(screenshotPath))
+                    {
+                        File.Delete(screenshotPath);
+                    }
                 }
                 SaveSystemLog.Info("Tous les fichiers ont été supprimés.");
             }
@@ -211,14 +321,15 @@ namespace SaveSystem
                     .Select(Path.GetFileNameWithoutExtension);
             }
 
-            // Wraps T in a { __version__, __data__ } envelope so schema migrations have
-            // somewhere to read the version from, then appends the integrity checksum.
+            // Wraps T in a { __version__, __data__, __metadata__? } envelope so schema
+            // migrations have somewhere to read the version from, then appends the integrity
+            // checksum.
             // NOTE: the checksum is a SHA-256 of the plain envelope content with no secret
             // key involved. It catches accidental corruption (disk errors, truncated writes,
             // interrupted copies) - it is NOT an anti-cheat measure. Anyone can recompute a
             // valid checksum for hand-edited save data; use a proper encryption/signing
             // module (see roadmap) if you need to guard against player tampering.
-            private string Serialize(T data)
+            private string Serialize(T data, SaveMetadata metadata)
             {
                 var envelope = new JObject
                 {
@@ -226,14 +337,30 @@ namespace SaveSystem
                     [DataKey] = data == null ? JValue.CreateNull() : JToken.FromObject(data)
                 };
 
+                if (metadata != null)
+                {
+                    envelope[MetadataKey] = JToken.FromObject(metadata);
+                }
+
                 string json = envelope.ToString(Formatting.Indented);
                 string checksum = ComputeHash(json);
                 return json + ChecksumSeparator + checksum;
             }
 
-            private bool TryDeserialize(string fullContent, out T data)
+            private void WriteScreenshot(string key, byte[] screenshotPng)
             {
-                data = default;
+                if (screenshotPng != null)
+                {
+                    File.WriteAllBytes(GetPath(key, ScreenshotExtension), screenshotPng);
+                }
+            }
+
+            // Splits off and verifies the checksum, then parses the remaining JSON. Shared by
+            // TryDeserialize (full T payload) and GetMetadata (just the __metadata__ token) so
+            // listing saves for a menu doesn't require paying for a full T deserialization.
+            private bool TryParseEnvelope(string fullContent, out JToken root)
+            {
+                root = null;
 
                 string[] parts = fullContent.Split(new[] { ChecksumSeparator }, StringSplitOptions.None);
                 if (parts.Length != 2)
@@ -251,7 +378,18 @@ namespace SaveSystem
                     return false;
                 }
 
-                JToken root = JToken.Parse(json);
+                root = JToken.Parse(json);
+                return true;
+            }
+
+            private bool TryDeserialize(string fullContent, out T data)
+            {
+                data = default;
+
+                if (!TryParseEnvelope(fullContent, out JToken root))
+                {
+                    return false;
+                }
 
                 int version;
                 JToken dataToken;
@@ -288,7 +426,7 @@ namespace SaveSystem
                 return true;
             }
 
-            private string GetPath(string key)
+            private string GetPath(string key, string extension = "json")
             {
                 if (string.IsNullOrWhiteSpace(key))
                     throw new ArgumentException("La clé de sauvegarde ne peut pas être vide.", nameof(key));
@@ -300,7 +438,7 @@ namespace SaveSystem
                     throw new ArgumentException($"Clé de sauvegarde invalide : {key}", nameof(key));
 
                 string fullSaveDirectory = Path.GetFullPath(saveDirectory);
-                string fullPath = Path.GetFullPath(Path.Combine(fullSaveDirectory, $"{safeKey}.json"));
+                string fullPath = Path.GetFullPath(Path.Combine(fullSaveDirectory, $"{safeKey}.{extension}"));
 
                 if (!fullPath.StartsWith(fullSaveDirectory, StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException($"Clé de sauvegarde invalide : {key}", nameof(key));

@@ -34,9 +34,17 @@ members to keep compiling. Worth factoring in when picking the next version numb
 - "Basic Usage" samples for the JSON and PlayerPrefs modules, importable from the Package
   Manager.
 - Save Browser Editor window (`Window > Save System > Save Browser (JSON)`): list, preview,
-  delete or wipe JSON save files.
+  delete or wipe JSON save files - now also shows a slot's metadata and screenshot thumbnail,
+  and cleans up the screenshot sidecar on delete/wipe.
+- Save slot metadata and screenshot on `JsonSaveSystem<T>`: `Save(key, data, metadata,
+  screenshotPng)` writes an optional `SaveMetadata` (auto-filled `SavedAtUtc`, caller-supplied
+  `SlotName`/`PlaytimeSeconds`) into the save envelope and an optional `<key>.png` sidecar.
+  `GetMetadata(key)` reads it back without deserializing the full `T` payload, and
+  `GetAllKeysWithMetadata()` pairs every key with its metadata for a "Load Game" menu. Doesn't
+  touch `ISaveSystem<T>` at all - it's an overload/extra methods on the concrete class, so this
+  one is *not* a breaking change for third-party implementations.
 - `LICENSE` file (MIT, matching `package.json`).
-- 100+ EditMode unit tests across all three packages.
+- 130+ EditMode unit tests across all three packages.
 
 ### 🐛 Fixed
 - `SaveSystemEditor.asmdef` referenced a nonexistent assembly (`"com.faolline.savesystem"`

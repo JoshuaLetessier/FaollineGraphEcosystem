@@ -14,6 +14,7 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 ✅ **Fluent setup** – `new SaveManager<T>().WithJson().WithPlayerPrefs()`, no manual `Register()` boilerplate.  
 ✅ **Async Save/Load** on top of the regular sync API, for large files without hitching the main thread.  
 ✅ **JSON schema versioning** with a migration hook for when `T`'s shape changes between game versions.  
+✅ **Save slot metadata** (date, playtime, slot name) and an optional screenshot per JSON save, readable without deserializing the full save data — handy for a "Load Game" menu.  
 ✅ **Save Browser** Editor window to inspect, delete or wipe JSON save files without digging through `persistentDataPath`.  
 
 ---
@@ -83,6 +84,27 @@ if (settingsManager.Exists("game_settings"))
 
 ---
 
+### 📌 4️⃣ Save Slot Metadata & Screenshot (JSON only)
+For a "Load Game" menu, `JsonSaveSystem<T>` lets you attach metadata and a screenshot at save
+time, and read them back without deserializing the full `T` payload:
+```csharp
+var jsonSystem = new JsonSaveSystem<GameSettings>();
+
+jsonSystem.Save("slot1", data,
+    metadata: new SaveMetadata { SlotName = "Chapter 2", PlaytimeSeconds = 3600 },
+    screenshotPng: capturedScreenshotBytes); // optional, written as slot1.png
+
+foreach (var (key, metadata) in jsonSystem.GetAllKeysWithMetadata())
+{
+    Debug.Log($"{key}: {metadata?.SlotName} - {metadata?.SavedAtUtc}");
+}
+```
+`SavedAtUtc` is filled in automatically; `SlotName` and `PlaytimeSeconds` are game-specific and
+left to you to provide. Saving without metadata (the plain `Save(key, data)` overload) still
+works exactly as before.
+
+---
+
 ## 📦 Available Modules
 | Module Name | Description |
 |-------------|------------|
@@ -94,8 +116,10 @@ if (settingsManager.Exists("game_settings"))
 ## 🗂 Save Browser (JSON)
 
 Once the JSON module is installed, `Window > Save System > Save Browser (JSON)` opens an Editor
-window listing every `*.json` save file, with a raw content preview, per-file delete, and a
-"Wipe all saves" button for quick dev/test iteration. PlayerPrefs isn't covered here: PlayerPrefs
+window listing every `*.json` save file, with a raw content preview, the slot's metadata and
+screenshot thumbnail (if any was saved), per-file delete, and a "Wipe all saves" button for
+quick dev/test iteration — deleting or wiping also removes the matching screenshot sidecar.
+PlayerPrefs isn't covered here: PlayerPrefs
 has no key-enumeration API, so there's nothing to browse outside of a live
 `PlayerPrefsSaveSystem<T>` instance — use Unity's own **Edit > Clear All PlayerPrefs** for that
 backend in the meantime.
