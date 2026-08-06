@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace SaveSystem
@@ -112,7 +114,54 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 3: Discovery
+        // PART 3: Async Save and Load
+        // -----------------------------
+
+        /// <summary>
+        /// Asynchronously saves data with the specified key using all registered systems,
+        /// in parallel.
+        /// </summary>
+        public async Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+        {
+            var tasks = saveSystems.Values.Select(system => system.SaveAsync(key, data, cancellationToken));
+            await Task.WhenAll(tasks);
+        }
+
+        /// <summary>
+        /// Asynchronously loads data from all systems where the key exists, in parallel.
+        /// </summary>
+        /// <returns>A LoadResult containing data from systems that successfully loaded it.</returns>
+        public async Task<LoadResult<T>> LoadAsync(string key, CancellationToken cancellationToken = default)
+        {
+            var systemsWithKey = saveSystems.Values.Where(system => system.Exists(key)).ToList();
+            var loadedData = await Task.WhenAll(systemsWithKey.Select(system => system.LoadAsync(key, cancellationToken)));
+
+            var results = new Dictionary<Type, T>();
+            for (int i = 0; i < systemsWithKey.Count; i++)
+            {
+                if (loadedData[i] != null)
+                {
+                    results[systemsWithKey[i].GetType()] = loadedData[i];
+                }
+            }
+            return new LoadResult<T>(results);
+        }
+
+        /// <summary>
+        /// Asynchronously loads data from a specific save system.
+        /// </summary>
+        /// <typeparam name="TSystem">The save system type to load from.</typeparam>
+        public async Task<T> LoadFromAsync<TSystem>(string key, CancellationToken cancellationToken = default) where TSystem : ISaveSystem<T>
+        {
+            if (saveSystems.TryGetValue(typeof(TSystem), out var system))
+            {
+                return await system.LoadAsync(key, cancellationToken);
+            }
+            return default;
+        }
+
+        // -----------------------------
+        // PART 4: Discovery
         // -----------------------------
 
         /// <summary>
@@ -145,7 +194,7 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 4: Check
+        // PART 5: Check
         // -----------------------------
 
         /// <summary>
@@ -191,7 +240,7 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 5: Delete
+        // PART 6: Delete
         // -----------------------------
 
         /// <summary>
@@ -243,7 +292,7 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 6: Debug
+        // PART 7: Debug
         // -----------------------------
 
         /// <summary>

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace SaveSystem.Tests
 {
@@ -16,6 +18,14 @@ namespace SaveSystem.Tests
         public void DeleteAll() => _data.Clear();
         public bool Exists(string key) => _data.ContainsKey(key);
         public IEnumerable<string> GetAllKeys() => _data.Keys;
+
+        public Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+        {
+            Save(key, data);
+            return Task.CompletedTask;
+        }
+
+        public Task<T> LoadAsync(string key, CancellationToken cancellationToken = default) => Task.FromResult(Load(key));
     }
 
     internal class FakeSaveSystemB<T> : ISaveSystem<T>
@@ -28,5 +38,13 @@ namespace SaveSystem.Tests
         public void DeleteAll() => _data.Clear();
         public bool Exists(string key) => _data.ContainsKey(key);
         public IEnumerable<string> GetAllKeys() => _data.Keys;
+
+        public Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+        {
+            Save(key, data);
+            return Task.CompletedTask;
+        }
+
+        public Task<T> LoadAsync(string key, CancellationToken cancellationToken = default) => Task.FromResult(Load(key));
     }
 }

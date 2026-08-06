@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using UnityEngine;
-using Newtonsoft.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace SaveSystem
 {
@@ -13,10 +16,34 @@ namespace SaveSystem
     {
         public class JsonSaveSystem<T> : ISaveSystem<T>
         {
-            private readonly string saveDirectory = Application.persistentDataPath + "/Saves/";
+            // Envelope keys use a double-underscore convention to avoid colliding with a
+            // genuine field named "version" or "data" on T (see ToDto/DTO conventions).
+            private const string VersionKey = "__version__";
+            private const string DataKey = "__data__";
+            private const string ChecksumSeparator = "\n---CHECKSUM---\n";
 
-            public JsonSaveSystem()
+            private readonly string saveDirectory = Application.persistentDataPath + "/Saves/";
+            private readonly int _currentVersion;
+            private readonly int _legacyVersion;
+            private readonly Dictionary<int, Func<JObject, JObject>> _migrations = new();
+
+            /// <param name="currentVersion">
+            /// Schema version written to new saves and expected on load. Bump this whenever T's
+            /// shape changes in a way old saves can't be deserialized into directly, and register
+            /// a migration for the transition via <see cref="RegisterMigration"/>.
+            /// </param>
+            /// <param name="legacyVersion">
+            /// Version assumed for save files written before versioning existed (no version
+            /// envelope present). Defaults to <paramref name="currentVersion"/>, i.e. such files
+            /// are treated as already current and loaded as-is with no migration attempted -
+            /// this keeps existing saves working with zero configuration. Pass an explicit lower
+            /// value (e.g. 0) only if you also register migrations to bring them up to date.
+            /// </param>
+            public JsonSaveSystem(int currentVersion = 1, int? legacyVersion = null)
             {
+                _currentVersion = currentVersion;
+                _legacyVersion = legacyVersion ?? currentVersion;
+
                 if (!Directory.Exists(saveDirectory))
                 {
                     Directory.CreateDirectory(saveDirectory);
@@ -24,18 +51,23 @@ namespace SaveSystem
                 }
             }
 
+            /// <summary>
+            /// Registers a transform from schema version <paramref name="fromVersion"/> to
+            /// <paramref name="fromVersion"/> + 1. On load, migrations are applied in sequence
+            /// until the data reaches <see cref="_currentVersion"/>. Only applies to saves whose
+            /// data serializes as a JSON object (not an array or primitive).
+            /// </summary>
+            public void RegisterMigration(int fromVersion, Func<JObject, JObject> migrate)
+            {
+                _migrations[fromVersion] = migrate;
+            }
+
             public void Save(string key, T data)
             {
                 try
                 {
                     string path = GetPath(key);
-                    string json = JsonConvert.SerializeObject(data, Formatting.Indented);
-                    string checksum = ComputeHash(json);
-
-                    // 🔹 On sépare proprement les données du checksum
-                    string fullContent = json + "\n---CHECKSUM---\n" + checksum;
-
-                    File.WriteAllText(path, fullContent);
+                    File.WriteAllText(path, Serialize(data));
                     Debug.Log($"Fichier sauvegardé : {path}");
                 }
                 catch (Exception e)
@@ -44,6 +76,19 @@ namespace SaveSystem
                 }
             }
 
+            public async Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+            {
+                try
+                {
+                    string path = GetPath(key);
+                    await File.WriteAllTextAsync(path, Serialize(data), cancellationToken);
+                    Debug.Log($"Fichier sauvegardé : {path}");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"ERREUR lors de la sauvegarde : {e.Message}");
+                }
+            }
 
             public T Load(string key)
             {
@@ -66,28 +111,9 @@ namespace SaveSystem
 
                 try
                 {
-                    // 🔹 Lire tout le fichier
                     string fullContent = File.ReadAllText(path);
-
-                    // 🔹 Séparer JSON et Checksum
-                    string[] parts = fullContent.Split(new string[] { "\n---CHECKSUM---\n" }, StringSplitOptions.None);
-                    if (parts.Length != 2)
-                    {
-                        Debug.LogError("Fichier corrompu ou format invalide !");
-                        return default;
-                    }
-
-                    string json = parts[0];
-                    string savedChecksum = parts[1];
-
-                    // 🔹 Vérifier l'intégrité des données
-                    if (ComputeHash(json) != savedChecksum)
-                    {
-                        Debug.LogError("Données corrompues !");
-                        return default;
-                    }
-
-                    return JsonConvert.DeserializeObject<T>(json);
+                    TryDeserialize(fullContent, out T data);
+                    return data;
                 }
                 catch (Exception e)
                 {
@@ -96,6 +122,37 @@ namespace SaveSystem
                 }
             }
 
+            public async Task<T> LoadAsync(string key, CancellationToken cancellationToken = default)
+            {
+                string path;
+                try
+                {
+                    path = GetPath(key);
+                }
+                catch (ArgumentException e)
+                {
+                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    return default;
+                }
+
+                if (!File.Exists(path))
+                {
+                    Debug.LogError($"Fichier introuvable : {path}");
+                    return default;
+                }
+
+                try
+                {
+                    string fullContent = await File.ReadAllTextAsync(path, cancellationToken);
+                    TryDeserialize(fullContent, out T data);
+                    return data;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"ERREUR lors du chargement du fichier : {e.Message}");
+                    return default;
+                }
+            }
 
             public void Delete(string key)
             {
@@ -145,6 +202,83 @@ namespace SaveSystem
             {
                 return Directory.GetFiles(saveDirectory, "*.json")
                     .Select(Path.GetFileNameWithoutExtension);
+            }
+
+            // Wraps T in a { __version__, __data__ } envelope so schema migrations have
+            // somewhere to read the version from, then appends the integrity checksum.
+            // NOTE: the checksum is a SHA-256 of the plain envelope content with no secret
+            // key involved. It catches accidental corruption (disk errors, truncated writes,
+            // interrupted copies) - it is NOT an anti-cheat measure. Anyone can recompute a
+            // valid checksum for hand-edited save data; use a proper encryption/signing
+            // module (see roadmap) if you need to guard against player tampering.
+            private string Serialize(T data)
+            {
+                var envelope = new JObject
+                {
+                    [VersionKey] = _currentVersion,
+                    [DataKey] = data == null ? JValue.CreateNull() : JToken.FromObject(data)
+                };
+
+                string json = envelope.ToString(Formatting.Indented);
+                string checksum = ComputeHash(json);
+                return json + ChecksumSeparator + checksum;
+            }
+
+            private bool TryDeserialize(string fullContent, out T data)
+            {
+                data = default;
+
+                string[] parts = fullContent.Split(new[] { ChecksumSeparator }, StringSplitOptions.None);
+                if (parts.Length != 2)
+                {
+                    Debug.LogError("Fichier corrompu ou format invalide !");
+                    return false;
+                }
+
+                string json = parts[0];
+                string savedChecksum = parts[1];
+
+                if (ComputeHash(json) != savedChecksum)
+                {
+                    Debug.LogError("Données corrompues !");
+                    return false;
+                }
+
+                JToken root = JToken.Parse(json);
+
+                int version;
+                JToken dataToken;
+                if (root is JObject rootObject && rootObject.ContainsKey(VersionKey) && rootObject.ContainsKey(DataKey))
+                {
+                    version = rootObject[VersionKey]!.Value<int>();
+                    dataToken = rootObject[DataKey];
+                }
+                else
+                {
+                    // Save written before versioning existed: no envelope, the root IS the data.
+                    version = _legacyVersion;
+                    dataToken = root;
+                }
+
+                for (int v = version; v < _currentVersion; v++)
+                {
+                    if (dataToken is not JObject dataObject)
+                    {
+                        Debug.LogError($"Impossible de migrer : les données à la version {v} ne sont pas un objet JSON.");
+                        return false;
+                    }
+
+                    if (!_migrations.TryGetValue(v, out var migrate))
+                    {
+                        Debug.LogError($"Aucune migration enregistrée de la version {v} vers {v + 1}.");
+                        return false;
+                    }
+
+                    dataToken = migrate(dataObject);
+                }
+
+                data = dataToken.ToObject<T>();
+                return true;
             }
 
             private string GetPath(string key)

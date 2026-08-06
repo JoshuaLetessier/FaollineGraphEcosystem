@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Newtonsoft.Json;
 using SaveSystem.SSJson;
 
 namespace SaveSystem.SSJson.Tests
@@ -16,6 +20,14 @@ namespace SaveSystem.SSJson.Tests
         private class Payload
         {
             public int Value;
+            public string Text;
+        }
+
+        // Stand-in for what Payload used to look like before a hypothetical schema change,
+        // used to exercise version migration.
+        private class PayloadV1
+        {
+            public int OldValue;
             public string Text;
         }
 
@@ -165,6 +177,82 @@ namespace SaveSystem.SSJson.Tests
                     File.WriteAllBytes(kvp.Key, kvp.Value);
                 }
             }
+        }
+
+        [Test]
+        public async Task SaveAsync_ThenLoadAsync_RoundTripsData()
+        {
+            string key = TrackedKey("async_roundtrip");
+            var payload = new Payload { Value = 42, Text = "hello" };
+
+            await _system.SaveAsync(key, payload);
+            var loaded = await _system.LoadAsync(key);
+
+            Assert.AreEqual(payload.Value, loaded.Value);
+            Assert.AreEqual(payload.Text, loaded.Text);
+        }
+
+        [Test]
+        public void Load_OlderVersionWithRegisteredMigration_MigratesToCurrentVersion()
+        {
+            string key = TrackedKey("migration");
+
+            var v1System = new JsonSaveSystem<PayloadV1>(currentVersion: 1);
+            v1System.Save(key, new PayloadV1 { OldValue = 7, Text = "legacy" });
+
+            var v2System = new JsonSaveSystem<Payload>(currentVersion: 2);
+            v2System.RegisterMigration(1, data =>
+            {
+                data["Value"] = data["OldValue"];
+                data.Remove("OldValue");
+                return data;
+            });
+
+            var loaded = v2System.Load(key);
+
+            Assert.AreEqual(7, loaded.Value);
+            Assert.AreEqual("legacy", loaded.Text);
+        }
+
+        [Test]
+        public void Load_OlderVersionWithoutRegisteredMigration_LogsErrorAndReturnsDefault()
+        {
+            string key = TrackedKey("nomigration");
+
+            var v1System = new JsonSaveSystem<Payload>(currentVersion: 1);
+            v1System.Save(key, new Payload { Value = 1, Text = "v1" });
+
+            var v2System = new JsonSaveSystem<Payload>(currentVersion: 2); // no migration registered
+
+            LogAssert.Expect(LogType.Error, new Regex("Aucune migration enregistrée.*"));
+            var loaded = v2System.Load(key);
+
+            Assert.IsNull(loaded);
+        }
+
+        [Test]
+        public void Load_PreVersioningFileWithDefaultLegacyVersion_LoadsAsIsWithoutMigration()
+        {
+            string key = TrackedKey("legacy_passthrough");
+            string path = Path.Combine(SaveDirectory, $"{key}.json");
+
+            // Reproduces the file format written before versioning existed: plain T JSON,
+            // no {__version__, __data__} envelope, just the pre-existing checksum footer.
+            string legacyJson = JsonConvert.SerializeObject(new Payload { Value = 3, Text = "old" }, Formatting.Indented);
+            File.WriteAllText(path, $"{legacyJson}\n---CHECKSUM---\n{ComputeHash(legacyJson)}");
+
+            // Default legacyVersion == currentVersion: pre-versioning files load as-is.
+            var loaded = _system.Load(key);
+
+            Assert.AreEqual(3, loaded.Value);
+            Assert.AreEqual("old", loaded.Text);
+        }
+
+        private static string ComputeHash(string data)
+        {
+            using var sha256 = SHA256.Create();
+            byte[] hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(data));
+            return Convert.ToBase64String(hashBytes);
         }
     }
 }

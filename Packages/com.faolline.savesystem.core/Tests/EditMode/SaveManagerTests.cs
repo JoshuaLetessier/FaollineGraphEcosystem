@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace SaveSystem.Tests
@@ -282,6 +283,63 @@ namespace SaveSystem.Tests
             manager.Register(new FakeSaveSystemA<Payload>());
 
             CollectionAssert.Contains(manager.GetRegisteredSystems().ToList(), typeof(FakeSaveSystemA<Payload>));
+        }
+
+        [Test]
+        public async Task SaveAsync_BroadcastsToAllRegisteredSystems()
+        {
+            var manager = new SaveManager<Payload>();
+            var a = new FakeSaveSystemA<Payload>();
+            var b = new FakeSaveSystemB<Payload>();
+            manager.Register(a);
+            manager.Register(b);
+
+            await manager.SaveAsync("slot", new Payload { Value = 42 });
+
+            Assert.AreEqual(42, a.Load("slot").Value);
+            Assert.AreEqual(42, b.Load("slot").Value);
+        }
+
+        [Test]
+        public async Task LoadAsync_ReturnsDataFromEverySystemThatHasTheKey()
+        {
+            var manager = new SaveManager<Payload>();
+            var a = new FakeSaveSystemA<Payload>();
+            var b = new FakeSaveSystemB<Payload>();
+            manager.Register(a);
+            manager.Register(b);
+            a.Save("slot", new Payload { Value = 1 });
+            b.Save("slot", new Payload { Value = 2 });
+
+            var result = await manager.LoadAsync("slot");
+
+            Assert.IsTrue(result.TryGet<FakeSaveSystemA<Payload>>(out var fromA));
+            Assert.AreEqual(1, fromA.Value);
+            Assert.IsTrue(result.TryGet<FakeSaveSystemB<Payload>>(out var fromB));
+            Assert.AreEqual(2, fromB.Value);
+        }
+
+        [Test]
+        public async Task LoadFromAsync_ReturnsDataFromSpecificSystem()
+        {
+            var manager = new SaveManager<Payload>();
+            var a = new FakeSaveSystemA<Payload>();
+            manager.Register(a);
+            a.Save("slot", new Payload { Value = 7 });
+
+            var data = await manager.LoadFromAsync<FakeSaveSystemA<Payload>>("slot");
+
+            Assert.AreEqual(7, data.Value);
+        }
+
+        [Test]
+        public async Task LoadFromAsync_UnregisteredSystem_ReturnsDefault()
+        {
+            var manager = new SaveManager<Payload>();
+
+            var data = await manager.LoadFromAsync<FakeSaveSystemA<Payload>>("slot");
+
+            Assert.IsNull(data);
         }
     }
 }

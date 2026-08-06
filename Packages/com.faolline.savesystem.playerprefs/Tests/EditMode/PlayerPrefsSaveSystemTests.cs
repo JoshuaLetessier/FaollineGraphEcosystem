@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -124,6 +125,19 @@ namespace SaveSystem.SSPlayerPrefs.Tests
 
             Assert.IsFalse(_system.Exists(key));
             Assert.IsEmpty(_system.GetAllKeys());
+        }
+
+        [Test]
+        public async Task SaveAsync_ThenLoadAsync_RoundTripsData()
+        {
+            string key = TrackedKey("async_roundtrip");
+            var payload = new Payload { Value = 42, Text = "hello" };
+
+            await _system.SaveAsync(key, payload);
+            var loaded = await _system.LoadAsync(key);
+
+            Assert.AreEqual(payload.Value, loaded.Value);
+            Assert.AreEqual(payload.Text, loaded.Text);
         }
     }
 }

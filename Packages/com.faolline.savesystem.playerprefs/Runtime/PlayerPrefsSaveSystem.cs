@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using Newtonsoft.Json;
 
@@ -57,6 +59,19 @@ namespace SaveSystem
             public IEnumerable<string> GetAllKeys()
             {
                 return GetIndex();
+            }
+
+            // PlayerPrefs has no async I/O API: these complete synchronously and just let
+            // callers use a uniform async ISaveSystem<T> surface across backends.
+            public Task SaveAsync(string key, T data, CancellationToken cancellationToken = default)
+            {
+                Save(key, data);
+                return Task.CompletedTask;
+            }
+
+            public Task<T> LoadAsync(string key, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Load(key));
             }
 
             private List<string> GetIndex()

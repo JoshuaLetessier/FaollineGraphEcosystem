@@ -80,6 +80,17 @@ if (settingsManager.Exists("game_settings"))
 
 ---
 
+## 🔒 Data Integrity vs. Anti-Cheat
+
+`JsonSaveSystem<T>` appends a SHA-256 checksum to every save file and rejects the file on load
+if it doesn't match. This protects against **accidental corruption** (disk errors, truncated
+writes, a copy interrupted mid-transfer) — it is **not** an anti-cheat measure. The checksum is
+computed with no secret key, so anyone editing their own save file can recompute a valid
+checksum for the tampered data. If you need to guard against players editing their own saves,
+that requires actual encryption/signing (planned as a separate module, see below).
+
+---
+
 ## 📜 License
 This project is licensed under the **MIT License**. You are free to use, modify, and distribute it in your projects.
 
