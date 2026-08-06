@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace SaveSystem
@@ -111,7 +112,40 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 3: Check
+        // PART 3: Discovery
+        // -----------------------------
+
+        /// <summary>
+        /// Returns the union of all save keys across every registered system.
+        /// </summary>
+        public IEnumerable<string> GetAllKeys()
+        {
+            var keys = new HashSet<string>();
+            foreach (var system in saveSystems.Values)
+            {
+                foreach (var key in system.GetAllKeys())
+                {
+                    keys.Add(key);
+                }
+            }
+            return keys;
+        }
+
+        /// <summary>
+        /// Returns the save keys known to a specific save system.
+        /// </summary>
+        /// <typeparam name="TSystem">The save system type to query.</typeparam>
+        public IEnumerable<string> GetAllKeysFrom<TSystem>() where TSystem : ISaveSystem<T>
+        {
+            if (saveSystems.TryGetValue(typeof(TSystem), out var system))
+            {
+                return system.GetAllKeys();
+            }
+            return Enumerable.Empty<string>();
+        }
+
+        // -----------------------------
+        // PART 4: Check
         // -----------------------------
 
         /// <summary>
@@ -157,7 +191,7 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 4: Delete
+        // PART 5: Delete
         // -----------------------------
 
         /// <summary>
@@ -209,7 +243,7 @@ namespace SaveSystem
         }
 
         // -----------------------------
-        // PART 5: Debug
+        // PART 6: Debug
         // -----------------------------
 
         /// <summary>

@@ -13,5 +13,10 @@ namespace SaveSystem
         void Delete(string key);
         void DeleteAll();
         bool Exists(string key);
+
+        /// <summary>
+        /// Returns the keys of all save slots currently present in this backend.
+        /// </summary>
+        IEnumerable<string> GetAllKeys();
     }
 }

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using Newtonsoft.Json;
 
 namespace SaveSystem
@@ -7,14 +8,21 @@ namespace SaveSystem
     {
         public class PlayerPrefsSaveSystem<T> : ISaveSystem<T>
         {
+            // PlayerPrefs a une API plate sans énumération native : on maintient donc
+            // notre propre index des clés pour pouvoir implémenter GetAllKeys().
+            // Les clés écrites avant l'introduction de cet index n'y apparaîtront pas
+            // tant qu'elles n'auront pas été re-sauvegardées.
+            private const string IndexKey = "__SaveSystem_PlayerPrefs_Index__";
+
             public void Save(string key, T data)
             {
                 string json = JsonConvert.SerializeObject(data);
                 PlayerPrefs.SetString(key, json);
+                AddToIndex(key);
                 PlayerPrefs.Save();
                 Debug.Log($"[PlayerPrefs] Sauvegarde : {key} = {json}");
             }
-    
+
             public T Load(string key)
             {
                 if (!PlayerPrefs.HasKey(key))
@@ -22,15 +30,16 @@ namespace SaveSystem
                     Debug.LogError($"[PlayerPrefs] Aucune donnée trouvée pour la clé '{key}'");
                     return default;
                 }
-    
+
                 string json = PlayerPrefs.GetString(key);
                 Debug.Log($"[PlayerPrefs] Chargé : {json}");
                 return JsonConvert.DeserializeObject<T>(json);
             }
-    
+
             public void Delete(string key)
             {
                 PlayerPrefs.DeleteKey(key);
+                RemoveFromIndex(key);
                 Debug.Log($"[PlayerPrefs] Clé supprimée : {key}");
             }
 
@@ -43,6 +52,39 @@ namespace SaveSystem
             public bool Exists(string key)
             {
                 return PlayerPrefs.HasKey(key);
+            }
+
+            public IEnumerable<string> GetAllKeys()
+            {
+                return GetIndex();
+            }
+
+            private List<string> GetIndex()
+            {
+                if (!PlayerPrefs.HasKey(IndexKey))
+                    return new List<string>();
+
+                string json = PlayerPrefs.GetString(IndexKey);
+                return JsonConvert.DeserializeObject<List<string>>(json) ?? new List<string>();
+            }
+
+            private void AddToIndex(string key)
+            {
+                var index = GetIndex();
+                if (!index.Contains(key))
+                {
+                    index.Add(key);
+                    PlayerPrefs.SetString(IndexKey, JsonConvert.SerializeObject(index));
+                }
+            }
+
+            private void RemoveFromIndex(string key)
+            {
+                var index = GetIndex();
+                if (index.Remove(key))
+                {
+                    PlayerPrefs.SetString(IndexKey, JsonConvert.SerializeObject(index));
+                }
             }
         }
     }

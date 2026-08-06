@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using Newtonsoft.Json;
 using System.Security.Cryptography;
@@ -137,6 +139,12 @@ namespace SaveSystem
                     Debug.LogError($"ERREUR : {e.Message}");
                     return false;
                 }
+            }
+
+            public IEnumerable<string> GetAllKeys()
+            {
+                return Directory.GetFiles(saveDirectory, "*.json")
+                    .Select(Path.GetFileNameWithoutExtension);
             }
 
             private string GetPath(string key)
