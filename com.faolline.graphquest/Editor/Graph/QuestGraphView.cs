@@ -45,7 +45,7 @@ namespace Faolline.GraphQuest.Editor
         public override void BuildContextualMenu(ContextualMenuPopulateEvent evt)
         {
             base.BuildContextualMenu(evt);
-            var mousePos = (Vector2)contentViewContainer.transform.matrix.inverse.MultiplyPoint(evt.localMousePosition);
+            var mousePos = contentViewContainer.WorldToLocal(evt.mousePosition);
             evt.menu.AppendAction("Add Objective Node", _ =>
                 AddNodeToCanvas(new ObjectiveNodeData { NodeType = ObjectiveNodeData.NodeTypeId }, mousePos));
         }
