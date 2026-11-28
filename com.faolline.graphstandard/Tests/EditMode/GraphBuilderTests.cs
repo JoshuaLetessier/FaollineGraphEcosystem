@@ -246,7 +246,7 @@ namespace Faolline.GraphStandard.Tests
             Assert.AreEqual("Fallback", reached,
                 "Gate is closed, so the runner should skip the gated edge and take the fallback.");
         }
-    
+
         [Test]
         public void Await_SignalDef_FillsTheAssetSlot()
         {
@@ -303,5 +303,5 @@ namespace Faolline.GraphStandard.Tests
             Assert.AreEqual(RunnerState.NodeReady, runner.State);
             Assert.IsInstanceOf<EndNodeData>(runner.CurrentNode);
         }
-}
+    }
 }

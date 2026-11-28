@@ -76,7 +76,7 @@ namespace Faolline.GraphCore.Tests
             var node = new ConcreteNode { IsCheckpoint = true };
             Assert.IsTrue(node.IsCheckpoint);
         }
-    
+
         [Test]
         public void AwaitSignalAsset_IsPublic_AndWinsOverTheRawString()
         {
@@ -96,5 +96,5 @@ namespace Faolline.GraphCore.Tests
             }
             finally { Object.DestroyImmediate(signal); }
         }
-}
+    }
 }

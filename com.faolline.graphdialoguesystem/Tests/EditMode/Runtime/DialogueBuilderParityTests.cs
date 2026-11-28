@@ -144,7 +144,7 @@ namespace Faolline.GraphDialogue.Tests
             }
             finally { Object.DestroyImmediate(action); Object.DestroyImmediate(gate); }
         }
-    
+
         [Test]
         public void Await_SignalDef_FillsTheAssetSlot()
         {
@@ -160,5 +160,5 @@ namespace Faolline.GraphDialogue.Tests
             Object.DestroyImmediate(g);
             Object.DestroyImmediate(signal);
         }
-}
+    }
 }
