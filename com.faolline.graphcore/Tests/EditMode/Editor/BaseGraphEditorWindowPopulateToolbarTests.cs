@@ -30,8 +30,8 @@ namespace Faolline.GraphCore.Tests
         {
             public bool PopulateToolbarCalled;
             public bool PopulateToolbarRightCalled;
-            public Toolbar ReceivedToolbar;
-            public Toolbar ReceivedRightToolbar;
+            [System.NonSerialized] public Toolbar ReceivedToolbar;
+            [System.NonSerialized] public Toolbar ReceivedRightToolbar;
 
             protected override BaseGraphView CreateGraphView() => new StubGraphView();
 

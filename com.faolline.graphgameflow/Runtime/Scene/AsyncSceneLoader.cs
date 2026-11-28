@@ -73,7 +73,7 @@ namespace Faolline.GraphGameFlow
         private SignalDef _loadFailedSignal;
         [SerializeField, Tooltip("Optional signal raised into the target driver when an UNLOAD fails (payload: \"{sceneName}: {reason}\"). Add as a second AwaitSignalNames entry alongside UnloadCompletedSignal.")]
         private SignalDef _unloadFailedSignal;
-        [SerializeField, Tooltip("The driver that receives the completion/failure signals. When null, falls back to GraphFlowDriver.Active (the persistent singleton).")]
+        [SerializeField, Tooltip("The driver that receives the completion/failure signals. When null, falls back to GraphFlowDriver.Active (the persistent driver, else the first scene driver awake).")]
         private GraphFlowDriver _signalDriver;
         [SerializeField, Tooltip("When enabled, the target driver (SignalDriver, else GraphFlowDriver.Active) is Paused while the queue is busy, so timed waits don't tick down behind a loading screen. A driver the consumer already paused is left untouched.")]
         private bool _pauseDriverWhileLoading = false;

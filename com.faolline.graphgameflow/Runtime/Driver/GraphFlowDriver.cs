@@ -77,8 +77,11 @@ namespace Faolline.GraphGameFlow
         public bool UseUnscaledTime { get => _useUnscaledTime; set => _useUnscaledTime = value; }
 
         /// <summary>
-        /// The current persistent driver (the one that booted with <see cref="PersistAcrossScenes"/>), or
-        /// null. Lets scene scripts reach the cross-scene driver without writing their own singleton.
+        /// The current persistent driver (the one that booted with <see cref="PersistAcrossScenes"/>); when
+        /// there is none, the first non-persistent driver to awake (a single-scene game's driver); else null.
+        /// A persistent driver always takes over from a non-persistent one. Cleared when its driver is
+        /// destroyed. Lets scene scripts reach the driver without writing their own singleton — with several
+        /// scene-local drivers, wire each script to its driver instead of relying on this.
         /// <para>
         /// A DELIBERATE, narrow exception to this ecosystem's "no singletons, no service locator" rule (see
         /// <c>INTEGRATION.md</c>) — it exists only because a scene script dropped into a freshly-loaded
@@ -167,13 +170,20 @@ namespace Faolline.GraphGameFlow
 
         private void Awake()
         {
-            if (!_persistAcrossScenes) return;
-            if (Active != null && Active != this)
+            if (!_persistAcrossScenes)
+            {
+                // A scene-local driver is the fallback target only while nothing else holds Active (single-scene
+                // games: their ContextTriggers then work without wiring a target driver). Never displaces one.
+                if (Active == null) Active = this;
+                return;
+            }
+            if (Active != null && Active != this && Active._persistAcrossScenes)
             {
                 // A duplicate per-scene copy: the original persistent driver keeps running the flow.
                 Destroy(gameObject);
                 return;
             }
+            // A persistent driver has priority over a scene-local one that took Active first.
             Active = this;
             DontDestroyOnLoad(gameObject);
         }
@@ -401,6 +411,7 @@ namespace Faolline.GraphGameFlow
         public void Stop()
         {
             Unsubscribe();
+            UnsubscribeScenes();
             _runner?.DetachEditorProbe();
             _running = false;
         }
@@ -416,21 +427,13 @@ namespace Faolline.GraphGameFlow
             _runner.OnWaitingForSignal += HandleWaitingForSignal;
             _runner.OnWaitingForTime   += HandleWaitingForTime;
 
-            // Loader-agnostic (Unity's own scene events, not the ISceneLoader in use) so the context's
-            // scene registry stays accurate whether a scene loaded through UnitySceneLoader, AsyncSceneLoader,
-            // AddressablesSceneLoader, or code entirely outside the flow. Tied to THIS subscribe/unsubscribe
-            // pair (not to the context's lifetime — GameFlowContext has no dispose hook) so a non-persistent
-            // driver never leaks a static-event subscription past its own OnDestroy.
-            SceneManager.sceneLoaded   += HandleSceneLoaded;
-            SceneManager.sceneUnloaded += HandleSceneUnloaded;
+            SubscribeScenes();
             SeedLoadedScenes();
         }
 
+        // Runner events only: detached when the flow ends (HandleEnded) so a reboot never piles handlers up.
         private void Unsubscribe()
         {
-            SceneManager.sceneLoaded   -= HandleSceneLoaded;
-            SceneManager.sceneUnloaded -= HandleSceneUnloaded;
-
             if (_runner == null) return;
             _runner.OnNodeEntered      -= HandleNodeEntered;
             _runner.OnNodeCompleted    -= HandleNodeCompleted;
@@ -438,6 +441,25 @@ namespace Faolline.GraphGameFlow
             _runner.OnStuck            -= HandleStuck;
             _runner.OnWaitingForSignal -= HandleWaitingForSignal;
             _runner.OnWaitingForTime   -= HandleWaitingForTime;
+        }
+
+        // Loader-agnostic (Unity's own scene events, not the ISceneLoader in use) so the context's scene registry
+        // stays accurate whether a scene loaded through UnitySceneLoader, AsyncSceneLoader, AddressablesSceneLoader,
+        // or code entirely outside the flow. Lives with the DRIVER, not the flow: kept past the flow's End (the
+        // context — and its registry — stays readable after the flow ended, and a looping shell reads it between
+        // End and the next Boot), dropped only by Stop()/OnDestroy so a destroyed driver never leaks a static-event
+        // subscription. Idempotent (-= then +=), so every Boot() can call it without piling handlers up.
+        private void SubscribeScenes()
+        {
+            UnsubscribeScenes();
+            SceneManager.sceneLoaded   += HandleSceneLoaded;
+            SceneManager.sceneUnloaded += HandleSceneUnloaded;
+        }
+
+        private void UnsubscribeScenes()
+        {
+            SceneManager.sceneLoaded   -= HandleSceneLoaded;
+            SceneManager.sceneUnloaded -= HandleSceneUnloaded;
         }
 
         // Seeds the registry with whatever is already loaded at Boot() time, so IsSceneLoaded is accurate
@@ -495,9 +517,9 @@ namespace Faolline.GraphGameFlow
         private void HandleEnded(EndReason reason)
         {
             // Detach BEFORE the flow-ended fanout, not just in Stop()/OnDestroy: Subscribe() runs again on
-            // every subsequent Boot(), and without this the driver's handlers (plus the static SceneManager
-            // subscriptions) would pile up on the dead runner every time the flow ends and reboots, instead of
-            // being replaced by the next run's subscription.
+            // every subsequent Boot(), and without this the driver's handlers would pile up on the dead runner
+            // every time the flow ends and reboots, instead of being replaced by the next run's subscription.
+            // The scene-registry events stay attached (see SubscribeScenes): they belong to the driver.
             Unsubscribe();
             _running = false;
             OnEnded?.Invoke(reason);

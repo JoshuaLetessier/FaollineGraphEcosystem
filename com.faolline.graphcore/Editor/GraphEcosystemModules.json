@@ -13,14 +13,14 @@
     {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graphcore",
-      "version": "0.44.1",
+      "version": "0.45.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Standard (buffer)",
       "package": "com.faolline.graphstandard",
-      "version": "0.18.0",
+      "version": "0.19.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },
@@ -42,7 +42,7 @@
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.23.0",
+      "version": "0.24.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
@@ -71,7 +71,7 @@
     {
       "displayName": "Graph GameFlow",
       "package": "com.faolline.graphgameflow",
-      "version": "0.21.0",
+      "version": "0.22.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
     },
@@ -93,7 +93,7 @@
     {
       "displayName": "Graph Quest",
       "package": "com.faolline.graphquest",
-      "version": "0.14.0",
+      "version": "0.15.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },

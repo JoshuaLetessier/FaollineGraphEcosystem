@@ -1,6 +1,6 @@
 # com.faolline.graphstandard
 
-**Version**: 0.18.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.19.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphcore` ≥ 0.45.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 Buffer library **above** `com.faolline.graphcore`. graphcore is the universal **data substrate** (graph,
 nodes, edges, conditions, actions, context) plus the **Linear** reference runner (`BaseRunner`, single
@@ -67,6 +67,11 @@ Await/ResumeWhen/Wait/Checkpoint/Choice/AsEntry/To` configure it (each returns t
 `Build()` returns the typed graph. Ids are auto-GUID, positions auto-column. Choice edges route by the choice
 **title**: `c.Choice("Win", cond); b.Edge(c, winNode, "Win");`. The builder adds **no** runtime behavior — a
 built graph runs exactly like a hand-assembled one. Wiring a node from another builder throws.
+
+`Await` takes raw signal names (`Await("lever")`, `Await("a", "b")`) or **`SignalDef` assets**
+(`Await(leverPulled)`, `Await(win, flee)`): an asset goes into the node's asset slot — the one the visual editor
+shows and `ContextTrigger`/`RaiseSignalAction` raise by GUID — and with several, the first fills that slot and the
+others the OR list (`AwaitSignals`).
 
 **Persist it as an asset** (editor) with its actions/conditions stored as sub-assets, self-contained:
 
@@ -180,9 +185,9 @@ Authorable standard nodes/edges over graphcore's string-set collections — atta
 
 | Primitive | Kind | Effect |
 |-----------|------|--------|
-| `AddToCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.AddToCollectionAction`, which is now the canonical implementation; existing assets keep working, new graphs should reference the GraphCore type directly |
-| `RemoveFromCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.RemoveFromCollectionAction`; new graphs should reference the GraphCore type directly |
-| `ClearCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.ClearCollectionAction`; new graphs should reference the GraphCore type directly |
+| `Legacy.AddToCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.AddToCollectionAction`, which is now the canonical implementation; existing assets keep working, new graphs should reference the GraphCore type directly |
+| `Legacy.RemoveFromCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.RemoveFromCollectionAction`; new graphs should reference the GraphCore type directly |
+| `Legacy.ClearCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.ClearCollectionAction`; new graphs should reference the GraphCore type directly |
 | `CollectionContainsCondition` | condition | satisfied when the collection contains a configured value (absent key ⇒ false) |
 | `CollectionCountAtLeastCondition` | condition | satisfied when the collection's **distinct entry count** ≥ a threshold (threshold 0 ⇒ always true; absent key ⇒ 0) |
 | `CollectionItemCountAtLeastCondition` | condition | satisfied when a **specific entry's stacked quantity** ≥ a threshold — the stacking counterpart of `CollectionCountAtLeastCondition` (threshold 0 ⇒ always true; absent entry ⇒ 0) |

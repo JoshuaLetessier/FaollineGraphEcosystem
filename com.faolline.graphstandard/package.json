@@ -1,13 +1,13 @@
 {
   "name": "com.faolline.graphstandard",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "displayName": "Faolline GraphStandard",
   "description": "Buffer library above com.faolline.graphcore: domain-neutral standard nodes and the non-linear execution engines (Reactive, later Flow). Hosts the cursor-less ReactiveEvaluator for prerequisite/progression DAGs.",
   "unity": "6000.0",
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.graphstandard/README.md",
   "dependencies": {
-    "com.faolline.graphcore": "0.44.0",
+    "com.faolline.graphcore": "0.45.0",
     "com.faolline.graphlogging": "0.2.0"
   },
   "keywords": [

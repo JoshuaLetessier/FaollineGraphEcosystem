@@ -154,6 +154,17 @@ namespace Faolline.GraphCore
         }
 
         /// <summary>
+        /// The <see cref="SignalDef"/> asset this node waits for — the slot the visual editor fills. When set it
+        /// takes precedence over the raw string (<see cref="AwaitSignalName"/> then returns its GUID key); null
+        /// falls back to the raw string. Code-first builders use it through their <c>Await(SignalDef)</c>.
+        /// </summary>
+        public SignalDef AwaitSignalAsset
+        {
+            get => _awaitSignalAsset;
+            set => _awaitSignalAsset = value;
+        }
+
+        /// <summary>
         /// Every signal name this node waits for, as a logical OR: the union of <see cref="AwaitSignalName"/>
         /// (when non-empty), the extra <c>_awaitSignals</c> assets, and the extra
         /// <see cref="AwaitSignalNamesExtra"/> strings — de-duplicated, primary first. The runner parks while

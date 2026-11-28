@@ -246,5 +246,62 @@ namespace Faolline.GraphStandard.Tests
             Assert.AreEqual("Fallback", reached,
                 "Gate is closed, so the runner should skip the gated edge and take the fallback.");
         }
+
+        [Test]
+        public void Await_SignalDef_FillsTheAssetSlot()
+        {
+            var signal = Track(SignalDef.Create("Open"));
+            var b = new GraphBuilder<BaseGraph>();
+            var room = b.AddStatement("Room").Await(signal);
+
+            Assert.AreSame(signal, room.Node.AwaitSignalAsset, "the asset slot the visual editor shows, not the raw string");
+            CollectionAssert.AreEqual(new[] { signal.Key }, room.Node.AwaitSignalNames.ToArray());
+        }
+
+        [Test]
+        public void Await_SeveralSignalDefs_FirstIsTheAssetSlot_RestGoToTheOrList_Deduped()
+        {
+            var a = Track(SignalDef.Create("A"));
+            var s = Track(SignalDef.Create("B"));
+            var c = Track(SignalDef.Create("C"));
+            var b = new GraphBuilder<BaseGraph>();
+            var room = b.AddStatement("Room").Await(a, s, c, a);
+
+            Assert.AreSame(a, room.Node.AwaitSignalAsset);
+            CollectionAssert.AreEqual(new[] { s, c }, room.Node.AwaitSignals);
+            CollectionAssert.AreEqual(new[] { a.Key, s.Key, c.Key }, room.Node.AwaitSignalNames.ToArray());
+        }
+
+        [Test]
+        public void Await_SignalDef_NullIsIgnoredWithAWarning()
+        {
+            var b = new GraphBuilder<BaseGraph>();
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("null signal"));
+            var room = b.AddStatement("Room").Await((SignalDef)null);
+            Assert.IsNull(room.Node.AwaitSignalAsset);
+            Assert.AreEqual(0, room.Node.AwaitSignalNames.Count);
+        }
+
+        [Test]
+        public void Await_SignalDefs_RunnerResumesOnTheAssetRaise()
+        {
+            var left = Track(SignalDef.Create("left"));
+            var right = Track(SignalDef.Create("right"));
+            var b = new GraphBuilder<BaseGraph>();
+            var start = b.AddStart("Start").AsEntry();
+            var room  = b.AddStatement("Room").Await(left, right);
+            var end   = b.AddEnd("End");
+            start.To(room); room.To(end);
+            var g = Track(b.Build());
+
+            var runner = new BaseRunner();
+            runner.Start(g, new BaseContext(), new NodeExecutorRegistry());
+            runner.Proceed();
+            Assert.AreEqual(RunnerState.WaitingForSignal, runner.State);
+
+            runner.RaiseSignal(right);
+            Assert.AreEqual(RunnerState.NodeReady, runner.State);
+            Assert.IsInstanceOf<EndNodeData>(runner.CurrentNode);
+        }
     }
 }

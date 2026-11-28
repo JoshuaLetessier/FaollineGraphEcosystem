@@ -46,7 +46,7 @@ namespace Faolline.GraphGameFlow
         [SerializeField] private SignalDef _signal;
 
         [Header("Target")]
-        [Tooltip("The driver whose context receives the actions and signal. When null, falls back to GraphFlowDriver.Active (the persistent singleton).")]
+        [Tooltip("The driver whose context receives the actions and signal. When null, falls back to GraphFlowDriver.Active (the persistent driver, else the first scene driver awake).")]
         [SerializeField] private GraphFlowDriver _targetDriver;
 
         [Header("Options")]

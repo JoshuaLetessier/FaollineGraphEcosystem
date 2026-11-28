@@ -96,6 +96,16 @@ namespace Faolline.GraphDialogue
             return (TSelf)this;
         }
 
+        /// <summary>
+        /// Parks the player on this node until <paramref name="signal"/> is raised — in the asset slot the visual
+        /// editor shows (<see cref="BaseNodeData.AwaitSignalAsset"/>). A null signal clears that slot.
+        /// </summary>
+        public TSelf Await(SignalDef signal)
+        {
+            Node.AwaitSignalAsset = signal;
+            return (TSelf)this;
+        }
+
         /// <summary>Holds on this node for the given seconds of host-fed time before advancing.</summary>
         public TSelf Wait(float seconds)
         {

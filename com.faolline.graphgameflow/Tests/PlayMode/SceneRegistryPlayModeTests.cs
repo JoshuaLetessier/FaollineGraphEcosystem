@@ -81,6 +81,18 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             yield return WaitUntilNoInstanceLoaded(sceneName);
         }
 
+        // A scene load completes over a variable number of frames (more on a first, cold load), so a fixed frame
+        // count is a race: wait for Unity's own ground truth instead, then compare the registry against it.
+        private static IEnumerator WaitUntil(System.Func<bool> condition, string what)
+        {
+            float timeout = Time.realtimeSinceStartup + 10f;
+            int frames = 0;
+            while (!condition() && Time.realtimeSinceStartup < timeout) { frames++; yield return null; }
+            Assert.IsTrue(condition(), $"Unity never reached: {what}");
+            Debug.Log($"[SceneRegistryPlayModeTests] '{what}' after {frames} frame(s)");
+            yield return null;   // let the sceneLoaded/sceneUnloaded callbacks of that same frame run
+        }
+
         private static IEnumerator WaitUntilNoInstanceLoaded(string sceneName)
         {
             float timeout = Time.realtimeSinceStartup + 10f;
@@ -130,11 +142,13 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             driver.Graph.AddNode(new StartNodeData { Id = "start", NodeType = StartNodeData.NodeTypeId });
 
             driver.Boot();
+            // This one-node graph ends at Boot(): the registry must keep tracking after the flow's End (it used
+            // to stop — HandleEnded dropped the scene events along with the runner events).
+            Assert.IsFalse(driver.IsRunning, "precondition: the flow already ended");
             Assert.IsFalse(driver.Context.IsSceneLoaded(target), "not loaded yet.");
 
             driver.SceneLoader.LoadScene(target, LoadSceneMode.Additive);
-            yield return null;
-            yield return null;
+            yield return WaitUntil(() => AnyInstanceLoaded(target), $"{target} loaded additively");
 
             Assert.IsTrue(driver.Context.IsSceneLoaded(target), "the registry picked up the additive load via SceneManager.sceneLoaded.");
 
@@ -160,10 +174,11 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             go.SetActive(true);
 
             driver.Boot();
+            Assert.IsFalse(driver.IsRunning, "precondition: the flow already ended — the registry still tracks");
 
             driver.SceneLoader.LoadScene(SceneA, LoadSceneMode.Single);   // real Single load: tears down every other scene
-            yield return null;
-            yield return null;
+            yield return WaitUntil(() => SceneManager.sceneCount == 1 && SceneManager.GetActiveScene().name == SceneA
+                                         && SceneManager.GetActiveScene().isLoaded, $"{SceneA} is the only scene left");
 
             Assert.IsTrue(driver.Context.IsSceneLoaded(SceneA), "the newly active scene is tracked.");
             Assert.AreEqual(1, driver.Context.LoadedScenes.Count, "a Single load leaves exactly one scene loaded.");

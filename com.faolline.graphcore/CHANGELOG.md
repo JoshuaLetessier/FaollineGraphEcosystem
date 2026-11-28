@@ -4,6 +4,20 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.45.0]
+
+### Added
+- **`BaseNodeData.AwaitSignalAsset`** (get/set) — the `SignalDef` await slot the visual editor fills, until now
+  without a public setter (code saving a built graph as an asset needed reflection). Still takes precedence over
+  the raw string: `AwaitSignalName` returns the asset's GUID key when set, the raw string when null. The
+  builders' new `Await(SignalDef)` (graphstandard 0.19.0, graphdialoguesystem 0.24.0) use it.
+
+### Fixed
+- The editor style sheets `BaseNodeView.uss`, `BaseEdgeView.uss` and `GraphCoreEditor.uss` had hand-written
+  `.meta` files without an importer block. Unity 6000.6 read them as importer version 1 and warned on every import
+  ("below the supported minimum (2)") — and a consumer cannot re-save files in its read-only PackageCache. They now
+  carry the standard `ScriptedImporter` block; GUIDs unchanged.
+
 ## [0.44.1]
 
 ### Fixed

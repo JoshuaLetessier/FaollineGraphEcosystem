@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.23.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.24.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.45.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -97,7 +97,7 @@ DialogueGraph graph = b.Build();
 ```
 
 Each handle exposes the shared wiring surface — `.To(target)`, `.AsEntry()`, `.Id(...)`, `.When(...)`
-(entry conditions), `.OnEnter(...)`/`.OnExit(...)`, `.Checkpoint()`, plus `.Await(signalName)` /
+(entry conditions), `.OnEnter(...)`/`.OnExit(...)`, `.Checkpoint()`, plus `.Await(signalName)` or `.Await(signalDef)` /
 `.Wait(seconds)` / `.ResumeWhen(...)` for signal/time-gated lines (see *Waiting on a signal or timer*
 below) — and `AddSubGraph(...)` wires a jump into another, separately-authored graph. A line adds
 `.Say(text)` / `.Expression(key)`; a choice adds `.Option(label, condition?)`, whose own handle routes
@@ -187,6 +187,9 @@ Audit still records the key):
 ```csharp
 var presenter = new DialoguePresenter(localization, speakerLookup: lookup, titleFallback: true);
 ```
+
+`DialogueDriver` and the GameFlow bridge sample's `FlowDialogueBridge` expose it as **Title Fallback**, on by
+default like `PlayDialogueAction` and `DialogueBus`.
 
 `DialoguePlayer` itself now resolves through this presenter internally (unchanged for standalone dialogues).
 The dialogue's outcome already flows through the **shared context** (SubGraph + `InheritParentContext`), so an

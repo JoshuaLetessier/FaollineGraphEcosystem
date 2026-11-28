@@ -57,7 +57,7 @@ namespace Faolline.GraphCore.Tests
         {
             // Initialized lazily in CreateNodeInspectorView (called from OnEnable).
             // VisualElement construction is forbidden in ScriptableObject field initializers.
-            public SpyInspector Spy;
+            [System.NonSerialized] public SpyInspector Spy;
             protected override BaseGraphView CreateGraphView() => new StubGraphView();
             protected override BaseNodeInspectorView CreateNodeInspectorView()
             {

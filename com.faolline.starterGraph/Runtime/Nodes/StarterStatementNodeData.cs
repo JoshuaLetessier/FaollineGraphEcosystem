@@ -12,7 +12,7 @@ namespace Faolline.StarterGraph
     public class StarterStatementNodeData : StatementNodeData
     {
         /// <summary>Canonical type identifier for StarterGraph statement nodes.</summary>
-        public const string NodeTypeId = "startergraph/statement";
+        public new const string NodeTypeId = "startergraph/statement";
 
         [SerializeField] private string _label = string.Empty;
 

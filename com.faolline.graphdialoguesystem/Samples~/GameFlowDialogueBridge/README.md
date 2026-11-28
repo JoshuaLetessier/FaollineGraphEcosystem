@@ -37,6 +37,9 @@ assembly with a cross-lib dependency. **Requires both packages installed** in yo
 5. Boot the flow (`GraphFlowDriver.Boot()` / `BootOnStart`). When the flow enters a dialogue node, the
    bridge shows it through your view; when it exits back to a non-dialogue node, the view clears and the
    flow's own `AutoAdvance` setting resumes.
+6. **Title Fallback** (on by default): a line or choice whose localization key is missing shows the Title
+   authored in the graph instead of `#key` — so a flow plays readable text before any table exists. Turn it
+   off to spot missing keys on screen (Audit mode still reports them in the console either way).
 
 ## Combining with standalone dialogues
 

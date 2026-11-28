@@ -76,5 +76,25 @@ namespace Faolline.GraphCore.Tests
             var node = new ConcreteNode { IsCheckpoint = true };
             Assert.IsTrue(node.IsCheckpoint);
         }
+
+        [Test]
+        public void AwaitSignalAsset_IsPublic_AndWinsOverTheRawString()
+        {
+            var signal = SignalDef.Create("Open");
+            try
+            {
+                var node = new ConcreteNode { AwaitSignalName = "raw" };
+                Assert.IsNull(node.AwaitSignalAsset, "no asset by default");
+                Assert.AreEqual("raw", node.AwaitSignalName);
+
+                node.AwaitSignalAsset = signal;
+                Assert.AreSame(signal, node.AwaitSignalAsset);
+                Assert.AreEqual(signal.Key, node.AwaitSignalName, "the asset (its GUID key) takes precedence");
+
+                node.AwaitSignalAsset = null;
+                Assert.AreEqual("raw", node.AwaitSignalName, "clearing the asset falls back to the raw string");
+            }
+            finally { Object.DestroyImmediate(signal); }
+        }
     }
 }

@@ -97,11 +97,13 @@ namespace Faolline.GraphQuest
             quest.CompletionRule = _completionRule;
             quest.CompletionThreshold = _completionThreshold;
 
+            var positions = Layout();
             foreach (var o in _objectives)
             {
                 quest.AddNode(new ObjectiveNodeData
                 {
                     Id = o.Id,
+                    Position = positions[o.Id],
                     NodeType = ObjectiveNodeData.NodeTypeId,
                     Title = o.Title,
                     Description = o.Description,
@@ -126,6 +128,37 @@ namespace Faolline.GraphQuest
                     });
 
             return quest;
+        }
+
+        // Editor layout, so a built quest opens readable: column = longest prerequisite chain (an objective sits
+        // right of everything it requires), row = declaration order within the column. Runs after DetectCycle.
+        private const float ColumnWidth = 320f;
+        private const float RowHeight = 180f;
+
+        private Dictionary<string, Vector2> Layout()
+        {
+            var specs = new Dictionary<string, ObjectiveSpec>(StringComparer.Ordinal);
+            foreach (var o in _objectives) specs[o.Id] = o;
+
+            var depth = new Dictionary<string, int>(StringComparer.Ordinal);
+            int Depth(string id)
+            {
+                if (depth.TryGetValue(id, out var d)) return d;
+                d = 0;
+                foreach (var req in specs[id].Requires) d = Math.Max(d, Depth(req) + 1);
+                return depth[id] = d;
+            }
+
+            var rows = new Dictionary<int, int>();
+            var positions = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+            foreach (var o in _objectives)
+            {
+                int column = Depth(o.Id);
+                rows.TryGetValue(column, out var row);
+                rows[column] = row + 1;
+                positions[o.Id] = new Vector2(column * ColumnWidth, row * RowHeight);
+            }
+            return positions;
         }
 
         // DFS over the "requires" relation; throws naming the first cycle found.

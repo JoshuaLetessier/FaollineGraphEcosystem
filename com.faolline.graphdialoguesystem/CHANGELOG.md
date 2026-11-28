@@ -4,6 +4,21 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.24.0]
+
+### Added
+- **Title Fallback** on **`DialogueDriver`** (serialized, `TitleFallback` in code) and on the GameFlow bridge
+  sample's **`FlowDialogueBridge`** — **on by default**, as `PlayDialogueAction` and `DialogueBus` already were: a
+  line or choice whose localization key is missing shows the Title authored in the graph instead of `#key`. Audit
+  still reports the key, Strict still throws. Existing scenes pick up the default (visible only when a key is
+  missing).
+- **`DialogueNodeHandle.Await(SignalDef)`** — the dialogue builder awaits a `SignalDef` in the node's asset slot.
+  Requires graphcore ≥ 0.45.0.
+
+### Removed
+- `DialogueDriver`'s serialized `locale` field: it was never read (text resolves through `LocalizationContext`).
+  Scenes still carrying a value ignore it.
+
 ## [0.23.0]
 
 ### Changed — Unity 6000.6 support; minimum Unity raised to 6000.3
