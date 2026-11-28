@@ -188,6 +188,9 @@ Audit still records the key):
 var presenter = new DialoguePresenter(localization, speakerLookup: lookup, titleFallback: true);
 ```
 
+`DialogueDriver` and the GameFlow bridge sample's `FlowDialogueBridge` expose it as **Title Fallback**, on by
+default like `PlayDialogueAction` and `DialogueBus`.
+
 `DialoguePlayer` itself now resolves through this presenter internally (unchanged for standalone dialogues).
 The dialogue's outcome already flows through the **shared context** (SubGraph + `InheritParentContext`), so an
 authored action on a line writes straight into the host's state — no bridge code.

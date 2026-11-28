@@ -27,6 +27,8 @@ namespace Faolline.GraphDialogue.Samples.GameFlowBridge
         private MonoBehaviour viewBehaviour;
         [SerializeField, Tooltip("Every speaker used by any dialogue subgraph this flow can reach.")]
         private List<Speaker> speakers = new List<Speaker>();
+        [SerializeField, Tooltip("When a localization key is missing, show the Title authored in the graph instead of the #key marker. Audit still reports the key; Strict still throws.")]
+        private bool titleFallback = true;
 
         [Header("Flow")]
         [SerializeField, Tooltip("Automatically advance a line after it finishes displaying.")]
@@ -77,7 +79,7 @@ namespace Faolline.GraphDialogue.Samples.GameFlowBridge
 
             var localization = LocalizationContext.Current;
             var presenter = new DialoguePresenter(
-                localization.Provider, localization.AssetProvider, FindSpeaker, localization.StrictMode);
+                localization.Provider, localization.AssetProvider, FindSpeaker, localization.StrictMode, titleFallback);
 
             _source = new GraphFlowDialogueSource(driver, presenter);
             _controller = new DialoguePlaybackController(

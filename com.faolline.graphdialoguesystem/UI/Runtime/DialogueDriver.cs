@@ -25,6 +25,8 @@ namespace Faolline.GraphDialogue.UI
         [SerializeField, Tooltip("A component implementing IDialogueView (Canvas or UI Toolkit view).")]
         private MonoBehaviour viewBehaviour;
         [SerializeField] private bool autoStart = true;
+        [SerializeField, Tooltip("When a localization key is missing, show the Title authored in the graph instead of the #key marker. Audit still reports the key; Strict still throws.")]
+        private bool titleFallback = true;
 
         [Header("Flow")]
         [SerializeField, Tooltip("Automatically advance a line after it finishes displaying.")]
@@ -50,6 +52,13 @@ namespace Faolline.GraphDialogue.UI
         private IReadOnlyList<Speaker> _speakersOverride;
         private DialoguePlayer _player;
         private DialoguePlaybackController _controller;
+
+        /// <summary>
+        /// When a localization key is missing, show the node/choice Title authored in the graph instead of the
+        /// <c>#key</c> marker (default on, like <see cref="PlayDialogueAction"/> and <see cref="DialogueBus"/>).
+        /// Read when <see cref="StartDialogue"/> builds the player.
+        /// </summary>
+        public bool TitleFallback { get => titleFallback; set => titleFallback = value; }
 
         /// <summary>
         /// The active view. Resolves from the assigned <c>viewBehaviour</c>: if that component is itself an
@@ -168,7 +177,7 @@ namespace Faolline.GraphDialogue.UI
 
             View?.BindSpeakers(ActiveSpeakers);
 
-            _player = new DialoguePlayer(graph, new DialogueContext(), provider, FindSpeaker, strict, assets);
+            _player = new DialoguePlayer(graph, new DialogueContext(), provider, FindSpeaker, strict, assets, titleFallback);
             _controller = new DialoguePlaybackController(
                 _player, () => View, autoAdvance, autoAdvanceDelay, choiceTimeout, voiceSource);
             _controller.OnStuck += HandleStuck;
