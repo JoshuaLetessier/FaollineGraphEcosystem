@@ -142,7 +142,8 @@ void Start()
 
 - `PersistAcrossScenes` (default off) calls `DontDestroyOnLoad` so the driver and its in-progress flow survive
   single-mode loads. A duplicate per-scene copy self-destructs, leaving the original running.
-- `GraphFlowDriver.Active` is the current persistent driver — a deliberate, narrow exception to "no
+- `GraphFlowDriver.Active` is the current persistent driver — or, when there is none, the first non-persistent
+  driver to awake (a single-scene game works with no wiring) — a deliberate, narrow exception to "no
   singletons, no service locator" for scene scripts with no other wiring path (see `INTEGRATION.md`). Prefer
   an explicit reference (a DI-registered driver, or a loader's own `SignalDriver`) wherever one is threadable.
 - **Bigger games**: keep the master flow lean and model a **room / dialogue / ability as a SubGraph node**
@@ -463,7 +464,7 @@ trigger.ResetTrigger();   // allow it to fire again
 - **Fire-once** (default on): after the first successful `Fire()`, further calls are ignored until
   `ResetTrigger()` clears `HasFired`.
 - **Target driver**: an explicit `GraphFlowDriver` reference, or — when left unset — `GraphFlowDriver.Active`
-  (the persistent singleton). A missing driver (or one with no `Context`) logs a `[GraphGameFlow]` warning
+  (the persistent driver, else the first scene driver awake). A missing driver (or one with no `Context`) logs a `[GraphGameFlow]` warning
   and `Fire()` is a no-op.
 
 ---

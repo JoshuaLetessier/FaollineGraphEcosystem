@@ -77,8 +77,11 @@ namespace Faolline.GraphGameFlow
         public bool UseUnscaledTime { get => _useUnscaledTime; set => _useUnscaledTime = value; }
 
         /// <summary>
-        /// The current persistent driver (the one that booted with <see cref="PersistAcrossScenes"/>), or
-        /// null. Lets scene scripts reach the cross-scene driver without writing their own singleton.
+        /// The current persistent driver (the one that booted with <see cref="PersistAcrossScenes"/>); when
+        /// there is none, the first non-persistent driver to awake (a single-scene game's driver); else null.
+        /// A persistent driver always takes over from a non-persistent one. Cleared when its driver is
+        /// destroyed. Lets scene scripts reach the driver without writing their own singleton — with several
+        /// scene-local drivers, wire each script to its driver instead of relying on this.
         /// <para>
         /// A DELIBERATE, narrow exception to this ecosystem's "no singletons, no service locator" rule (see
         /// <c>INTEGRATION.md</c>) — it exists only because a scene script dropped into a freshly-loaded
@@ -167,13 +170,20 @@ namespace Faolline.GraphGameFlow
 
         private void Awake()
         {
-            if (!_persistAcrossScenes) return;
-            if (Active != null && Active != this)
+            if (!_persistAcrossScenes)
+            {
+                // A scene-local driver is the fallback target only while nothing else holds Active (single-scene
+                // games: their ContextTriggers then work without wiring a target driver). Never displaces one.
+                if (Active == null) Active = this;
+                return;
+            }
+            if (Active != null && Active != this && Active._persistAcrossScenes)
             {
                 // A duplicate per-scene copy: the original persistent driver keeps running the flow.
                 Destroy(gameObject);
                 return;
             }
+            // A persistent driver has priority over a scene-local one that took Active first.
             Active = this;
             DontDestroyOnLoad(gameObject);
         }
