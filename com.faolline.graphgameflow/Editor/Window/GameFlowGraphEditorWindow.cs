@@ -40,9 +40,9 @@ namespace Faolline.GraphGameFlow.Editor
             GraphEditorWindowRegistry.Register(typeof(GameFlowGraph), g => Open((GameFlowGraph)g));
 
         [OnOpenAsset]
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool OnOpenAsset(EntityId instanceId, int line)
         {
-            var asset = EditorUtility.InstanceIDToObject(instanceId) as GameFlowGraph;
+            var asset = EditorUtility.EntityIdToObject(instanceId) as GameFlowGraph;
             if (asset == null) return false;
 
             foreach (var existing in Resources.FindObjectsOfTypeAll<GameFlowGraphEditorWindow>())

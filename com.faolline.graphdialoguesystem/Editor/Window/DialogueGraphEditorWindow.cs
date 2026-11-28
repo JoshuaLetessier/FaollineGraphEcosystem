@@ -83,9 +83,9 @@ namespace Faolline.GraphDialogue.Editor
             GraphEditorWindowRegistry.Register(typeof(DialogueGraph), g => Open((DialogueGraph)g));
 
         [OnOpenAsset]
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool OnOpenAsset(EntityId instanceId, int line)
         {
-            var asset = EditorUtility.InstanceIDToObject(instanceId) as DialogueGraph;
+            var asset = EditorUtility.EntityIdToObject(instanceId) as DialogueGraph;
             if (asset == null) return false;
 
             foreach (var existing in Resources.FindObjectsOfTypeAll<DialogueGraphEditorWindow>())

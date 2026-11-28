@@ -58,9 +58,9 @@ namespace Faolline.StarterGraph.Editor
         }
 
         [OnOpenAsset]
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool OnOpenAsset(EntityId instanceId, int line)
         {
-            var asset = EditorUtility.InstanceIDToObject(instanceId) as StarterGraph;
+            var asset = EditorUtility.EntityIdToObject(instanceId) as StarterGraph;
             if (asset == null) return false;
 
             // Focus an existing window already showing this asset; otherwise open a NEW window,

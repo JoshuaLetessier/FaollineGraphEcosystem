@@ -40,7 +40,7 @@ namespace Faolline.GraphGameFlow.Editor
         {
             base.BuildContextualMenu(evt);
 
-            var mousePos = (Vector2)contentViewContainer.transform.matrix.inverse.MultiplyPoint(evt.localMousePosition);
+            var mousePos = contentViewContainer.WorldToLocal(evt.mousePosition);
 
             AppendAddStartAction(evt, mousePos);
             evt.menu.AppendAction("Add Statement Node", _ =>

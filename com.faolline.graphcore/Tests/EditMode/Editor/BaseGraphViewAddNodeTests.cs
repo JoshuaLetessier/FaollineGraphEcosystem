@@ -164,5 +164,20 @@ namespace Faolline.GraphCore.Tests
             Assert.AreNotSame(firstView, _view.LastCreatedView,
                 "ReloadView creates fresh node views from the data, so every edge re-renders cleanly.");
         }
+
+        [Test]
+        public void ReloadView_PreservesViewport()
+        {
+            var pan = new Vector3(120f, -40f, 0f);
+            var zoom = new Vector3(0.5f, 0.5f, 1f);
+            _view.UpdateViewTransform(pan, zoom);
+
+            _view.ReloadView();
+
+            Assert.AreEqual(pan, _view.contentViewContainer.resolvedStyle.translate,
+                "ReloadView must keep the user's pan.");
+            Assert.AreEqual(zoom, _view.contentViewContainer.resolvedStyle.scale.value,
+                "ReloadView must keep the user's zoom.");
+        }
     }
 }

@@ -38,9 +38,9 @@ namespace Faolline.GraphQuest.Editor
             GraphEditorWindowRegistry.Register(typeof(QuestGraph), g => Open((QuestGraph)g));
 
         [OnOpenAsset]
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool OnOpenAsset(EntityId instanceId, int line)
         {
-            var asset = EditorUtility.InstanceIDToObject(instanceId) as QuestGraph;
+            var asset = EditorUtility.EntityIdToObject(instanceId) as QuestGraph;
             if (asset == null) return false;
 
             foreach (var existing in Resources.FindObjectsOfTypeAll<QuestGraphEditorWindow>())
