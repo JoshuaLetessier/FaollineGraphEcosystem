@@ -4,6 +4,23 @@ All notable changes to **com.faolline.graphstandard** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.19.0]
+
+### Added
+- **`GraphNodeBuilder.Await(SignalDef)`** and **`Await(params SignalDef[])`** — await `SignalDef` assets in the
+  node's asset slot (the one the visual editor shows and `ContextTrigger`/`RaiseSignalAction` raise by GUID). With
+  several, the first fills that slot and the others the OR list (`AwaitSignals`), de-duplicated; nulls warn and are
+  skipped. Before, `Await(signal)` went through the implicit string conversion and stored the GUID as a raw string.
+  Requires graphcore ≥ 0.45.0 (`BaseNodeData.AwaitSignalAsset`).
+
+### Changed — BREAKING (small)
+- The back-compat subclasses **`AddToCollectionAction`, `ClearCollectionAction`, `RemoveFromCollectionAction`**
+  moved to the namespace **`Faolline.GraphStandard.Legacy`** and are **`[Obsolete]`**. A file importing both
+  `Faolline.GraphCore` and `Faolline.GraphStandard` (the normal case — `GraphBuilder` lives here) got a CS0104
+  ambiguity on each of these names; they now resolve to the GraphCore types. Assets reference the script by its
+  `.meta` GUID, not its namespace, so assets created with the old types keep loading. Code naming
+  `Faolline.GraphStandard.AddToCollectionAction` (or Clear/Remove) explicitly must switch to the GraphCore type.
+
 ## [0.18.0]
 
 ### Changed

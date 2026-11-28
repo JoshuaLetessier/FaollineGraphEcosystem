@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.7.1]
+
+### Fixed
+- `StarterStatementNodeData.NodeTypeId` hides `StatementNodeData.NodeTypeId` on purpose; it now says so with
+  `new` (CS0108 warning gone).
+
 ## [0.7.0]
 
 ### Changed — Unity 6000.6 support; minimum Unity raised to 6000.3

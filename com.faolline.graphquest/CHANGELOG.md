@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphquest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.15.0]
+
+### Added
+- **`QuestBuilder.Build()` lays the objectives out** for the editor: each objective goes in the column of its
+  longest prerequisite chain (right of everything it requires), rows in declaration order (320 × 180 px). Before,
+  every node of a built quest sat at (0,0) and a quest saved as an asset opened as one pile. Runtime unchanged.
+
 ## [0.14.0]
 
 ### Changed — Unity 6000.6 support; minimum Unity raised to 6000.3

@@ -4,6 +4,24 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.22.0]
+
+### Changed
+- **`GraphFlowDriver.Active` for single-scene games**: a non-persistent driver now becomes `Active` at `Awake` when
+  no driver holds it, and clears it on destroy. A scene with one driver and some `ContextTrigger`s (which fall back
+  to `Active`) works without wiring a target driver — before, every trigger warned "no active GraphFlowDriver;
+  ignored". A persistent driver keeps priority: it takes `Active` over from a scene-local one instead of mistaking
+  itself for a duplicate; a per-scene copy of the persistent driver still destroys itself. With several scene-local
+  drivers, wire each script to its own driver.
+
+### Fixed
+- **The scene registry froze after a flow ended.** Since 0.16.1 the flow's End dropped the `SceneManager` events
+  together with the runner events, so `Context.LoadedScenes`/`IsSceneLoaded` stopped following loads/unloads after
+  any End — while the context stays readable, e.g. in a looping shell between End and the next `Boot()`. The scene
+  events now live with the driver: attached at `Boot()` idempotently (reboots never stack them, the 0.16.1
+  guarantee), kept past End, dropped by `Stop()`/`OnDestroy`. This was the cause of the two long-failing
+  `SceneRegistryPlayModeTests` (not timing); the PlayMode suite is fully green again.
+
 ## [0.21.0]
 
 ### Changed — Unity 6000.6 support; minimum Unity raised to 6000.3
