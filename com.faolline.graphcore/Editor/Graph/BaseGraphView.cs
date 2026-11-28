@@ -138,8 +138,10 @@ namespace Faolline.GraphCore.Editor
                 return;
 
             SyncCanvasToData();
-            var viewPos = viewTransform.position;
-            var viewScale = viewTransform.scale;
+            // resolvedStyle replaces the obsolete ITransform getters (viewTransform.position/scale) and returns
+            // the value UpdateViewTransform just wrote, same frame, even with the view not yet in a panel.
+            var viewPos = contentViewContainer.resolvedStyle.translate;
+            var viewScale = contentViewContainer.resolvedStyle.scale.value;
             LoadGraph(_graph);
             UpdateViewTransform(viewPos, viewScale);
         }
