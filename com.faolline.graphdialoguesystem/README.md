@@ -97,7 +97,7 @@ DialogueGraph graph = b.Build();
 ```
 
 Each handle exposes the shared wiring surface — `.To(target)`, `.AsEntry()`, `.Id(...)`, `.When(...)`
-(entry conditions), `.OnEnter(...)`/`.OnExit(...)`, `.Checkpoint()`, plus `.Await(signalName)` /
+(entry conditions), `.OnEnter(...)`/`.OnExit(...)`, `.Checkpoint()`, plus `.Await(signalName)` or `.Await(signalDef)` /
 `.Wait(seconds)` / `.ResumeWhen(...)` for signal/time-gated lines (see *Waiting on a signal or timer*
 below) — and `AddSubGraph(...)` wires a jump into another, separately-authored graph. A line adds
 `.Say(text)` / `.Expression(key)`; a choice adds `.Option(label, condition?)`, whose own handle routes

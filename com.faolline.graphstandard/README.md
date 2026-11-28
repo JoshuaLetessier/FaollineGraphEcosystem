@@ -68,6 +68,11 @@ Await/ResumeWhen/Wait/Checkpoint/Choice/AsEntry/To` configure it (each returns t
 **title**: `c.Choice("Win", cond); b.Edge(c, winNode, "Win");`. The builder adds **no** runtime behavior — a
 built graph runs exactly like a hand-assembled one. Wiring a node from another builder throws.
 
+`Await` takes raw signal names (`Await("lever")`, `Await("a", "b")`) or **`SignalDef` assets**
+(`Await(leverPulled)`, `Await(win, flee)`): an asset goes into the node's asset slot — the one the visual editor
+shows and `ContextTrigger`/`RaiseSignalAction` raise by GUID — and with several, the first fills that slot and the
+others the OR list (`AwaitSignals`).
+
 **Persist it as an asset** (editor) with its actions/conditions stored as sub-assets, self-contained:
 
 ```csharp

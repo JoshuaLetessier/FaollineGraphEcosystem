@@ -144,5 +144,21 @@ namespace Faolline.GraphDialogue.Tests
             }
             finally { Object.DestroyImmediate(action); Object.DestroyImmediate(gate); }
         }
-    }
+    
+        [Test]
+        public void Await_SignalDef_FillsTheAssetSlot()
+        {
+            var signal = SignalDef.Create("cutscene_done");
+            var b = new DialogueGraphBuilder();
+            var line = b.AddLine("npc", "Wait...").Await(signal).AsEntry();
+            var end = b.AddEnd();
+            line.To(end);
+            var g = b.Build();
+
+            Assert.AreSame(signal, g.Nodes[0].AwaitSignalAsset);
+            Assert.AreEqual(signal.Key, g.Nodes[0].AwaitSignalName);
+            Object.DestroyImmediate(g);
+            Object.DestroyImmediate(signal);
+        }
+}
 }

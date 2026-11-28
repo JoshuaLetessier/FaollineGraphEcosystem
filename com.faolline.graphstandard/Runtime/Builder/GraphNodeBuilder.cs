@@ -102,6 +102,45 @@ namespace Faolline.GraphStandard
         }
 
         /// <summary>
+        /// Parks the runner on this node until <paramref name="signal"/> is raised — in the asset slot the visual
+        /// editor shows (<see cref="BaseNodeData.AwaitSignalAsset"/>), keyed on the asset's GUID like any
+        /// asset-based raise. A null signal logs a warning and is ignored.
+        /// </summary>
+        public GraphNodeBuilder Await(SignalDef signal)
+        {
+            if (signal == null)
+            {
+                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal ignored.");
+                return this;
+            }
+            Node.AwaitSignalAsset = signal;
+            return this;
+        }
+
+        /// <summary>
+        /// Parks the runner on this node until ANY of <paramref name="signals"/> is raised (logical OR), as assets:
+        /// the first becomes the asset slot (unless an await is already set), the rest go to
+        /// <see cref="BaseNodeData.AwaitSignals"/>, de-duplicated. Null entries log a warning and are skipped.
+        /// </summary>
+        public GraphNodeBuilder Await(params SignalDef[] signals)
+        {
+            if (signals == null) return this;
+            foreach (var signal in signals)
+            {
+                if (signal == null)
+                {
+                    Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal skipped.");
+                    continue;
+                }
+                if (string.IsNullOrEmpty(Node.AwaitSignalName))
+                    Node.AwaitSignalAsset = signal;
+                else if (Node.AwaitSignalAsset != signal && !Node.AwaitSignals.Contains(signal))
+                    Node.AwaitSignals.Add(signal);
+            }
+            return this;
+        }
+
+        /// <summary>
         /// Appends resume conditions to this await node: a matching signal resumes the node only if all pass
         /// (AND). A raise that fails the gate is ignored and the node stays parked (re-armable). Pair with
         /// <see cref="Await(string)"/>.
