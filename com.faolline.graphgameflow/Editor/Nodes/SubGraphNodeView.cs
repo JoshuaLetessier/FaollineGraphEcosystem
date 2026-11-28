@@ -40,7 +40,8 @@ namespace Faolline.GraphGameFlow.Editor
             RegisterCallback<MouseDownEvent>(evt =>
             {
                 if (evt.button != 0 || evt.clickCount != 2) return;
-                GraphEditorWindowRegistry.Open(_data?.TargetGraph);
+                var canvas = GetFirstAncestorOfType<BaseGraphView>();   // the unified window descends in the same tab
+                if (canvas != null) canvas.OpenLinkedGraph(_data?.TargetGraph); else GraphEditorWindowRegistry.Open(_data?.TargetGraph);
                 evt.StopPropagation();
             });
         }

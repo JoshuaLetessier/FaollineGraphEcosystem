@@ -38,7 +38,8 @@ namespace Faolline.GraphCore.Editor
             RegisterCallback<MouseDownEvent>(evt =>
             {
                 if (evt.button != 0 || evt.clickCount != 2) return;
-                GraphEditorWindowRegistry.Open(Link?.TargetGraph);
+                var canvas = GetFirstAncestorOfType<BaseGraphView>();   // the unified window descends in the same tab
+                if (canvas != null) canvas.OpenLinkedGraph(Link?.TargetGraph); else GraphEditorWindowRegistry.Open(Link?.TargetGraph);
                 evt.StopPropagation();
             });
         }
