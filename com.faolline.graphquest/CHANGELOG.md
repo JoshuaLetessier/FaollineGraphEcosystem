@@ -4,6 +4,17 @@ All notable changes to **com.faolline.graphquest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.14.0]
+
+### Changed — Unity 6000.6 support; minimum Unity raised to 6000.3
+- Unity 6000.6 turns `EditorUtility.InstanceIDToObject(int)` into a compile error (CS0619). `QuestGraphEditorWindow` now
+  opens a double-clicked asset through the `OnOpenAsset(EntityId, int)` overload and
+  `EditorUtility.EntityIdToObject`, available from Unity 6000.3 — `package.json` `unity` raised from 6000.0 to
+  6000.3.
+- `QuestGraphView` reads the context-menu position with `contentViewContainer.WorldToLocal(evt.mousePosition)`
+  instead of the obsolete `VisualElement.transform.matrix`.
+- Verified on Unity 6000.3.20f1 and 6000.6.11f1.
+
 ## [0.13.0]
 
 ### Added

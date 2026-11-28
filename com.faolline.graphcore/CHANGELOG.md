@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.44.1]
+
+### Fixed
+- `BaseGraphView.ReloadView` saved the pan/zoom through the `ITransform` getters (`viewTransform.position` /
+  `.scale`), obsolete since Unity 6 (CS0618 on 6000.6). It now reads `contentViewContainer.resolvedStyle.translate`
+  / `.scale`, the replacement Unity names: same value, in the same frame, even before the view is in a panel, so
+  behaviour is unchanged. New test `ReloadView_PreservesViewport` pins the pan/zoom contract.
+
 ## [0.44.0]
 
 ### Added — save and restore the whole execution stack
