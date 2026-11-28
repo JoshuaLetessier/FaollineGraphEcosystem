@@ -185,9 +185,9 @@ Authorable standard nodes/edges over graphcore's string-set collections — atta
 
 | Primitive | Kind | Effect |
 |-----------|------|--------|
-| `AddToCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.AddToCollectionAction`, which is now the canonical implementation; existing assets keep working, new graphs should reference the GraphCore type directly |
-| `RemoveFromCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.RemoveFromCollectionAction`; new graphs should reference the GraphCore type directly |
-| `ClearCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** — back-compat subclass of `Faolline.GraphCore.ClearCollectionAction`; new graphs should reference the GraphCore type directly |
+| `Legacy.AddToCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.AddToCollectionAction`, which is now the canonical implementation; existing assets keep working, new graphs should reference the GraphCore type directly |
+| `Legacy.RemoveFromCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.RemoveFromCollectionAction`; new graphs should reference the GraphCore type directly |
+| `Legacy.ClearCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.ClearCollectionAction`; new graphs should reference the GraphCore type directly |
 | `CollectionContainsCondition` | condition | satisfied when the collection contains a configured value (absent key ⇒ false) |
 | `CollectionCountAtLeastCondition` | condition | satisfied when the collection's **distinct entry count** ≥ a threshold (threshold 0 ⇒ always true; absent key ⇒ 0) |
 | `CollectionItemCountAtLeastCondition` | condition | satisfied when a **specific entry's stacked quantity** ≥ a threshold — the stacking counterpart of `CollectionCountAtLeastCondition` (threshold 0 ⇒ always true; absent entry ⇒ 0) |
