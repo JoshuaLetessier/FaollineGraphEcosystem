@@ -24,7 +24,8 @@ smaller completed-set), never an undo.
   *required* objective complete; `.CompleteOnAny()` completes as soon as one required objective is done;
   `.CompleteOnThreshold(count)` completes once `count` required objectives are done. An unlock condition gates the
   whole quest; optional objectives track state + rewards without blocking completion.
-- **Code-first fluent builder** — `QuestBuilder`; cyclic prerequisites are rejected at `Build()`. Prerequisites are
+- **Code-first fluent builder** — `QuestBuilder`; cyclic prerequisites are rejected at `Build()`, which also lays the
+  objectives out by prerequisite depth (one column per level) so a built quest opens readable in the editor. Prerequisites are
   all-of-N (`Requires("a", "b")`) or **k-of-N** (`RequiresAtLeast(2, "a", "b", "c")` — unlocks at any two). The
   editor-side `QuestGraphValidator` (**Faolline ▸ Quest ▸ Validate Selected Quest**) catches the resulting
   footguns statically: an objective with no `CompletionCondition` (can never auto-complete), a k-of-N gate that

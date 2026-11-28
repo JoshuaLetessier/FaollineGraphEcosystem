@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Faolline.GraphQuest.Tests
 {
@@ -39,6 +41,24 @@ namespace Faolline.GraphQuest.Tests
                 .AddObjective("a").CompleteWhen(Flag("a2"))
                 .Build());
             StringAssert.Contains("[GraphQuest]", ex.Message);
+        }
+
+        [Test]
+        public void Build_LaysObjectivesOutByPrerequisiteDepth()
+        {
+            var quest = TrackGraph(QuestBuilder.Create("q")
+                .AddObjective("a").CompleteWhen(Flag("a"))
+                .AddObjective("b").CompleteWhen(Flag("b")).Requires("a")
+                .AddObjective("c").CompleteWhen(Flag("c"))
+                .AddObjective("d").CompleteWhen(Flag("d")).Requires("b", "c")
+                .Build());
+
+            Vector2 P(string id) => quest.Nodes.First(n => n.Id == id).Position;
+            Assert.AreEqual(P("a").x, P("c").x, "objectives without prerequisites share the first column");
+            Assert.Less(P("a").x, P("b").x, "an objective sits right of its prerequisite");
+            Assert.Less(P("b").x, P("d").x, "column = longest prerequisite chain");
+            Assert.AreEqual(4, quest.Nodes.Select(n => n.Position).Distinct().Count(),
+                "no two objectives are stacked on the same spot in the editor");
         }
     }
 }
