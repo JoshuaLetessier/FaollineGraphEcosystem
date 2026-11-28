@@ -12,13 +12,13 @@ namespace Faolline.GraphTest.Tests
     [TestFixture]
     public class StarterGraphEditorWindowSessionTests
     {
-        private StarterGraphEditorWindow _window;
+        private StarterGraphEditorPanel _window;
         private StarterGraphAsset _graph;
 
         [SetUp]
         public void SetUp()
         {
-            _window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            _window = new StarterGraphEditorPanel();
             _graph  = ScriptableObject.CreateInstance<StarterGraphAsset>();
 
             var start = new StartNodeData { Id = "s", NodeType = StartNodeData.NodeTypeId };
@@ -32,7 +32,7 @@ namespace Faolline.GraphTest.Tests
         [TearDown]
         public void TearDown()
         {
-            Object.DestroyImmediate(_window);
+            _window?.Teardown();
             Object.DestroyImmediate(_graph);
         }
 

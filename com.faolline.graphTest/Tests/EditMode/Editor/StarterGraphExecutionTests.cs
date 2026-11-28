@@ -35,7 +35,7 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void ExecuteGraph_LinearChain_LogsAllThreeNodes()
         {
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             var graph  = BuildLinearGraph();
             try
             {
@@ -60,7 +60,7 @@ namespace Faolline.GraphTest.Tests
             }
             finally
             {
-                Object.DestroyImmediate(window);
+                window?.Teardown();
                 Object.DestroyImmediate(graph);
             }
         }
@@ -98,7 +98,7 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void ExecuteGraph_ReachingChoiceNode_PausesAndLogsWaiting()
         {
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             var graph  = BuildChoiceGraph();
             try
             {
@@ -114,7 +114,7 @@ namespace Faolline.GraphTest.Tests
             }
             finally
             {
-                Object.DestroyImmediate(window);
+                window?.Teardown();
                 Object.DestroyImmediate(graph);
             }
         }
@@ -123,7 +123,7 @@ namespace Faolline.GraphTest.Tests
         public void ChoiceNode_WithAllFailingConditions_HaltsAsStuck()
         {
             var falseCond = ScriptableObject.CreateInstance<TestAlwaysFalseCondition>();
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             // Both choices unavailable: left fails, right also gated false.
             var graph  = BuildChoiceGraph(leftCondition: falseCond);
             var rightChoice = ((ChoiceNodeData)graph.Nodes[1]).Choices[1];
@@ -141,7 +141,7 @@ namespace Faolline.GraphTest.Tests
             finally
             {
                 Object.DestroyImmediate(falseCond);
-                Object.DestroyImmediate(window);
+                window?.Teardown();
                 Object.DestroyImmediate(graph);
             }
         }
@@ -219,7 +219,7 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void ExecuteGraph_EndReasonCancelled_LogsCancelled()
         {
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             var graph  = ScriptableObject.CreateInstance<StarterGraphAsset>();
             try
             {
@@ -237,7 +237,7 @@ namespace Faolline.GraphTest.Tests
             }
             finally
             {
-                Object.DestroyImmediate(window);
+                window?.Teardown();
                 Object.DestroyImmediate(graph);
             }
         }
@@ -245,20 +245,20 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void ExecuteGraph_NullGraph_LogsError()
         {
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             try
             {
                 LogAssert.Expect(LogType.Error,
                     "[StarterGraph] No graph loaded. Open a StarterGraph asset first.");
                 window.ExecuteGraph(null);
             }
-            finally { Object.DestroyImmediate(window); }
+            finally { window?.Teardown(); }
         }
 
         [Test]
         public void ExecuteGraph_NoEntryNodeId_LogsError()
         {
-            var window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+            var window = new StarterGraphEditorPanel();
             var graph  = ScriptableObject.CreateInstance<StarterGraphAsset>();
             try
             {
@@ -269,7 +269,7 @@ namespace Faolline.GraphTest.Tests
             }
             finally
             {
-                Object.DestroyImmediate(window);
+                window?.Teardown();
                 Object.DestroyImmediate(graph);
             }
         }

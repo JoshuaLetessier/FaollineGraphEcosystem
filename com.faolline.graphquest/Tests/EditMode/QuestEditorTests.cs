@@ -72,12 +72,13 @@ namespace Faolline.GraphQuest.Tests
             var quest = TrackGraph(QuestBuilder.Create("q")
                 .AddObjective("a").CompleteWhen(Flag("a")).Build());
 
-            var window = ScriptableObject.CreateInstance<QuestGraphEditorWindow>();
+            var window = new QuestGraphEditorPanel();
+            window.Build();   // load into a real canvas, as the Graph Editor window does
             try
             {
-                Assert.DoesNotThrow(() => window.LoadGraphForTest(quest));
+                Assert.DoesNotThrow(() => window.LoadGraph(quest));
             }
-            finally { Object.DestroyImmediate(window); }
+            finally { window?.Teardown(); }
         }
     }
 }

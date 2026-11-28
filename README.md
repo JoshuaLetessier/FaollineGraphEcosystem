@@ -71,7 +71,8 @@ something subscribed), a Signal write can *wake a parked node*. The split is del
 
 1. **Code-first (builders)** — fluent `GraphNodeBuilder` / `QuestBuilder` / dialogue builder APIs. Best for
    tests, procedural content, CI.
-2. **Asset editor (visual)** — build graph assets in the editor windows (**Window ▸ Faolline ▸ …**). Best
+2. **Asset editor (visual)** — build graph assets in the **Graph Editor** window (**Faolline ▸ Graph Editor**, one
+   tab per graph). Best
    for designers and narrative content.
 3. **Hybrid** — author a graph asset, then manipulate it from code at runtime. Works naturally since every
    graph is a `ScriptableObject`.

@@ -247,9 +247,9 @@ Built-in node types and their `NodeTypeId` constants:
 documentation** — e.g. annotate a zone's flow with the quests that belong to it. Unlike `SubGraphNodeData`
 (which is *executed/traversed*), a GraphLink is **never run**: if it is ever wired onto the execution path the
 runner passes straight through it (no pause, no actions, no executor, no access to the target). It renders as a
-distinct "📎 Kind: Name" node in every lib editor, and **double-clicking it opens the target** in the proper
-editor via `GraphEditorWindowRegistry` (each lib editor registers its window; missing/unregistered → the asset
-is selected/pinged with a `[GraphCore]` diagnostic). See `specs/030-graphlink-navigation/quickstart.md`.
+distinct "📎 Kind: Name" node in every lib editor, and **double-clicking it opens the target** — in the Graph
+Editor window, in the same tab behind a breadcrumb (see *Graph Editor window* below); a type with no registered
+editor → the asset is selected/pinged with a `[GraphCore]` diagnostic). See `specs/030-graphlink-navigation/quickstart.md`.
 
 **Soft reference, since 0.41.0.** `TargetGraph` is backed by a GUID (`TargetGraphGuid`), not a hard
 `BaseGraph` field — the target is never pulled into the owning graph's build/asset-bundle dependency
@@ -635,6 +635,38 @@ node.ResumeConditions.Add(hpDepletedCondition);   // e.g. IntCompareCondition(hp
 
 The node stays parked through every `Recheck` until the condition actually passes — a declarative
 condition-await assembled from the two existing primitives, no host-side polling loop required.
+
+## Graph Editor window
+
+Every graph type edits in **one window**, **Faolline ▸ Graph Editor** — not one window per asset:
+
+- **One tab per graph.** Double-clicking a graph asset (or `GraphEditorWindow.Open(graph)`) activates its tab or
+  adds one; middle-click or `×` closes a tab (the graph is saved). Dialogue, quest, flow and starter graphs share
+  the window, each tab with its own toolbar, inspector and (where a lib has one) Run session.
+- **Breadcrumb.** Double-clicking a SubGraph or GraphLink node descends into the target **in the same tab**;
+  `Main › Taverne › Dice` above the toolbar walks back up.
+- **Open graph…** With no tab open the window shows an *Open graph…* button — a searchable list of the project's
+  graphs (type filter, recently opened first) — and the recent graphs; the tab bar's `+` opens the same list.
+- Tabs and breadcrumbs survive domain reloads (Play, recompile, reopening Unity).
+
+**Adding a graph type to it** (what each lib does): derive from `GraphEditorPanel` — the same extension points the
+old windows had — and register it once:
+
+```csharp
+public sealed class MyGraphEditorPanel : GraphEditorPanel
+{
+    [InitializeOnLoadMethod]
+    private static void Register() =>
+        GraphEditorWindowRegistry.RegisterPanel(typeof(MyGraph), () => new MyGraphEditorPanel());
+
+    protected override BaseGraphView CreateGraphView() => new MyGraphView();
+    protected override BaseNodeInspectorView CreateNodeInspectorView() => new MyNodeInspectorView(); // optional
+    protected override void PopulateToolbar(Toolbar toolbar) { /* Run, Validate… */ }               // optional
+}
+```
+
+A node view that opens another graph calls `GetFirstAncestorOfType<BaseGraphView>().OpenLinkedGraph(target)`.
+`BaseGraphEditorWindow` (a standalone window hosting one panel) remains for editors that want their own window.
 
 ## Assembly Definitions
 

@@ -130,8 +130,8 @@ nor gameflow at runtime**.
 
 ## Visual editor
 
-Besides the code-first builder, the package ships a `QuestGraphEditorWindow` (open via
-`Faolline ▸ Open Quest Graph Editor`, or double-click a `QuestGraph` asset): objective nodes, drawable prerequisite
+Besides the code-first builder, the package ships a `QuestGraphEditorPanel` (double-click a `QuestGraph` asset: it opens
+in a tab of the shared **Graph Editor** window, `Faolline ▸ Graph Editor`): objective nodes, drawable prerequisite
 edges (From→To = "To requires From"), and an inspector for the objective + quest-level fields.
 
 **No Start/End node — by design.** A quest is a *reactive objective DAG*, not a runner-walked graph: there is no

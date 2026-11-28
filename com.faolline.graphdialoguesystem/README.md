@@ -59,7 +59,8 @@ hand-typed — they are derived from node/choice/speaker identity by `DialogueLo
 ## Quick start
 
 1. `Assets > Create > GraphDialogue > Dialogue Graph`.
-2. Double-click it to open the **Dialogue Graph Editor** (one window per asset).
+2. Double-click it: it opens in a tab of the **Graph Editor** window (`Faolline ▸ Graph Editor`), shared by every
+   graph type. A SubDialogue node's double-click descends into it in the same tab (breadcrumb to walk back).
 3. Right-click the canvas → add Start / Line / Choice / SubDialogue / End nodes; connect them.
 4. Assign the graph's **Speakers** (graph inspector → *Speakers*). Select a Line node to pick its
    **Speaker** + **Expression** from dropdowns and set its **Title** (the line's text); select a Choice
