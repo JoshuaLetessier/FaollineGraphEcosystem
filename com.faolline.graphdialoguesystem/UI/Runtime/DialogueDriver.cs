@@ -25,7 +25,6 @@ namespace Faolline.GraphDialogue.UI
         [SerializeField, Tooltip("A component implementing IDialogueView (Canvas or UI Toolkit view).")]
         private MonoBehaviour viewBehaviour;
         [SerializeField] private bool autoStart = true;
-        [SerializeField] private string locale = "en";
 
         [Header("Flow")]
         [SerializeField, Tooltip("Automatically advance a line after it finishes displaying.")]
