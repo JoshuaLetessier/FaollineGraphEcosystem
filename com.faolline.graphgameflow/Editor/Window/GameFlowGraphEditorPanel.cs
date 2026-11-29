@@ -11,7 +11,7 @@ namespace Faolline.GraphGameFlow.Editor
 {
     /// <summary>
     /// Editor panel for authoring <see cref="GameFlowGraph"/> assets, hosted by the unified Graph Editor window
-    /// (<c>Faolline ▸ Graph Editor</c>, or double-click a <see cref="GameFlowGraph"/>). The toolbar offers Save
+    /// (<c>Window ▸ Faolline ▸ Graph Editor</c>, or double-click a <see cref="GameFlowGraph"/>). The toolbar offers Save
     /// (shared) and Validate; running a flow is done with a <c>GraphFlowDriver</c> in Play.
     /// </summary>
     public class GameFlowGraphEditorPanel : GraphEditorPanel

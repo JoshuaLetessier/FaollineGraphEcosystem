@@ -638,16 +638,23 @@ condition-await assembled from the two existing primitives, no host-side polling
 
 ## Graph Editor window
 
-Every graph type edits in **one window**, **Faolline ▸ Graph Editor** — not one window per asset:
+Every graph type edits in the **Graph Editor** window — **Window ▸ Faolline ▸ Graph Editor** (also
+**Faolline ▸ Graph Editor**) — not one window per asset:
 
-- **One tab per graph.** Double-clicking a graph asset (or `GraphEditorWindow.Open(graph)`) activates its tab or
-  adds one; middle-click or `×` closes a tab (the graph is saved). Dialogue, quest, flow and starter graphs share
-  the window, each tab with its own toolbar, inspector and (where a lib has one) Run session.
-- **Breadcrumb.** Double-clicking a SubGraph or GraphLink node descends into the target **in the same tab**;
-  `Main › Taverne › Dice` above the toolbar walks back up.
+- **One tab per graph.** Double-clicking a graph asset (or `GraphEditorWindow.Open(graph)`) brings back the window and
+  zone already showing it, or adds a tab to the zone last clicked. Middle-click or `×` closes a tab (the graph is
+  saved). Dialogue, quest, flow and starter graphs share the window, each tab with its own toolbar, inspector and
+  (where a lib has one) Run session.
+- **Breadcrumb.** Double-clicking a SubGraph or GraphLink node — or right-click › *Open "…"* — descends into the
+  target **in the same tab**; `Main › Taverne › Dice` above the toolbar walks back up.
+- **Split.** Right-click a tab › *Split Right* / *Split Down* puts it in a second zone (side by side or stacked, the
+  divider resizes); each zone has its own tabs and breadcrumb. *Move to Other Side*, *Unsplit*, *Close Others*,
+  *Close All* are in the same menu; a zone left without tabs disappears.
+- **Several windows**, like any Unity window: **Window ▸ Faolline ▸ New Graph Editor Window** (or the window's ⋮
+  menu); right-click a tab › *Move to New Window* sends it (with its breadcrumb) to a new one.
 - **Open graph…** With no tab open the window shows an *Open graph…* button — a searchable list of the project's
-  graphs (type filter, recently opened first) — and the recent graphs; the tab bar's `+` opens the same list.
-- Tabs and breadcrumbs survive domain reloads (Play, recompile, reopening Unity).
+  graphs (type filter, recently opened first) — and the recent graphs; a tab bar's `+` opens the same list.
+- Tabs, breadcrumbs and the split survive domain reloads (Play, recompile, reopening Unity).
 
 **Adding a graph type to it** (what each lib does): derive from `GraphEditorPanel` — the same extension points the
 old windows had — and register it once:
@@ -665,7 +672,8 @@ public sealed class MyGraphEditorPanel : GraphEditorPanel
 }
 ```
 
-A node view that opens another graph calls `GetFirstAncestorOfType<BaseGraphView>().OpenLinkedGraph(target)`.
+A node view that opens another graph overrides `OpensLinkedGraph => true` and `LinkedGraph` (`BaseNodeView` then
+handles the double-click and adds the right-click *Open* item).
 `BaseGraphEditorWindow` (a standalone window hosting one panel) remains for editors that want their own window.
 
 ## Assembly Definitions

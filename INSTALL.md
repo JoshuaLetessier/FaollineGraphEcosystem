@@ -81,6 +81,6 @@ The ecosystem supports three ways to author graphs:
 1. **Code-first (builders)** — construct graphs programmatically with the fluent `GraphNodeBuilder` /
    `QuestBuilder` / dialogue builder APIs. Best for tests, procedural content, and CI pipelines.
 2. **Asset editor (visual)** — create graph assets and edit them in the **Graph Editor** window
-   (**Faolline ▸ Graph Editor**, or double-click a graph asset — one tab per graph). Best for designers and narrative content.
+   (**Window ▸ Faolline ▸ Graph Editor**, or double-click a graph asset — one tab per graph). Best for designers and narrative content.
 3. **Hybrid** — create a graph asset in the editor, then manipulate it from code at runtime
    (e.g. inject nodes, read parameters). Works naturally — assets are ScriptableObjects.

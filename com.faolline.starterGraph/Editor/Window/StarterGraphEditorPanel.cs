@@ -11,7 +11,7 @@ namespace Faolline.StarterGraph.Editor
 {
     /// <summary>
     /// Editor panel for the StarterGraph verification package, hosted by the unified Graph Editor window
-    /// (<c>Faolline ▸ Graph Editor</c>, or double-click a <see cref="StarterGraph"/> asset). Maintains a persistent
+    /// (<c>Window ▸ Faolline ▸ Graph Editor</c>, or double-click a <see cref="StarterGraph"/> asset). Maintains a persistent
     /// runner session enabling GoBack and GoBackToCheckpoint after a Run.
     /// </summary>
     public class StarterGraphEditorPanel : GraphEditorPanel

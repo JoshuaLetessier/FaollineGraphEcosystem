@@ -18,9 +18,19 @@ namespace Faolline.GraphCore.Tests
         private sealed class GraphB : BaseGraph { }
         private sealed class GraphWithoutPanel : BaseGraph { }
 
+        // A node pointing at another graph, like a SubGraph node: double-click opens its target.
+        private sealed class LinkNodeView : BaseNodeView
+        {
+            public LinkNodeView(SubGraphNodeData data) { Initialize(data); }
+            protected override void OnBuildView() { }
+            protected override bool OpensLinkedGraph => true;
+            protected override BaseGraph LinkedGraph => (NodeData as SubGraphNodeData)?.TargetGraph;
+        }
+
         private sealed class StubGraphView : BaseGraphView
         {
-            protected override BaseNodeView CreateNodeView(BaseNodeData node) => null;
+            protected override BaseNodeView CreateNodeView(BaseNodeData node) =>
+                node is SubGraphNodeData sub ? new LinkNodeView(sub) : null;
             protected override BaseEdgeView CreateEdgeView(BaseEdgeData edge) => null;
         }
 
@@ -197,6 +207,219 @@ namespace Faolline.GraphCore.Tests
             CollectionAssert.AreEqual(new BaseGraph[] { a, b }, _window.Breadcrumb.ToArray());
             Assert.IsInstanceOf<PanelB>(_window.ActivePanel);
             Assert.AreSame(b, _window.ActivePanel.LoadedGraph, "the shown panel is rebuilt and reloaded");
+        }
+
+        // ── Split (two zones) ────────────────────────────────────────────────
+
+        [Test]
+        public void SplitRight_MovesTheTabToASecondZone_SideBySide()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+
+            _window.SplitTab(1, vertical: false);
+
+            Assert.AreEqual(2, _window.GroupCount);
+            Assert.IsFalse(_window.IsSplitVertical);
+            CollectionAssert.AreEqual(new BaseGraph[] { a }, _window.GraphsInGroup(0));
+            CollectionAssert.AreEqual(new BaseGraph[] { b }, _window.GraphsInGroup(1));
+            Assert.AreEqual(1, _window.FocusedGroupIndex, "the moved tab's zone gets the focus");
+            Assert.AreSame(b, _window.ActivePanel.LoadedGraph);
+            Assert.IsNotNull(_window.rootVisualElement.Q<TwoPaneSplitView>("graph-editor-split"));
+        }
+
+        [Test]
+        public void SplitDown_StacksTheZones()
+        {
+            _window.OpenGraph(Graph<GraphA>("A"));
+            _window.OpenGraph(Graph<GraphB>("B"));
+            _window.SplitTab(0, vertical: true);
+            Assert.AreEqual(2, _window.GroupCount);
+            Assert.IsTrue(_window.IsSplitVertical);
+        }
+
+        [Test]
+        public void TheOnlyTab_CannotBeSplitOff()
+        {
+            _window.OpenGraph(Graph<GraphA>("A"));
+            _window.SplitTab(0, vertical: false);
+            Assert.AreEqual(1, _window.GroupCount, "a zone keeps at least one tab");
+        }
+
+        [Test]
+        public void MovingTheLastTabOfAZone_CollapsesTheSplit()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: false);   // focus = zone 1 (B)
+
+            _window.MoveTabToOtherGroup(0);
+
+            Assert.AreEqual(1, _window.GroupCount);
+            CollectionAssert.AreEqual(new BaseGraph[] { a, b }, _window.GraphsInGroup(0));
+            Assert.AreSame(b, _window.ActiveGraph);
+        }
+
+        [Test]
+        public void ClosingTheLastTabOfAZone_CollapsesTheSplit()
+        {
+            var a = Graph<GraphA>("A");
+            _window.OpenGraph(a);
+            _window.OpenGraph(Graph<GraphB>("B"));
+            _window.SplitTab(1, vertical: false);
+
+            _window.CloseTab(0);   // zone 1's only tab
+
+            Assert.AreEqual(1, _window.GroupCount);
+            Assert.AreSame(a, _window.ActiveGraph);
+            Assert.IsFalse(_window.IsShowingEmptyState);
+        }
+
+        [Test]
+        public void OpeningAGraphShownInTheOtherZone_FocusesThatZone()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: false);
+
+            _window.OpenGraph(a);
+
+            Assert.AreEqual(0, _window.FocusedGroupIndex);
+            Assert.AreSame(a, _window.ActiveGraph);
+            Assert.AreEqual(2, _window.GroupCount, "no duplicate tab, no new zone");
+        }
+
+        [Test]
+        public void NewGraphs_OpenInTheFocusedZone()
+        {
+            _window.OpenGraph(Graph<GraphA>("A"));
+            _window.OpenGraph(Graph<GraphB>("B"));
+            _window.SplitTab(1, vertical: false);
+            _window.FocusGroup(0);
+
+            var c = Graph<GraphB>("C");
+            _window.OpenGraph(c);
+
+            Assert.AreEqual(2, _window.GraphsInGroup(0).Count);
+            Assert.AreSame(c, _window.GraphsInGroup(0)[1]);
+        }
+
+        [Test]
+        public void ALinkedGraph_DescendsInTheZoneItWasOpenedFrom()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            var sub = Graph<GraphA>("Sub");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: false);
+            _window.FocusGroup(0);
+            var zone0Panel = _window.ActivePanel;
+            _window.FocusGroup(1);
+
+            zone0Panel.GraphView.OpenLinkedGraph(sub);   // a node of zone 0, while zone 1 had the focus
+
+            Assert.AreEqual(0, _window.FocusedGroupIndex);
+            CollectionAssert.AreEqual(new BaseGraph[] { a, sub }, _window.Breadcrumb.ToArray());
+            CollectionAssert.AreEqual(new BaseGraph[] { b }, _window.GraphsInGroup(1), "zone 1 untouched");
+        }
+
+        [Test]
+        public void Unsplit_GathersEveryTabInOneZone()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: false);
+
+            _window.Unsplit();
+
+            Assert.AreEqual(1, _window.GroupCount);
+            CollectionAssert.AreEqual(new BaseGraph[] { a, b }, _window.GraphsInGroup(0));
+        }
+
+        [Test]
+        public void CloseOthers_AndCloseAll()
+        {
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(Graph<GraphA>("A"));
+            _window.OpenGraph(b);
+            _window.OpenGraph(Graph<GraphA>("C"));
+
+            _window.CloseOtherTabs(1);
+            CollectionAssert.AreEqual(new BaseGraph[] { b }, _window.GraphsInGroup(0));
+
+            _window.CloseAllTabs();
+            Assert.IsTrue(_window.IsShowingEmptyState);
+        }
+
+        [Test]
+        public void TheSplit_SurvivesADomainReload()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: true);
+
+            Invoke("OnDisable");
+            Invoke("OnEnable");
+
+            Assert.AreEqual(2, _window.GroupCount);
+            Assert.IsTrue(_window.IsSplitVertical);
+            CollectionAssert.AreEqual(new BaseGraph[] { b }, _window.GraphsInGroup(1));
+            Assert.AreSame(b, _window.ActivePanel.LoadedGraph);
+        }
+
+        [Test]
+        public void MoveToNewWindow_HandsTheTabAndItsBreadcrumbToAnotherGraphEditor()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            var sub = Graph<GraphA>("Sub");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.NavigateInto(sub);   // tab 1 = B › Sub
+
+            var other = _window.MoveTabToNewWindow(1);
+            try
+            {
+                CollectionAssert.AreEqual(new BaseGraph[] { a }, _window.GraphsInGroup(0));
+                Assert.IsTrue(other.ContainsGraph(sub));
+                CollectionAssert.AreEqual(new BaseGraph[] { b, sub }, other.Breadcrumb.ToArray());
+            }
+            finally { other.Close(); }
+        }
+
+        // ── Double-click on a linked-graph node ──────────────────────────────
+
+        [Test]
+        public void DoubleClickingALinkedGraphNode_DescendsIntoItsTarget()
+        {
+            var main = Graph<GraphA>("Main");
+            var sub = Graph<GraphB>("Sub");
+            main.AddNode(new SubGraphNodeData { Id = "n", NodeType = SubGraphNodeData.NodeTypeId, TargetGraph = sub });
+            _window.OpenGraph(main);
+            var node = _window.ActivePanel.GraphView.nodes.ToList().OfType<LinkNodeView>().Single();
+
+            // The pointer events a real double-click produces (dispatched trickle → target → bubble). Without a panel
+            // (window never shown) events cannot be dispatched: fall back to the node's public entry point.
+            if (node.panel == null) node.OpenLinkedGraph();
+            else
+                foreach (var count in new[] { 1, 2 })
+                {
+                    var imgui = new Event { type = EventType.MouseDown, button = 0, clickCount = count };
+                    using (var down = PointerDownEvent.GetPooled(imgui)) { down.target = node; node.SendEvent(down); }
+                }
+
+            CollectionAssert.AreEqual(new BaseGraph[] { main, sub }, _window.Breadcrumb.ToArray());
         }
 
         private void Invoke(string method) =>

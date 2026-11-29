@@ -8,7 +8,7 @@ Three things in one dev-only package:
 - an integration test suite that exercises the graphcore editor and runtime surface through the
   **starterGraph template's** graph, choice, statement node, editor panel, view and inspector;
 - a **sandbox** for trying graphcore by hand: six sample graphs (they are `StarterGraph` assets, so
-  double-clicking one opens it in the **Graph Editor** window, **Faolline ▸ Graph Editor**);
+  double-clicking one opens it in the **Graph Editor** window, **Window ▸ Faolline ▸ Graph Editor**);
 - the ecosystem-wide **assembly dependency guard**, `DependencyMatrixTests` (see "What it tests" below).
 
 graphTest owns no graph type or editor of its own: it builds on `com.faolline.starterGraph`. The

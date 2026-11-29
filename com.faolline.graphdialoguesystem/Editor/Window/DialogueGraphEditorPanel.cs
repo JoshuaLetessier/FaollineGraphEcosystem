@@ -12,7 +12,7 @@ using Faolline.GraphLogging;
 namespace Faolline.GraphDialogue.Editor
 {
     /// <summary>
-    /// Editor panel for dialogue graphs, hosted by the unified Graph Editor window (<c>Faolline ▸ Graph Editor</c>,
+    /// Editor panel for dialogue graphs, hosted by the unified Graph Editor window (<c>Window ▸ Faolline ▸ Graph Editor</c>,
     /// or double-click a <see cref="DialogueGraph"/> asset). Hosts a <see cref="DialoguePlayer"/> session so the
     /// author can Run, Choose, Continue, GoBack, and GoBackToCheckpoint from the toolbar. Each open dialogue has
     /// its own tab (and its own session); a sub-dialogue opens in the same tab, behind a breadcrumb.
