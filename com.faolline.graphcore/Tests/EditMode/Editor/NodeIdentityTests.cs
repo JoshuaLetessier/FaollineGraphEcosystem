@@ -191,6 +191,27 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
+        public void OverrideLeftOnWithTheEmptyDefaultColour_KeepsTheTypeStyle()
+        {
+            // What selecting a node used to store through the inspector: override on, colour never chosen.
+            var style = TestStyle();
+            NodeTypeStyleRegistry.Register(TestType, style);
+            var data = new TestNodeData { Id = "n", NodeType = TestType, HasColorOverride = true, NodeColor = default };
+            var view = new TestNodeView(data);
+
+            Assert.IsFalse(BaseNodeView.HasChosenInstanceColor(data));
+            Assert.AreEqual(style.Band.Value, view.titleContainer.style.backgroundColor.value, "not black");
+            Assert.AreEqual(style.Accent, view.ResolveColor(), "edges coloured by endpoints use the type colour too");
+        }
+
+        [Test]
+        public void ChosenColourWithZeroAlpha_StillCounts()
+        {
+            var data = new TestNodeData { Id = "n", NodeType = TestType, HasColorOverride = true, NodeColor = new Color(0f, 0f, 1f, 0f) };
+            Assert.IsTrue(BaseNodeView.HasChosenInstanceColor(data));
+        }
+
+        [Test]
         public void ColorRegistryColour_IsUsedAsTheHeaderFill()
         {
             NodeTypeColorRegistry.Register("test/colour-only", Color.blue);

@@ -116,7 +116,7 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public Color ResolveColor()
         {
-            if (NodeData != null && NodeData.HasColorOverride)
+            if (HasChosenInstanceColor(NodeData))
                 return NodeData.NodeColor;
 
             if (HasColorOverride)
@@ -373,11 +373,23 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public bool TryResolveColorOverride(out Color color)
         {
-            if (NodeData != null && NodeData.HasColorOverride) { color = NodeData.NodeColor; return true; }
+            if (HasChosenInstanceColor(NodeData))              { color = NodeData.NodeColor; return true; }
             if (HasColorOverride)                              { color = ColorOverride;       return true; }
             if (NodeData != null && NodeData.NodeType != null && NodeTypeColorRegistry.TryGet(NodeData.NodeType, out color)) return true;
             color = default;
             return false;
+        }
+
+        /// <summary>
+        /// True when the node carries a colour chosen for it: the override is on AND the colour is not the field's
+        /// empty default (0,0,0,0). An override left on with that default — what merely selecting a node used to
+        /// store, through the inspector — means "nothing chosen", so the node keeps its type's colour.
+        /// </summary>
+        public static bool HasChosenInstanceColor(BaseNodeData data)
+        {
+            if (data == null || !data.HasColorOverride) return false;
+            var c = data.NodeColor;
+            return c.r != 0f || c.g != 0f || c.b != 0f || c.a != 0f;
         }
 
         // ── Type identity (header colour, icon, tag, shape) ─────────────────────
