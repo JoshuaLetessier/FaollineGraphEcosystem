@@ -1,6 +1,6 @@
 # com.faolline.graphcore
 
-**Version**: 0.45.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
+**Version**: 0.46.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
 
 Shared foundation library for graph-based systems in the Faolline ecosystem. Provides the
 **data layer** (graph structure, nodes, edges) and the **execution runtime** (headless state
@@ -247,9 +247,9 @@ Built-in node types and their `NodeTypeId` constants:
 documentation** — e.g. annotate a zone's flow with the quests that belong to it. Unlike `SubGraphNodeData`
 (which is *executed/traversed*), a GraphLink is **never run**: if it is ever wired onto the execution path the
 runner passes straight through it (no pause, no actions, no executor, no access to the target). It renders as a
-distinct "📎 Kind: Name" node in every lib editor, and **double-clicking it opens the target** in the proper
-editor via `GraphEditorWindowRegistry` (each lib editor registers its window; missing/unregistered → the asset
-is selected/pinged with a `[GraphCore]` diagnostic). See `specs/030-graphlink-navigation/quickstart.md`.
+distinct "📎 Kind: Name" node in every lib editor, and **double-clicking it opens the target** — in the Graph
+Editor window, in the same tab behind a breadcrumb (see *Graph Editor window* below); a type with no registered
+editor → the asset is selected/pinged with a `[GraphCore]` diagnostic). See `specs/030-graphlink-navigation/quickstart.md`.
 
 **Soft reference, since 0.41.0.** `TargetGraph` is backed by a GUID (`TargetGraphGuid`), not a hard
 `BaseGraph` field — the target is never pulled into the owning graph's build/asset-bundle dependency
@@ -635,6 +635,46 @@ node.ResumeConditions.Add(hpDepletedCondition);   // e.g. IntCompareCondition(hp
 
 The node stays parked through every `Recheck` until the condition actually passes — a declarative
 condition-await assembled from the two existing primitives, no host-side polling loop required.
+
+## Graph Editor window
+
+Every graph type edits in the **Graph Editor** window — **Window ▸ Faolline ▸ Graph Editor** (also
+**Faolline ▸ Graph Editor**) — not one window per asset:
+
+- **One tab per graph.** Double-clicking a graph asset (or `GraphEditorWindow.Open(graph)`) brings back the window and
+  zone already showing it, or adds a tab to the zone last clicked. Middle-click or `×` closes a tab (the graph is
+  saved). Dialogue, quest, flow and starter graphs share the window, each tab with its own toolbar, inspector and
+  (where a lib has one) Run session.
+- **Breadcrumb.** Double-clicking a SubGraph or GraphLink node — or right-click › *Open "…"* — descends into the
+  target **in the same tab**; `Main › Taverne › Dice` above the toolbar walks back up.
+- **Split.** Right-click a tab › *Split Right* / *Split Down* puts it in a second zone (side by side or stacked, the
+  divider resizes); each zone has its own tabs and breadcrumb. *Move to Other Side*, *Unsplit*, *Close Others*,
+  *Close All* are in the same menu; a zone left without tabs disappears.
+- **Several windows**, like any Unity window: **Window ▸ Faolline ▸ New Graph Editor Window** (or the window's ⋮
+  menu); right-click a tab › *Move to New Window* sends it (with its breadcrumb) to a new one.
+- **Open graph…** With no tab open the window shows an *Open graph…* button — a searchable list of the project's
+  graphs (type filter, recently opened first) — and the recent graphs; a tab bar's `+` opens the same list.
+- Tabs, breadcrumbs and the split survive domain reloads (Play, recompile, reopening Unity).
+
+**Adding a graph type to it** (what each lib does): derive from `GraphEditorPanel` — the same extension points the
+old windows had — and register it once:
+
+```csharp
+public sealed class MyGraphEditorPanel : GraphEditorPanel
+{
+    [InitializeOnLoadMethod]
+    private static void Register() =>
+        GraphEditorWindowRegistry.RegisterPanel(typeof(MyGraph), () => new MyGraphEditorPanel());
+
+    protected override BaseGraphView CreateGraphView() => new MyGraphView();
+    protected override BaseNodeInspectorView CreateNodeInspectorView() => new MyNodeInspectorView(); // optional
+    protected override void PopulateToolbar(Toolbar toolbar) { /* Run, Validate… */ }               // optional
+}
+```
+
+A node view that opens another graph overrides `OpensLinkedGraph => true` and `LinkedGraph` (`BaseNodeView` then
+handles the double-click and adds the right-click *Open* item).
+`BaseGraphEditorWindow` (a standalone window hosting one panel) remains for editors that want their own window.
 
 ## Assembly Definitions
 

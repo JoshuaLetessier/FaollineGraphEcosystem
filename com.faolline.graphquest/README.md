@@ -1,6 +1,6 @@
 # Faolline GraphQuest
 
-**Version**: 0.15.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.16.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
 [`com.faolline.graphcore`](../com.faolline.graphcore) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
@@ -130,8 +130,8 @@ nor gameflow at runtime**.
 
 ## Visual editor
 
-Besides the code-first builder, the package ships a `QuestGraphEditorWindow` (open via
-`Faolline ▸ Open Quest Graph Editor`, or double-click a `QuestGraph` asset): objective nodes, drawable prerequisite
+Besides the code-first builder, the package ships a `QuestGraphEditorPanel` (double-click a `QuestGraph` asset: it opens
+in a tab of the shared **Graph Editor** window, `Window ▸ Faolline ▸ Graph Editor`): objective nodes, drawable prerequisite
 edges (From→To = "To requires From"), and an inspector for the objective + quest-level fields.
 
 **No Start/End node — by design.** A quest is a *reactive objective DAG*, not a runner-walked graph: there is no

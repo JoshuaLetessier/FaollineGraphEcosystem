@@ -4,6 +4,18 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.23.0]
+
+### Changed — BREAKING: the editor is a panel of the unified Graph Editor window
+- `GameFlowGraphEditorWindow` (an `EditorWindow`) is now **`GameFlowGraphEditorPanel`**, a `GraphEditorPanel` registered with
+  `GraphEditorWindowRegistry.RegisterPanel`: a game flow opens in a tab of the single **Graph Editor** window
+  (**Window ▸ Faolline ▸ Graph Editor**, or double-click the asset) — same toolbar, inspector and Validate.
+- Removed: the window class, its static `Open(...)`, its `[OnOpenAsset]` handler and the menu
+  **Faolline ▸ Open GraphGameFlow Editor**.
+- A SubGraph node's double-click (or right-click › Open) descends into the target in the same tab, behind a
+  breadcrumb — it now goes through `BaseNodeView` (the old `MouseDownEvent` double-click never fired on a GraphView
+  node). Requires graphcore ≥ 0.46.0.
+
 ## [0.22.0]
 
 ### Changed

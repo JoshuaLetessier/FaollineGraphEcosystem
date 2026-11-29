@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.24.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.45.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.25.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -59,7 +59,8 @@ hand-typed — they are derived from node/choice/speaker identity by `DialogueLo
 ## Quick start
 
 1. `Assets > Create > GraphDialogue > Dialogue Graph`.
-2. Double-click it to open the **Dialogue Graph Editor** (one window per asset).
+2. Double-click it: it opens in a tab of the **Graph Editor** window (`Window ▸ Faolline ▸ Graph Editor`), shared by every
+   graph type. A SubDialogue node's double-click descends into it in the same tab (breadcrumb to walk back).
 3. Right-click the canvas → add Start / Line / Choice / SubDialogue / End nodes; connect them.
 4. Assign the graph's **Speakers** (graph inspector → *Speakers*). Select a Line node to pick its
    **Speaker** + **Expression** from dropdowns and set its **Title** (the line's text); select a Choice

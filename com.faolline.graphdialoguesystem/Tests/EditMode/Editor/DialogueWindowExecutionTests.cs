@@ -9,10 +9,10 @@ namespace Faolline.GraphDialogue.Tests
     /// <summary>EditMode tests: window playback session (Run / Choose / Continue).</summary>
     public class DialogueWindowExecutionTests
     {
-        private DialogueGraphEditorWindow _window;
+        private DialogueGraphEditorPanel _window;
 
         [TearDown]
-        public void TearDown() { if (_window != null) Object.DestroyImmediate(_window); }
+        public void TearDown() { if (_window != null) _window?.Teardown(); }
 
         private static DialogueGraph Linear()
         {
@@ -46,11 +46,11 @@ namespace Faolline.GraphDialogue.Tests
         [Test]
         public void Run_Linear_PausesAtLine_ThenContinueEnds()
         {
-            _window = ScriptableObject.CreateInstance<DialogueGraphEditorWindow>();
+            _window = new DialogueGraphEditorPanel();
             var graph = Linear();
             try
             {
-                _window.LoadGraphForTest(graph);
+                _window.LoadGraph(graph);
                 _window.RunGraph();
                 Assert.IsTrue(_window.HasActiveSession);
                 Assert.AreEqual(RunnerState.NodeReady, _window.State, "Paused at the line.");
@@ -65,11 +65,11 @@ namespace Faolline.GraphDialogue.Tests
         [Test]
         public void Run_Choice_PausesAtChoice_ThenChooseEnds()
         {
-            _window = ScriptableObject.CreateInstance<DialogueGraphEditorWindow>();
+            _window = new DialogueGraphEditorPanel();
             var graph = Choice();
             try
             {
-                _window.LoadGraphForTest(graph);
+                _window.LoadGraph(graph);
                 _window.RunGraph();
                 Assert.IsTrue(_window.IsWaitingForChoice, "Paused at the choice.");
                 Assert.AreEqual(2, _window.AvailableChoices.Count);

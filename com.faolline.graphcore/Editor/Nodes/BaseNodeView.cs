@@ -149,6 +149,48 @@ namespace Faolline.GraphCore.Editor
             // GraphView resets inline styles on every layout pass after a drag, erasing the color.
             // Re-apply after each geometry change (fires post-layout, low frequency during drag).
             RegisterCallback<GeometryChangedEvent>(_ => ApplyNodeColor());
+
+            // Double-click → open the linked graph. Caught on the way DOWN (trickle) and on the pointer event: a
+            // MouseDownEvent handler on a GraphView node never saw a double-click (the compatibility mouse event
+            // did not reach it), so the click is taken before GraphView's own manipulators can consume it.
+            if (OpensLinkedGraph)
+            {
+                RegisterCallback<PointerDownEvent>(e => OnLinkedGraphDoubleClick(e, e.button, e.clickCount), TrickleDown.TrickleDown);
+                RegisterCallback<MouseDownEvent>(e => OnLinkedGraphDoubleClick(e, e.button, e.clickCount), TrickleDown.TrickleDown);
+            }
+        }
+
+        // ── Linked graph (SubGraph / GraphLink) ─────────────────────────────────
+
+        /// <summary>
+        /// True for a node that points at another graph (a SubGraph, a GraphLink): a double-click anywhere on it, or
+        /// its right-click "Open …" item, opens <see cref="LinkedGraph"/> — in the Graph Editor window, the same tab
+        /// descends into it. Default false.
+        /// </summary>
+        protected virtual bool OpensLinkedGraph => false;
+
+        /// <summary>The graph this node opens (see <see cref="OpensLinkedGraph"/>); null when unset.</summary>
+        protected virtual BaseGraph LinkedGraph => null;
+
+        private double _lastLinkedOpenAt = -1d;
+
+        /// <summary>Opens <see cref="LinkedGraph"/> through the hosting canvas (or the registry when there is none).</summary>
+        public void OpenLinkedGraph()
+        {
+            var canvas = GetFirstAncestorOfType<BaseGraphView>();
+            if (canvas != null) canvas.OpenLinkedGraph(LinkedGraph);
+            else GraphEditorWindowRegistry.Open(LinkedGraph);
+        }
+
+        private void OnLinkedGraphDoubleClick(EventBase evt, int button, int clickCount)
+        {
+            if (button != 0 || clickCount != 2) return;
+            evt.StopPropagation();
+            // The pointer event and its compatibility mouse event are the same click: open once.
+            var now = EditorApplication.timeSinceStartup;
+            if (now - _lastLinkedOpenAt < 0.3d) return;
+            _lastLinkedOpenAt = now;
+            OpenLinkedGraph();
         }
 
         // ── Inline title editing ────────────────────────────────────────────────
@@ -162,6 +204,14 @@ namespace Faolline.GraphCore.Editor
             if (_titleEditor != null)
             {
                 evt.menu.AppendAction("Rename", _ => BeginTitleEdit());
+                evt.menu.AppendSeparator();
+            }
+            if (OpensLinkedGraph)
+            {
+                var target = LinkedGraph;
+                evt.menu.AppendAction(target != null ? $"Open \"{target.name}\"" : "Open (no target graph)",
+                    _ => OpenLinkedGraph(),
+                    target != null ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
                 evt.menu.AppendSeparator();
             }
             OnBuildContextualMenu(evt);

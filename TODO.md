@@ -186,7 +186,7 @@ no-selection panel, traced to the real cause below.
 `com.faolline.graphgameflow/Editor/Inspector/GameFlowNodeInspectorView.cs` declares its own
 `public void SetGraph(BaseGraph graph)` (sets a private `_graph` field) that **hides** — does not
 override, never calls `base.SetGraph(graph)` — `BaseNodeInspectorView.SetGraph`. Since
-`GameFlowGraphEditorWindow` holds `_inspector` typed as the concrete `GameFlowNodeInspectorView` (not
+`GameFlowGraphEditorWindow` (now `GameFlowGraphEditorPanel`) holds `_inspector` typed as the concrete `GameFlowNodeInspectorView` (not
 `BaseNodeInspectorView`) and calls `_inspector?.SetGraph(graph)`, this always resolves to the hiding
 method — the base class's protected `Graph` property is never set, stays null forever for any gameflow
 graph. `BuildNoSelectionContent()`'s `if (Graph != null)` guard therefore always fails silently, so

@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.8.0]
+
+### Changed — BREAKING: the editor is a panel of the unified Graph Editor window
+- `StarterGraphEditorWindow` (an `EditorWindow`) is now **`StarterGraphEditorPanel`**, a `GraphEditorPanel` registered with
+  `GraphEditorWindowRegistry.RegisterPanel`: a starter graph opens in a tab of the single **Graph Editor** window
+  (**Window ▸ Faolline ▸ Graph Editor**, or double-click the asset) — same toolbar, inspector and Run session.
+- Removed: the window class, its static `Open(...)`, its `[OnOpenAsset]` handler and the menu
+  **Faolline ▸ Open StarterGraph Editor**.
+- A SubGraph node's double-click (or right-click › Open) descends into the target in the same tab, behind a
+  breadcrumb — it now goes through `BaseNodeView` (the old `MouseDownEvent` double-click never fired on a GraphView
+  node) — starter SubGraph nodes used to only ping the asset. Requires graphcore ≥ 0.46.0.
+- Fork procedure (README): a fork renames the panel and points its `RegisterPanel` at its own graph type — no menu or window to rename.
+
 ## [0.7.1]
 
 ### Fixed

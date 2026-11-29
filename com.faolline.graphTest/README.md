@@ -1,14 +1,14 @@
 # com.faolline.graphTest
 
-**Version**: 0.4.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.starterGraph` ≥ 0.6.1, `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.4.1 — **Unity**: 6000.x — **Depends on**: `com.faolline.starterGraph` ≥ 0.8.0, `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 **Internal verification package — not for distribution.**
 
 Three things in one dev-only package:
 - an integration test suite that exercises the graphcore editor and runtime surface through the
-  **starterGraph template's** graph, choice, statement node, editor window, view and inspector;
+  **starterGraph template's** graph, choice, statement node, editor panel, view and inspector;
 - a **sandbox** for trying graphcore by hand: six sample graphs (they are `StarterGraph` assets, so
-  double-clicking one opens the StarterGraph editor, **Faolline ▸ Open StarterGraph Editor**);
+  double-clicking one opens it in the **Graph Editor** window, **Window ▸ Faolline ▸ Graph Editor**);
 - the ecosystem-wide **assembly dependency guard**, `DependencyMatrixTests` (see "What it tests" below).
 
 graphTest owns no graph type or editor of its own: it builds on `com.faolline.starterGraph`. The
@@ -23,7 +23,7 @@ whitelist and nothing depends on it. Kept in the repo for development and CI onl
 ## What it tests
 
 - **The starterGraph template** — `StarterGraph`, `StarterChoice`, `StarterStatementNodeData`, and the
-  editor surface (`StarterGraphEditorWindow`, `StarterGraphView`, `StarterNodeInspectorView`,
+  editor surface (`StarterGraphEditorPanel`, `StarterGraphView`, `StarterNodeInspectorView`,
   `StarterEdgeView`, the node views) under graphcore's runtime and editor behavior
 - **TestGameContext** — a typed context subclass used as a fixture (typed properties, clone keeps the subtype)
 - **Test actions & conditions** — `TestLogAction`, `TestSet{Bool,Int,Float,String}Action`,

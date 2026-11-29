@@ -1,6 +1,6 @@
 # com.faolline.graphgameflow
 
-**Version**: 0.22.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.23.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 The **orchestrator / host layer** of the Faolline graph ecosystem. graphcore and graphstandard are strictly
 **headless** (no `MonoBehaviour`, no scene knowledge); graphgameflow is the adapter that **runs** those graphs
@@ -377,7 +377,8 @@ composed via `SubGraphNodeData` elsewhere. There is deliberately no validator wa
 You don't have to build graphs in code. The package ships a visual editor mirroring the StarterGraph editor.
 
 - **Create a graph**: Assets ▸ Create ▸ **GraphGameFlow ▸ Game Flow Graph**.
-- **Open it**: double-click the asset → the gameflow editor window. Right-click the canvas to **Add Start /
+- **Open it**: double-click the asset → a tab of the **Graph Editor** window (`Window ▸ Faolline ▸ Graph Editor`); a
+  SubGraph node's double-click descends into the target in the same tab. Right-click the canvas to **Add Start /
   Statement / Choice / SubGraph / End Node**; drag ports to connect. The first Start becomes the entry node.
   **Save** (Ctrl+S); **Validate** checks the structure.
 - **Configure a node** in the inspector: **Node Properties** (title, checkpoint, entry conditions, and the

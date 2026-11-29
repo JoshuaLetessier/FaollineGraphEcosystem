@@ -22,6 +22,10 @@ namespace Faolline.GraphCore.Editor
         private GraphLinkNodeData Link => NodeData as GraphLinkNodeData;
 
         /// <inheritdoc/>
+        // Double-click (or right-click › Open) descends into the target graph — handled by BaseNodeView.
+        protected override bool OpensLinkedGraph => true;
+        protected override BaseGraph LinkedGraph => Link?.TargetGraph;
+
         protected override void OnBuildView()
         {
             AddToClassList("graphlink-node");
@@ -34,13 +38,6 @@ namespace Faolline.GraphCore.Editor
                 extensionContainer.Add(note);
                 RefreshExpandedState();
             }
-
-            RegisterCallback<MouseDownEvent>(evt =>
-            {
-                if (evt.button != 0 || evt.clickCount != 2) return;
-                GraphEditorWindowRegistry.Open(Link?.TargetGraph);
-                evt.StopPropagation();
-            });
         }
 
         // "📎 Quest: Relics" / "📎 (missing target)" — Kind derived generically from the graph TYPE name.

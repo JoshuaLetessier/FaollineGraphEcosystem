@@ -24,6 +24,24 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public event Action SelectionCleared;
 
+        /// <summary>
+        /// Handles a node's request to open another graph (a SubGraph or GraphLink double-click). Set by the host
+        /// (<see cref="GraphEditorPanel"/>: the unified window descends into it in the same tab). Null falls back to
+        /// <see cref="GraphEditorWindowRegistry.Open"/>.
+        /// </summary>
+        public Action<BaseGraph> LinkedGraphRequested { get; set; }
+
+        /// <summary>
+        /// Opens <paramref name="graph"/> from a node of this canvas — through <see cref="LinkedGraphRequested"/>
+        /// when a host set it, otherwise <see cref="GraphEditorWindowRegistry.Open"/>. Call it from a node view
+        /// (find the canvas with <c>GetFirstAncestorOfType&lt;BaseGraphView&gt;()</c>).
+        /// </summary>
+        public void OpenLinkedGraph(BaseGraph graph)
+        {
+            if (LinkedGraphRequested != null) LinkedGraphRequested(graph);
+            else GraphEditorWindowRegistry.Open(graph);
+        }
+
         private static readonly string UssName = "GraphCoreEditor";
 
         private BaseGraph _graph;

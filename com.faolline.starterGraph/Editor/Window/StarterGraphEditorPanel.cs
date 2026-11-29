@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEditor.Callbacks;
 using UnityEditor.UIElements;
 using UnityEngine;
 using Faolline.GraphCore;
@@ -11,11 +10,11 @@ using Faolline.GraphLogging;
 namespace Faolline.StarterGraph.Editor
 {
     /// <summary>
-    /// Editor window for the StarterGraph verification package.
-    /// Opens via <c>Faolline/Open StarterGraph Editor</c> or by double-clicking a <see cref="StarterGraph"/> asset.
-    /// Maintains a persistent runner session enabling GoBack and GoBackToCheckpoint after a Run.
+    /// Editor panel for the StarterGraph verification package, hosted by the unified Graph Editor window
+    /// (<c>Window ▸ Faolline ▸ Graph Editor</c>, or double-click a <see cref="StarterGraph"/> asset). Maintains a persistent
+    /// runner session enabling GoBack and GoBackToCheckpoint after a Run.
     /// </summary>
-    public class StarterGraphEditorWindow : BaseGraphEditorWindow
+    public class StarterGraphEditorPanel : GraphEditorPanel
     {
         // ── Session state ─────────────────────────────────────────────────────
 
@@ -49,38 +48,9 @@ namespace Faolline.StarterGraph.Editor
         /// </summary>
         public IReadOnlyList<BaseChoice> AvailableChoices => GetAvailableChoices(_waitingChoiceNode);
 
-        // ── Menu / asset opening ──────────────────────────────────────────────
-
-        [MenuItem("Faolline/Open StarterGraph Editor")]
-        public static void Open()
-        {
-            GetWindow<StarterGraphEditorWindow>("StarterGraph Editor");
-        }
-
-        [OnOpenAsset]
-        private static bool OnOpenAsset(EntityId instanceId, int line)
-        {
-            var asset = EditorUtility.EntityIdToObject(instanceId) as StarterGraph;
-            if (asset == null) return false;
-
-            // Focus an existing window already showing this asset; otherwise open a NEW window,
-            // so multiple graphs (e.g. a parent and its sub-graph) can be edited side by side.
-            foreach (var existing in Resources.FindObjectsOfTypeAll<StarterGraphEditorWindow>())
-            {
-                if (existing.LoadedGraph == asset)
-                {
-                    existing.Focus();
-                    return true;
-                }
-            }
-
-            var window = CreateWindow<StarterGraphEditorWindow>();
-            window.titleContent = new GUIContent(asset.name);
-            window.LoadGraph(asset);
-            return true;
-        }
-
-        // ── Factory methods ───────────────────────────────────────────────────
+        [InitializeOnLoadMethod]
+        private static void Register() =>
+            GraphEditorWindowRegistry.RegisterPanel(typeof(StarterGraph), () => new StarterGraphEditorPanel());
 
         protected override BaseGraphView CreateGraphView()
             => new StarterGraphView();

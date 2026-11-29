@@ -21,6 +21,10 @@ namespace Faolline.StarterGraph.Editor
             Initialize(data);
         }
 
+        // Double-click (or right-click › Open) descends into the target graph — handled by BaseNodeView.
+        protected override bool OpensLinkedGraph => true;
+        protected override BaseGraph LinkedGraph => _data?.TargetGraph;
+
         protected override void OnBuildView()
         {
             var input = Port.Create<StarterEdgeView>(
@@ -43,13 +47,6 @@ namespace Faolline.StarterGraph.Editor
             label.AddToClassList("node-label");
             extensionContainer.Add(label);
             RefreshExpandedState();
-
-            RegisterCallback<MouseDownEvent>(evt =>
-            {
-                if (evt.button != 0 || evt.clickCount != 2) return;
-                GraphEditorWindowRegistry.Open(_data?.TargetGraph);
-                evt.StopPropagation();
-            });
         }
     }
 }

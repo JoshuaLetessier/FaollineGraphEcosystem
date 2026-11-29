@@ -10,13 +10,13 @@ namespace Faolline.StarterGraph.Tests
     [TestFixture]
     public class StarterWindowExecutionTests
     {
-        private StarterGraphEditorWindow _window;
+        private StarterGraphEditorPanel _window;
         private VariableDef _flag;
 
-        [SetUp]    public void SetUp()    => _window = ScriptableObject.CreateInstance<StarterGraphEditorWindow>();
+        [SetUp]    public void SetUp()    => _window = new StarterGraphEditorPanel();
         [TearDown] public void TearDown()
         {
-            Object.DestroyImmediate(_window);
+            _window?.Teardown();
             if (_flag != null) Object.DestroyImmediate(_flag);
         }
 

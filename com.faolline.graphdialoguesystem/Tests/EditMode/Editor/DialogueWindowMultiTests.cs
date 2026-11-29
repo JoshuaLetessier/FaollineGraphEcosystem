@@ -15,24 +15,24 @@ namespace Faolline.GraphDialogue.Tests
         [Test]
         public void TwoWindows_HoldIndependentGraphs()
         {
-            var w1 = ScriptableObject.CreateInstance<DialogueGraphEditorWindow>();
-            var w2 = ScriptableObject.CreateInstance<DialogueGraphEditorWindow>();
+            var w1 = new DialogueGraphEditorPanel();
+            var w2 = new DialogueGraphEditorPanel();
             var g1 = ScriptableObject.CreateInstance<DialogueGraph>();
             var g2 = ScriptableObject.CreateInstance<DialogueGraph>();
             try
             {
-                w1.LoadGraphForTest(g1);
-                w2.LoadGraphForTest(g2);
+                w1.LoadGraph(g1);
+                w2.LoadGraph(g2);
 
-                Assert.AreSame(g1, w1.LoadedGraphForTest, "Window 1 keeps its own graph.");
-                Assert.AreSame(g2, w2.LoadedGraphForTest, "Window 2 loads a different graph...");
-                Assert.AreNotSame(w1.LoadedGraphForTest, w2.LoadedGraphForTest,
+                Assert.AreSame(g1, w1.LoadedGraph, "Window 1 keeps its own graph.");
+                Assert.AreSame(g2, w2.LoadedGraph, "Window 2 loads a different graph...");
+                Assert.AreNotSame(w1.LoadedGraph, w2.LoadedGraph,
                     "...without disturbing window 1.");
             }
             finally
             {
-                Object.DestroyImmediate(w1);
-                Object.DestroyImmediate(w2);
+                w1?.Teardown();
+                w2?.Teardown();
                 Object.DestroyImmediate(g1);
                 Object.DestroyImmediate(g2);
             }

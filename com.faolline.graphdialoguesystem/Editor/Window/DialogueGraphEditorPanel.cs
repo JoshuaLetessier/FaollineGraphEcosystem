@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEditor.Callbacks;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,12 +12,12 @@ using Faolline.GraphLogging;
 namespace Faolline.GraphDialogue.Editor
 {
     /// <summary>
-    /// Editor window for dialogue graphs. Opens via <c>Faolline/Open Dialogue Graph Editor</c> or by
-    /// double-clicking a <see cref="DialogueGraph"/> asset. Hosts a <see cref="DialoguePlayer"/> session
-    /// so the author can Run, Choose, Continue, GoBack, and GoBackToCheckpoint from the toolbar.
-    /// One window per asset (focus-or-create), so a dialogue and its sub-dialogue edit side by side.
+    /// Editor panel for dialogue graphs, hosted by the unified Graph Editor window (<c>Window ▸ Faolline ▸ Graph Editor</c>,
+    /// or double-click a <see cref="DialogueGraph"/> asset). Hosts a <see cref="DialoguePlayer"/> session so the
+    /// author can Run, Choose, Continue, GoBack, and GoBackToCheckpoint from the toolbar. Each open dialogue has
+    /// its own tab (and its own session); a sub-dialogue opens in the same tab, behind a breadcrumb.
     /// </summary>
-    public class DialogueGraphEditorWindow : BaseGraphEditorWindow
+    public class DialogueGraphEditorPanel : GraphEditorPanel
     {
         private DialoguePlayer _player;
         private DialogueContext _context;
@@ -55,51 +54,9 @@ namespace Faolline.GraphDialogue.Editor
             }
         }
 
-        /// <summary>Test hook: loads a graph into the window without the asset-open flow.</summary>
-        public void LoadGraphForTest(DialogueGraph graph) => LoadGraph(graph);
-
-        /// <summary>Test hook: the graph currently loaded into this window.</summary>
-        public BaseGraph LoadedGraphForTest => LoadedGraph;
-
-        // ── Menu / asset opening ──────────────────────────────────────────────
-
-        [MenuItem("Faolline/Open Dialogue Graph Editor")]
-        public static void Open() => GetWindow<DialogueGraphEditorWindow>("Dialogue Graph Editor");
-
-        /// <summary>Opens <paramref name="graph"/> in its OWN window (used by GraphLink navigation) — reuses a
-        /// window already showing this graph, otherwise creates one; never steals another open editor.</summary>
-        public static void Open(DialogueGraph graph)
-        {
-            if (graph == null) return;
-            foreach (var existing in Resources.FindObjectsOfTypeAll<DialogueGraphEditorWindow>())
-                if (existing.LoadedGraph == graph) { existing.Focus(); return; }
-            var window = CreateWindow<DialogueGraphEditorWindow>();
-            window.titleContent = new GUIContent(graph.name);
-            window.LoadGraph(graph);
-        }
-
         [InitializeOnLoadMethod]
-        private static void RegisterForGraphLinkNavigation() =>
-            GraphEditorWindowRegistry.Register(typeof(DialogueGraph), g => Open((DialogueGraph)g));
-
-        [OnOpenAsset]
-        private static bool OnOpenAsset(EntityId instanceId, int line)
-        {
-            var asset = EditorUtility.EntityIdToObject(instanceId) as DialogueGraph;
-            if (asset == null) return false;
-
-            foreach (var existing in Resources.FindObjectsOfTypeAll<DialogueGraphEditorWindow>())
-            {
-                if (existing.LoadedGraph == asset) { existing.Focus(); return true; }
-            }
-
-            var window = CreateWindow<DialogueGraphEditorWindow>();
-            window.titleContent = new GUIContent(asset.name);
-            window.LoadGraph(asset);
-            return true;
-        }
-
-        // ── Factory methods ───────────────────────────────────────────────────
+        private static void Register() =>
+            GraphEditorWindowRegistry.RegisterPanel(typeof(DialogueGraph), () => new DialogueGraphEditorPanel());
 
         protected override BaseGraphView CreateGraphView() => new DialogueGraphView();
 

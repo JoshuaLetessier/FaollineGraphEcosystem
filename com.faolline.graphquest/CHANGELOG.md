@@ -4,6 +4,16 @@ All notable changes to **com.faolline.graphquest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.16.0]
+
+### Changed — BREAKING: the editor is a panel of the unified Graph Editor window
+- `QuestGraphEditorWindow` (an `EditorWindow`) is now **`QuestGraphEditorPanel`**, a `GraphEditorPanel` registered with
+  `GraphEditorWindowRegistry.RegisterPanel`: a quest opens in a tab of the single **Graph Editor** window
+  (**Window ▸ Faolline ▸ Graph Editor**, or double-click the asset) — same toolbar, inspector.
+- Removed: the window class, its static `Open(...)`, its `[OnOpenAsset]` handler and the menu
+  **Faolline ▸ Open Quest Graph Editor**. The test hook `LoadGraphForTest` is replaced by the panel's public `LoadGraph`.
+- Requires graphcore ≥ 0.46.0.
+
 ## [0.15.0]
 
 ### Added

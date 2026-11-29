@@ -1,11 +1,11 @@
 {
     "name": "com.faolline.starterGraph",
-    "version": "0.7.1",
+    "version": "0.8.0",
     "displayName": "Faolline StarterGraph",
     "description": "Minimal starter TEMPLATE to copy when building a new graphcore-based sub-library: a concrete graph type, a typed context + keys, and one example node, with the editor window and a small sample. Actions, conditions, and standard nodes live in graphcore — reference them directly instead of re-copying.",
     "unity": "6000.3",
     "dependencies": {
-        "com.faolline.graphcore": "0.44.0",
+        "com.faolline.graphcore": "0.46.0",
         "com.faolline.graphlogging": "0.2.0"
     }
 }
