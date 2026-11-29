@@ -95,7 +95,10 @@ namespace Faolline.GraphCore.Editor
             ApplyEdgeColor();
             ApplyDecorations();
             RegisterCallback<MouseDownEvent>(OnEdgeMouseDown);          // double-click on the line adds a bend point
-            RegisterCallback<AttachToPanelEvent>(_ => { RefreshVisual(); RebuildWaypointHandles(); });
+            RegisterCallback<AttachToPanelEvent>(_ => { RefreshVisual(); RebuildWaypointHandles(); ScheduleColorRefresh(); });
+            // GraphView paints its default edge colour when the edge's styles resolve (on opening the canvas),
+            // after our colour: the edge stayed light grey until a hover redrew it. Re-apply once that is done.
+            RegisterCallback<CustomStyleResolvedEvent>(_ => ScheduleColorRefresh());
             RegisterCallback<DetachFromPanelEvent>(_ => ClearWaypointHandles());
         }
 
@@ -358,6 +361,20 @@ namespace Faolline.GraphCore.Editor
         /// (at construction time the ports are not connected yet).
         /// </summary>
         public void RefreshColor() => ApplyEdgeColor();
+
+        private bool _colorRefreshScheduled;
+
+        // Next tick, after GraphView's own style handling for this frame.
+        private void ScheduleColorRefresh()
+        {
+            if (_colorRefreshScheduled || panel == null) return;
+            _colorRefreshScheduled = true;
+            schedule.Execute(() =>
+            {
+                _colorRefreshScheduled = false;
+                if (!selected && edgeControl != null) ApplyEdgeColor();
+            });
+        }
 
         private void ApplyEdgeColor()
         {
