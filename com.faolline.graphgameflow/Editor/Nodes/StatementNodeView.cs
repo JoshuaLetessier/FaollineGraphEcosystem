@@ -32,14 +32,7 @@ namespace Faolline.GraphGameFlow.Editor
                 Orientation.Horizontal, Direction.Output, Port.Capacity.Single, typeof(bool));
             output.portName = "out";
             outputContainer.Add(output);
-
-            if (_data != null && !string.IsNullOrEmpty(_data.AwaitSignalName))
-            {
-                var hint = new Label($"await: {_data.AwaitSignalName}");
-                hint.AddToClassList("node-label");
-                extensionContainer.Add(hint);
-                RefreshExpandedState();
-            }
+            // Body (await, wait, conditions, actions): graphcore's default content.
         }
     }
 }

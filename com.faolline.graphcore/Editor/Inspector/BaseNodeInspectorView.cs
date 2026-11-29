@@ -40,10 +40,15 @@ namespace Faolline.GraphCore.Editor
             SerializedGraph = graph != null ? new SerializedObject(graph) : null;
         }
 
-        /// <summary>Marks the loaded graph dirty (no-op when none is loaded).</summary>
+        /// <summary>
+        /// Marks the loaded graph dirty (no-op when none is loaded) and lets the canvas show the edit
+        /// (<see cref="OnNodeVisualsChanged"/>: node bodies summarise their data).
+        /// </summary>
         protected void MarkGraphDirty()
         {
-            if (Graph != null) EditorUtility.SetDirty(Graph);
+            if (Graph == null) return;
+            EditorUtility.SetDirty(Graph);
+            OnNodeVisualsChanged();
         }
 
         /// <summary>

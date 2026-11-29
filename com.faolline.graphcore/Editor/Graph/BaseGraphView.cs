@@ -196,12 +196,13 @@ namespace Faolline.GraphCore.Editor
         }
 
         /// <summary>
-        /// Re-applies the resolved color to every node view currently on the canvas.
+        /// Re-applies the resolved color and rebuilds the body of every node view currently on the canvas (the
+        /// inspector runs it after an edit, so a node shows its new content at once).
         /// </summary>
         public void RefreshNodeColors()
         {
             foreach (var view in _nodeViews.Values)
-                view.RefreshColor();
+                view.RefreshVisuals();
         }
 
         // ── Layout sync ──────────────────────────────────────────────────────

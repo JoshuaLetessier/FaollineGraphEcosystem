@@ -14,7 +14,7 @@ namespace Faolline.GraphCore.Editor
     /// The title bar is editable inline (double-click) and persisted to
     /// <see cref="BaseNodeData.Title"/>; an empty title falls back to the subclass's type label.
     /// </summary>
-    public abstract class BaseNodeView : Node
+    public abstract partial class BaseNodeView : Node
     {
         private static readonly string UssName = "BaseNodeView";
 
@@ -185,6 +185,7 @@ namespace Faolline.GraphCore.Editor
             LoadStyleSheet();
             OnBuildView();
             BuildIdentity();
+            RefreshContent();
             ApplyNodeColor();
             SetupEditableTitle();
             ApplyTitleFromData();
@@ -429,16 +430,16 @@ namespace Faolline.GraphCore.Editor
 
             if (_isPill)
             {
-                // Header only: the port containers sit in it (inputs first, outputs last) and the body goes away
-                // unless the view put content in it. The containers move, not the ports, so inputContainer /
-                // outputContainer still hold every port (edge reconnection and the libs look there).
-                header.Insert(0, inputContainer);
-                header.Add(outputContainer);
-                inputContainer.AddToClassList("fg-pill-ports");
-                outputContainer.AddToClassList("fg-pill-ports");
+                // Header only. Nothing is reparented — GraphView's RefreshPorts puts port containers back into
+                // #top (and drops empty ones) — the body is laid over the header instead (USS .fg-node--pill), its
+                // port row spread to both ends, and made click-through so the header stays draggable.
                 if (titleButtonContainer != null) titleButtonContainer.style.display = DisplayStyle.None;
                 var contents = this.Q("contents");
-                if (contents != null && extensionContainer.childCount == 0) contents.style.display = DisplayStyle.None;
+                if (contents != null) contents.pickingMode = PickingMode.Ignore;
+                var top = this.Q("top");
+                if (top != null) top.pickingMode = PickingMode.Ignore;
+                inputContainer.pickingMode = PickingMode.Ignore;
+                outputContainer.pickingMode = PickingMode.Ignore;
             }
             else if (!string.IsNullOrEmpty(typeStyle?.Tag))
             {

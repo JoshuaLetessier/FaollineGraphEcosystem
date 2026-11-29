@@ -89,7 +89,7 @@
 .fg-node--pill #title {
     height: 36px;
     min-height: 36px;
-    padding: 0 4px;
+    padding: 0 22px;
     border-radius: 18px;
 }
 
@@ -97,11 +97,135 @@
     margin-right: 6px;
 }
 
-.fg-pill-ports {
-    background-color: rgba(0, 0, 0, 0);
+/* The body (port row) is laid over the header: input at the left end, output at the right end. */
+.fg-node--pill #contents {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     padding: 0;
-    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 18px;
+}
+
+.fg-node--pill #contents > #top {
+    flex-grow: 1;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fg-node--pill #contents > #top > #input,
+.fg-node--pill #contents > #top > #output {
+    padding: 0;
     justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.fg-node--pill #collapsible-area,
+.fg-node--pill #extension {
+    display: none;
+}
+
+/* Body content: rows, chips, preview (BaseNodeView.Content.cs) */
+.node #extension {
+    background-color: #2a2a2a;
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+.fg-node-content {
+    padding: 4px 10px 6px 10px;
+    max-width: 260px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.fg-row {
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 17px;
+    margin-top: 1px;
+}
+
+.fg-row .fg-icon {
+    flex-shrink: 0;
+    margin: 2px 6px 0 0;
+}
+
+.fg-row-label {
+    flex-shrink: 0;
+    margin: 0 5px 0 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    -unity-font-style: bold;
+}
+
+.fg-row-value {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: #d6d6d6;
+    white-space: normal;
+}
+
+.fg-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 3px;
+}
+
+.fg-chip {
+    margin: 2px 4px 0 0;
+    padding: 0 6px;
+    height: 15px;
+    font-size: 9px;
+    color: #f0f0f0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.fg-header-chip {
+    flex-shrink: 0;
+    margin: 0 4px 0 0;
+}
+
+.fg-preview {
+    margin: 2px 0 4px 0;
+    padding: 0;
+    font-size: 11px;
+    color: #e8e8e8;
+    -unity-font-style: italic;
+    white-space: normal;
+}
+
+.fg-speaker-badge {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 0;
+    border-radius: 8px;
+    font-size: 9px;
+    color: #ffffff;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* A choice branch with a condition: greyed, with its "if …" after the label */
+.fg-port--conditional .choice-port-label,
+.fg-port--conditional #type {
+    opacity: 0.6;
+    -unity-font-style: italic;
+}
+
+.fg-port-condition {
+    margin: 0 4px;
+    font-size: 9px;
+    -unity-text-align: middle-right;
 }
 
 /* Ports */

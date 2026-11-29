@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
 using Faolline.GraphQuest.Editor;
@@ -23,6 +24,30 @@ namespace Faolline.GraphQuest.Tests
             Assert.AreEqual("OBJECTIVE", view.HeaderTag?.text);
             Assert.AreEqual(GraphIcon.Target, view.HeaderIcon.Icon);
         }
+
+        [Test]
+        public void Objective_BodySummarisesHowItCompletes()
+        {
+            var data = new ObjectiveNodeData
+            {
+                Id = "o", NodeType = ObjectiveNodeData.NodeTypeId, Description = "Find the cellar key.",
+                CompletionCondition = Flag("key"), TimeLimitSeconds = 90f, RequiredPrerequisiteCount = 2, Required = false
+            };
+            var view = new ObjectiveNodeView(data, isEntry: true);
+
+            var labels = view.Query<Label>(className: "fg-row-label").ToList().ConvertAll(l => l.text);
+            CollectionAssert.AreEqual(new[] { "done when", "time limit", "needs" }, labels);
+            var chips = view.Query<Label>(className: "fg-chip").ToList().ConvertAll(l => l.text);
+            CollectionAssert.AreEquivalent(new[] { "optional", "entry" }, chips);
+            Assert.AreEqual(1, view.Query<Label>(className: "fg-preview").ToList().Count);
+        }
+
+        [TestCase(-1, null)]
+        [TestCase(1, "any one prerequisite")]
+        [TestCase(3, "3 of its prerequisites")]
+        [TestCase(0, "nothing (prerequisites ignored)")]
+        public void PrerequisiteRule_ReadsTheKOfNValue(int k, string expected)
+            => Assert.AreEqual(expected, ObjectiveNodeView.PrerequisiteRule(k));
 
         [Test]
         public void GraphView_DispatchesObjective_ToObjectiveNodeView()

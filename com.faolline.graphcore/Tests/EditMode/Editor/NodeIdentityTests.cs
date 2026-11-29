@@ -248,20 +248,18 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
-        public void Pill_PortsMovedIntoTheHeader_BodyHidden_NoTag_FilledBorder()
+        public void Pill_PortRowLaidOverTheHeader_NothingReparented_NoTag_FilledBorder()
         {
             var style = TestStyle(NodeShape.Pill);
             NodeTypeStyleRegistry.Register(TestType, style);
             var view = Make();
+            view.RefreshPorts();   // GraphView re-homes port containers here: a pill must not depend on moving them
 
-            var header = view.titleContainer;
-            var headerPorts = header.Query<Port>().ToList();
-            Assert.AreEqual(2, headerPorts.Count, "input and output sit in the header");
-            Assert.AreSame(view.inputContainer, header[0], "the inputs come first");
-            Assert.AreSame(view.outputContainer, header[header.childCount - 1], "the outputs come last");
-            Assert.AreEqual(1, view.inputContainer.Query<Port>().ToList().Count, "ports stay in their container");
-            Assert.AreEqual(1, view.outputContainer.Query<Port>().ToList().Count, "ports stay in their container");
-            Assert.AreEqual(DisplayStyle.None, view.Q("contents").style.display.value);
+            Assert.AreEqual("top", view.inputContainer.parent?.name, "port containers stay where GraphView keeps them");
+            Assert.AreEqual("top", view.outputContainer.parent?.name);
+            Assert.AreSame(view, view.outputContainer.Q<Port>().node, "ports stay inside the node");
+            Assert.AreEqual(PickingMode.Ignore, view.Q("contents").pickingMode, "the overlaid body lets clicks reach the header");
+            Assert.IsNull(view.Q("fg-node-content"), "a pill has no body content");
             Assert.IsNull(view.HeaderTag, "a pill shows no tag");
             Assert.IsTrue(view.ClassListContains("fg-node--pill"));
 

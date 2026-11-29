@@ -35,11 +35,7 @@ namespace Faolline.GraphGameFlow.Editor
                 Orientation.Horizontal, Direction.Output, Port.Capacity.Single, typeof(bool));
             output.portName = "out";
             outputContainer.Add(output);
-
-            var label = new Label(_data?.TargetGraph != null ? _data.TargetGraph.name : "(no target graph)");
-            label.AddToClassList("node-label");
-            extensionContainer.Add(label);
-            RefreshExpandedState();
+            // Body (target graph, kind, size): graphcore's default content.
         }
     }
 }

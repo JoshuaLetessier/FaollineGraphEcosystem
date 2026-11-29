@@ -38,11 +38,16 @@ namespace Faolline.StarterGraph.Editor
                 typeof(bool));
             output.portName = "out";
             outputContainer.Add(output);
+        }
 
-            var label = new Label(string.IsNullOrEmpty(_data?.Label) ? "(no label)" : _data.Label);
-            label.AddToClassList("node-label");
-            extensionContainer.Add(label);
-            RefreshExpandedState();
+        /// <summary>
+        /// The node body: this lib's own row (the label) first, then graphcore's universal rows (conditions,
+        /// await, actions…). The pattern for a new lib: add your rows, then call AddDefaultContent().
+        /// </summary>
+        protected override void OnBuildContent()
+        {
+            AddRow(GraphIcon.Lines, null, string.IsNullOrEmpty(_data?.Label) ? "(no label)" : _data.Label);
+            AddDefaultContent();
         }
     }
 }
