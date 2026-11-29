@@ -241,6 +241,42 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
+        public void SplitRight_ThenSplitDownOnTheZonesOnlyTab_StacksTheZones_InsteadOfCollapsing()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.SplitTab(1, vertical: false);   // zone 1 = B alone, focused
+
+            _window.SplitTab(0, vertical: true);
+
+            Assert.AreEqual(2, _window.GroupCount, "still split");
+            Assert.IsTrue(_window.IsSplitVertical, "now stacked");
+            CollectionAssert.AreEqual(new BaseGraph[] { a }, _window.GraphsInGroup(0));
+            CollectionAssert.AreEqual(new BaseGraph[] { b }, _window.GraphsInGroup(1));
+        }
+
+        [Test]
+        public void SplitDown_OnATabSharingItsZone_MovesItToTheOtherZone_Stacked()
+        {
+            var a = Graph<GraphA>("A");
+            var b = Graph<GraphB>("B");
+            var c = Graph<GraphA>("C");
+            _window.OpenGraph(a);
+            _window.OpenGraph(b);
+            _window.OpenGraph(c);
+            _window.SplitTab(2, vertical: false);   // zone 0 = A, B ; zone 1 = C
+            _window.FocusGroup(0);
+
+            _window.SplitTab(1, vertical: true);    // B → zone 1, stacked
+
+            Assert.IsTrue(_window.IsSplitVertical);
+            CollectionAssert.AreEqual(new BaseGraph[] { a }, _window.GraphsInGroup(0));
+            CollectionAssert.AreEqual(new BaseGraph[] { c, b }, _window.GraphsInGroup(1));
+        }
+
+        [Test]
         public void TheOnlyTab_CannotBeSplitOff()
         {
             _window.OpenGraph(Graph<GraphA>("A"));

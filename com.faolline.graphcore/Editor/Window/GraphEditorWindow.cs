@@ -274,8 +274,9 @@ namespace Faolline.GraphCore.Editor
 
         /// <summary>
         /// Moves tab <paramref name="index"/> of the focused zone into a second zone — beside it, or below it when
-        /// <paramref name="vertical"/>. Already split: moves it to the other zone (and sets the orientation). A zone
-        /// keeps at least one tab, so its last tab cannot be split off while the window is not split.
+        /// <paramref name="vertical"/>. Already split: the zones take that orientation, and the tab moves to the other
+        /// zone only if it shares its zone (moving a zone's only tab would empty it and undo the split). A zone keeps
+        /// at least one tab, so the last tab of an unsplit window cannot be split off.
         /// </summary>
         public void SplitTab(int index, bool vertical)
         {
@@ -286,6 +287,11 @@ namespace Faolline.GraphCore.Editor
                 return;
             }
             _vertical = vertical;
+            if (_groups.Count == 2 && G.Tabs.Count < 2)
+            {
+                RebuildLayout();   // re-orient only
+                return;
+            }
             if (_groups.Count == 1)
             {
                 _groups.Add(new GroupState());
