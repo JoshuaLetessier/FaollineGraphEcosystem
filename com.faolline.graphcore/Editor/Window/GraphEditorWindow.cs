@@ -643,7 +643,11 @@ namespace Faolline.GraphCore.Editor
         private void RebuildLayout()
         {
             var root = rootVisualElement;
-            foreach (var ui in _ui) ui.Root.RemoveFromHierarchy();
+            foreach (var ui in _ui)
+            {
+                ui.Root.RemoveFromHierarchy();
+                ResetPaneSizing(ui.Root);
+            }
             root.Clear();
             root.style.flexDirection = FlexDirection.Column;
 
@@ -667,6 +671,19 @@ namespace Faolline.GraphCore.Editor
             }
             for (int g = 0; g < _ui.Count; g++) ShowGroup(g);
             RefreshChrome();
+        }
+
+        // A TwoPaneSplitView pins its fixed pane with inline sizes (width or height, no grow/shrink). Out of the split
+        // (Unsplit, a collapsed zone, a re-split the other way) the zone must fill the window again.
+        private static void ResetPaneSizing(VisualElement zone)
+        {
+            zone.style.width = StyleKeyword.Null;
+            zone.style.height = StyleKeyword.Null;
+            zone.style.flexBasis = StyleKeyword.Null;
+            zone.style.left = StyleKeyword.Null;
+            zone.style.top = StyleKeyword.Null;
+            zone.style.flexGrow = 1f;
+            zone.style.flexShrink = 1f;
         }
 
         // Shows zone [group]'s active top panel (building it on first show) and hides its other panels.

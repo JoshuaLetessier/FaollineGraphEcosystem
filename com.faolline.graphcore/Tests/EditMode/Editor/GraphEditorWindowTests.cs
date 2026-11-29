@@ -346,6 +346,28 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
+        public void AfterUnsplit_TheZoneFillsTheWindowAgain()
+        {
+            _window.OpenGraph(Graph<GraphA>("A"));
+            _window.OpenGraph(Graph<GraphB>("B"));
+            _window.SplitTab(1, vertical: true);
+            // What the split view does to its fixed pane once laid out (pinned height, no grow/shrink).
+            foreach (var zone in _window.rootVisualElement.Query("graph-editor-group").ToList())
+            {
+                zone.style.height = 250f;
+                zone.style.flexGrow = 0f;
+                zone.style.flexShrink = 0f;
+            }
+
+            _window.Unsplit();
+
+            var only = _window.rootVisualElement.Q("graph-editor-group");
+            Assert.AreEqual(StyleKeyword.Null, only.style.height.keyword, "no pinned height left over from the split");
+            Assert.AreEqual(1f, only.style.flexGrow.value, "the zone grows to fill the window");
+            Assert.AreEqual(1f, only.style.flexShrink.value);
+        }
+
+        [Test]
         public void CloseOthers_AndCloseAll()
         {
             var b = Graph<GraphB>("B");
