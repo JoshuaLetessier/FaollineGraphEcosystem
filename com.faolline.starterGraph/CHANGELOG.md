@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.9.0]
+
+### Changed
+- Template for a lib's node look: `StarterNodeStyles` registers the statement's style in graphcore's
+  `NodeTypeStyleRegistry` (reusing graphcore's statement look), and `StarterStatementNodeView.OnBuildContent` shows its
+  label then `AddDefaultContent()`. The SubGraph node's target label moved to graphcore's body.
+- Requires graphcore ≥ 0.47.0.
+
 ## [0.8.0]
 
 ### Changed — BREAKING: the editor is a panel of the unified Graph Editor window

@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.23.1]
+
+### Changed
+- Node bodies come from graphcore's default content (await, wait, conditions, actions, SubGraph target) instead of the
+  Statement's own *await:* line and the SubGraph's target label. Requires graphcore ≥ 0.47.0 (with an older graphcore
+  those nodes would show no body).
+
 ## [0.23.0]
 
 ### Changed — BREAKING: the editor is a panel of the unified Graph Editor window

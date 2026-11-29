@@ -4,6 +4,15 @@ All notable changes to **com.faolline.graphquest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.17.0]
+
+### Changed
+- The objective node has its own canvas identity (blue header, target icon, *OBJECTIVE* tag: `QuestNodeStyles`).
+- Its body summarises it: description, how it completes (condition or progress count), fail condition, time limit,
+  reward, k-of-N prerequisite rule (`ObjectiveNodeView.PrerequisiteRule`), and *optional* / *hidden* / *entry* / *end*
+  chips (the entry / end marks were a text line).
+- Requires graphcore ≥ 0.47.0.
+
 ## [0.16.0]
 
 ### Changed — BREAKING: the editor is a panel of the unified Graph Editor window

@@ -1,6 +1,6 @@
 # Faolline GraphQuest
 
-**Version**: 0.16.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.17.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.47.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
 [`com.faolline.graphcore`](../com.faolline.graphcore) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
