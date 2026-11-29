@@ -80,6 +80,7 @@ namespace Faolline.GraphCore.Editor
             if (!selected && output != null && input != null)
                 ApplyEdgeColor();
             PositionChip();
+            SyncDashLayer();   // the routed points may have moved
             return true;
         }
 
@@ -141,7 +142,7 @@ namespace Faolline.GraphCore.Editor
         {
             if (_runState != EdgeRunState.Live || _orthoControl == null) return;
             _orthoControl.DashOffset += step;
-            _orthoControl.MarkDirtyRepaint();
+            SyncDashLayer();
         }
 
         private void ApplyDecorations()
@@ -330,6 +331,7 @@ namespace Faolline.GraphCore.Editor
         {
             _orthoControl?.ForceRerender();
             MarkDirtyRepaint();   // invalidate the edge view itself, not only its control
+            SyncDashLayer();      // a moved bend point changes the line's box
         }
 
         private void LoadStyleSheet()
@@ -379,10 +381,19 @@ namespace Faolline.GraphCore.Editor
 
         // Run path (dotted turquoise) > condition (dashed amber) > loop (dashed, line colour). A dashed edge
         // hides its solid line (alpha 0) and the control draws the dashes in its place.
-        private void ApplyDashes()
+        // The dashes are drawn by a layer of this edge, not by the EdgeControl: GraphView's control draws its own
+        // mesh (a generateVisualContent hook on it never ran) and rewrites its colours after ours, so the solid
+        // line is hidden with opacity instead (it stays pickable). A selected edge shows its solid blue line.
+        private VisualElement _dashLayer;
+
+        /// <summary>True while the edge shows dashes instead of its solid line.</summary>
+        public bool ShowsDashes => _dashLayer != null && _dashLayer.style.display.value == DisplayStyle.Flex;
+
+        private void ApplyDashes(bool? isSelected = null)
         {
             if (_orthoControl == null) return;
-            var line = edgeControl.outputColor;
+            var line = ResolveColor();
+            if (ColorByEndpoints && output?.node is BaseNodeView src) line = src.ResolveColor();
             bool dashed = true;
             Color color;
             float dash = 6f, gap = 4f;
@@ -392,12 +403,75 @@ namespace Faolline.GraphCore.Editor
             else { dashed = false; color = default; }
 
             _orthoControl.SetDashes(dashed, color, dash, gap);
-            if (dashed)
+
+            bool show = dashed && !(isSelected ?? selected);
+            if (show && _dashLayer == null)
             {
-                var hidden = new Color(0f, 0f, 0f, 0f);
-                edgeControl.inputColor = hidden;
-                edgeControl.outputColor = hidden;
+                _dashLayer = new VisualElement { name = "fg-edge-dashes", pickingMode = PickingMode.Ignore };
+                _dashLayer.style.position = Position.Absolute;
+                _dashLayer.style.left = 0f;
+                _dashLayer.style.top = 0f;
+                _dashLayer.generateVisualContent += DrawDashLayer;
+                // Points are mapped into the layer's space: redraw once its new box is laid out.
+                _dashLayer.RegisterCallback<GeometryChangedEvent>(_ => _dashLayer.MarkDirtyRepaint());
+                Insert(0, _dashLayer);
             }
+            if (_dashLayer != null)
+            {
+                _dashLayer.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                SyncDashLayer();
+            }
+            edgeControl.style.opacity = show ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
+        }
+
+        // Lays the dash layer exactly over the line's own box (a 0×0 element may be culled from rendering) and
+        // repaints it.
+        private void SyncDashLayer()
+        {
+            if (_dashLayer == null || _dashLayer.style.display.value == DisplayStyle.None) return;
+            var box = edgeControl != null ? edgeControl.layout : Rect.zero;
+            if (!float.IsNaN(box.width) && !float.IsNaN(box.height))
+            {
+                _dashLayer.style.left = box.x;
+                _dashLayer.style.top = box.y;
+                _dashLayer.style.width = Mathf.Max(1f, box.width);
+                _dashLayer.style.height = Mathf.Max(1f, box.height);
+            }
+            _dashLayer.MarkDirtyRepaint();
+        }
+
+        private void DrawDashLayer(MeshGenerationContext ctx)
+        {
+            var control = _orthoControl;
+            if (control == null || !control.Dashed) return;
+            var local = control.RenderPoints;
+            if (local == null || local.Count < 2) return;
+            var points = new List<Vector2>(local.Count);
+            foreach (var p in local) points.Add(control.ChangeCoordinatesTo(_dashLayer, p));
+
+            var painter = ctx.painter2D;
+            painter.strokeColor = control.DashColor;
+            painter.lineWidth = Mathf.Max(2f, control.edgeWidth);
+            painter.lineCap = LineCap.Butt;
+            foreach (var (a, b) in OrthogonalEdgeControl.DashSegments(points, control.DashLength, control.GapLength, control.DashOffset))
+            {
+                painter.BeginPath();
+                painter.MoveTo(a);
+                painter.LineTo(b);
+                painter.Stroke();
+            }
+        }
+
+        public override void OnSelected()
+        {
+            base.OnSelected();
+            ApplyDashes(true);
+        }
+
+        public override void OnUnselected()
+        {
+            base.OnUnselected();
+            ApplyDashes(false);
         }
     }
 }

@@ -166,12 +166,14 @@ namespace Faolline.GraphCore.Tests
             Assert.AreEqual(EdgeRole.Conditional, conditional.Role);
             Assert.IsTrue(conditional.Control.Dashed);
             Assert.AreEqual("if gold ≥ 10", conditional.Chip?.text);
-            Assert.AreEqual(0f, conditional.edgeControl.outputColor.a, "the solid line is hidden under the dashes");
+            Assert.IsTrue(conditional.ShowsDashes, "the dash layer draws the line");
+            Assert.AreEqual(0f, conditional.edgeControl.style.opacity.value, "the solid line is hidden under the dashes");
 
             Assert.AreEqual("else", view.Edge("a-c").Chip?.text);
             Assert.IsFalse(view.Edge("a-c").Control.Dashed);
 
             Assert.IsTrue(view.Edge("c-d").Control.Dashed, "a loop is dashed");
+            Assert.IsTrue(view.Edge("c-d").ShowsDashes);
             Assert.IsNull(view.Edge("c-d").Chip);
 
             view.LoadGraph(g2);
@@ -179,7 +181,8 @@ namespace Faolline.GraphCore.Tests
             Assert.AreEqual(EdgeRole.Plain, plain.Role);
             Assert.IsFalse(plain.Control.Dashed);
             Assert.IsNull(plain.Chip);
-            Assert.AreEqual(1f, plain.edgeControl.outputColor.a);
+            Assert.IsFalse(plain.ShowsDashes);
+            Assert.AreEqual(StyleKeyword.Null, plain.edgeControl.style.opacity.keyword, "a plain edge keeps its solid line");
         }
 
         [Test]
@@ -196,6 +199,25 @@ namespace Faolline.GraphCore.Tests
             Assert.AreEqual(EdgeRole.Plain, view.Edge("a-b").Role);
             Assert.IsNull(view.Edge("a-b").Chip);
             Assert.IsFalse(view.Edge("a-b").Control.Dashed);
+            Assert.IsFalse(view.Edge("a-b").ShowsDashes);
+            Assert.AreEqual(StyleKeyword.Null, view.Edge("a-b").edgeControl.style.opacity.keyword, "the solid line comes back");
+        }
+
+        [Test]
+        public void SelectedDashedEdge_ShowsItsSolidSelectionLine()
+        {
+            var g = Graph("a", "b");
+            Link(g, "a-b", "a", "b", Gold());
+            var view = new TestGraphView();
+            view.LoadGraph(g);
+            var edge = view.Edge("a-b");
+
+            edge.OnSelected();
+            Assert.IsFalse(edge.ShowsDashes);
+            Assert.AreEqual(StyleKeyword.Null, edge.edgeControl.style.opacity.keyword);
+
+            edge.OnUnselected();
+            Assert.IsTrue(edge.ShowsDashes);
         }
 
         // ── Live run marks ───────────────────────────────────────────────────

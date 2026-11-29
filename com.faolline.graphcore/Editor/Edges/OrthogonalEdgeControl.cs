@@ -55,12 +55,22 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Shifts the pattern along the line; advancing it makes the dashes move (the live run path).</summary>
         public float DashOffset { get; set; }
 
-        public OrthogonalEdgeControl()
+        /// <summary>
+        /// The routed line in this control's local space (recomputed first when stale: the control is hidden
+        /// while its edge shows dashes, so its own draw may not refresh them). Null when unavailable.
+        /// </summary>
+        public IReadOnlyList<Vector2> RenderPoints
         {
-            generateVisualContent += DrawDashes;   // after EdgeControl's own line
+            get
+            {
+                if (RenderPointsField == null) return null;
+                if (RenderPointsDirtyField != null && RenderPointsDirtyField.GetValue(this) is bool dirty && dirty)
+                    UpdateRenderPoints();
+                return RenderPointsField.GetValue(this) as List<Vector2>;
+            }
         }
 
-        /// <summary>Draws the line dashed (<paramref name="dashed"/>) or solid again; repaints when it changes.</summary>
+        /// <summary>Sets the dash state read by the edge's dash layer (the solid line is hidden while dashed).</summary>
         public void SetDashes(bool dashed, Color color, float dash = 6f, float gap = 4f)
         {
             if (Dashed == dashed && DashColor == color && Mathf.Approximately(DashLength, dash) && Mathf.Approximately(GapLength, gap))
@@ -70,23 +80,6 @@ namespace Faolline.GraphCore.Editor
             DashLength = Mathf.Max(0.5f, dash);
             GapLength = Mathf.Max(0.5f, gap);
             MarkDirtyRepaint();
-        }
-
-        private void DrawDashes(MeshGenerationContext ctx)
-        {
-            if (!Dashed || RenderPointsField == null) return;
-            if (!(RenderPointsField.GetValue(this) is List<Vector2> points) || points.Count < 2) return;
-            var p = ctx.painter2D;
-            p.strokeColor = DashColor;
-            p.lineWidth = Mathf.Max(2f, edgeWidth);
-            p.lineCap = LineCap.Butt;
-            foreach (var (a, b) in DashSegments(points, DashLength, GapLength, DashOffset))
-            {
-                p.BeginPath();
-                p.MoveTo(a);
-                p.LineTo(b);
-                p.Stroke();
-            }
         }
 
         /// <summary>
