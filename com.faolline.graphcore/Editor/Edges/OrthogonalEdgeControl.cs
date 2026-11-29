@@ -140,19 +140,14 @@ namespace Faolline.GraphCore.Editor
             var parentEl = parent;
             if (parentEl == null) return;
 
+            // From the routed line itself (waypoints and detours around nodes included), so every part of it
+            // is clickable and the edge's dash layer covers it.
             var min = Vector2.Min(from, to);
             var max = Vector2.Max(from, to);
-            var wps = EdgeData?.Waypoints;
-            if (wps != null && wps.Count > 0)
+            foreach (var p in ComputeRoute(parentEl, GetFirstAncestorOfType<GraphView>()))
             {
-                var content = GetFirstAncestorOfType<GraphView>()?.contentViewContainer;
-                if (content != null)
-                    foreach (var wp in wps)
-                    {
-                        var p = content.ChangeCoordinatesTo(parentEl, wp);
-                        min = Vector2.Min(min, p);
-                        max = Vector2.Max(max, p);
-                    }
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
             }
             float pad = edgeWidth + 6f;
             LayoutSetter.Invoke(this, new object[]
@@ -163,8 +158,11 @@ namespace Faolline.GraphCore.Editor
 
         // Every node box (in the control's parent space) except this edge's source/target nodes — the obstacles
         // the router weaves around. Returns null when there is nothing to avoid (fast path keeps simple elbows).
-        private List<Rect> CollectObstacles(GraphView graphView, VisualElement parentEl)
+        // The source/target node boxes come out separately (endpointNodes): the router avoids them only between
+        // the port stubs, so a line going back to a node behind it goes around that node instead of through it.
+        private List<Rect> CollectObstacles(GraphView graphView, VisualElement parentEl, out List<Rect> endpointNodes)
         {
+            endpointNodes = null;
             if (graphView == null) return null;
 
             var edge = GetFirstAncestorOfType<Edge>();
@@ -172,18 +170,21 @@ namespace Faolline.GraphCore.Editor
             var dstNode = edge?.input?.node;
 
             List<Rect> obstacles = null;
+            List<Rect> endpoints = null;
             graphView.nodes.ForEach(node =>
             {
-                if (node == srcNode || node == dstNode) return;
                 var size = node.layout.size;
                 if (float.IsNaN(size.x) || float.IsNaN(size.y) || size.x <= 0f || size.y <= 0f) return;
+                if (node.resolvedStyle.display == DisplayStyle.None) return;   // hidden in a collapsed group
 
                 var tl = node.ChangeCoordinatesTo(parentEl, Vector2.zero);
                 var br = node.ChangeCoordinatesTo(parentEl, size);
                 var rect = Rect.MinMaxRect(Mathf.Min(tl.x, br.x), Mathf.Min(tl.y, br.y),
                                            Mathf.Max(tl.x, br.x), Mathf.Max(tl.y, br.y));
-                (obstacles ??= new List<Rect>()).Add(rect);
+                if (node == srcNode || node == dstNode) (endpoints ??= new List<Rect>()).Add(rect);
+                else (obstacles ??= new List<Rect>()).Add(rect);
             });
+            endpointNodes = endpoints;
             return obstacles;
         }
 
@@ -196,9 +197,18 @@ namespace Faolline.GraphCore.Editor
             var parentEl = parent;
             if (parentEl == null) return;
 
-            // EdgeControl.from/to are expressed in the control's PARENT space; route there.
-            var graphView = GetFirstAncestorOfType<GraphView>();
+            var routed = ComputeRoute(parentEl, GetFirstAncestorOfType<GraphView>());
 
+            // Render points live in the EdgeControl's LOCAL space — convert parent → this, exactly as the base
+            // does for its control points (EdgeControl.UpdateRenderPoints: parent.ChangeCoordinatesTo(this, cp)).
+            points.Clear();
+            foreach (var p in routed)
+                points.Add(parentEl.ChangeCoordinatesTo(this, p));
+        }
+
+        /// <summary>The routed line in the control's PARENT space (where EdgeControl.from/to live).</summary>
+        private List<Vector2> ComputeRoute(VisualElement parentEl, GraphView graphView)
+        {
             // Waypoints are stored in graph/content space → convert into that same parent space.
             List<Vector2> waypointsInParent = null;
             var wps = EdgeData?.Waypoints;
@@ -212,18 +222,13 @@ namespace Faolline.GraphCore.Editor
 
             // Obstacles: every other node's box in parent space, EXCLUDING this edge's own endpoint nodes (the
             // line legitimately touches them). The router routes around these instead of passing under them.
-            var obstacles = CollectObstacles(graphView, parentEl);
+            var obstacles = CollectObstacles(graphView, parentEl, out var endpointNodes);
 
             // Leave/enter the ports head-on per their orientation (right for horizontal, down for vertical).
             Vector2 fromDir = outputOrientation == Orientation.Horizontal ? Vector2.right : Vector2.up;
             Vector2 toDir   = inputOrientation  == Orientation.Horizontal ? Vector2.right : Vector2.up;
-            var routed = OrthogonalEdgeRouter.RouteAvoiding(from, to, waypointsInParent, fromDir, toDir, obstacles);
-
-            // Render points live in the EdgeControl's LOCAL space — convert parent → this, exactly as the base
-            // does for its control points (EdgeControl.UpdateRenderPoints: parent.ChangeCoordinatesTo(this, cp)).
-            points.Clear();
-            foreach (var p in routed)
-                points.Add(parentEl.ChangeCoordinatesTo(this, p));
+            return OrthogonalEdgeRouter.RouteAvoiding(from, to, waypointsInParent, fromDir, toDir, obstacles,
+                endpointNodes: endpointNodes);
         }
     }
 }

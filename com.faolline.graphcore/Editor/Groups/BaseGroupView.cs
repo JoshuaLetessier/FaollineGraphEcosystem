@@ -105,9 +105,11 @@ namespace Faolline.GraphCore.Editor
             if (_collapseButton != null) _collapseButton.text = collapsed ? "▶" : "▼";
 
             // Resize to header only when collapsed; restore full size when expanded.
-            var rect = GetPosition();
+            // Not GetPosition(): on a canvas not drawn yet (loading a collapsed group) it reads (0,0).
+            var rect = CanvasGeometry.TryGetRect(this, out var r) ? r : new Rect(GroupData.Position, GroupData.Size);
+            float width = float.IsNaN(rect.width) || rect.width <= 1f ? GroupData.Size.x : rect.width;
             if (collapsed)
-                SetPosition(new Rect(rect.x, rect.y, rect.width, HeaderHeight));
+                SetPosition(new Rect(rect.x, rect.y, width, HeaderHeight));
             else
                 SetPosition(new Rect(rect.x, rect.y, GroupData.Size.x, GroupData.Size.y));
         }

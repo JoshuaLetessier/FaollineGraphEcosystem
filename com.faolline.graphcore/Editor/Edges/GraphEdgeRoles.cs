@@ -15,7 +15,7 @@ namespace Faolline.GraphCore.Editor
         GuardedChoice,
         /// <summary>The unconditional sibling of conditional edges: taken when none of them passes ("else" chip).</summary>
         Default,
-        /// <summary>Goes back to a node that leads to its source: a loop (dashed).</summary>
+        /// <summary>Goes back in the flow, closing a loop (dashed). Only that edge, not the whole cycle.</summary>
         Loop
     }
 
@@ -42,15 +42,10 @@ namespace Faolline.GraphCore.Editor
             var roles = new Dictionary<string, EdgeRole>();
             if (graph == null || graph.Edges == null) return roles;
 
-            var successors = new Dictionary<string, List<string>>();
             var guardedOutlets = new HashSet<string>();
             foreach (var e in graph.Edges)
-            {
-                if (e == null || string.IsNullOrEmpty(e.FromNodeId)) continue;
-                if (!successors.TryGetValue(e.FromNodeId, out var list)) successors[e.FromNodeId] = list = new List<string>();
-                if (!string.IsNullOrEmpty(e.ToNodeId)) list.Add(e.ToNodeId);
-                if (e.Condition != null) guardedOutlets.Add(Outlet(e));
-            }
+                if (e != null && !string.IsNullOrEmpty(e.FromNodeId) && e.Condition != null)
+                    guardedOutlets.Add(Outlet(e));
 
             // Choice branches with a condition, as outlets (choice node id + choice id = the port name).
             var guardedChoices = new HashSet<string>();
@@ -61,39 +56,74 @@ namespace Faolline.GraphCore.Editor
                             if (choice != null && choice.Condition != null && !string.IsNullOrEmpty(choice.Id))
                                 guardedChoices.Add(choiceNode.Id + "\n" + choice.Id);
 
+            var backEdges = BackEdges(graph);
             foreach (var e in graph.Edges)
             {
                 if (e == null || string.IsNullOrEmpty(e.Id)) continue;
                 if (e.Condition != null) roles[e.Id] = EdgeRole.Conditional;
                 else if (guardedChoices.Contains(Outlet(e))) roles[e.Id] = EdgeRole.GuardedChoice;
                 else if (guardedOutlets.Contains(Outlet(e))) roles[e.Id] = EdgeRole.Default;
-                else if (Reaches(successors, e.ToNodeId, e.FromNodeId)) roles[e.Id] = EdgeRole.Loop;
+                else if (backEdges.Contains(e.Id)) roles[e.Id] = EdgeRole.Loop;
                 else roles[e.Id] = EdgeRole.Plain;
             }
             return roles;
         }
 
-        private static string Outlet(BaseEdgeData e) => e.FromNodeId + "\n" + (e.PortName ?? string.Empty);
-
-        /// <summary>True when <paramref name="to"/> can be reached from <paramref name="from"/> (or is it).</summary>
-        private static bool Reaches(Dictionary<string, List<string>> successors, string from, string to)
+        /// <summary>
+        /// The edges that go back in the flow: walking the graph depth-first from its entry node (then from any
+        /// node not reached yet, in list order), an edge back to a node still being walked closes a loop. Only
+        /// that edge is a loop — the forward edges of the cycle stay plain.
+        /// </summary>
+        public static HashSet<string> BackEdges(BaseGraph graph)
         {
-            if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to)) return false;
-            if (from == to) return true;
-            var seen = new HashSet<string> { from };
-            var stack = new Stack<string>();
-            stack.Push(from);
-            while (stack.Count > 0)
+            var back = new HashSet<string>();
+            if (graph?.Edges == null || graph.Nodes == null) return back;
+
+            var outgoing = new Dictionary<string, List<BaseEdgeData>>();
+            foreach (var e in graph.Edges)
             {
-                if (!successors.TryGetValue(stack.Pop(), out var next)) continue;
-                foreach (var n in next)
+                if (e == null || string.IsNullOrEmpty(e.FromNodeId)) continue;
+                if (!outgoing.TryGetValue(e.FromNodeId, out var list)) outgoing[e.FromNodeId] = list = new List<BaseEdgeData>();
+                list.Add(e);
+            }
+
+            var roots = new List<string>();
+            if (!string.IsNullOrEmpty(graph.EntryNodeId)) roots.Add(graph.EntryNodeId);
+            foreach (var n in graph.Nodes) if (n != null && !string.IsNullOrEmpty(n.Id)) roots.Add(n.Id);
+
+            var onPath = new HashSet<string>();
+            var done = new HashSet<string>();
+            foreach (var root in roots)
+            {
+                if (done.Contains(root) || onPath.Contains(root)) continue;
+                // Iterative DFS: (node, index of the next outgoing edge to look at).
+                var stack = new Stack<(string node, int next)>();
+                stack.Push((root, 0));
+                onPath.Add(root);
+                while (stack.Count > 0)
                 {
-                    if (n == to) return true;
-                    if (seen.Add(n)) stack.Push(n);
+                    var (node, next) = stack.Pop();
+                    outgoing.TryGetValue(node, out var edges);
+                    if (edges == null || next >= edges.Count)
+                    {
+                        onPath.Remove(node);
+                        done.Add(node);
+                        continue;
+                    }
+                    stack.Push((node, next + 1));
+                    var edge = edges[next];
+                    var to = edge.ToNodeId;
+                    if (string.IsNullOrEmpty(to)) continue;
+                    if (onPath.Contains(to)) { if (!string.IsNullOrEmpty(edge.Id)) back.Add(edge.Id); continue; }
+                    if (done.Contains(to)) continue;
+                    onPath.Add(to);
+                    stack.Push((to, 0));
                 }
             }
-            return false;
+            return back;
         }
+
+        private static string Outlet(BaseEdgeData e) => e.FromNodeId + "\n" + (e.PortName ?? string.Empty);
 
         /// <summary>
         /// The live-run state of an edge from its endpoints' statuses: Live when the source is done and the target

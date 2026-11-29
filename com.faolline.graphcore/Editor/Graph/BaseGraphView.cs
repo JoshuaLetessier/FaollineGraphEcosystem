@@ -212,21 +212,25 @@ namespace Faolline.GraphCore.Editor
 
         // ── Layout sync ──────────────────────────────────────────────────────
 
+        // Positions come from CanvasGeometry, not GetPosition(): GetPosition reads the layout, which is empty for a
+        // canvas never drawn (a background tab after a script reload) — saving it put every node at (0,0).
         private void SyncCanvasToData()
         {
             foreach (var kvp in _nodeViews)
             {
-                var rect = kvp.Value.GetPosition();
-                kvp.Value.NodeData.Position = rect.position;
+                if (CanvasGeometry.TryGetRect(kvp.Value, out var rect))
+                    kvp.Value.NodeData.Position = rect.position;
             }
 
             foreach (var kvp in _groupViews)
             {
                 var data = kvp.Value.GroupData;
-                var rect = kvp.Value.GetPosition();
-                data.Position = rect.position;
-                if (!data.IsCollapsed)
-                    data.Size = rect.size;
+                if (CanvasGeometry.TryGetRect(kvp.Value, out var rect))
+                {
+                    data.Position = rect.position;
+                    if (!data.IsCollapsed && rect.width > 1f && rect.height > 1f)
+                        data.Size = rect.size;
+                }
                 data.NodeIds.Clear();
                 foreach (var child in kvp.Value.containedElements)
                     if (child is BaseNodeView nv && nv.NodeData != null)

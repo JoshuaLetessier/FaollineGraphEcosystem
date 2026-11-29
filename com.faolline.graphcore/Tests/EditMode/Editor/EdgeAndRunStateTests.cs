@@ -98,9 +98,53 @@ namespace Faolline.GraphCore.Tests
             var roles = GraphEdgeRoles.Compute(g);
             Assert.AreEqual(EdgeRole.Conditional, roles["a-b"]);
             Assert.AreEqual(EdgeRole.Default, roles["a-c"]);
-            Assert.AreEqual(EdgeRole.Loop, roles["c-d"], "both edges of a 2-cycle close the loop");
-            Assert.AreEqual(EdgeRole.Loop, roles["d-c"]);
+            Assert.AreEqual(EdgeRole.Plain, roles["c-d"], "the forward edge of the cycle stays plain");
+            Assert.AreEqual(EdgeRole.Loop, roles["d-c"], "only the edge going back closes the loop");
             Assert.AreEqual(EdgeRole.Loop, roles["b-b"]);
+        }
+
+        [Test]
+        public void BackEdges_FromTheEntryNode_OnlyTheEdgeGoingBack()
+        {
+            // Listed out of flow order on purpose: the walk starts at the entry node, not at the first node.
+            var g = Graph("c", "b", "a");
+            g.EntryNodeId = "a";
+            Link(g, "a-b", "a", "b");
+            Link(g, "b-c", "b", "c");
+            Link(g, "c-a", "c", "a");
+            Link(g, "c-b", "c", "b");
+            CollectionAssert.AreEquivalent(new[] { "c-a", "c-b" }, GraphEdgeRoles.BackEdges(g));
+        }
+
+        [Test]
+        public void Router_BackEdge_GoesAroundItsTargetNode_NotThroughIt()
+        {
+            // SampleCompleteGraph: a Choice's last branch going back to the Statement before it.
+            var choice = new Rect(930, 0, 220, 126);
+            var target = new Rect(620, 0, 202, 145);
+            var from = new Vector2(1134, 102);
+            var to = new Vector2(636, 54);
+
+            var old = OrthogonalEdgeRouter.RouteAvoiding(from, to, null, Vector2.right, Vector2.right, new List<Rect>());
+            Assert.IsTrue(CrossesInterior(old, target), "without the endpoint boxes the line cuts through its target");
+
+            var routed = OrthogonalEdgeRouter.RouteAvoiding(from, to, null, Vector2.right, Vector2.right, new List<Rect>(),
+                endpointNodes: new[] { choice, target });
+            Assert.IsFalse(CrossesInterior(routed.Skip(1).Take(routed.Count - 2).ToList(), target),
+                "between the port stubs the line keeps out of its own target node");
+            Assert.IsFalse(CrossesInterior(routed.Skip(1).Take(routed.Count - 2).ToList(), choice), "and out of its source node");
+            Assert.AreEqual(from, routed[0]);
+            Assert.AreEqual(to, routed[routed.Count - 1]);
+        }
+
+        // True when a segment of the polyline passes through the inside of the rect (shrunk by 2 px).
+        private static bool CrossesInterior(IReadOnlyList<Vector2> pts, Rect r)
+        {
+            var inner = Rect.MinMaxRect(r.xMin + 2, r.yMin + 2, r.xMax - 2, r.yMax - 2);
+            for (int i = 0; i < pts.Count - 1; i++)
+                for (int k = 0; k <= 20; k++)
+                    if (inner.Contains(Vector2.Lerp(pts[i], pts[i + 1], k / 20f))) return true;
+            return false;
         }
 
         [Test]
@@ -203,9 +247,10 @@ namespace Faolline.GraphCore.Tests
             Assert.AreEqual("else", view.Edge("a-c").Chip?.text);
             Assert.IsFalse(view.Edge("a-c").Control.Dashed);
 
-            Assert.IsTrue(view.Edge("c-d").Control.Dashed, "a loop is dashed");
-            Assert.IsTrue(view.Edge("c-d").ShowsDashes);
-            Assert.IsNull(view.Edge("c-d").Chip);
+            Assert.IsTrue(view.Edge("d-c").Control.Dashed, "the edge going back is dashed");
+            Assert.IsTrue(view.Edge("d-c").ShowsDashes);
+            Assert.IsFalse(view.Edge("c-d").ShowsDashes, "the forward edge of the loop stays solid");
+            Assert.IsNull(view.Edge("d-c").Chip);
 
             view.LoadGraph(g2);
             var plain = view.Edge("x-y");

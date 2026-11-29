@@ -104,6 +104,42 @@ namespace Faolline.GraphCore.Tests
             Assert.AreEqual(1, view.graphElements.ToList().OfType<BaseNoteView>().Count());
         }
 
+        // ── Saving a canvas never drawn ──────────────────────────────────────
+
+        [Test]
+        public void SavingACanvasNeverDrawn_KeepsNodeAndGroupPositions()
+        {
+            // Regression: SyncCanvasToData read GetPosition() (the layout, empty until drawn): a background tab
+            // saved after a script reload put every node at (0,0), stacked on top of each other.
+            var g = Graph();
+            g.AddNode(new TestNodeData { Id = "a", NodeType = "test/canvas", Position = new Vector2(120, 40) });
+            g.AddNode(new TestNodeData { Id = "b", NodeType = "test/canvas", Position = new Vector2(480, -60) });
+            var group = new GraphGroupData { Id = "g", Position = new Vector2(100, 20), Size = new Vector2(300, 200), IsCollapsed = true };
+            group.NodeIds.Add("a");
+            g.AddGroup(group);
+            var view = new TestGraphView();
+            view.LoadGraph(g);
+
+            view.AutoSave(writeToDisk: false);
+            view.ReloadView();
+            view.AutoSave(writeToDisk: false);
+
+            Assert.AreEqual(new Vector2(120, 40), g.Nodes[0].Position);
+            Assert.AreEqual(new Vector2(480, -60), g.Nodes[1].Position);
+            Assert.AreEqual(new Vector2(100, 20), group.Position, "a collapsed group keeps its place too");
+            Assert.AreEqual(new Vector2(300, 200), group.Size, "and its expanded size");
+        }
+
+        [Test]
+        public void CanvasGeometry_PrefersTheStyle_RejectsAnEmptyLayout()
+        {
+            var placed = new VisualElement();
+            placed.style.left = 10; placed.style.top = 20; placed.style.width = 30; placed.style.height = 40;
+            Assert.IsTrue(CanvasGeometry.TryGetRect(placed, out var rect));
+            Assert.AreEqual(new Rect(10, 20, 30, 40), rect);
+            Assert.IsFalse(CanvasGeometry.TryGetRect(new VisualElement(), out _), "nothing known: leave the saved position alone");
+        }
+
         // ── Groups ───────────────────────────────────────────────────────────
 
         [Test]
