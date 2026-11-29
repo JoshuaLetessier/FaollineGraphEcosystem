@@ -46,6 +46,14 @@ namespace Faolline.GraphCore.Editor
                     _ => RemoveSelectedNodes(),
                     HasSelectedContainedNodes() ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
                 evt.menu.InsertSeparator("/", 2);
+                int at = 3;
+                foreach (var (name, color) in GroupPalette.Colors)
+                {
+                    var captured = color;
+                    evt.menu.InsertAction(at++, "Color/" + name, _ => SetColor(captured),
+                        GroupPalette.Same(GroupData.Color, captured) ? DropdownMenuAction.Status.Normal | DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+                }
+                evt.menu.InsertSeparator("/", at);
             }));
 
             // Sync title back to data on blur
@@ -136,10 +144,40 @@ namespace Faolline.GraphCore.Editor
 
         // ── Color ─────────────────────────────────────────────────────────────────
 
+        /// <summary>
+        /// Neutral (the default dark grey, or any colour without hue): the plain translucent grey box. Tinted: a
+        /// faint wash of the colour, a border and a title in it.
+        /// </summary>
         private void ApplyColor(Color color)
         {
-            if (color.a <= 0f) color.a = 0.4f;
-            style.backgroundColor = new StyleColor(color);
+            bool neutral = GroupPalette.IsNeutral(color);
+            EnableInClassList("fg-group--tinted", !neutral);
+            if (neutral)
+            {
+                if (color.a <= 0f) color.a = 0.4f;
+                style.backgroundColor = new StyleColor(color);
+                SetBorder(StyleKeyword.Null);
+                var neutralTitle = this.Q<Label>("titleLabel");
+                if (neutralTitle != null) neutralTitle.style.color = StyleKeyword.Null;
+                return;
+            }
+            style.backgroundColor = new Color(color.r, color.g, color.b, 0.10f);
+            SetBorder(new StyleColor(new Color(color.r, color.g, color.b, 0.55f)));
+            var titleLabel = this.Q<Label>("titleLabel");
+            if (titleLabel != null) titleLabel.style.color = NodeTypeStyleRegistry.Lighten(color);
+        }
+
+        private void SetBorder(StyleColor color)
+        {
+            style.borderTopColor = color;
+            style.borderRightColor = color;
+            style.borderBottomColor = color;
+            style.borderLeftColor = color;
+            var width = color.keyword == StyleKeyword.Null ? new StyleFloat(StyleKeyword.Null) : new StyleFloat(1.5f);
+            style.borderTopWidth = width;
+            style.borderRightWidth = width;
+            style.borderBottomWidth = width;
+            style.borderLeftWidth = width;
         }
 
         public void SetColor(Color color)

@@ -123,6 +123,23 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Raised after <see cref="NodeHeaderStyle"/> changes; open canvases repaint their nodes.</summary>
         public static event Action NodeHeaderStyleChanged;
 
+        private const string MiniMapKey = "Faolline.GraphCore.Editor.ShowMiniMap";
+
+        /// <summary>Raised after <see cref="ShowMiniMap"/> changes; open canvases show or hide their minimap.</summary>
+        public static event Action ShowMiniMapChanged;
+
+        /// <summary>Minimap in the canvas corner. Off by default.</summary>
+        public static bool ShowMiniMap
+        {
+            get => EditorPrefs.GetBool(MiniMapKey, false);
+            set
+            {
+                if (value == ShowMiniMap) return;
+                EditorPrefs.SetBool(MiniMapKey, value);
+                ShowMiniMapChanged?.Invoke();
+            }
+        }
+
         /// <summary>Band (default) or Line headers.</summary>
         public static NodeHeaderStyle NodeHeaderStyle
         {

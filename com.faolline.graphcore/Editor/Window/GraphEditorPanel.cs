@@ -245,6 +245,15 @@ namespace Faolline.GraphCore.Editor
                 GraphEditorPrefs.NodeHeaderStyle = evt.newValue ? NodeHeaderStyle.Band : NodeHeaderStyle.Line);
             toolbar.Add(bandHeadersToggle);
 
+            var miniMapToggle = new UnityEditor.UIElements.ToolbarToggle
+            {
+                text = "▣ minimap",
+                value = GraphEditorPrefs.ShowMiniMap,
+                tooltip = "Overview of the whole graph in the canvas corner. Space or Ctrl+F: find a node."
+            };
+            miniMapToggle.RegisterValueChangedCallback(evt => GraphEditorPrefs.ShowMiniMap = evt.newValue);
+            toolbar.Add(miniMapToggle);
+
             var edgeHint = new Label("ⓘ edges")
             {
                 tooltip = "Malleable edges — double-click an edge to add a bend point, drag the dots to shape it, "

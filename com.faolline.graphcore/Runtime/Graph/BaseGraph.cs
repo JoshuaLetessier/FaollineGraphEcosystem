@@ -17,6 +17,7 @@ namespace Faolline.GraphCore
         [SerializeReference] private List<BaseNodeData> _nodes      = new List<BaseNodeData>();
         [SerializeReference] private List<BaseEdgeData> _edges      = new List<BaseEdgeData>();
         [SerializeField]   private List<GraphGroupData> _groups     = new List<GraphGroupData>();
+        [SerializeField, HideInInspector] private List<GraphNoteData> _notes = new List<GraphNoteData>();
         [SerializeField, HideInInspector] private string             _entryNodeId;
         [SerializeField, Tooltip("Maximum history entries kept by the runtime for GoBack / GoBackToCheckpoint. Default 20. Set to 0 for unlimited.")]
         private int                _historyDepth = 20;
@@ -82,6 +83,15 @@ namespace Faolline.GraphCore
 
         /// <summary>Removes a group from this graph. Use from editor tooling only.</summary>
         public void RemoveGroup(GraphGroupData group) => _groups.Remove(group);
+
+        /// <summary>All sticky notes on this graph (authoring aid, no runtime effect).</summary>
+        public IReadOnlyList<GraphNoteData> Notes => _notes ??= new List<GraphNoteData>();
+
+        /// <summary>Appends a sticky note to this graph. Use from editor tooling only.</summary>
+        public void AddNote(GraphNoteData note) { if (note != null) (_notes ??= new List<GraphNoteData>()).Add(note); }
+
+        /// <summary>Removes a sticky note from this graph. Use from editor tooling only.</summary>
+        public void RemoveNote(GraphNoteData note) => _notes?.Remove(note);
 
         /// <summary>Appends a node to this graph. Use from editor tooling only.</summary>
         public void AddNode(BaseNodeData node) => _nodes.Add(node);

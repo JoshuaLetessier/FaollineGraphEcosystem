@@ -77,6 +77,7 @@ namespace Faolline.GraphCore.Editor
             unserializeAndPaste = OnUnserializeAndPaste;
 
             InitRunCursor();
+            InitCanvasTools();
         }
 
         // ── Public API ────────────────────────────────────────────────────────
@@ -96,6 +97,7 @@ namespace Faolline.GraphCore.Editor
                 DeleteElements(graphElements.ToList());
                 _nodeViews.Clear();
                 _groupViews.Clear();
+                _noteViews.Clear();
 
                 if (_graph == null)
                     return;
@@ -141,6 +143,8 @@ namespace Faolline.GraphCore.Editor
                         SetGroupNodesVisible(groupData, false);
                     }
                 }
+
+                LoadNotes();
             }
             finally
             {
@@ -228,6 +232,8 @@ namespace Faolline.GraphCore.Editor
                     if (child is BaseNodeView nv && nv.NodeData != null)
                         data.NodeIds.Add(nv.NodeData.Id);
             }
+
+            SyncNotesToData();
         }
 
         // ── Abstract factory methods ─────────────────────────────────────────

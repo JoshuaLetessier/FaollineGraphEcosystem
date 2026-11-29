@@ -28,3 +28,35 @@ GridBackground {
     border-left-width: 1px;
     border-left-color: #111;
 }
+
+/* Zoomed out (BaseGraphView.ApplyZoomLevel): headers only, larger titles, no small print */
+.fg-zoomed-out .node #extension,
+.fg-zoomed-out .fg-node-tag,
+.fg-zoomed-out .fg-edge-chip,
+.fg-zoomed-out .fg-run-reason,
+.fg-zoomed-out .port #type,
+.fg-zoomed-out .port .choice-port-label,
+.fg-zoomed-out .port .fg-port-condition {
+    display: none;
+}
+
+.fg-zoomed-out .node #title {
+    height: 46px;
+    min-height: 46px;
+}
+
+.fg-zoomed-out .node #title-label {
+    font-size: 22px;
+}
+
+/* Sticky notes and minimap */
+.fg-note {
+    border-radius: 6px;
+}
+
+.fg-minimap {
+    background-color: rgba(20, 20, 20, 0.85);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+}

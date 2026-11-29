@@ -21,6 +21,9 @@ namespace Faolline.GraphCore.Editor
                 var label = hasNodeSelection ? "Group Selection" : "Add Group";
                 evt.menu.AppendAction(label, _ => GroupSelection(contentViewContainer.WorldToLocal(evt.mousePosition)));
 
+                var notePos = contentViewContainer.WorldToLocal(evt.mousePosition);
+                evt.menu.AppendAction("Add Note", _ => AddNote(notePos));
+
                 var graphLinkPos = contentViewContainer.WorldToLocal(evt.mousePosition);
                 evt.menu.AppendAction("Add GraphLink (reference)", _ =>
                     AddNodeToCanvas(new GraphLinkNodeData { NodeType = GraphLinkNodeData.NodeTypeId }, graphLinkPos));
