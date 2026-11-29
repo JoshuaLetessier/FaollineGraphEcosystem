@@ -55,7 +55,7 @@ namespace Faolline.GraphCore.Editor
         }
 
         private OrthogonalEdgeControl _orthoControl;
-        private Label _conditionBadge;
+        private Label _chip;
 
         /// <summary>
         /// Uses an <see cref="OrthogonalEdgeControl"/> so the edge renders as a right-angle polyline (through
@@ -79,7 +79,7 @@ namespace Faolline.GraphCore.Editor
             if (!base.UpdateEdgeControl()) return false;
             if (!selected && output != null && input != null)
                 ApplyEdgeColor();
-            PositionConditionBadge();
+            PositionChip();
             return true;
         }
 
@@ -92,48 +92,110 @@ namespace Faolline.GraphCore.Editor
             if (_orthoControl != null) _orthoControl.EdgeData = edgeData;
             LoadStyleSheet();
             ApplyEdgeColor();
-            InitConditionBadge();
+            ApplyDecorations();
             RegisterCallback<MouseDownEvent>(OnEdgeMouseDown);          // double-click on the line adds a bend point
             RegisterCallback<AttachToPanelEvent>(_ => { RefreshVisual(); RebuildWaypointHandles(); });
             RegisterCallback<DetachFromPanelEvent>(_ => ClearWaypointHandles());
         }
 
-        // ── Condition badge ───────────────────────────────────────────────────────
+        // ── Role, run state, chip ─────────────────────────────────────────────────
 
-        private void InitConditionBadge()
+        private static readonly Color ConditionAmber = new Color32(0xe0, 0xa4, 0x3c, 0xff);
+        private static readonly Color RunTurquoise = new Color32(0x3c, 0xd2, 0xc4, 0xff);
+        private static readonly Color ChipGrey = new Color(0.62f, 0.62f, 0.64f);
+
+        private EdgeRole _role = EdgeRole.Plain;
+        private EdgeRunState _runState = EdgeRunState.None;
+
+        /// <summary>The edge's structural role (set by the canvas from the whole graph: see <see cref="GraphEdgeRoles"/>).</summary>
+        public EdgeRole Role => _role;
+
+        /// <summary>The edge's live-run state (set by the canvas while a run is shown).</summary>
+        public EdgeRunState RunState => _runState;
+
+        /// <summary>The chip shown in the middle of the line ("if …", "else"), or null.</summary>
+        public Label Chip => _chip;
+
+        /// <summary>The line drawing (dash state), for the canvas and tests.</summary>
+        public OrthogonalEdgeControl Control => _orthoControl;
+
+        /// <summary>Sets the structural role and repaints. An edge with a condition stays Conditional.</summary>
+        public void SetRole(EdgeRole role)
         {
-            bool hasCondition = EdgeData?.Condition != null;
-            if (!hasCondition) return;
-
-            _conditionBadge = new Label("◆")
-            {
-                pickingMode = PickingMode.Ignore,
-                style =
-                {
-                    position = Position.Absolute,
-                    fontSize = 12,
-                    color = new Color(1f, 0.75f, 0.2f),
-                    unityTextAlign = TextAnchor.MiddleCenter,
-                    backgroundColor = new Color(0.18f, 0.18f, 0.18f, 0.9f),
-                    borderTopLeftRadius = 6,
-                    borderTopRightRadius = 6,
-                    borderBottomLeftRadius = 6,
-                    borderBottomRightRadius = 6,
-                    paddingLeft = 3,
-                    paddingRight = 3,
-                    paddingTop = 1,
-                    paddingBottom = 1,
-                    width = 18,
-                    height = 18
-                }
-            };
-            _conditionBadge.tooltip = EdgeData.Condition.GetType().Name;
-            Add(_conditionBadge);
+            if (EdgeData?.Condition != null) role = EdgeRole.Conditional;
+            if (_role == role) return;
+            _role = role;
+            ApplyDecorations();
         }
 
-        private void PositionConditionBadge()
+        /// <summary>Sets the live-run state and repaints.</summary>
+        public void SetRunState(EdgeRunState state)
         {
-            if (_conditionBadge == null || edgeControl == null) return;
+            if (_runState == state) return;
+            _runState = state;
+            ApplyDecorations();
+        }
+
+        /// <summary>Moves a live edge's dashes forward (called by the canvas pulse).</summary>
+        public void AdvanceRunDashes(float step)
+        {
+            if (_runState != EdgeRunState.Live || _orthoControl == null) return;
+            _orthoControl.DashOffset += step;
+            _orthoControl.MarkDirtyRepaint();
+        }
+
+        private void ApplyDecorations()
+        {
+            if (EdgeData?.Condition != null) _role = EdgeRole.Conditional;
+            else if (_role == EdgeRole.Conditional) _role = EdgeRole.Plain;   // its condition was removed
+
+            string chipText = null;
+            string chipTooltip = null;
+            var chipColor = ChipGrey;
+            if (_role == EdgeRole.Conditional)
+            {
+                chipText = "if " + NodeContentText.Describe(EdgeData.Condition);
+                chipTooltip = "Taken only when this condition passes.";
+                chipColor = ConditionAmber;
+            }
+            else if (_role == EdgeRole.Default)
+            {
+                chipText = "else";
+                chipTooltip = "Taken when none of the conditional links from the same output passes.";
+            }
+            SetChip(chipText, chipColor, chipTooltip);
+            if (edgeControl != null) ApplyEdgeColor();
+        }
+
+        private void SetChip(string text, Color color, string tooltip)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                _chip?.RemoveFromHierarchy();
+                _chip = null;
+                return;
+            }
+            if (_chip == null)
+            {
+                _chip = new Label { name = "fg-edge-chip", pickingMode = PickingMode.Position };
+                _chip.AddToClassList("fg-edge-chip");
+                _chip.style.position = Position.Absolute;
+                _chip.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
+                Add(_chip);
+            }
+            _chip.text = text;
+            _chip.tooltip = tooltip;
+            _chip.style.color = color;
+            _chip.style.borderTopColor = color;
+            _chip.style.borderRightColor = color;
+            _chip.style.borderBottomColor = color;
+            _chip.style.borderLeftColor = color;
+            PositionChip();
+        }
+
+        private void PositionChip()
+        {
+            if (_chip == null || edgeControl == null) return;
             var points = edgeControl.controlPoints;
             if (points == null || points.Length < 2) return;
 
@@ -142,14 +204,14 @@ namespace Faolline.GraphCore.Editor
             var b = points[Mathf.Min(points.Length - 1, midIdx)];
             var mid = (a + b) * 0.5f;
 
-            // controlPoints are in the edge's parent space; badge is a child of this edge view,
+            // controlPoints are in the edge's parent space; the chip is a child of this edge view,
             // so convert parent → this edge's local space.
             var local = edgeControl.parent != null
                 ? edgeControl.parent.ChangeCoordinatesTo(this, mid)
                 : mid;
 
-            _conditionBadge.style.left = local.x - 9;
-            _conditionBadge.style.top = local.y - 9;
+            _chip.style.left = local.x;
+            _chip.style.top = local.y;
         }
 
         // ── Malleable waypoints (editor interaction) ──────────────────────────────
@@ -304,6 +366,7 @@ namespace Faolline.GraphCore.Editor
             {
                 edgeControl.outputColor = sourceView.ResolveColor();   // the 'out' port end = source node
                 edgeControl.inputColor  = targetView.ResolveColor();   // the 'in' port end  = target node
+                ApplyDashes();
                 return;
             }
 
@@ -311,6 +374,30 @@ namespace Faolline.GraphCore.Editor
             // C# bridge; all layout/typography/spacing styling is in USS.
             edgeControl.inputColor = ResolveColor();
             edgeControl.outputColor = ResolveColor();
+            ApplyDashes();
+        }
+
+        // Run path (dotted turquoise) > condition (dashed amber) > loop (dashed, line colour). A dashed edge
+        // hides its solid line (alpha 0) and the control draws the dashes in its place.
+        private void ApplyDashes()
+        {
+            if (_orthoControl == null) return;
+            var line = edgeControl.outputColor;
+            bool dashed = true;
+            Color color;
+            float dash = 6f, gap = 4f;
+            if (_runState != EdgeRunState.None) { color = RunTurquoise; dash = 3f; gap = 3f; }
+            else if (_role == EdgeRole.Conditional) color = ConditionAmber;
+            else if (_role == EdgeRole.Loop) color = new Color(line.r, line.g, line.b, 1f);
+            else { dashed = false; color = default; }
+
+            _orthoControl.SetDashes(dashed, color, dash, gap);
+            if (dashed)
+            {
+                var hidden = new Color(0f, 0f, 0f, 0f);
+                edgeControl.inputColor = hidden;
+                edgeControl.outputColor = hidden;
+            }
         }
     }
 }

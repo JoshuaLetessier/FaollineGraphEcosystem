@@ -52,6 +52,7 @@ namespace Faolline.GraphCore.Editor
             // the root — styling the root shows nothing. Target that element, falling back to the root.
             var border = this.Q("node-border") ?? (VisualElement)this;
             _runStatus = status;
+            UpdateRunBadge(status);
 
             if (status == GraphRunNodeStatus.None)
             {

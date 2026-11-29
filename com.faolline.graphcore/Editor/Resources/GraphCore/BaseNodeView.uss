@@ -228,6 +228,42 @@
     -unity-text-align: middle-right;
 }
 
+/* Live run (BaseNodeView.RunState.cs): status badge at the top-right corner, not-reached nodes dimmed */
+.fg-node--dimmed {
+    opacity: 0.4;
+}
+
+.fg-run-badge {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.fg-run-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    border-width: 2px;
+    border-color: #1e1e1e;
+    align-items: center;
+    justify-content: center;
+}
+
+.fg-run-reason {
+    margin: 0 4px 0 0;
+    padding: 0 6px;
+    height: 16px;
+    font-size: 10px;
+    color: #f0f0f0;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    background-color: rgba(30, 30, 30, 0.92);
+    border-width: 1px;
+    border-radius: 8px;
+}
+
 /* Ports */
 .node .port {
     height: 24px;

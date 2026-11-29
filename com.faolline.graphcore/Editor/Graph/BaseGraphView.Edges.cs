@@ -106,9 +106,29 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public void RefreshAllEdgeColors()
         {
+            var roles = GraphEdgeRoles.Compute(_graph);
             foreach (var el in edges.ToList())
-                if (el is BaseEdgeView bev) bev.RefreshColor();
+            {
+                if (!(el is BaseEdgeView bev)) continue;
+                var id = bev.EdgeData?.Id;
+                bev.SetRole(id != null && roles.TryGetValue(id, out var role) ? role : EdgeRole.Plain);
+                bev.RefreshColor();
+            }
         }
+
+        // An edge added or removed can change its siblings' roles ("else") and close or open a loop.
+        private void ScheduleEdgeRolesRefresh()
+        {
+            if (_edgeRolesScheduled) return;
+            _edgeRolesScheduled = true;
+            schedule.Execute(() =>
+            {
+                _edgeRolesScheduled = false;
+                RefreshAllEdgeColors();
+            });
+        }
+
+        private bool _edgeRolesScheduled;
 
         private void RerouteEdgesWhenMoved(BaseNodeView view)
             => view.RegisterCallback<GeometryChangedEvent>(_ => ScheduleReroute());

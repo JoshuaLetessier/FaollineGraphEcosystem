@@ -7,3 +7,16 @@
 .edge:selected > .edge-control {
     --edge-color: #4488ff;
 }
+
+/* "if …" / "else" chip in the middle of the line (BaseEdgeView) */
+.fg-edge-chip {
+    padding: 0 6px;
+    height: 16px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    background-color: rgba(30, 30, 30, 0.92);
+    border-width: 1px;
+    border-radius: 8px;
+}

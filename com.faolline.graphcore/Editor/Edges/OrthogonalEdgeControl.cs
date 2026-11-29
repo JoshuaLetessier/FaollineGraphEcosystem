@@ -43,6 +43,86 @@ namespace Faolline.GraphCore.Editor
         /// <summary>The edge data carrying optional waypoints (set by the owning view). May be null (preview).</summary>
         public BaseEdgeData EdgeData { get; set; }
 
+        // ── Dashed / dotted overlay (conditional, loop, run path) ───────────────
+
+        /// <summary>When true the line is drawn as dashes of <see cref="DashColor"/> over the (hidden) solid line.</summary>
+        public bool Dashed { get; private set; }
+
+        public Color DashColor { get; private set; }
+        public float DashLength { get; private set; } = 6f;
+        public float GapLength { get; private set; } = 4f;
+
+        /// <summary>Shifts the pattern along the line; advancing it makes the dashes move (the live run path).</summary>
+        public float DashOffset { get; set; }
+
+        public OrthogonalEdgeControl()
+        {
+            generateVisualContent += DrawDashes;   // after EdgeControl's own line
+        }
+
+        /// <summary>Draws the line dashed (<paramref name="dashed"/>) or solid again; repaints when it changes.</summary>
+        public void SetDashes(bool dashed, Color color, float dash = 6f, float gap = 4f)
+        {
+            if (Dashed == dashed && DashColor == color && Mathf.Approximately(DashLength, dash) && Mathf.Approximately(GapLength, gap))
+                return;
+            Dashed = dashed;
+            DashColor = color;
+            DashLength = Mathf.Max(0.5f, dash);
+            GapLength = Mathf.Max(0.5f, gap);
+            MarkDirtyRepaint();
+        }
+
+        private void DrawDashes(MeshGenerationContext ctx)
+        {
+            if (!Dashed || RenderPointsField == null) return;
+            if (!(RenderPointsField.GetValue(this) is List<Vector2> points) || points.Count < 2) return;
+            var p = ctx.painter2D;
+            p.strokeColor = DashColor;
+            p.lineWidth = Mathf.Max(2f, edgeWidth);
+            p.lineCap = LineCap.Butt;
+            foreach (var (a, b) in DashSegments(points, DashLength, GapLength, DashOffset))
+            {
+                p.BeginPath();
+                p.MoveTo(a);
+                p.LineTo(b);
+                p.Stroke();
+            }
+        }
+
+        /// <summary>
+        /// The dashes along the polyline <paramref name="points"/>: <paramref name="dash"/> drawn, then
+        /// <paramref name="gap"/> skipped, repeated across corners; <paramref name="offset"/> moves the pattern
+        /// forward along the line.
+        /// </summary>
+        public static List<(Vector2 from, Vector2 to)> DashSegments(IReadOnlyList<Vector2> points, float dash, float gap, float offset = 0f)
+        {
+            var result = new List<(Vector2, Vector2)>();
+            if (points == null || points.Count < 2 || dash <= 0f || gap < 0f) return result;
+            float period = dash + gap;
+            // Position inside the period at the start of the line: moving the pattern forward by `offset`
+            // means starting `offset` earlier in it.
+            float cycle = ((-offset % period) + period) % period;
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                var a = points[i];
+                var b = points[i + 1];
+                float len = Vector2.Distance(a, b);
+                if (len < 1e-4f) continue;
+                var dir = (b - a) / len;
+                float t = 0f;
+                while (t < len - 1e-4f)
+                {
+                    bool inDash = cycle < dash;
+                    float step = Mathf.Min((inDash ? dash : period) - cycle, len - t);
+                    if (inDash) result.Add((a + dir * t, a + dir * (t + step)));
+                    t += step;
+                    cycle += step;
+                    if (cycle >= period - 1e-4f) cycle = 0f;
+                }
+            }
+            return result;
+        }
+
         /// <summary>
         /// Recomputes the render points AND the pickable bbox after a waypoint change (the endpoints are
         /// unchanged, so the base would otherwise keep the cached points and the old, too-small bbox — leaving

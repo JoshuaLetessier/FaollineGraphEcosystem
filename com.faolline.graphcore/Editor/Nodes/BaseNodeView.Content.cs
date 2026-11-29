@@ -186,15 +186,7 @@ namespace Faolline.GraphCore.Editor
             var entry = NodeContentText.DescribeAll(data.EntryConditions);
             if (!string.IsNullOrEmpty(entry)) AddRow(GraphIcon.Check, "if", entry, "Entry conditions: checked when the runner arrives.");
 
-            var signals = new List<string>();
-            if (!string.IsNullOrEmpty(data.AwaitSignalName)) signals.Add(data.AwaitSignalName);
-            foreach (var def in data.AwaitSignals)
-            {
-                if (def == null) continue;
-                string name = def;
-                if (!string.IsNullOrEmpty(name)) signals.Add(name);
-            }
-            foreach (var name in data.AwaitSignalNamesExtra) if (!string.IsNullOrEmpty(name)) signals.Add(name);
+            var signals = AwaitedSignals(data);
             if (signals.Count > 0)
             {
                 AddRow(GraphIcon.Bolt, "await", NodeContentText.Truncate(string.Join(" or ", signals)),

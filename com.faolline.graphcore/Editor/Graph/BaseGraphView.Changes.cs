@@ -16,6 +16,9 @@ namespace Faolline.GraphCore.Editor
             if (change.edgesToCreate != null)
                 HandleEdgeCreation(change.edgesToCreate);
 
+            if (change.edgesToCreate != null || change.elementsToRemove != null)
+                ScheduleEdgeRolesRefresh();
+
             return change;
         }
 

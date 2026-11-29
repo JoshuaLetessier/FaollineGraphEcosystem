@@ -203,6 +203,7 @@ namespace Faolline.GraphCore.Editor
         {
             foreach (var view in _nodeViews.Values)
                 view.RefreshVisuals();
+            RefreshAllEdgeColors();   // an edge condition edited in the inspector changes the edge's look
         }
 
         // ── Layout sync ──────────────────────────────────────────────────────
