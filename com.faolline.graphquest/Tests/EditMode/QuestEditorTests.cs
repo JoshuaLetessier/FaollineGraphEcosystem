@@ -16,6 +16,15 @@ namespace Faolline.GraphQuest.Tests
         }
 
         [Test]
+        public void Objective_HasItsCanvasIdentity()
+        {
+            QuestNodeStyles.Register();
+            var view = new ProbeGraphView().Make(new ObjectiveNodeData { Id = "o", NodeType = ObjectiveNodeData.NodeTypeId });
+            Assert.AreEqual("OBJECTIVE", view.HeaderTag?.text);
+            Assert.AreEqual(GraphIcon.Target, view.HeaderIcon.Icon);
+        }
+
+        [Test]
         public void GraphView_DispatchesObjective_ToObjectiveNodeView()
         {
             var probe = new ProbeGraphView();

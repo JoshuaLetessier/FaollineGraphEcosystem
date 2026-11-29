@@ -5,8 +5,13 @@
     flex-grow: 1;
 }
 
-.gridBackground {
-    background-color: #1e1e1e;
+/* Two-level grid behind the nodes: a line every 20 px, a stronger one every 100 px. */
+GridBackground {
+    --grid-background-color: #1e1e1e;
+    --line-color: rgba(255, 255, 255, 0.035);
+    --thick-line-color: rgba(255, 255, 255, 0.075);
+    --spacing: 20;
+    --thick-lines: 5;
 }
 
 .unity-toolbar {

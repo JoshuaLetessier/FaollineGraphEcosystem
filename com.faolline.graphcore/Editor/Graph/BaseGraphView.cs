@@ -63,6 +63,11 @@ namespace Faolline.GraphCore.Editor
         {
             LoadStyleSheet();
             SetupZoom(ContentZoomer.DefaultMinScale, ContentZoomer.DefaultMaxScale);
+
+            // Two-level grid behind the nodes (colours and spacing in GraphCoreEditor.uss).
+            var grid = new GridBackground { name = "fg-grid" };
+            Insert(0, grid);
+            grid.StretchToParentSize();
             this.AddManipulator(new ContentDragger());
             this.AddManipulator(new SelectionDragger());
             this.AddManipulator(new RectangleSelector());
