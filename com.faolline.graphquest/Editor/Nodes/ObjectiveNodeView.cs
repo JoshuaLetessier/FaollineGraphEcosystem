@@ -1,16 +1,20 @@
 using UnityEditor.Experimental.GraphView;
-using UnityEngine.UIElements;
+using UnityEngine;
 using Faolline.GraphCore.Editor;
 
 namespace Faolline.GraphQuest.Editor
 {
     /// <summary>
-    /// Canvas view for an <see cref="ObjectiveNodeData"/>. An incoming "requires" port (its prerequisites) and an
-    /// outgoing "unlocks" port (objectives it gates) — an edge From→To means "To requires From". Shows the
-    /// objective's display label (its Title, or its id).
+    /// Canvas view for <see cref="ObjectiveNodeData"/>: an input "requires" (prerequisites) and an output
+    /// "unlocks" (dependents). The body shows the description, how the objective completes (condition or
+    /// progress), how it fails, its reward, time limit and prerequisite rule, plus chips for optional / hidden
+    /// objectives and the entry / end of the quest DAG.
     /// </summary>
     public sealed class ObjectiveNodeView : BaseNodeView
     {
+        private static readonly Color EntryGreen = new Color32(0x4c, 0xaf, 0x6e, 0xff);
+        private static readonly Color EndRed = new Color32(0xe0, 0x5c, 0x5c, 0xff);
+
         private readonly ObjectiveNodeData _data;
         private readonly bool _isEntry;
         private readonly bool _isTerminal;
@@ -35,28 +39,51 @@ namespace Faolline.GraphQuest.Editor
                 Orientation.Horizontal, Direction.Output, Port.Capacity.Multi, typeof(bool));
             output.portName = "unlocks";
             outputContainer.Add(output);
+        }
 
-            var text = !string.IsNullOrEmpty(_data?.Title) ? _data.Title
-                     : !string.IsNullOrEmpty(_data?.Id)    ? _data.Id
-                     : "(objective)";
-            var label = new Label(text);
-            label.AddToClassList("node-label");
-            extensionContainer.Add(label);
-
-            // A quest has no Start/End node; instead mark the entry objectives (no prerequisite) and the terminal
-            // ones (nothing depends on them) so the begin/end of the DAG reads at a glance. Refreshes on Save / ↻.
-            if (_isEntry || _isTerminal)
+        protected override void OnBuildContent()
+        {
+            if (_data != null)
             {
-                var marks = (_isEntry && _isTerminal) ? "▶ entry · ◼ end"
-                          : _isEntry ? "▶ entry (no prerequisite)"
-                          : "◼ end (nothing depends on it)";
-                var tag = new Label(marks);
-                tag.style.opacity = 0.6f;
-                tag.style.fontSize = 10;
-                extensionContainer.Add(tag);
+                if (!string.IsNullOrEmpty(_data.Description)) AddPreview(_data.Description, 110);
+
+                if (!string.IsNullOrEmpty(_data.ProgressCollectionKey))
+                    AddRow(GraphIcon.List, "count", $"{_data.ProgressCollectionKey} ≥ {Mathf.Max(1, _data.ProgressTarget)}",
+                        "Completes when the collection holds this many entries.");
+                if (_data.CompletionCondition != null)
+                    AddRow(GraphIcon.Check, "done when", NodeContentText.Describe(_data.CompletionCondition));
+                if (_data.FailCondition != null)
+                    AddRow(GraphIcon.Flag, "fails if", NodeContentText.Describe(_data.FailCondition));
+                if (_data.TimeLimitSeconds > 0f)
+                    AddRow(GraphIcon.Clock, "time limit", NodeContentText.Seconds(_data.TimeLimitSeconds));
+                if (_data.Reward != null)
+                    AddRow(GraphIcon.Bolt, "reward", NodeContentText.Describe(_data.Reward));
+                var prereqs = PrerequisiteRule(_data.RequiredPrerequisiteCount);
+                if (prereqs != null)
+                    AddRow(GraphIcon.Branch, "needs", prereqs,
+                        "How many prerequisites must be complete to unlock it (k-of-N). Default: all of them.");
             }
 
-            RefreshExpandedState();
+            AddDefaultContent();
+
+            if (_data != null && !_data.Required) AddChip("optional", BaseNodeView.ChipGrey, "Not needed to complete the quest.");
+            if (_data != null && _data.IsHideObjective) AddChip("hidden", BaseNodeView.ChipGrey, "Hidden from the player (a secret or a surprise).");
+            // A quest has no Start/End node: the entry objectives (no prerequisite) and the terminal ones (nothing
+            // depends on them) mark the begin/end of the DAG. Refreshes on Save / ↻.
+            if (_isEntry) AddChip("entry", EntryGreen, "No prerequisite: available from the start.");
+            if (_isTerminal) AddChip("end", EndRed, "Nothing depends on it.");
+        }
+
+        /// <summary>
+        /// The k-of-N rule as text, or null for the default (-1: all prerequisites). 1 = any one, k &gt; 1 = k of
+        /// them, any other value ≤ 0 = prerequisites ignored.
+        /// </summary>
+        public static string PrerequisiteRule(int k)
+        {
+            if (k == -1) return null;
+            if (k == 1) return "any one prerequisite";
+            if (k > 1) return k + " of its prerequisites";
+            return "nothing (prerequisites ignored)";
         }
     }
 }

@@ -4,6 +4,17 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.26.0]
+
+### Changed
+- The dialogue line node has its own canvas identity (teal header, speech-bubble icon, *LINE* tag) registered in
+  graphcore's `NodeTypeStyleRegistry` (`DialogueNodeColors.Register()`). The old colour-only registrations of Start,
+  Line, Choice, SubGraph and End in `NodeTypeColorRegistry` are gone: they overrode graphcore's palette.
+- The line's body shows who speaks (a coloured initial, stable per speaker key, + the key), the expression when it is
+  not *neutral*, and the full text when it is too long for the header (`DialogueLineNodeView.Initial`,
+  `SpeakerColor`), then graphcore's rows. The SubGraph node's target label moved to graphcore's body.
+- Requires graphcore ≥ 0.47.0.
+
 ## [0.25.0]
 
 ### Changed — BREAKING: the editor is a panel of the unified Graph Editor window

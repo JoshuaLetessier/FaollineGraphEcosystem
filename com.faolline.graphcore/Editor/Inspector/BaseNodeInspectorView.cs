@@ -40,10 +40,15 @@ namespace Faolline.GraphCore.Editor
             SerializedGraph = graph != null ? new SerializedObject(graph) : null;
         }
 
-        /// <summary>Marks the loaded graph dirty (no-op when none is loaded).</summary>
+        /// <summary>
+        /// Marks the loaded graph dirty (no-op when none is loaded) and lets the canvas show the edit
+        /// (<see cref="OnNodeVisualsChanged"/>: node bodies summarise their data).
+        /// </summary>
         protected void MarkGraphDirty()
         {
-            if (Graph != null) EditorUtility.SetDirty(Graph);
+            if (Graph == null) return;
+            EditorUtility.SetDirty(Graph);
+            OnNodeVisualsChanged();
         }
 
         /// <summary>
@@ -299,13 +304,21 @@ namespace Faolline.GraphCore.Editor
             // Additionally, changing the color implies the override should be ON — enable it
             // automatically so a developer can recolor a node without first ticking Has Color Override
             // (the checkbox stays visible to turn the override back off).
+            // Binding the field raises a change event too, with the stored value: only a colour that really
+            // differs from the last known one counts, or merely selecting a node would switch its override on
+            // (with the empty default colour, painting the header black).
+            var colorProp = nodeElement.FindPropertyRelative("_nodeColor");
+            var lastColor = colorProp != null ? colorProp.colorValue : default;
             foldout.RegisterCallback<SerializedPropertyChangeEvent>(evt =>
             {
                 var changed = evt.changedProperty;
                 if (changed != null && changed.propertyPath != null && changed.propertyPath.EndsWith("_nodeColor"))
                 {
+                    var newColor = changed.colorValue;
+                    bool reallyChanged = newColor != lastColor;
+                    lastColor = newColor;
                     var hasOverride = nodeElement.FindPropertyRelative("_hasColorOverride");
-                    if (hasOverride != null && !hasOverride.boolValue)
+                    if (reallyChanged && hasOverride != null && !hasOverride.boolValue)
                     {
                         hasOverride.boolValue = true;
                         so.ApplyModifiedProperties();

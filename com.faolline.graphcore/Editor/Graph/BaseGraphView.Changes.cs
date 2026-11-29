@@ -16,6 +16,9 @@ namespace Faolline.GraphCore.Editor
             if (change.edgesToCreate != null)
                 HandleEdgeCreation(change.edgesToCreate);
 
+            if (change.edgesToCreate != null || change.elementsToRemove != null)
+                ScheduleEdgeRolesRefresh();
+
             return change;
         }
 
@@ -72,6 +75,12 @@ namespace Faolline.GraphCore.Editor
                 {
                     _graph?.RemoveGroup(groupView.GroupData);
                     _groupViews.Remove(groupView.GroupData.Id);
+                    _isDirty = true;
+                }
+                else if (element is BaseNoteView noteView && noteView.NoteData != null)
+                {
+                    _graph?.RemoveNote(noteView.NoteData);
+                    _noteViews.Remove(noteView.NoteData.Id ?? string.Empty);
                     _isDirty = true;
                 }
             }

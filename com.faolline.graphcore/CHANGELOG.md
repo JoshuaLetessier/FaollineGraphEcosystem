@@ -4,6 +4,49 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.47.0]
+
+### Added — graph editor art direction (see README, *Node look*)
+- **Node type identity**: `NodeTypeStyleRegistry` / `NodeTypeStyle` (accent, header band, `GraphIcon`, small capitals
+  tag, `NodeShape` card / pill, dashed border). graphcore registers its own types: Start and End are pills, Statement,
+  Choice, SubGraph carry an icon and tag, GraphLink is dashed. The header carries the colour, the body stays neutral;
+  *▀ band headers* in the toolbar switches to grey headers with a coloured top line (`GraphEditorPrefs`, shared by
+  every editor). "in" / "out" port labels are hidden; `GraphIcon` / `GraphIconElement` draw vector icons with
+  Painter2D. A two-level grid sits behind every canvas.
+- **Node content**: `BaseNodeView` builds a body from the data (`OnBuildContent`, `AddDefaultContent`, `AddRow`,
+  `AddChip`, `AddPreview`, `RefreshContent`, `RefreshVisuals`): entry conditions, awaited signals, resume conditions,
+  wait, enter / exit actions, checkpoint; a SubGraph's target, kind and size; conditional Choice branches greyed with
+  their condition; an End's reason and outcome. `NodeContentText` writes the summaries (`ToString()` override, else
+  asset name, else readable type name).
+- **Edges**: `GraphEdgeRoles` / `EdgeRole` — a link with a condition is dashed amber with an *if …* chip (replaces the
+  bare ◆ badge) and its unconditional sibling gets *else*; a link leaving a conditional Choice branch is dashed amber;
+  the link going back in the flow (depth-first from the entry node) is a dashed loop. `OrthogonalEdgeControl.SetDashes`
+  / `DashSegments`; the router avoids an edge's own endpoint nodes between its port stubs, so a loop goes around the
+  node it returns to.
+- **Live run** (Play mode): a status badge on each reached node (with what a waiting node waits for), the nodes not
+  reached dimmed, the path taken dotted turquoise and moving into the running node
+  (`BaseGraphView.RefreshRunDecorations`, `EdgeRunState`).
+- **Canvas tools**: sticky notes (`GraphNoteData`, `BaseGraph.Notes` / `AddNote` / `RemoveNote`, `BaseNoteView`,
+  right-click *Add Note*); group colours (right-click a group › *Color*, `GroupPalette`); a minimap (*▣ minimap*,
+  `GraphEditorPrefs.ShowMiniMap`); **Space** / **Ctrl+F** finds a node (`NodeSearchProvider`); zoomed out below 55 %
+  the nodes show their header only, with a larger title.
+- `CanvasGeometry.TryGetRect`: where a canvas element really is, read from its inline style.
+
+### Changed
+- A colour set on a node (inspector override, code override, `NodeTypeColorRegistry`) now fills the node's **header**
+  instead of tinting its body.
+- `BaseGraphView.RefreshNodeColors` also rebuilds node bodies and edge roles; `BaseNodeInspectorView.MarkGraphDirty`
+  raises `OnNodeVisualsChanged`, so an inspector edit shows on the canvas at once.
+
+### Fixed
+- **Selecting a node switched its colour override on** with the empty default colour (the inspector took the
+  field's bind-time change event for a user pick): the node lost its colour as soon as it was clicked or moved. An
+  override left on with that empty colour now counts as "nothing chosen", which repairs saved assets.
+- **Nodes piled up at (0,0)**: saving a canvas never drawn (a background tab after a script reload) read positions
+  from an empty layout. Positions now come from the inline style and are left alone when unknown; loading a collapsed
+  group no longer moves it to (0,0).
+- Edges stayed light grey until hovered: GraphView painted its default colour after ours when styles resolved.
+
 ## [0.46.0]
 
 ### Added — one Graph Editor window for every graph type

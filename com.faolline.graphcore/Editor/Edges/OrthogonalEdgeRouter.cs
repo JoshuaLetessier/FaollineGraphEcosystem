@@ -75,11 +75,17 @@ namespace Faolline.GraphCore.Editor
         /// shortest-path search that prefers few turns. The edge's own endpoint nodes must NOT be passed as
         /// obstacles (the line legitimately touches them). Pure — unit-testable; the control calls it per repaint.
         /// </summary>
+        /// <param name="endpointNodes">
+        /// The edge's own source / target node boxes. Optional: they are avoided only between the port stubs (the
+        /// stubs touch them by design), so a line going back to a node behind it goes around it, not through it.
+        /// </param>
         public static List<Vector2> RouteAvoiding(Vector2 from, Vector2 to, IReadOnlyList<Vector2> waypoints,
-            Vector2 fromDir, Vector2 toDir, IReadOnlyList<Rect> obstacles, float stub = DefaultStub, float margin = 14f)
+            Vector2 fromDir, Vector2 toDir, IReadOnlyList<Rect> obstacles, float stub = DefaultStub, float margin = 14f,
+            IReadOnlyList<Rect> endpointNodes = null)
         {
-            if (obstacles == null || obstacles.Count == 0)
+            if ((obstacles == null || obstacles.Count == 0) && (endpointNodes == null || endpointNodes.Count == 0))
                 return Route(from, to, waypoints, fromDir, toDir, stub);
+            obstacles ??= new List<Rect>();
 
             float maxStub = (to - from).magnitude * 0.4f;
             if (maxStub > 0f) stub = Mathf.Min(stub, maxStub);
@@ -93,10 +99,25 @@ namespace Faolline.GraphCore.Editor
             foreach (var r in obstacles)
                 infl.Add(Rect.MinMaxRect(r.xMin - margin, r.yMin - margin, r.xMax + margin, r.yMax + margin));
 
+            // Endpoint boxes, barely inflated (the stub ends just outside them), for the legs between the stubs.
+            List<Rect> inflWithEndpoints = null;
+            if (endpointNodes != null && endpointNodes.Count > 0)
+            {
+                inflWithEndpoints = new List<Rect>(infl);
+                foreach (var r in endpointNodes)
+                {
+                    var box = Rect.MinMaxRect(r.xMin - EndpointMargin, r.yMin - EndpointMargin, r.xMax + EndpointMargin, r.yMax + EndpointMargin);
+                    // A stub end inside the box (nodes overlapping, very short edge): no clean way around it.
+                    if (box.Contains(anchors[1]) || box.Contains(anchors[anchors.Count - 2])) { inflWithEndpoints = null; break; }
+                    inflWithEndpoints.Add(box);
+                }
+            }
+
             var result = new List<Vector2> { anchors[0] };
             for (int i = 1; i < anchors.Count; i++)
             {
-                var leg = RouteLeg(result[result.Count - 1], anchors[i], infl);
+                bool betweenStubs = i >= 2 && i <= anchors.Count - 2;
+                var leg = RouteLeg(result[result.Count - 1], anchors[i], betweenStubs && inflWithEndpoints != null ? inflWithEndpoints : infl);
                 for (int j = 1; j < leg.Count; j++) result.Add(leg[j]);
             }
             return Simplify(result);
@@ -105,6 +126,9 @@ namespace Faolline.GraphCore.Editor
         // ── Obstacle-avoiding leg routing ───────────────────────────────────────────
 
         private const float Eps = 0.5f;
+
+        // How far a line keeps from its own source / target node between the stubs (less than the stub length).
+        private const float EndpointMargin = 6f;
 
         // Routes a single leg a→b orthogonally, avoiding the (already inflated) obstacles that matter for it.
         private static List<Vector2> RouteLeg(Vector2 a, Vector2 b, List<Rect> infl)

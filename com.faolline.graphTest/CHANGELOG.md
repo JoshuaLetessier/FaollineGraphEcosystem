@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphTest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2]
+
+### Changed
+- Node colour tests follow graphcore 0.47.0: a colour override fills the node header, the body stays neutral
+  (floors: graphcore ≥ 0.47.0, starterGraph ≥ 0.9.0).
+
 ## [0.4.1]
 
 ### Changed

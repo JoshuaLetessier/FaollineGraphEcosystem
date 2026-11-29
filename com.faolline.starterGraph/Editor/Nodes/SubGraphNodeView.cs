@@ -42,11 +42,7 @@ namespace Faolline.StarterGraph.Editor
                 typeof(bool));
             output.portName = "out";
             outputContainer.Add(output);
-
-            var label = new Label(_data?.TargetGraph != null ? _data.TargetGraph.name : "(no target graph)");
-            label.AddToClassList("node-label");
-            extensionContainer.Add(label);
-            RefreshExpandedState();
+            // Body: graphcore's default content (see OnBuildContent).
         }
     }
 }

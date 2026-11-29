@@ -63,6 +63,11 @@ namespace Faolline.GraphCore.Editor
         {
             LoadStyleSheet();
             SetupZoom(ContentZoomer.DefaultMinScale, ContentZoomer.DefaultMaxScale);
+
+            // Two-level grid behind the nodes (colours and spacing in GraphCoreEditor.uss).
+            var grid = new GridBackground { name = "fg-grid" };
+            Insert(0, grid);
+            grid.StretchToParentSize();
             this.AddManipulator(new ContentDragger());
             this.AddManipulator(new SelectionDragger());
             this.AddManipulator(new RectangleSelector());
@@ -72,6 +77,7 @@ namespace Faolline.GraphCore.Editor
             unserializeAndPaste = OnUnserializeAndPaste;
 
             InitRunCursor();
+            InitCanvasTools();
         }
 
         // ── Public API ────────────────────────────────────────────────────────
@@ -91,6 +97,7 @@ namespace Faolline.GraphCore.Editor
                 DeleteElements(graphElements.ToList());
                 _nodeViews.Clear();
                 _groupViews.Clear();
+                _noteViews.Clear();
 
                 if (_graph == null)
                     return;
@@ -136,6 +143,8 @@ namespace Faolline.GraphCore.Editor
                         SetGroupNodesVisible(groupData, false);
                     }
                 }
+
+                LoadNotes();
             }
             finally
             {
@@ -191,36 +200,44 @@ namespace Faolline.GraphCore.Editor
         }
 
         /// <summary>
-        /// Re-applies the resolved color to every node view currently on the canvas.
+        /// Re-applies the resolved color and rebuilds the body of every node view currently on the canvas (the
+        /// inspector runs it after an edit, so a node shows its new content at once).
         /// </summary>
         public void RefreshNodeColors()
         {
             foreach (var view in _nodeViews.Values)
-                view.RefreshColor();
+                view.RefreshVisuals();
+            RefreshAllEdgeColors();   // an edge condition edited in the inspector changes the edge's look
         }
 
         // ── Layout sync ──────────────────────────────────────────────────────
 
+        // Positions come from CanvasGeometry, not GetPosition(): GetPosition reads the layout, which is empty for a
+        // canvas never drawn (a background tab after a script reload) — saving it put every node at (0,0).
         private void SyncCanvasToData()
         {
             foreach (var kvp in _nodeViews)
             {
-                var rect = kvp.Value.GetPosition();
-                kvp.Value.NodeData.Position = rect.position;
+                if (CanvasGeometry.TryGetRect(kvp.Value, out var rect))
+                    kvp.Value.NodeData.Position = rect.position;
             }
 
             foreach (var kvp in _groupViews)
             {
                 var data = kvp.Value.GroupData;
-                var rect = kvp.Value.GetPosition();
-                data.Position = rect.position;
-                if (!data.IsCollapsed)
-                    data.Size = rect.size;
+                if (CanvasGeometry.TryGetRect(kvp.Value, out var rect))
+                {
+                    data.Position = rect.position;
+                    if (!data.IsCollapsed && rect.width > 1f && rect.height > 1f)
+                        data.Size = rect.size;
+                }
                 data.NodeIds.Clear();
                 foreach (var child in kvp.Value.containedElements)
                     if (child is BaseNodeView nv && nv.NodeData != null)
                         data.NodeIds.Add(nv.NodeData.Id);
             }
+
+            SyncNotesToData();
         }
 
         // ── Abstract factory methods ─────────────────────────────────────────

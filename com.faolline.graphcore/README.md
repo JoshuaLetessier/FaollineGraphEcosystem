@@ -1,6 +1,6 @@
 # com.faolline.graphcore
 
-**Version**: 0.46.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
+**Version**: 0.47.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
 
 Shared foundation library for graph-based systems in the Faolline ecosystem. Provides the
 **data layer** (graph structure, nodes, edges) and the **execution runtime** (headless state
@@ -675,6 +675,60 @@ public sealed class MyGraphEditorPanel : GraphEditorPanel
 A node view that opens another graph overrides `OpensLinkedGraph => true` and `LinkedGraph` (`BaseNodeView` then
 handles the double-click and adds the right-click *Open* item).
 `BaseGraphEditorWindow` (a standalone window hosting one panel) remains for editors that want their own window.
+
+## Node look
+
+Every canvas shares one look, applied by `BaseNodeView`, `BaseEdgeView` and `BaseGraphView`; a lib only describes
+its own node types.
+
+- **Type identity.** Each node type has an accent colour, an icon, a small capitals tag and a shape, registered in
+  `NodeTypeStyleRegistry`. The header carries the colour (the body stays neutral): a coloured **band** by default,
+  or a grey header with a coloured top line — the toolbar's *▀ band headers* toggle (`GraphEditorPrefs`, shared
+  by every editor). Start and End are **pills** (header only, ports at both ends); a GraphLink has a dashed border;
+  "in" / "out" port labels are hidden (a named port, a choice, keeps its label). A colour set on a node in the
+  inspector, or a `NodeTypeColorRegistry` colour, still wins and colours the header.
+- **Content.** The body summarises the node without opening the inspector: entry conditions (*if*), awaited signals
+  (*await*, with resume conditions), wait, enter / exit actions, checkpoint; a SubGraph's target, kind and size; a
+  conditional Choice branch greyed with its condition; an End's reason and outcome. A condition or action shows its
+  `ToString()` override, else its asset name, else its type name made readable (`HasItemCondition` → "Has item").
+- **Edges.** A link leaving a conditional Choice branch is dashed amber; a link with its own condition is dashed
+  amber with an *if …* chip, and its unconditional sibling gets *else*; the link that goes back in the flow (a
+  loop) is dashed and routed around the nodes it would cross. *🎨 edge colors* grades each link from its source
+  colour to its target colour.
+- **Live run** (Play mode): a status badge on each reached node (▶ running, ⏸ waiting with what it waits for,
+  ✓ visited / completed, ⚑ ended), the nodes not reached dimmed, the path taken dotted turquoise and moving into the
+  node running now.
+- **Canvas.** A two-level grid; *Add Note* (right-click the canvas) for sticky notes saved in the graph
+  (`BaseGraph.Notes`, no runtime effect); right-click a group › *Color* to tint it; *▣ minimap* in the toolbar;
+  **Space** or **Ctrl+F** to find a node; zoomed out below 55 %, nodes show their header only, with a larger title.
+
+**Giving a lib's node type its look** — register its style once, and add its own body rows:
+
+```csharp
+[InitializeOnLoad]
+public static class MyNodeStyles
+{
+    static MyNodeStyles() => NodeTypeStyleRegistry.Register(MyNodeData.NodeTypeId, new NodeTypeStyle
+    {
+        Accent = new Color32(0x4a, 0xa3, 0xe8, 0xff),   // header line, icon
+        Band = new Color32(0x23, 0x50, 0x6f, 0xff),     // header fill (null: the accent darkened)
+        Icon = GraphIcon.Target,
+        Tag = "MY NODE"                                 // Shape = NodeShape.Pill for a start/end-like node
+    });
+}
+
+public class MyNodeView : BaseNodeView
+{
+    protected override void OnBuildContent()
+    {
+        AddRow(GraphIcon.Lines, "label", _data.Label);   // a lib's own rows first…
+        AddDefaultContent();                              // …then graphcore's (conditions, await, actions…)
+    }
+}
+```
+
+`AddRow`, `AddChip` and `AddPreview` build the body; `RefreshVisuals()` rebuilds it (the canvas runs it after an
+inspector edit). starterGraph's `StarterNodeStyles` / `StarterStatementNodeView` are the template.
 
 ## Assembly Definitions
 

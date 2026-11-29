@@ -233,6 +233,27 @@ namespace Faolline.GraphCore.Editor
             });
             toolbar.Add(colorEdgesToggle);
 
+            // Node header look, shared by every graph editor: a coloured band (default) or a grey header with a
+            // coloured top line. Open canvases repaint through GraphEditorPrefs.NodeHeaderStyleChanged.
+            var bandHeadersToggle = new UnityEditor.UIElements.ToolbarToggle
+            {
+                text = "▀ band headers",
+                value = GraphEditorPrefs.NodeHeaderStyle == NodeHeaderStyle.Band,
+                tooltip = "Node headers filled with their type's colour. Off: grey headers with a coloured top line."
+            };
+            bandHeadersToggle.RegisterValueChangedCallback(evt =>
+                GraphEditorPrefs.NodeHeaderStyle = evt.newValue ? NodeHeaderStyle.Band : NodeHeaderStyle.Line);
+            toolbar.Add(bandHeadersToggle);
+
+            var miniMapToggle = new UnityEditor.UIElements.ToolbarToggle
+            {
+                text = "▣ minimap",
+                value = GraphEditorPrefs.ShowMiniMap,
+                tooltip = "Overview of the whole graph in the canvas corner. Space or Ctrl+F: find a node."
+            };
+            miniMapToggle.RegisterValueChangedCallback(evt => GraphEditorPrefs.ShowMiniMap = evt.newValue);
+            toolbar.Add(miniMapToggle);
+
             var edgeHint = new Label("ⓘ edges")
             {
                 tooltip = "Malleable edges — double-click an edge to add a bend point, drag the dots to shape it, "

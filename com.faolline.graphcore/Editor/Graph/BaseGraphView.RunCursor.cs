@@ -35,9 +35,38 @@ namespace Faolline.GraphCore.Editor
 
         private void TickPulse()
         {
+            foreach (var edge in _liveEdges) edge.AdvanceRunDashes(0.6f);   // the path into the live node moves
             if (_pulseNodeView == null) return;
             float k = Mathf.Sin(Time.realtimeSinceStartup * 5f) * 0.5f + 0.5f;
             _pulseNodeView.PulseRunCursor(k);
+        }
+
+        private readonly System.Collections.Generic.List<BaseEdgeView> _liveEdges = new System.Collections.Generic.List<BaseEdgeView>();
+
+        /// <summary>
+        /// Paints the run's path from the nodes' current run statuses: when any node of this canvas is part of
+        /// the run, the others are dimmed; each edge whose source is done shows the path (dotted turquoise), moving
+        /// when it leads into the running / waiting node. With no status anywhere, everything is restored.
+        /// </summary>
+        public void RefreshRunDecorations()
+        {
+            bool runShown = false;
+            foreach (var view in _nodeViews.Values)
+                if (view.RunStatus != GraphRunNodeStatus.None) { runShown = true; break; }
+
+            foreach (var view in _nodeViews.Values)
+                view.SetRunDimmed(runShown && (view.RunStatus == GraphRunNodeStatus.None || view.RunStatus == GraphRunNodeStatus.Locked));
+
+            _liveEdges.Clear();
+            foreach (var el in edges.ToList())
+            {
+                if (!(el is BaseEdgeView edge)) continue;
+                var state = EdgeRunState.None;
+                if (runShown && edge.output?.node is BaseNodeView from && edge.input?.node is BaseNodeView to)
+                    state = GraphEdgeRoles.RunStateFor(from.RunStatus, to.RunStatus);
+                edge.SetRunState(state);
+                if (state == EdgeRunState.Live) _liveEdges.Add(edge);
+            }
         }
 
         /// <summary>
@@ -67,6 +96,7 @@ namespace Faolline.GraphCore.Editor
                     kv.Value.SetRunCursor(status);
             }
 
+            RefreshRunDecorations();
             if (!playing) return;
 
             // Focus the pulse on the live cursor (top-of-stack) node, if the active graph is the one shown.

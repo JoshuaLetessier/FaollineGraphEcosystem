@@ -1,43 +1,276 @@
-/* BaseNodeView node chrome styles */
+/* BaseNodeView node chrome — the graph editor art direction (see graphcore README, "Node look").
+   Colours that depend on the node type (header fill, top line, pill fill/border, icon) are applied from C#
+   (NodeTypeStyleRegistry); everything static lives here. */
 
 .node {
-    border-radius: 4px;
-    border-width: 1px;
-    border-color: #444;
     min-width: 120px;
 }
 
-.node #title {
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    padding: 4px 8px;
-    background-color: #808080;
+.node #node-border {
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: #151515;
+    background-color: #2a2a2a;
 }
 
-.node #title-label {
-    font-size: 12px;
-    color: #fff;
-    -unity-font-style: bold;
+.node #selection-border {
+    border-radius: 9px;
 }
 
-.node #contents {
-    background-color: #2d2d2d;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
-    padding: 4px;
-}
-
-.node:selected {
+.node:selected #selection-border {
     border-color: #4488ff;
     border-width: 2px;
 }
 
-.node:selected #title {
-    border-color: #4488ff;
+/* Header: icon · title · type tag */
+.node #title {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 6px 0 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    background-color: #323232;
 }
 
-/* Port dot */
-.port .unity-base-field__label {
+.node #title-label {
+    flex-grow: 1;
+    margin: 0 0 0 8px;
+    padding: 0;
+    font-size: 12px;
+    color: #ffffff;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fg-node-tag {
+    flex-shrink: 0;
+    margin: 0 4px 0 8px;
+    padding: 0;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.65);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+}
+
+/* Body: neutral, the type colour is in the header only */
+.node #contents {
+    background-color: #2a2a2a;
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+    padding: 4px 0;
+}
+
+.node #contents > #top > #input,
+.node #contents > #top > #output {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.node #divider {
+    display: none;
+}
+
+/* Pill (Start, End): header only, ports inside it */
+.fg-node--pill #node-border {
+    border-radius: 20px;
+    border-width: 2px;
+}
+
+.fg-node--pill #selection-border {
+    border-radius: 21px;
+}
+
+.fg-node--pill #title {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 22px;
+    border-radius: 18px;
+}
+
+.fg-node--pill #title-label {
+    margin-right: 6px;
+}
+
+/* The body (port row) is laid over the header: input at the left end, output at the right end. */
+.fg-node--pill #contents {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 18px;
+}
+
+.fg-node--pill #contents > #top {
+    flex-grow: 1;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fg-node--pill #contents > #top > #input,
+.fg-node--pill #contents > #top > #output {
+    padding: 0;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.fg-node--pill #collapsible-area,
+.fg-node--pill #extension {
+    display: none;
+}
+
+/* Body content: rows, chips, preview (BaseNodeView.Content.cs) */
+.node #extension {
+    background-color: #2a2a2a;
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+.fg-node-content {
+    padding: 4px 10px 6px 10px;
+    max-width: 260px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.fg-row {
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 17px;
+    margin-top: 1px;
+}
+
+.fg-row .fg-icon {
+    flex-shrink: 0;
+    margin: 2px 6px 0 0;
+}
+
+.fg-row-label {
+    flex-shrink: 0;
+    margin: 0 5px 0 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    -unity-font-style: bold;
+}
+
+.fg-row-value {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
     font-size: 11px;
-    color: #ccc;
+    color: #d6d6d6;
+    white-space: normal;
+}
+
+.fg-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 3px;
+}
+
+.fg-chip {
+    margin: 2px 4px 0 0;
+    padding: 0 6px;
+    height: 15px;
+    font-size: 9px;
+    color: #f0f0f0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.fg-header-chip {
+    flex-shrink: 0;
+    margin: 0 4px 0 0;
+}
+
+.fg-preview {
+    margin: 2px 0 4px 0;
+    padding: 0;
+    font-size: 11px;
+    color: #e8e8e8;
+    -unity-font-style: italic;
+    white-space: normal;
+}
+
+.fg-speaker-badge {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 0;
+    border-radius: 8px;
+    font-size: 9px;
+    color: #ffffff;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* A choice branch with a condition: greyed, with its "if …" after the label */
+.fg-port--conditional .choice-port-label,
+.fg-port--conditional #type {
+    opacity: 0.6;
+    -unity-font-style: italic;
+}
+
+.fg-port-condition {
+    margin: 0 4px;
+    font-size: 9px;
+    -unity-text-align: middle-right;
+}
+
+/* Live run (BaseNodeView.RunState.cs): status badge at the top-right corner, not-reached nodes dimmed */
+.fg-node--dimmed {
+    opacity: 0.4;
+}
+
+.fg-run-badge {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.fg-run-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    border-width: 2px;
+    border-color: #1e1e1e;
+    align-items: center;
+    justify-content: center;
+}
+
+.fg-run-reason {
+    margin: 0 4px 0 0;
+    padding: 0 6px;
+    height: 16px;
+    font-size: 10px;
+    color: #f0f0f0;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    background-color: rgba(30, 30, 30, 0.92);
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+/* Ports */
+.node .port {
+    height: 24px;
+}
+
+.port .unity-base-field__label,
+.port #type {
+    font-size: 11px;
+    color: #d6d6d6;
 }
