@@ -9,6 +9,10 @@ namespace Faolline.GraphCore.Editor
         Plain,
         /// <summary>Taken only when its condition passes (dashed amber, "if …" chip).</summary>
         Conditional,
+        /// <summary>
+        /// Leaves a Choice branch that has a condition (dashed amber; no chip — the port already reads "if …").
+        /// </summary>
+        GuardedChoice,
         /// <summary>The unconditional sibling of conditional edges: taken when none of them passes ("else" chip).</summary>
         Default,
         /// <summary>Goes back to a node that leads to its source: a loop (dashed).</summary>
@@ -48,10 +52,20 @@ namespace Faolline.GraphCore.Editor
                 if (e.Condition != null) guardedOutlets.Add(Outlet(e));
             }
 
+            // Choice branches with a condition, as outlets (choice node id + choice id = the port name).
+            var guardedChoices = new HashSet<string>();
+            if (graph.Nodes != null)
+                foreach (var node in graph.Nodes)
+                    if (node is ChoiceNodeData choiceNode && choiceNode.Choices != null)
+                        foreach (var choice in choiceNode.Choices)
+                            if (choice != null && choice.Condition != null && !string.IsNullOrEmpty(choice.Id))
+                                guardedChoices.Add(choiceNode.Id + "\n" + choice.Id);
+
             foreach (var e in graph.Edges)
             {
                 if (e == null || string.IsNullOrEmpty(e.Id)) continue;
                 if (e.Condition != null) roles[e.Id] = EdgeRole.Conditional;
+                else if (guardedChoices.Contains(Outlet(e))) roles[e.Id] = EdgeRole.GuardedChoice;
                 else if (guardedOutlets.Contains(Outlet(e))) roles[e.Id] = EdgeRole.Default;
                 else if (Reaches(successors, e.ToNodeId, e.FromNodeId)) roles[e.Id] = EdgeRole.Loop;
                 else roles[e.Id] = EdgeRole.Plain;

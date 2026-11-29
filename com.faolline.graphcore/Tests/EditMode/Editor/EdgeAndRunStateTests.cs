@@ -104,6 +104,37 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
+        public void Roles_EdgeFromAConditionalChoiceBranch_IsGuarded_OthersPlain()
+        {
+            var g = Graph("x", "y");
+            var choice = new ChoiceNodeData { Id = "c", NodeType = ChoiceNodeData.NodeTypeId };
+            choice.Choices.Add(new BaseChoice { Id = "left", Title = "Left", Condition = Gold() });
+            choice.Choices.Add(new BaseChoice { Id = "right", Title = "Right" });
+            g.AddNode(choice);
+            g.AddEdge(new BaseEdgeData { Id = "c-x", FromNodeId = "c", ToNodeId = "x", PortName = "left" });
+            g.AddEdge(new BaseEdgeData { Id = "c-y", FromNodeId = "c", ToNodeId = "y", PortName = "right" });
+
+            var roles = GraphEdgeRoles.Compute(g);
+            Assert.AreEqual(EdgeRole.GuardedChoice, roles["c-x"]);
+            Assert.AreEqual(EdgeRole.Plain, roles["c-y"], "an unconditional choice is always offered: not an else");
+        }
+
+        [Test]
+        public void GuardedChoiceEdge_DashedAmber_WithoutChip()
+        {
+            var g = Graph("a", "b");
+            Link(g, "a-b", "a", "b");
+            var view = new TestGraphView();
+            view.LoadGraph(g);
+            var edge = view.Edge("a-b");
+
+            edge.SetRole(EdgeRole.GuardedChoice);
+            Assert.IsTrue(edge.ShowsDashes);
+            Assert.AreEqual(new Color32(0xe0, 0xa4, 0x3c, 0xff), (Color32)edge.Control.DashColor);
+            Assert.IsNull(edge.Chip, "the choice's port already reads \"if …\"");
+        }
+
+        [Test]
         public void Roles_AcyclicUnguarded_ArePlain_AndNullGraphIsEmpty()
         {
             var g = Graph("a", "b", "c");

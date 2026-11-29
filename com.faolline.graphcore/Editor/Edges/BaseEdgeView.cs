@@ -398,7 +398,7 @@ namespace Faolline.GraphCore.Editor
             Color color;
             float dash = 6f, gap = 4f;
             if (_runState != EdgeRunState.None) { color = RunTurquoise; dash = 3f; gap = 3f; }
-            else if (_role == EdgeRole.Conditional) color = ConditionAmber;
+            else if (_role == EdgeRole.Conditional || _role == EdgeRole.GuardedChoice) color = ConditionAmber;
             else if (_role == EdgeRole.Loop) color = new Color(line.r, line.g, line.b, 1f);
             else { dashed = false; color = default; }
 
