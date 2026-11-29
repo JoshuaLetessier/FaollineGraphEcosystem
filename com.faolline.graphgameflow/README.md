@@ -1,6 +1,6 @@
 # com.faolline.graphgameflow
 
-**Version**: 0.22.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.23.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.46.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
 
 The **orchestrator / host layer** of the Faolline graph ecosystem. graphcore and graphstandard are strictly
 **headless** (no `MonoBehaviour`, no scene knowledge); graphgameflow is the adapter that **runs** those graphs

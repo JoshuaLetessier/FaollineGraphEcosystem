@@ -4,6 +4,44 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.46.0]
+
+### Added — one Graph Editor window for every graph type
+- **`GraphEditorWindow`** (**Window ▸ Faolline ▸ Graph Editor**, also **Faolline ▸ Graph Editor**): every graph type
+  with a registered panel opens here, **one tab per graph**, instead of one window per asset. A generic
+  `[OnOpenAsset]` covers every registered type; `GraphEditorWindow.Open(graph)` brings back the window and zone
+  already showing it, else uses the last Graph Editor window focused.
+  - **Breadcrumb**: a SubGraph / GraphLink double-click (or right-click › *Open "…"*) descends into the target in the
+    same tab; `Main › Taverne › Dice` walks back up.
+  - **Split**: right-click a tab › *Split Right* / *Split Down* — up to two zones, side by side or stacked, each with
+    its own tabs and breadcrumb; *Move to Other Side*, *Unsplit*, *Close Others*, *Close All*. A zone left without
+    tabs collapses.
+  - **Several windows**: **Window ▸ Faolline ▸ New Graph Editor Window** (also in the window's ⋮ menu);
+    right-click a tab › *Move to New Window*.
+  - **Open graph…**: with no tab open, a button opening a searchable list of the project's graphs (type filter,
+    recently opened first) plus the recent graphs; a tab bar's `+` opens the same list (`GraphBrowser`).
+  - Tabs, breadcrumbs and the split survive domain reloads; a tab's live panel (and its Run session) moves with it.
+- **`GraphEditorPanel`**: the editing surface of one graph (toolbar Save / Arrange / ↻ Refresh + a lib's buttons,
+  canvas, optional inspector, Ctrl+S) as a `VisualElement` container — same extension points as
+  `BaseGraphEditorWindow` (`CreateGraphView`, `CreateNodeInspectorView`, `OnGraphLoaded`, `PopulateToolbar`,
+  `PopulateToolbarRight`, `OnRefresh`).
+- **`GraphEditorWindowRegistry.RegisterPanel` / `UnregisterPanel` / `HasPanel` / `TryCreatePanel` /
+  `PanelGraphTypes`**, and `Unregister` for openers. `Open(graph)` prefers the unified window.
+- **`BaseNodeView.OpensLinkedGraph` / `LinkedGraph` / `OpenLinkedGraph()`**: a node pointing at another graph
+  declares its target; `BaseNodeView` handles the double-click (pointer + mouse events caught on the way down,
+  de-duplicated) and adds the right-click *Open "…"* item. **`BaseGraphView.LinkedGraphRequested` /
+  `OpenLinkedGraph`**: the host decides where a linked graph opens.
+
+### Changed
+- `BaseGraphEditorWindow` now hosts a `GraphEditorPanel` (one implementation of the toolbar/canvas/inspector); kept for
+  editors that want a standalone window.
+- `GraphEditorWindowRegistry.Clear()` clears the openers only, no longer the panels (it used to leave the editors
+  unregistered until the next domain reload when the registry tests ran in the Editor).
+
+### Fixed
+- Double-clicking a GraphLink node did nothing: its `MouseDownEvent` double-click handler never fired on a GraphView
+  node. It goes through `BaseNodeView` now.
+
 ## [0.45.0]
 
 ### Added

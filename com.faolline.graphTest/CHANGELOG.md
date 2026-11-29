@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphTest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1]
+
+### Changed
+- Tests follow starterGraph 0.8.0: the StarterGraph editor is now `StarterGraphEditorPanel`, hosted by graphcore's
+  unified Graph Editor window (floors: starterGraph ≥ 0.8.0, graphcore ≥ 0.46.0). The sandbox graphs open in a tab of
+  **Window ▸ Faolline ▸ Graph Editor**, and their SubGraph nodes now descend into the child graph on double-click.
+
 ## [0.4.0]
 
 ### Changed
