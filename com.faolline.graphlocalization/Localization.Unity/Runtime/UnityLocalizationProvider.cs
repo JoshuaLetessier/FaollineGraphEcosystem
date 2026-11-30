@@ -66,7 +66,7 @@ namespace Faolline.GraphLocalization.Unity
             catch (System.Exception e)
             {
                 Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                    $"[GraphLocalization] Unity Localization failed to initialize: {e.Message}. " +
+                    $"Unity Localization failed to initialize: {e.Message}. " +
                     "Locale queries/changes may not apply.");
             }
         }
@@ -89,7 +89,7 @@ namespace Faolline.GraphLocalization.Unity
             if (available == null || available.Locales == null || available.Locales.Count == 0)
             {
                 Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                    $"[GraphLocalization] SetLocale('{locale}') ignored: Unity Localization has no available " +
+                    $"SetLocale('{locale}') ignored: Unity Localization has no available " +
                     "locales (initialization failed, or no locales are configured in Project Settings ▸ " +
                     "Localization).");
                 return;
@@ -104,7 +104,7 @@ namespace Faolline.GraphLocalization.Unity
             foreach (var l in available.Locales)
                 if (l != null) codes.Add(l.Identifier.Code);
             Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                $"[GraphLocalization] SetLocale('{locale}') ignored: no such locale among the project's " +
+                $"SetLocale('{locale}') ignored: no such locale among the project's " +
                 $"({string.Join(", ", codes)}).");
         }
 
@@ -117,7 +117,7 @@ namespace Faolline.GraphLocalization.Unity
             if (_collections.Count == 0 && !_warnedNoCollections)
             {
                 _warnedNoCollections = true;
-                Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback", "[GraphLocalization] UnityLocalizationProvider has no collections to " +
+                Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback", "UnityLocalizationProvider has no collections to " +
                     "search. Run Faolline ▸ Localization ▸ Build All Tables to (re)generate the manifest.");
             }
 
@@ -150,7 +150,7 @@ namespace Faolline.GraphLocalization.Unity
             {
                 if (_unknownTablesReported.Add(table))
                     Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                        $"[GraphLocalization] Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
+                        $"Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
                         "or tables not rebuilt). Searching every table instead — run Faolline ▸ Localization ▸ Build All " +
                         "Tables, and look graphs up by their asset name.");
                 return Resolve(key, locale);

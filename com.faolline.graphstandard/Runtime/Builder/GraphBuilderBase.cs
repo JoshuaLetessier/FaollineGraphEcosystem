@@ -35,6 +35,15 @@ namespace Faolline.GraphStandard
         public GraphNodeBuilder AddChoice(string title = null)
             => Add(new ChoiceNodeData { NodeType = ChoiceNodeData.NodeTypeId }, title);
 
+        /// <summary>
+        /// Adds a router: a Choice the run resolves by itself, taking the first branch whose condition passes
+        /// (<see cref="ChoiceNodeData.IsRouter"/>). Add its branches with <see cref="GraphNodeBuilder.Choice"/>
+        /// (title + condition), the default one last without condition, and wire them with
+        /// <c>Edge(router, target, branchTitle)</c> — this is how a graph branches by itself.
+        /// </summary>
+        public GraphNodeBuilder AddRouter(string title = null)
+            => Add(new ChoiceNodeData { NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true }, title);
+
         /// <summary>Adds a SubGraph node delegating to <paramref name="target"/>.</summary>
         public GraphNodeBuilder AddSubGraph(string title = null, BaseGraph target = null)
             => Add(new SubGraphNodeData { NodeType = SubGraphNodeData.NodeTypeId, TargetGraph = target }, title);
@@ -68,13 +77,6 @@ namespace Faolline.GraphStandard
         /// choice's id (the routing key); otherwise the port is used literally (default "out").
         /// </summary>
         public GraphBuilderBase Edge(GraphNodeBuilder from, GraphNodeBuilder to, string portName = "out")
-            => Edge(from, to, portName, null);
-
-        /// <summary>
-        /// As <see cref="Edge(GraphNodeBuilder, GraphNodeBuilder, string)"/>, with an optional
-        /// <paramref name="condition"/> gating the edge (the runner skips it when the condition fails).
-        /// </summary>
-        public GraphBuilderBase Edge(GraphNodeBuilder from, GraphNodeBuilder to, string portName, BaseCondition condition)
         {
             if (from == null || to == null)
                 throw new ArgumentNullException(from == null ? nameof(from) : nameof(to));
@@ -86,8 +88,7 @@ namespace Faolline.GraphStandard
                 Id         = Guid.NewGuid().ToString("D"),
                 FromNodeId = from.Node.Id,
                 ToNodeId   = to.Node.Id,
-                PortName   = ResolvePort(from.Node, portName),
-                Condition  = condition
+                PortName   = ResolvePort(from.Node, portName)
             });
             return this;
         }
@@ -111,7 +112,7 @@ namespace Faolline.GraphStandard
             {
                 var match = choice.Choices.FirstOrDefault(ch => ch != null && ch.Title == portName);
                 if (match != null) return match.Id;
-                Logging.Warning("GraphStandard", $"[GraphStandard] GraphBuilder.Edge: no choice titled '{portName}' on the choice node; using it literally.");
+                Logging.Warning("GraphStandard.Runtime", $"GraphBuilder.Edge: no choice titled '{portName}' on the choice node; using it literally.");
             }
             return portName;
         }

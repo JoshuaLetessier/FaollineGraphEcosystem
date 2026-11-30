@@ -55,13 +55,6 @@ namespace Faolline.GraphCore
                                 foreach (var r in FromReferencer(cr)) yield return r;
                 }
             }
-
-            if (graph.Edges != null)
-            {
-                foreach (var edge in graph.Edges)
-                    if (edge?.Condition is IVariableReferencing er)
-                        foreach (var r in FromReferencer(er)) yield return r;
-            }
         }
 
         private static IEnumerable<VariableReference> FromActions(IEnumerable<BaseAction> actions)

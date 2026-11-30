@@ -106,7 +106,7 @@ namespace Faolline.GraphDialogue.UI
             if (viewBehaviour != null && !(viewBehaviour is IDialogueView) &&
                 viewBehaviour.GetComponent<IDialogueView>() == null)
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] DialogueDriver: assigned View Behaviour " +
+                Logging.Warning("GraphDialogue.Runtime", $"DialogueDriver: assigned View Behaviour " +
                     $"'{viewBehaviour.GetType().Name}' is not an IDialogueView and none is on its GameObject. " +
                     "Assign a CanvasDialogueView or UIToolkitDialogueView.", this);
             }
@@ -164,7 +164,7 @@ namespace Faolline.GraphDialogue.UI
         {
             if (dialogueGraph == null)
             {
-                Logging.Error("GraphDialogue", "[GraphDialogue] DialogueDriver: graph is null.");
+                Logging.Error("GraphDialogue.Runtime", "DialogueDriver: graph is null.");
                 return;
             }
             graph = dialogueGraph;
@@ -206,7 +206,7 @@ namespace Faolline.GraphDialogue.UI
 
         private void HandleStuck()
         {
-            Logging.Warning("GraphDialogue", "[GraphDialogue] DialogueDriver: dialogue is stuck (no valid branch from the " +
+            Logging.Warning("GraphDialogue.Runtime", "DialogueDriver: dialogue is stuck (no valid branch from the " +
                 "current node). Check your edge/choice conditions.", this);
             OnStuck?.Invoke();
         }

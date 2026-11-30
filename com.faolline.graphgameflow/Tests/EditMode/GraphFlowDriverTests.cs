@@ -87,7 +87,7 @@ namespace Faolline.GraphGameFlow.Tests
             var g = NewGraph("");   // empty EntryNodeId
             g.AddNode(St("a"));
             var d = NewDriver(g, autoAdvance: true);
-            LogAssert.Expect(LogType.Warning, "[GraphGameFlow] GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
+            LogAssert.Expect(LogType.Error, "[GraphGameFlow] GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
             d.Boot();
             Assert.IsFalse(d.IsRunning);
         }
@@ -439,7 +439,7 @@ namespace Faolline.GraphGameFlow.Tests
         [Test]
         public void OnStuck_FiresWhenAllOutgoingEdgesBlocked()
         {
-            // "Stuck" = an outgoing edge EXISTS but no branch is traversable (all conditions false), so the flow
+            // "Stuck" = a router with no branch whose condition passes (and no default branch), so the flow
             // dead-locks. (A node with NO outgoing edge is a dead-end that ENDS the flow — see DeadEnd test.)
             var cond = ScriptableObject.CreateInstance<FalseCond>();
             _so.Add(cond);
@@ -448,14 +448,18 @@ namespace Faolline.GraphGameFlow.Tests
             g.AddNode(St("mid"));
             g.AddNode(End("end"));
             g.AddEdge(new BaseEdgeData { FromNodeId = "start", ToNodeId = "mid" });
-            g.AddEdge(new BaseEdgeData { FromNodeId = "mid", ToNodeId = "end", Condition = cond }); // blocked
+            var route = new ChoiceNodeData { Id = "route", NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true };
+            route.Choices.Add(new BaseChoice { Id = "go", Condition = cond });   // blocked, no default branch
+            g.AddNode(route);
+            g.AddEdge(new BaseEdgeData { FromNodeId = "mid", ToNodeId = "route" });
+            g.AddEdge(new BaseEdgeData { FromNodeId = "route", ToNodeId = "end", PortName = "go" });
             var d = NewDriver(g, autoAdvance: true);
 
             bool stuck = false;
             d.OnStuck += () => stuck = true;
             d.Boot();
 
-            Assert.IsTrue(stuck, "OnStuck must fire when an edge exists but every branch is condition-blocked.");
+            Assert.IsTrue(stuck, "OnStuck must fire when a router has no branch whose condition passes.");
         }
 
         [Test]

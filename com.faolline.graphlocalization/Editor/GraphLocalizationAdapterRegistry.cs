@@ -43,7 +43,7 @@ namespace Faolline.GraphLocalization.Editor
                 try { instance = (IGraphLocalizationAdapter)Activator.CreateInstance(type); }
                 catch (Exception ex)
                 {
-                    Logging.Warning("GraphLocalization.Validation", $"[GraphLocalizationAdapterRegistry] Could not instantiate '{type.FullName}': {ex.Message}");
+                    Logging.Warning("GraphLocalization.Validation", $"GraphLocalizationAdapterRegistry: Could not instantiate '{type.FullName}': {ex.Message}");
                     continue;
                 }
 

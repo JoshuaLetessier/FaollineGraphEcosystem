@@ -68,13 +68,13 @@ namespace Faolline.GraphDialogue
         {
             if (graph == null)
             {
-                Logging.Warning("GraphDialogue", "[GraphDialogue] DialogueBus.Play: null graph; ignored.");
+                Logging.Warning("GraphDialogue.Runtime", "DialogueBus.Play: null graph; ignored.");
                 return;
             }
 
             if (_player != null)
             {
-                Logging.Warning("GraphDialogue", "[GraphDialogue] DialogueBus.Play: stopping previous dialogue.");
+                Logging.Info("GraphDialogue.Runtime", "DialogueBus.Play: stopping previous dialogue.");
                 StopInternal();
             }
 

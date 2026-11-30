@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphgameflow.addressables** are documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1]
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphGameFlow.Runtime` / `GraphGameFlow.Editor` and messages no longer write the `[GraphGameFlow]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- Marking an asset as Addressable always reports it.
+
 ## [0.7.0]
 
 ### Changed — `AddressablesGraphCatalog.Release` implements `IGraphCatalog.Release`

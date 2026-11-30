@@ -43,12 +43,12 @@ namespace Faolline.GraphGameFlow
         {
             if (node == null)
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] SceneAwaitSetup.ConfigureLoadAwait called with a null node; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "SceneAwaitSetup.ConfigureLoadAwait called with a null node; ignored.");
                 return;
             }
             if (completedSignal == null)
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] SceneAwaitSetup.ConfigureLoadAwait called with a null completedSignal; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "SceneAwaitSetup.ConfigureLoadAwait called with a null completedSignal; ignored.");
                 return;
             }
 

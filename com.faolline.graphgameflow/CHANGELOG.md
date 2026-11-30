@@ -4,6 +4,27 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.24.0]
+
+### Added — dry Run in the editor
+- **▶ Run** plays the flow without Play mode and **without loading any scene**: loads and unloads are simulated
+  (`DryRunSceneLoader`, the loaded scenes shown under the step), the flow advances by itself up to a choice, a wait or
+  the end, awaited signals are raised from the Context tab, Continue skips a timed wait; history, Back and start
+  values as in the other editors.
+- **`ISimulatedSceneLoader`**: a loader that loads nothing — `LoadSceneAction` then does not wait for Unity's scene
+  event to set the scene active.
+
+### Changed
+- `GraphFlowDriver` auto-advances through a router Choice (it still stops at a player Choice).
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphGameFlow.Runtime` / `GraphGameFlow.Editor` and messages no longer write the `[GraphGameFlow]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- Booting a graph without a valid start node is an error.
+- The generated sample carries its instructions as a sticky note.
+
+Requires graphcore ≥ 0.48.0.
+
 ## [0.23.1]
 
 ### Changed

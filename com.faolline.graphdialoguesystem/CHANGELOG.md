@@ -4,6 +4,31 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.27.0]
+
+### Removed — edge conditions (graphcore 0.48.0)
+- The inspector's *Edge ▸ Condition* section (selecting a link), `DialogueNodeInspectorView.BindEdge` and
+  `DialogueGraphView.OnEdgeSelected`. Branch through a router Choice.
+
+### Added — Run panel
+- **▶ Run** plays the dialogue in graphcore's Run panel: lines with their speaker, choices as buttons, history, Back,
+  Checkpoint, and the Context tab (variables, signals, start values). The canvas follows the run. The toolbar keeps
+  only Run.
+- `DialoguePlayer.ShowInEditor`, `CanGoBack`, `CanGoBackToCheckpoint`, `HistoryNodes`, `CurrentNode`,
+  `RefreshCurrentStep()`.
+
+### Changed
+- A Choice marked *Router* in graphcore is auto-resolved like a choice of plain condition branches.
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphDialogue.Runtime` / `GraphDialogue.Editor` and messages no longer write the `[GraphDialogue]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- The Run session reports in the toolbar's status line instead of the console. Reaching the drain cap is an error;
+  "stopping previous dialogue" is Info; overlapping router branches warn once.
+- The generated sample carries its instructions as a sticky note.
+
+Requires graphcore ≥ 0.48.0.
+
 ## [0.26.0]
 
 ### Changed

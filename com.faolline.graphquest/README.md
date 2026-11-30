@@ -1,6 +1,6 @@
 # Faolline GraphQuest
 
-**Version**: 0.17.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.47.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.18.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
 [`com.faolline.graphcore`](../com.faolline.graphcore) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
@@ -140,6 +140,9 @@ plus the objectives that have **no prerequisite**; the "end" is the **completion
 objectives done). To keep that readable, the editor marks each objective that is an **entry** (no prerequisite) or
 **terminal** (nothing depends on it) right on the node — these cues refresh on Save / ↻ Refresh after you draw or
 remove a prerequisite edge.
+
+**▶ Run** evaluates the quest without Play mode: the objectives are listed in the Run panel (an active one is
+completed with its button), their states show on the canvas, and the Context tab drives the conditions.
 
 ## Boundaries
 

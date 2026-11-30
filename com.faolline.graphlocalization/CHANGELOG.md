@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.1]
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphLocalization.Runtime` / `GraphLocalization.Editor` and messages no longer write the `[GraphLocalization]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**). The functional areas
+  (`GraphLocalization.Validation`, `.AutoBuild`…) keep their names.
+- The result of an action you asked for (assets created) is always printed.
+
 ## [0.11.0]
 
 ### Added

@@ -1,6 +1,6 @@
 # com.faolline.graphTest
 
-**Version**: 0.4.2 — **Unity**: 6000.x — **Depends on**: `com.faolline.starterGraph` ≥ 0.9.0, `com.faolline.graphcore` ≥ 0.47.0, `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.5.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.starterGraph` ≥ 0.10.0, `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 **Internal verification package — not for distribution.**
 

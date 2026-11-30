@@ -77,7 +77,7 @@ namespace Faolline.GraphQuest
                         foreach (var e in quest.Edges) if (e != null && e.ToNodeId == obj.Id) prereqCount++;
                         if (obj.RequiredPrerequisiteCount > prereqCount)
                             Logging.Warning("GraphQuest.Runtime",
-                                $"[GraphQuest] Objective '{obj.Id}' requires at least {obj.RequiredPrerequisiteCount} of " +
+                                $"Objective '{obj.Id}' requires at least {obj.RequiredPrerequisiteCount} of " +
                                 $"only {prereqCount} prerequisite(s) — it can never unlock (stays Locked). Lower the " +
                                 $"count or add prerequisites.");
                     }
@@ -536,6 +536,12 @@ namespace Faolline.GraphQuest
         /// editor. Pair with <see cref="DisableAutoEvaluate"/> when tearing down.
         /// </summary>
         public void DetachEditorProbe() => _reactive.DetachEditorProbe();
+
+        /// <summary>
+        /// Editor only: show the objectives' states on the graph editor's canvas outside Play (an editor Run). See
+        /// <see cref="ReactiveEvaluator.ShowInEditor"/>; call <see cref="DetachEditorProbe"/> when done.
+        /// </summary>
+        public void ShowInEditor() => _reactive.ShowInEditor();
 
         /// <summary>
         /// Disables auto-evaluate and unsubscribes from context changes. Idempotent.

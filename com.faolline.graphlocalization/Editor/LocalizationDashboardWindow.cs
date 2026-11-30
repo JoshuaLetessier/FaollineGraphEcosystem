@@ -174,7 +174,7 @@ namespace Faolline.GraphLocalization.Editor
             AssetDatabase.CreateAsset(asset, path);
             AssetDatabase.SaveAssets();
             Selection.activeObject = asset;
-            Logging.Info("GraphLocalization.AutoBuild", $"[GraphLocalization] Created LocalizationSettingsAsset at {path}");
+            Logging.Report("GraphLocalization.AutoBuild", $"Created LocalizationSettingsAsset at {path}");
         }
 
         private void DrawLibReport(LibReport report)

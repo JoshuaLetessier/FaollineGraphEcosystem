@@ -1,4 +1,5 @@
 using UnityEditor;
+using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphLogging;
@@ -24,12 +25,11 @@ namespace Faolline.StarterGraph.Editor
             EnsureFolder();
             var g = CreateSampleAt(SamplePath);
 
+            SampleNotes.Add(g, "Press Run: it pauses at the Choice (Left is gated by the Flag bool variable, Right is " +
+                "always offered). Taking Left toggles the flag (ToggleBoolAction), so the gate flips on GoBack. The pattern " +
+                "to copy: graph + typed context + node + action + condition + choice.");
             Selection.activeObject = g;
             EditorGUIUtility.PingObject(g);
-            Logging.Info("StarterGraph", $"[StarterGraph] Minimal sample created: {SamplePath}. Open it, press Run → it pauses at the " +
-                      "Choice (Left is gated by the Flag bool parameter, Right is always available). Taking Left " +
-                      "toggles the flag (ToggleBoolAction) so the gate flips on GoBack. It exercises the template's " +
-                      "pattern to copy: graph + typed context + node + action + condition + choice.");
         }
 
         /// <summary>

@@ -19,7 +19,7 @@ namespace Faolline.GraphCore.Editor
 
             if (nodeData != null && nodeData.NodeType == StartNodeData.NodeTypeId && HasStartNode())
             {
-                Logging.Warning("GraphCore", "[GraphCore] This graph already has a Start node — only one is allowed (the single entry point).");
+                EditorFeedback.Notify(this, "This graph already has a Start node: only one is allowed.");
                 return;
             }
 

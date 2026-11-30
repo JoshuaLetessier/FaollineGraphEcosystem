@@ -49,7 +49,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             var locales = LocalizationEditorSettings.GetLocales();
             if (locales == null || locales.Count == 0)
             {
-                Logging.Warning("GraphLocalization.Validation", $"[UnityLocalizationSyncer] [{libName}] No locales configured in Project Settings > Localization.");
+                Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: [{libName}] No locales configured in Project Settings > Localization.");
                 return System.Array.Empty<string>();
             }
 
@@ -87,7 +87,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             }
 
             if (report.ValuesCarried > 0)
-                Logging.Info("GraphLocalization.AutoBuild", $"[UnityLocalizationSyncer] [{libName}] Carried {report.ValuesCarried} " +
+                Logging.Info("GraphLocalization.AutoBuild", $"UnityLocalizationSyncer: [{libName}] Carried {report.ValuesCarried} " +
                     "existing translation(s) into the table their key moved to.");
 
             ReportOrphanCollections(libFolder, desiredNames, report);
@@ -247,7 +247,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 if (path == newPath) continue;
                 var error = AssetDatabase.MoveAsset(path, newPath);
                 if (!string.IsNullOrEmpty(error))
-                    Logging.Warning("GraphLocalization.Validation", $"[UnityLocalizationSyncer] Could not move '{path}' → '{newPath}': {error}");
+                    Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: Could not move '{path}' → '{newPath}': {error}");
             }
             report.CollectionsMoved++;
         }
@@ -285,7 +285,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             }
 
             if (report.OrphanCollections.Count > 0)
-                Logging.Warning("GraphLocalization.Validation", $"[UnityLocalizationSyncer] [{report.LibName}] Orphan collection(s) under '{libFolder}' " +
+                Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: [{report.LibName}] Orphan collection(s) under '{libFolder}' " +
                     $"no longer produced by the build (not deleted automatically): {string.Join(", ", report.OrphanCollections)}. " +
                     "Translations of any key that moved to another table were carried over; once you have checked " +
                     "nothing else uses them, these collections can be deleted.");
@@ -428,7 +428,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             foreach (var (code, filled, total, _) in report.Coverage)
             {
                 if (total == 0 || filled >= total) continue;
-                var msg = $"[UnityLocalizationSyncer] [{report.LibName}] Locale '{code}': {filled}/{total} ({Pct(filled, total)}%), {total - filled} missing.";
+                var msg = $"UnityLocalizationSyncer: [{report.LibName}] Locale '{code}': {filled}/{total} ({Pct(filled, total)}%), {total - filled} missing.";
                 if (validation == LocaleValidationMode.Strict) Logging.Error("GraphLocalization.Validation", msg);
                 else Logging.Warning("GraphLocalization.Validation", msg);
             }
@@ -445,14 +445,14 @@ namespace Faolline.GraphLocalization.Unity.Editor
             {
                 foreach (var l in locales)
                     if (l != null && l.Identifier.Code == sourceLocaleCode) return l;
-                if (warn) Logging.Warning("GraphLocalization.Validation", $"[UnityLocalizationSyncer] [{libName}] Unity Source Locale '{sourceLocaleCode}' " +
+                if (warn) Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: [{libName}] Unity Source Locale '{sourceLocaleCode}' " +
                     "(from the localization settings) is not among the project's locales " +
                     "(Project Settings ▸ Localization); falling back.");
             }
             try { var p = UnityLocalizationSettings.ProjectLocale; if (p != null) return p; } catch { }
             if (locales?.Count > 0)
             {
-                if (warn) Logging.Warning("GraphLocalization.Validation", $"[UnityLocalizationSyncer] [{libName}] No source locale declared: neither the " +
+                if (warn) Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: [{libName}] No source locale declared: neither the " +
                     "settings' Unity Source Locale nor a Project Locale is set. Using the FIRST configured " +
                     $"locale ('{locales[0].Identifier.Code}') as the source — authored text will be pre-filled " +
                     "into that column. Set one of the two if this is not the authoring language.");

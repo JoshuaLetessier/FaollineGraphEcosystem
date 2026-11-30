@@ -77,7 +77,7 @@ namespace Faolline.GraphStandard
 
             if (graph == null || context == null)
             {
-                Logging.Warning("GraphStandard", "[GraphStandard] FlowRunner created with a null graph/context; it will be inert.");
+                Logging.Warning("GraphStandard.Runtime", "FlowRunner created with a null graph/context; it will be inert.");
                 return;
             }
 
@@ -196,7 +196,7 @@ namespace Faolline.GraphStandard
             {
                 if (!_capWarned)
                 {
-                    Logging.Warning("GraphStandard", $"[GraphStandard] FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
+                    Logging.Error("GraphStandard.Runtime", $"FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
                     _capWarned = true;
                 }
                 return;
@@ -210,13 +210,21 @@ namespace Faolline.GraphStandard
             if (_arrived.TryGetValue(id, out var myTokens))
                 myTokens.Clear();
 
-            // Fork: deliver a token along every condition-passing outgoing edge; enqueue a target the moment
-            // its join threshold is met, consuming its rendezvous so a deferred fire is enqueued only once.
+            // Fork: deliver a token along every outgoing edge — from a Choice, only along the branches whose
+            // condition passes (a router Choice: only the first passing branch); enqueue a target the moment its
+            // join threshold is met, consuming its rendezvous so a deferred fire is enqueued only once.
             if (!_outgoing.TryGetValue(id, out var links)) return;
+            var choice = node as ChoiceNodeData;
+            var routedBranch = choice != null && choice.IsRouter ? GraphRouting.ResolveRouterBranch(choice, _context) : null;
             foreach (var link in links)
             {
                 var edge = link.Edge;
-                if (edge.Condition != null && !edge.Condition.Evaluate(_context)) continue;
+                if (choice != null)
+                {
+                    if (choice.IsRouter ? edge.PortName != routedBranch
+                                        : !GraphRouting.BranchPasses(choice, edge.PortName, _context))
+                        continue;
+                }
                 var target = edge.ToNodeId;
                 if (!_arrived.TryGetValue(target, out var set))
                 {

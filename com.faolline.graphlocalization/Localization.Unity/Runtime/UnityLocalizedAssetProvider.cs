@@ -97,7 +97,7 @@ namespace Faolline.GraphLocalization.Unity
 
             if (_unknownTablesReported.Add(table))
                 Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                    $"[GraphLocalization] Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
+                    $"Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
                     "or tables not rebuilt). Searching every asset table instead — run Faolline ▸ Localization ▸ Build " +
                     "All Tables, and look graphs up by their asset name.");
             return ResolveAsset<T>(key);

@@ -122,22 +122,32 @@ namespace Faolline.GraphCore.Editor
                     }
                 }
 
-                // Auto-advanced node (NOT a choice — choices route by ChooseById/port, order-independent): an
-                // unconditioned outgoing edge that is not LAST shadows every edge after it, because the runner
-                // takes the first edge whose condition passes and an unconditioned edge always passes. The later
-                // branches are then dead. (An unconditioned edge placed LAST is the valid default/else branch.)
+                // A router takes the FIRST branch whose condition passes: a branch without condition always passes,
+                // so one that is not last makes every branch after it unreachable; with none at all, the run is stuck
+                // whenever no condition holds.
+                if (n is ChoiceNodeData router && router.IsRouter)
+                {
+                    var branches = router.Choices?.Where(c => c != null).ToList() ?? new List<BaseChoice>();
+                    int firstOpen = branches.FindIndex(c => c.Condition == null);
+                    if (firstOpen >= 0 && firstOpen < branches.Count - 1)
+                        report.Issues.Add(new GraphIssue(GraphIssueSeverity.Warning, n.Id,
+                            $"Router '{Label(n)}': its branch without condition is not last, so the " +
+                            $"{branches.Count - 1 - firstOpen} branch(es) after it are never taken. Move it last (the default)."));
+                    else if (firstOpen < 0 && branches.Count > 0)
+                        report.Issues.Add(new GraphIssue(GraphIssueSeverity.Info, n.Id,
+                            $"Router '{Label(n)}' has no default branch: the run is stuck when none of its conditions " +
+                            "passes. Add a branch without condition, last."));
+                }
+
+                // Edges carry no condition: a node other than a Choice with several outgoing edges is followed along
+                // its FIRST edge in a linear run (a Flow run forks along all of them).
                 if (!(n is ChoiceNodeData))
                 {
-                    var outs = edges.Where(e => e.FromNodeId == n.Id).ToList();
-                    if (outs.Count > 1)
-                    {
-                        int firstOpen = outs.FindIndex(e => e.Condition == null);
-                        if (firstOpen >= 0 && firstOpen < outs.Count - 1)
-                            report.Issues.Add(new GraphIssue(GraphIssueSeverity.Warning, n.Id,
-                                $"Node '{Label(n)}' has an unconditioned outgoing edge that is not last, so the " +
-                                $"{outs.Count - 1 - firstOpen} branch(es) after it are unreachable (the runner takes " +
-                                $"the first passing edge). Add a condition to it, or move it last as the default branch."));
-                    }
+                    int outs = edges.Count(e => e.FromNodeId == n.Id);
+                    if (outs > 1)
+                        report.Issues.Add(new GraphIssue(GraphIssueSeverity.Info, n.Id,
+                            $"Node '{Label(n)}' has {outs} outgoing edges: a linear run follows only the first. To " +
+                            "branch, go through a router Choice (its branches carry the conditions)."));
                 }
 
                 // Sub-graph on a FRESH context (Inherit off, no scope) that awaits a signal never raised inside
@@ -389,7 +399,7 @@ namespace Faolline.GraphCore.Editor
         {
             if (!(Selection.activeObject is BaseGraph graph))
             {
-                Logging.Warning("GraphCore.Editor", "[GraphValidator] Select a graph asset (BaseGraph or a subclass) first.");
+                Logging.Warning("GraphCore.Editor", "GraphValidator: Select a graph asset (BaseGraph or a subclass) first.");
                 return;
             }
             LogReport(graph.name, Validate(graph));
@@ -399,16 +409,16 @@ namespace Faolline.GraphCore.Editor
         public static void LogReport(string title, GraphValidationReport report)
         {
             if (report == null) return;
-            Logging.Info("GraphCore.Editor", $"[GraphValidator] '{title}' — {report.ErrorCount} error(s), {report.WarningCount} warning(s).");
+            Logging.Report("GraphCore.Editor", $"GraphValidator: '{title}' — {report.ErrorCount} error(s), {report.WarningCount} warning(s).");
             foreach (var issue in report.Issues)
             {
                 var where = string.IsNullOrEmpty(issue.NodeId) ? "[Graph]" : $"[Node {issue.NodeId}]";
-                var msg = $"[GraphValidator] {where} {issue.Message}";
+                var msg = $"GraphValidator: {where} {issue.Message}";
                 switch (issue.Severity)
                 {
                     case GraphIssueSeverity.Error: Logging.Error("GraphCore.Editor", msg); break;
                     case GraphIssueSeverity.Warning: Logging.Warning("GraphCore.Editor", msg); break;
-                    default: Logging.Info("GraphCore.Editor", msg); break;
+                    default: Logging.Report("GraphCore.Editor", msg); break;
                 }
             }
         }

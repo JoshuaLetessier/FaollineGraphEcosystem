@@ -9,8 +9,8 @@ namespace Faolline.GraphLogging
 {
     /// <summary>
     /// Project-wide logging configuration asset. One per project, stored in Resources. Absence of
-    /// this asset, or of a category's group, means "log everything" — the same non-destructive
-    /// default every other settings asset in this ecosystem uses.
+    /// this asset, or of a category's group, means: warnings and errors shown, Info (diagnostic chatter)
+    /// hidden — turn a lib's Info on here when you need it.
     ///
     /// Verbosity is set per GROUP (the prefix before the first '.' in a category, e.g. "GraphCore"
     /// for "GraphCore.Context") rather than per category: silence or enable a whole lib in one place,
@@ -25,7 +25,7 @@ namespace Faolline.GraphLogging
         public sealed class GroupEntry
         {
             public string Prefix;
-            public bool DefaultInfoEnabled = true;
+            public bool DefaultInfoEnabled = false;   // Info is diagnostic chatter: off until asked for
             public bool DefaultWarningEnabled = true;
             public List<string> KnownCategories = new List<string>();
         }
@@ -51,7 +51,7 @@ namespace Faolline.GraphLogging
         {
             var over = FindOverride(category);
             if (over != null) return over.InfoEnabled;
-            return FindGroup(GroupPrefixOf(category))?.DefaultInfoEnabled ?? true;
+            return FindGroup(GroupPrefixOf(category))?.DefaultInfoEnabled ?? false;
         }
 
         public bool IsWarningEnabled(string category)

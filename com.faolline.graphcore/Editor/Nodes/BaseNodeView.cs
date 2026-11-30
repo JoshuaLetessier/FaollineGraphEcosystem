@@ -444,7 +444,7 @@ namespace Faolline.GraphCore.Editor
             }
             else if (!string.IsNullOrEmpty(typeStyle?.Tag))
             {
-                _tag = new Label(typeStyle.Tag) { name = "fg-node-tag" };
+                _tag = new Label(HeaderTagText()) { name = "fg-node-tag" };
                 _tag.AddToClassList("fg-node-tag");
                 _tag.pickingMode = PickingMode.Ignore;
                 var buttons = titleButtonContainer;

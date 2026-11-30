@@ -54,12 +54,14 @@ namespace Faolline.GraphStandard.Tests
         }
 
         [Test]
-        public void ConditionalEdge_GatesPropagation()
+        public void ConditionalChoiceBranch_GatesPropagation()
         {
             var g = NewGraph();
-            g.AddNode(Node("a")); g.AddNode(Node("b"));
             var cond = ScriptableObject.CreateInstance<FlowBoolCondition>(); cond.Key = "go"; _so.Add(cond);
-            g.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "a", ToNodeId = "b", Condition = cond });
+            var a = new ChoiceNodeData { Id = "a", NodeType = ChoiceNodeData.NodeTypeId };
+            a.Choices.Add(new BaseChoice { Id = "to-b", Condition = cond });
+            g.AddNode(a); g.AddNode(Node("b"));
+            g.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "a", ToNodeId = "b", PortName = "to-b" });
 
             var ctx = new BaseContext();
             var flow = new FlowRunner(g, ctx);

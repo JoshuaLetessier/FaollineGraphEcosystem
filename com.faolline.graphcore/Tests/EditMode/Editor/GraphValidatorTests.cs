@@ -321,56 +321,82 @@ namespace Faolline.GraphCore.Tests
             Assert.IsFalse(HasWarning(GraphValidator.Validate(host), "local values"));
         }
 
-        // ── Unconditioned-edge shadowing (#8) ─────────────────────────────────
+        // ── Routers: default branch placement, several edges on a non-choice node ──
 
         private static StatementNodeData St(string id) => new StatementNodeData { Id = id, NodeType = StatementNodeData.NodeTypeId };
-        private BaseEdgeData Gated(string from, string to, string port)
-        {
-            var e = Edge(from, to, port);
-            e.Condition = Track(ScriptableObject.CreateInstance<AlwaysTrueCondition>());
-            return e;
-        }
 
-        [Test]
-        public void UnconditionedEdgeBeforeConditioned_IsWarning()
+        private static bool HasIssue(GraphValidationReport r, GraphIssueSeverity severity, string contains)
+            => r.Issues.Any(i => i.Severity == severity && i.Message.Contains(contains));
+
+        private GraphValidationReport ValidateRouter(params BaseChoice[] branches)
         {
             var g = NewGraph();
-            g.AddNode(Start("s")); g.AddNode(St("r")); g.AddNode(End("a")); g.AddNode(End("b"));
+            var router = Choice("r");
+            router.IsRouter = true;
+            g.AddNode(Start("s")); g.AddNode(router);
             g.EntryNodeId = "s";
             g.AddEdge(Edge("s", "r"));
-            g.AddEdge(Edge("r", "a", "1"));          // unconditioned, FIRST → shadows "b"
-            g.AddEdge(Gated("r", "b", "2"));
-            Assert.IsTrue(HasWarning(GraphValidator.Validate(g), "unreachable"));
+            foreach (var b in branches)
+            {
+                g.AddNode(End("e" + b.Id));
+                g.AddEdge(Edge("r", "e" + b.Id, b.Id));
+                router.Choices.Add(b);
+            }
+            return GraphValidator.Validate(g);
+        }
+
+        private BaseCondition True() => Track(ScriptableObject.CreateInstance<AlwaysTrueCondition>());
+
+        [Test]
+        public void Router_DefaultBranchNotLast_IsWarning()
+        {
+            var r = ValidateRouter(new BaseChoice { Id = "1" }, new BaseChoice { Id = "2", Condition = True() });
+            Assert.IsTrue(HasWarning(r, "never taken"));
         }
 
         [Test]
-        public void UnconditionedEdgeLast_NoShadowWarning()
+        public void Router_DefaultBranchLast_NoWarning()
         {
-            var g = NewGraph();
-            g.AddNode(Start("s")); g.AddNode(St("r")); g.AddNode(End("a")); g.AddNode(End("b"));
-            g.EntryNodeId = "s";
-            g.AddEdge(Edge("s", "r"));
-            g.AddEdge(Gated("r", "a", "1"));
-            g.AddEdge(Edge("r", "b", "2"));          // unconditioned, LAST → valid default/else branch
-            Assert.IsFalse(HasWarning(GraphValidator.Validate(g), "unreachable"),
-                "an unconditioned edge placed last is the valid default branch");
+            var r = ValidateRouter(new BaseChoice { Id = "1", Condition = True() }, new BaseChoice { Id = "2" });
+            Assert.IsFalse(HasWarning(r, "never taken"));
+            Assert.IsFalse(HasIssue(r, GraphIssueSeverity.Info, "no default branch"));
         }
 
         [Test]
-        public void ChoiceNode_UnconditionedEdges_NoShadowWarning()
+        public void Router_WithoutDefaultBranch_IsInfo()
         {
-            // Choice edges route by port (ChooseById), so edge order does not shadow anything.
+            var r = ValidateRouter(new BaseChoice { Id = "1", Condition = True() });
+            Assert.IsTrue(HasIssue(r, GraphIssueSeverity.Info, "no default branch"));
+        }
+
+        [Test]
+        public void PlayerChoice_IsNotJudgedAsARouter()
+        {
+            // A choice offered to the player routes by ChooseById: the branch order means nothing.
             var g = NewGraph();
             var c = Choice("c");
             c.Choices.Add(new BaseChoice { Id = "a" });
-            c.Choices.Add(new BaseChoice { Id = "b" });
+            c.Choices.Add(new BaseChoice { Id = "b", Condition = True() });
             g.AddNode(Start("s")); g.AddNode(c); g.AddNode(End("ea")); g.AddNode(End("eb"));
             g.EntryNodeId = "s";
             g.AddEdge(Edge("s", "c"));
             g.AddEdge(Edge("c", "ea", "a"));
             g.AddEdge(Edge("c", "eb", "b"));
-            Assert.IsFalse(HasWarning(GraphValidator.Validate(g), "unreachable"),
-                "choice edges route by port id, not condition order");
+            var r = GraphValidator.Validate(g);
+            Assert.IsFalse(HasWarning(r, "never taken"));
+            Assert.IsFalse(HasIssue(r, GraphIssueSeverity.Info, "outgoing edges"));
+        }
+
+        [Test]
+        public void NonChoiceNodeWithSeveralEdges_IsInfo()
+        {
+            var g = NewGraph();
+            g.AddNode(Start("s")); g.AddNode(St("r")); g.AddNode(End("a")); g.AddNode(End("b"));
+            g.EntryNodeId = "s";
+            g.AddEdge(Edge("s", "r"));
+            g.AddEdge(Edge("r", "a", "1"));
+            g.AddEdge(Edge("r", "b", "2"));
+            Assert.IsTrue(HasIssue(GraphValidator.Validate(g), GraphIssueSeverity.Info, "follows only the first"));
         }
 
         // ── Circular await (the "cupboard" deadlock) ─────────────────────

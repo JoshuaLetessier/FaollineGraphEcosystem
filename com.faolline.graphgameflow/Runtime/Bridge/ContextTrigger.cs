@@ -75,7 +75,7 @@ namespace Faolline.GraphGameFlow
             var driver = _targetDriver != null ? _targetDriver : GraphFlowDriver.Active;
             if (driver == null || driver.Context == null)
             {
-                Logging.Warning("GraphGameFlow", $"[GraphGameFlow] ContextTrigger '{name}': no active GraphFlowDriver; ignored.");
+                Logging.Warning("GraphGameFlow.Runtime", $"ContextTrigger '{name}': no active GraphFlowDriver; ignored.");
                 return;
             }
 

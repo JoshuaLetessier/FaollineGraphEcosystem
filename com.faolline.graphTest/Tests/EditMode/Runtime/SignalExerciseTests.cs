@@ -86,16 +86,22 @@ namespace Faolline.GraphTest.Tests
             graph.AddNode(keyN);
             graph.AddNode(other);
             graph.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "start", ToNodeId = "wait" });
-            // Gated edge listed FIRST so SelectEdge prefers it when the payload matches.
-            graph.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "wait", ToNodeId = "key",   Condition = cond });
-            graph.AddEdge(new BaseEdgeData { Id = "e3", FromNodeId = "wait", ToNodeId = "other" });
+            // A router after the wait: the payload branch first, the default last.
+            var route = new ChoiceNodeData { Id = "route", NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true };
+            route.Choices.Add(new BaseChoice { Id = "is-key", Condition = cond });
+            route.Choices.Add(new BaseChoice { Id = "default" });
+            graph.AddNode(route);
+            graph.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "wait", ToNodeId = "route" });
+            graph.AddEdge(new BaseEdgeData { Id = "e3", FromNodeId = "route", ToNodeId = "key", PortName = "is-key" });
+            graph.AddEdge(new BaseEdgeData { Id = "e4", FromNodeId = "route", ToNodeId = "other", PortName = "default" });
             graph.EntryNodeId = "start";
 
             var runner = new BaseRunner();
             runner.Start(graph, new BaseContext(), new NodeExecutorRegistry());
             runner.Proceed();                               // holds at wait
 
-            runner.RaiseSignal<string>("pick", "key");      // payload matches → gated edge wins
+            runner.RaiseSignal<string>("pick", "key");      // resumes → router
+            if (runner.CurrentNode.Id == "route") runner.Proceed();   // payload matches → its branch wins
 
             Assert.AreEqual("key", runner.CurrentNode.Id);
         }

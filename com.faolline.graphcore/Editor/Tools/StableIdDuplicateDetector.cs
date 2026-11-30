@@ -61,9 +61,9 @@ namespace Faolline.GraphCore.Editor
         private static void FixAllMenu()
         {
             int fixedCount = ScanAndFix(null);
-            Logging.Info("GraphCore.Editor", fixedCount == 0
-                ? "[GraphCore] No duplicate stable ids found."
-                : $"[GraphCore] Regenerated {fixedCount} duplicate stable id(s). See the warnings above for details.");
+            Logging.Report("GraphCore.Editor", fixedCount == 0
+                ? "No duplicate stable ids found."
+                : $"Regenerated {fixedCount} duplicate stable id(s). See the warnings above for details.");
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace Faolline.GraphCore.Editor
                     var asset = AssetDatabase.LoadAssetAtPath(path, type) as ScriptableObject;
                     var newId = RegenerateId(asset, ((IStableGuidIdentity)asset).StableIdFieldName);
                     fixedCount++;
-                    Logging.Warning("GraphCore", $"[GraphCore] Duplicate {type.Name} id '{kv.Key}': '{path}' shared it with '{keeper}' — " +
+                    Logging.Warning("GraphCore.Editor", $"Duplicate {type.Name} id '{kv.Key}': '{path}' shared it with '{keeper}' — " +
                         $"regenerated to '{newId}'. Stable ids must be unique within a type (cycle detection, " +
                         $"context-collection keys, and save data rely on them). If this asset was meant to " +
                         $"REPLACE the other one, delete the other asset and revert this file instead.");
@@ -218,7 +218,7 @@ namespace Faolline.GraphCore.Editor
                     onRemap?.Invoke(graph, oldId, newId);
                     EditorUtility.SetDirty(graph);
                     fixedCount++;
-                    Logging.Warning("GraphCore", $"[GraphCore] Duplicate {label} '{oldId}' in '{path}' shared it with '{keeper.path}' — " +
+                    Logging.Warning("GraphCore.Editor", $"Duplicate {label} '{oldId}' in '{path}' shared it with '{keeper.path}' — " +
                         $"regenerated to '{newId}'. Ids must be unique across the project within their kind " +
                         $"(save-restore cursors, forced-edge traversal, and editor lookups rely on them).");
                 }

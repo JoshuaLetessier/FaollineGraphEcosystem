@@ -40,7 +40,7 @@ namespace Faolline.GraphStandard
         public GraphNodeBuilder Id(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Id: empty id ignored; keeping the auto-GUID.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Id: empty id ignored; keeping the auto-GUID.");
             else
                 Node.Id = id;
             return this;
@@ -90,7 +90,7 @@ namespace Faolline.GraphStandard
             {
                 if (string.IsNullOrWhiteSpace(name))
                 {
-                    Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null/blank signal name skipped.");
+                    Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null/blank signal name skipped.");
                     continue;
                 }
                 if (string.IsNullOrEmpty(Node.AwaitSignalName))
@@ -110,7 +110,7 @@ namespace Faolline.GraphStandard
         {
             if (signal == null)
             {
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal ignored.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null signal ignored.");
                 return this;
             }
             Node.AwaitSignalAsset = signal;
@@ -129,7 +129,7 @@ namespace Faolline.GraphStandard
             {
                 if (signal == null)
                 {
-                    Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal skipped.");
+                    Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null signal skipped.");
                     continue;
                 }
                 if (string.IsNullOrEmpty(Node.AwaitSignalName))
@@ -159,7 +159,8 @@ namespace Faolline.GraphStandard
 
         /// <summary>
         /// Adds a choice (with a human <paramref name="title"/> and optional gating condition) to a Choice
-        /// node; logs and ignores on a non-Choice node. Wire a choice edge with
+        /// node — or a branch to a router (<see cref="GraphBuilderBase.AddRouter"/>), the default branch last
+        /// without condition; logs and ignores on a non-Choice node. Wire it with
         /// <c>Edge(choiceNode, target, title)</c>.
         /// </summary>
         public GraphNodeBuilder Choice(string title, BaseCondition condition = null)
@@ -172,7 +173,7 @@ namespace Faolline.GraphStandard
                     Condition = condition
                 });
             else
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Choice: node is not a Choice node; ignored.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Choice: node is not a Choice node; ignored.");
             return this;
         }
 
@@ -183,13 +184,6 @@ namespace Faolline.GraphStandard
         public GraphNodeBuilder To(GraphNodeBuilder target, string portName = "out")
         {
             _owner.Edge(this, target, portName);
-            return this;
-        }
-
-        /// <summary>As <see cref="To(GraphNodeBuilder, string)"/>, with a <paramref name="condition"/> gating the edge.</summary>
-        public GraphNodeBuilder To(GraphNodeBuilder target, string portName, BaseCondition condition)
-        {
-            _owner.Edge(this, target, portName, condition);
             return this;
         }
     }

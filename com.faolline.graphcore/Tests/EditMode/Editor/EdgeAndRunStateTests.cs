@@ -33,9 +33,15 @@ namespace Faolline.GraphCore.Tests
                 var inPort = InstantiatePort(Orientation.Horizontal, Direction.Input, Port.Capacity.Multi, typeof(bool));
                 inPort.portName = "in";
                 inputContainer.Add(inPort);
-                var outPort = InstantiatePort(Orientation.Horizontal, Direction.Output, Port.Capacity.Multi, typeof(bool));
-                outPort.portName = "";   // FindPort matches the first port for an empty PortName
-                outputContainer.Add(outPort);
+                var names = new List<string>();
+                if (NodeData is ChoiceNodeData choice) foreach (var c in choice.Choices) names.Add(c.Id);
+                else names.Add("");   // FindPort matches the first port for an empty PortName
+                foreach (var name in names)
+                {
+                    var outPort = InstantiatePort(Orientation.Horizontal, Direction.Output, Port.Capacity.Multi, typeof(bool));
+                    outPort.portName = name;
+                    outputContainer.Add(outPort);
+                }
             }
         }
 
@@ -76,28 +82,39 @@ namespace Faolline.GraphCore.Tests
             return g;
         }
 
-        private static BaseEdgeData Link(BaseGraph g, string id, string from, string to, BaseCondition condition = null)
+        private static BaseEdgeData Link(BaseGraph g, string id, string from, string to, string port = "")
         {
-            var e = new BaseEdgeData { Id = id, FromNodeId = from, ToNodeId = to, PortName = "", Condition = condition };
+            var e = new BaseEdgeData { Id = id, FromNodeId = from, ToNodeId = to, PortName = port };
             g.AddEdge(e);
             return e;
+        }
+
+        // A router "r" with a gated branch "gold" first and the default "else" last.
+        private ChoiceNodeData Router(BaseGraph g, string id = "r")
+        {
+            var r = new ChoiceNodeData { Id = id, NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true };
+            r.Choices.Add(new BaseChoice { Id = "gold", Title = "Rich", Condition = Gold() });
+            r.Choices.Add(new BaseChoice { Id = "else", Title = "Poor" });
+            g.AddNode(r);
+            return r;
         }
 
         // ── Roles from the structure ─────────────────────────────────────────
 
         [Test]
-        public void Roles_ConditionalDefaultLoopPlain()
+        public void Roles_RouterBranchesDefaultLoopPlain()
         {
-            var g = Graph("a", "b", "c", "d");
-            Link(g, "a-b", "a", "b", Gold());
-            Link(g, "a-c", "a", "c");          // unconditional sibling of a conditional ⇒ else
+            var g = Graph("b", "c", "d");
+            Router(g);
+            Link(g, "r-b", "r", "b", "gold");  // gated branch
+            Link(g, "r-c", "r", "c", "else");  // the router's unconditional branch ⇒ else
             Link(g, "c-d", "c", "d");
             Link(g, "d-c", "d", "c");          // back to c ⇒ loop
             Link(g, "b-b", "b", "b");          // self loop
 
             var roles = GraphEdgeRoles.Compute(g);
-            Assert.AreEqual(EdgeRole.Conditional, roles["a-b"]);
-            Assert.AreEqual(EdgeRole.Default, roles["a-c"]);
+            Assert.AreEqual(EdgeRole.GuardedChoice, roles["r-b"]);
+            Assert.AreEqual(EdgeRole.Default, roles["r-c"]);
             Assert.AreEqual(EdgeRole.Plain, roles["c-d"], "the forward edge of the cycle stays plain");
             Assert.AreEqual(EdgeRole.Loop, roles["d-c"], "only the edge going back closes the loop");
             Assert.AreEqual(EdgeRole.Loop, roles["b-b"]);
@@ -225,11 +242,12 @@ namespace Faolline.GraphCore.Tests
         // ── Edge views ───────────────────────────────────────────────────────
 
         [Test]
-        public void ConditionalEdge_DashedAmber_WithIfChip_ElseSibling_LoopDashed_PlainSolid()
+        public void RouterBranch_DashedAmber_ElseChipOnTheDefault_LoopDashed_PlainSolid()
         {
-            var g = Graph("a", "b", "c", "d");
-            Link(g, "a-b", "a", "b", Gold());
-            Link(g, "a-c", "a", "c");
+            var g = Graph("b", "c", "d");
+            Router(g);
+            Link(g, "r-b", "r", "b", "gold");
+            Link(g, "r-c", "r", "c", "else");
             Link(g, "c-d", "c", "d");
             Link(g, "d-c", "d", "c");
             var g2 = Graph("x", "y");
@@ -237,15 +255,15 @@ namespace Faolline.GraphCore.Tests
             var view = new TestGraphView();
             view.LoadGraph(g);
 
-            var conditional = view.Edge("a-b");
-            Assert.AreEqual(EdgeRole.Conditional, conditional.Role);
-            Assert.IsTrue(conditional.Control.Dashed);
-            Assert.AreEqual("if gold ≥ 10", conditional.Chip?.text);
-            Assert.IsTrue(conditional.ShowsDashes, "the dash layer draws the line");
-            Assert.AreEqual(0f, conditional.edgeControl.style.opacity.value, "the solid line is hidden under the dashes");
+            var gated = view.Edge("r-b");
+            Assert.AreEqual(EdgeRole.GuardedChoice, gated.Role);
+            Assert.IsTrue(gated.Control.Dashed);
+            Assert.IsNull(gated.Chip, "the branch's port already reads \"if …\"");
+            Assert.IsTrue(gated.ShowsDashes, "the dash layer draws the line");
+            Assert.AreEqual(0f, gated.edgeControl.style.opacity.value, "the solid line is hidden under the dashes");
 
-            Assert.AreEqual("else", view.Edge("a-c").Chip?.text);
-            Assert.IsFalse(view.Edge("a-c").Control.Dashed);
+            Assert.AreEqual("else", view.Edge("r-c").Chip?.text);
+            Assert.IsFalse(view.Edge("r-c").Control.Dashed);
 
             Assert.IsTrue(view.Edge("d-c").Control.Dashed, "the edge going back is dashed");
             Assert.IsTrue(view.Edge("d-c").ShowsDashes);
@@ -262,31 +280,35 @@ namespace Faolline.GraphCore.Tests
         }
 
         [Test]
-        public void RemovingTheCondition_TurnsTheEdgeBackToPlain()
+        public void RemovingTheBranchCondition_TurnsTheRouterEdgesBackToPlain()
         {
-            var g = Graph("a", "b");
-            var e = Link(g, "a-b", "a", "b", Gold());
+            var g = Graph("b", "c");
+            var router = Router(g);
+            Link(g, "r-b", "r", "b", "gold");
+            Link(g, "r-c", "r", "c", "else");
             var view = new TestGraphView();
             view.LoadGraph(g);
-            Assert.IsNotNull(view.Edge("a-b").Chip);
+            Assert.IsTrue(view.Edge("r-b").ShowsDashes);
+            Assert.IsNotNull(view.Edge("r-c").Chip);
 
-            e.Condition = null;
+            router.Choices[0].Condition = null;
             view.RefreshNodeColors();   // what an inspector edit runs
-            Assert.AreEqual(EdgeRole.Plain, view.Edge("a-b").Role);
-            Assert.IsNull(view.Edge("a-b").Chip);
-            Assert.IsFalse(view.Edge("a-b").Control.Dashed);
-            Assert.IsFalse(view.Edge("a-b").ShowsDashes);
-            Assert.AreEqual(StyleKeyword.Null, view.Edge("a-b").edgeControl.style.opacity.keyword, "the solid line comes back");
+            Assert.AreEqual(EdgeRole.Plain, view.Edge("r-b").Role);
+            Assert.IsFalse(view.Edge("r-b").ShowsDashes);
+            Assert.AreEqual(StyleKeyword.Null, view.Edge("r-b").edgeControl.style.opacity.keyword, "the solid line comes back");
+            Assert.IsNull(view.Edge("r-c").Chip, "no conditional branch left: no else");
         }
 
         [Test]
         public void SelectedDashedEdge_ShowsItsSolidSelectionLine()
         {
-            var g = Graph("a", "b");
-            Link(g, "a-b", "a", "b", Gold());
+            var g = Graph("b", "c");
+            Router(g);
+            Link(g, "r-b", "r", "b", "gold");
+            Link(g, "r-c", "r", "c", "else");
             var view = new TestGraphView();
             view.LoadGraph(g);
-            var edge = view.Edge("a-b");
+            var edge = view.Edge("r-b");
 
             edge.OnSelected();
             Assert.IsFalse(edge.ShowsDashes);

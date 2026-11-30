@@ -63,7 +63,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (_nextChapter == null || !_nextChapter.RuntimeKeyIsValid())
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] PreloadNextChapterAction.Execute called with no valid NextChapter reference; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "PreloadNextChapterAction.Execute called with no valid NextChapter reference; ignored.");
                 return;
             }
 
@@ -84,7 +84,7 @@ namespace Faolline.GraphGameFlow.Addressables
                 if (_nextChapter != null && _nextChapter.OperationHandle.IsValid()
                     && _nextChapter.OperationHandle.Equals((AsyncOperationHandle)op))
                     _nextChapter.ReleaseAsset();
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason}");
+                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
                 RaiseSignal(_failedSignal, driver, reason);
                 return;
             }
@@ -101,7 +101,7 @@ namespace Faolline.GraphGameFlow.Addressables
 
             if (driver == null)
             {
-                Logging.Warning("GraphGameFlow", (
+                Logging.Warning("GraphGameFlow.Runtime", (
                     "[GraphGameFlow] PreloadNextChapterAction: signal configured but no target driver " +
                     "(SignalDriver unset and GraphFlowDriver.Active is null); signal dropped."));
                 return;

@@ -44,7 +44,7 @@ namespace Faolline.GraphSave
             if (string.IsNullOrEmpty(slot) || snapshot == null) return;
             if (!TryGetSlotPath(slot, out var path))
             {
-                Logging.Error("GraphSave", $"[GraphSave] Slot '{slot}' is not a valid save name (must contain no path separators or filesystem-reserved characters); the snapshot was NOT persisted.");
+                Logging.Error("GraphSave.Runtime", $"Slot '{slot}' is not a valid save name (must contain no path separators or filesystem-reserved characters); the snapshot was NOT persisted.");
                 return;
             }
 
@@ -56,7 +56,7 @@ namespace Faolline.GraphSave
             }
             catch (Exception ex)
             {
-                Logging.Error("GraphSave", $"[GraphSave] Could not save slot '{slot}' ({ex.GetType().Name}: {ex.Message}); the snapshot was NOT persisted.");
+                Logging.Error("GraphSave.Runtime", $"Could not save slot '{slot}' ({ex.GetType().Name}: {ex.Message}); the snapshot was NOT persisted.");
             }
         }
 
@@ -73,7 +73,7 @@ namespace Faolline.GraphSave
             }
             catch (Exception ex)
             {
-                Logging.Warning("GraphSave", $"[GraphSave] Slot '{slot}' could not be read/parsed ({ex.GetType().Name}: {ex.Message}); treating as absent.");
+                Logging.Warning("GraphSave.Runtime", $"Slot '{slot}' could not be read/parsed ({ex.GetType().Name}: {ex.Message}); treating as absent.");
                 return null;
             }
         }

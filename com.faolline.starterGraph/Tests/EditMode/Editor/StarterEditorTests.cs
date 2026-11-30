@@ -101,8 +101,8 @@ namespace Faolline.StarterGraph.Tests
             var inspector = new StarterNodeInspectorView();
             inspector.SetGraph(_graph);
             var sg = new SubGraphNodeData { Id = "sg", NodeType = SubGraphNodeData.NodeTypeId };
-            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Cycle refused"));
             bool ok = inspector.SetSubGraphTarget(sg, _graph); // target == current graph → cycle
+            StringAssert.Contains("Cycle refused", Faolline.GraphCore.Editor.EditorFeedback.LastMessage);
             Assert.IsFalse(ok);
             Assert.IsNull(sg.TargetGraph);
         }

@@ -1,6 +1,6 @@
 {
   "name": "com.faolline.graphcore",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "displayName": "Faolline GraphCore",
   "description": "Shared foundation library for graph-based systems in the Faolline ecosystem.",
   "unity": "6000.0",
@@ -9,7 +9,7 @@
   "changelogUrl": "",
   "licensesUrl": "",
   "dependencies": {
-    "com.faolline.graphlogging": "0.2.0"
+    "com.faolline.graphlogging": "0.3.0"
   },
   "keywords": [
     "graph",

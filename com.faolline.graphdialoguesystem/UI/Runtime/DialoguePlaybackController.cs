@@ -83,7 +83,7 @@ namespace Faolline.GraphDialogue.UI
             if (View != null)
                 View.ChoiceSelected += Choose;
             else
-                Logging.Warning("GraphDialogue", "[GraphDialogue] DialoguePlaybackController: no IDialogueView assigned — running logic only.");
+                Logging.Warning("GraphDialogue.Runtime", "DialoguePlaybackController: no IDialogueView assigned — running logic only.");
         }
 
         /// <summary>Detaches from the source/view. Call when the host component is destroyed or rebinds.</summary>

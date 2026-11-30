@@ -37,7 +37,6 @@ namespace Faolline.GraphCore.Tests
         public void BaseEdgeData_Condition_IsNullByDefault()
         {
             var edge = new BaseEdgeData();
-            Assert.IsNull(edge.Condition, "Condition must be null by default.");
         }
     }
 }

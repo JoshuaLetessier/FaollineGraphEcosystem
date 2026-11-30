@@ -34,7 +34,7 @@ namespace Faolline.GraphTest
         {
             if (_graph == null)
             {
-                Logging.Warning("GraphTest", "[GraphTest] FlowSampleDriver: no graph assigned; staying inert.");
+                Logging.Warning("GraphTest.Runtime", "FlowSampleDriver: no graph assigned; staying inert.");
                 return;
             }
             _context = new BaseContext();

@@ -45,7 +45,7 @@ namespace Faolline.GraphGameFlow
             }
 
             var reason = $"DirectGraphCatalog has no graph registered for id '{graphId}'.";
-            Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason}");
+            Logging.Error("GraphGameFlow.Runtime", $"{reason}");
             onFailed?.Invoke(reason);
         }
 

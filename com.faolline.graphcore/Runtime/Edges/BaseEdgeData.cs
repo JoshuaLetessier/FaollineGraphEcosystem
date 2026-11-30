@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Faolline.GraphCore
 {
     /// <summary>
-    /// Represents a directed connection between two nodes in a <see cref="BaseGraph"/>.
-    /// Optionally carries a <see cref="BaseCondition"/> that gates traversal.
+    /// Represents a directed connection between two nodes in a <see cref="BaseGraph"/>. An edge carries no
+    /// condition: a graph branches through a Choice node (its branches carry the conditions; a router Choice —
+    /// <see cref="ChoiceNodeData.IsRouter"/> — takes the first passing branch by itself).
     /// </summary>
     [Serializable]
     public class BaseEdgeData
@@ -15,7 +16,6 @@ namespace Faolline.GraphCore
         [SerializeField, HideInInspector] private string        _fromNodeId;
         [SerializeField, HideInInspector] private string        _toNodeId;
         [SerializeField] private string        _portName;
-        [SerializeField] private BaseCondition _condition;
         [SerializeField] private bool          _hasColorOverride;
         [SerializeField] private Color         _edgeColor;
         [SerializeField, HideInInspector] private List<Vector2> _waypoints = new List<Vector2>();
@@ -46,13 +46,6 @@ namespace Faolline.GraphCore
         {
             get => _portName;
             set => _portName = value;
-        }
-
-        /// <summary>Optional condition that gates this edge. Null means always traversable.</summary>
-        public BaseCondition Condition
-        {
-            get => _condition;
-            set => _condition = value;
         }
 
         /// <summary>

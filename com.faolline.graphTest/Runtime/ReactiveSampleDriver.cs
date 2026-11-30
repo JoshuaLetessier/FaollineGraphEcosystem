@@ -37,7 +37,7 @@ namespace Faolline.GraphTest
         {
             if (_graph == null)
             {
-                Logging.Warning("GraphTest", "[GraphTest] ReactiveSampleDriver: no graph assigned; staying inert.");
+                Logging.Warning("GraphTest.Runtime", "ReactiveSampleDriver: no graph assigned; staying inert.");
                 return;
             }
             _context = new BaseContext();

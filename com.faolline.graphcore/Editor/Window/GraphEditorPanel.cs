@@ -69,6 +69,12 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Add right-aligned controls (settings rather than actions, e.g. a language picker). No-op by default.</summary>
         protected virtual void PopulateToolbarRight(UnityEditor.UIElements.Toolbar toolbar) { }
 
+        /// <summary>
+        /// Called when the panel is torn down (its tab closed, its window closed), before the UI goes: end a Run session
+        /// here (detach its canvas probe). No-op by default.
+        /// </summary>
+        protected virtual void OnTeardown() { }
+
         /// <summary>Reload a panel's dynamic data on top of the canvas rebuild (see <see cref="Refresh"/>). No-op by default.</summary>
         protected virtual void OnRefresh() { }
 
@@ -104,6 +110,8 @@ namespace Faolline.GraphCore.Editor
                 _graphView.style.flexGrow = 1f;
                 _root.Add(_graphView);
             }
+
+            if (_runPanel != null) _root.Add(_runPanel);   // a session opened before Build
 
             _root.RegisterCallback<KeyDownEvent>(OnKeyDown);
 
@@ -144,6 +152,7 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Persists the canvas into the data, unwires the canvas/inspector and drops the UI.</summary>
         public void Teardown()
         {
+            OnTeardown();   // a Run session ends even when the panel was never shown
             if (_root == null) return;
             PersistToData();
             if (_inspector != null && _graphView != null)
@@ -159,6 +168,69 @@ namespace Faolline.GraphCore.Editor
             _inspector = null;
             _pendingGraph = _loadedGraph;   // a later Build reloads the same graph
         }
+
+        // ── Run panel ─────────────────────────────────────────────────────────
+
+        private RunPanel _runPanel;
+
+        /// <summary>
+        /// The Run panel (below the canvas): created on first use, hidden until <see cref="ShowRunPanel"/>. A lib with
+        /// a Run session feeds it and handles its events.
+        /// </summary>
+        public RunPanel RunPanel
+        {
+            get
+            {
+                if (_runPanel != null) return _runPanel;
+                _runPanel = new RunPanel();
+                _runPanel.style.display = DisplayStyle.None;
+                _root?.Add(_runPanel);
+                return _runPanel;
+            }
+        }
+
+        /// <summary>True while the Run panel is shown.</summary>
+        public bool IsRunPanelShown => _runPanel != null && _runPanel.style.display.value == DisplayStyle.Flex;
+
+        /// <summary>Shows or hides the Run panel.</summary>
+        protected void ShowRunPanel(bool show) => RunPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+
+        // ── Status line and notifications ───────────────────────────────────────
+
+        private Label _statusLabel;
+        private string _statusText;
+        private bool _statusIsWarning;
+
+        /// <summary>The text of the toolbar's status line (empty when none).</summary>
+        public string StatusText => _statusText ?? string.Empty;
+
+        /// <summary>True when the status line shows a problem (amber).</summary>
+        public bool StatusIsWarning => _statusIsWarning;
+
+        /// <summary>
+        /// Shows <paramref name="text"/> in the toolbar's status line — what a Run session is doing ("▶ Line …",
+        /// "⏸ Choice …", "■ Ended"), or why a button did nothing — instead of a console line.
+        /// <paramref name="warning"/> draws it amber. Kept until the next call; empty clears it.
+        /// </summary>
+        protected void SetStatus(string text, bool warning = false)
+        {
+            _statusText = text ?? string.Empty;
+            _statusIsWarning = warning && !string.IsNullOrEmpty(text);
+            if (_statusLabel == null) return;
+            _statusLabel.text = _statusText;
+            _statusLabel.tooltip = _statusText;
+            ApplyStatusStyle();
+        }
+
+        private void ApplyStatusStyle()
+        {
+            if (_statusLabel == null) return;
+            _statusLabel.style.color = _statusIsWarning ? new Color(1f, 0.75f, 0.3f) : new StyleColor(StyleKeyword.Null);
+            _statusLabel.style.opacity = _statusIsWarning ? 1f : 0.8f;
+        }
+
+        /// <summary>A short notification over the window hosting this panel (an action refused, a hint).</summary>
+        protected void Notify(string message) => EditorFeedback.Notify(_root, message);
 
         /// <summary>A thin vertical divider for grouping toolbar items by usage.</summary>
         protected static VisualElement ToolbarSeparator()
@@ -209,6 +281,17 @@ namespace Faolline.GraphCore.Editor
             // Divider: the shared document tools (above) form their own group; a lib's buttons follow as the next.
             toolbar.Add(ToolbarSeparator());
             PopulateToolbar(toolbar);
+
+            // Status line (SetStatus): where a lib shows what its Run session is doing, instead of the console.
+            _statusLabel = new Label(_statusText ?? string.Empty) { name = "graph-editor-status" };
+            _statusLabel.style.flexShrink = 1f;
+            _statusLabel.style.marginLeft = 10f;
+            _statusLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
+            _statusLabel.style.overflow = Overflow.Hidden;
+            _statusLabel.style.textOverflow = TextOverflow.Ellipsis;
+            _statusLabel.style.whiteSpace = WhiteSpace.NoWrap;
+            ApplyStatusStyle();
+            toolbar.Add(_statusLabel);
 
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;

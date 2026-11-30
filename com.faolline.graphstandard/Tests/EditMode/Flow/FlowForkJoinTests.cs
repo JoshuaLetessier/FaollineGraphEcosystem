@@ -33,13 +33,16 @@ namespace Faolline.GraphStandard.Tests
         }
 
         [Test]
-        public void Fork_FalseConditionEdge_DoesNotFireTarget()
+        public void Fork_FromAChoice_SkipsTheBranchWhoseConditionFails()
         {
             var g = NewGraph();
-            g.AddNode(Node("cast")); g.AddNode(Node("a")); g.AddNode(Node("b"));
             var cond = ScriptableObject.CreateInstance<FlowBoolCondition>(); cond.Key = "open"; _so.Add(cond);
-            g.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "cast", ToNodeId = "a", Condition = cond });   // false
-            g.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "cast", ToNodeId = "b" });
+            var cast = new ChoiceNodeData { Id = "cast", NodeType = ChoiceNodeData.NodeTypeId };
+            cast.Choices.Add(new BaseChoice { Id = "to-a", Condition = cond });   // false
+            cast.Choices.Add(new BaseChoice { Id = "to-b" });
+            g.AddNode(cast); g.AddNode(Node("a")); g.AddNode(Node("b"));
+            g.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "cast", ToNodeId = "a", PortName = "to-a" });
+            g.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "cast", ToNodeId = "b", PortName = "to-b" });
 
             var flow = new FlowRunner(g, new BaseContext());
             flow.Fire("cast");

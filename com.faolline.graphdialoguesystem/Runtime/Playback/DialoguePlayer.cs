@@ -119,7 +119,7 @@ namespace Faolline.GraphDialogue
         {
             if (_graph == null)
             {
-                Logging.Error("GraphDialogue", "[GraphDialogue] Cannot start: graph is null.");
+                Logging.Error("GraphDialogue.Runtime", "Cannot start: graph is null.");
                 return;
             }
 
@@ -134,12 +134,12 @@ namespace Faolline.GraphDialogue
             }
             catch (GraphCycleException ex)
             {
-                Logging.Error("GraphDialogue", $"[GraphDialogue] Cycle detected: {ex.CyclicGraphId}. Playback aborted.");
+                Logging.Error("GraphDialogue.Runtime", $"Cycle detected: {ex.CyclicGraphId}. Playback aborted.");
                 return;
             }
             catch (InvalidOperationException ex)
             {
-                Logging.Error("GraphDialogue", $"[GraphDialogue] Cannot start dialogue: {ex.Message}");
+                Logging.Error("GraphDialogue.Runtime", $"Cannot start dialogue: {ex.Message}");
                 return;
             }
 
@@ -177,7 +177,7 @@ namespace Faolline.GraphDialogue
         {
             if (state == null)
             {
-                Logging.Error("GraphDialogue", "[GraphDialogue] RestoreFrom: state is null.");
+                Logging.Error("GraphDialogue.Runtime", "RestoreFrom: state is null.");
                 return;
             }
 
@@ -196,7 +196,7 @@ namespace Faolline.GraphDialogue
             }
             catch (System.Exception ex)
             {
-                Logging.Error("GraphDialogue", $"[GraphDialogue] RestoreFrom failed: {ex.Message}");
+                Logging.Error("GraphDialogue.Runtime", $"RestoreFrom failed: {ex.Message}");
                 return;
             }
 
@@ -209,7 +209,7 @@ namespace Faolline.GraphDialogue
         {
             if (_runner.State != RunnerState.NodeReady)
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Advance() ignored: the dialogue is not paused on a line " +
+                Logging.Warning("GraphDialogue.Runtime", $"Advance() ignored: the dialogue is not paused on a line " +
                                  $"(runner state {_runner.State}).");
                 return;
             }
@@ -227,20 +227,20 @@ namespace Faolline.GraphDialogue
         {
             if (_runner.State != RunnerState.NodeReady)
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Choose('{choiceId}') ignored: the dialogue is not awaiting " +
+                Logging.Warning("GraphDialogue.Runtime", $"Choose('{choiceId}') ignored: the dialogue is not awaiting " +
                                  $"input (runner state {_runner.State}).");
                 return;
             }
             if (!(_runner.CurrentNode is ChoiceNodeData choiceNode))
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Choose('{choiceId}') ignored: not paused at a choice (current " +
+                Logging.Warning("GraphDialogue.Runtime", $"Choose('{choiceId}') ignored: not paused at a choice (current " +
                                  $"node '{_runner.CurrentNode?.Id}' is a line/other). Call Advance() to step past " +
                                  $"the line to the choice point first.");
                 return;
             }
             if (!IsChoiceAvailable(choiceNode, choiceId))
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Choose('{choiceId}') ignored: no available option with that id " +
+                Logging.Warning("GraphDialogue.Runtime", $"Choose('{choiceId}') ignored: no available option with that id " +
                                  $"on choice '{choiceNode.Id}' (unknown id, or its availability condition is false).");
                 return;
             }
@@ -290,6 +290,35 @@ namespace Faolline.GraphDialogue
         /// No-op outside the editor.
         /// </summary>
         public void DetachEditorProbe() => _runner.DetachEditorProbe();
+
+        /// <summary>
+        /// Editor only: show this playback on the graph editor's canvas outside Play (an editor Run) — see
+        /// <see cref="BaseRunner.ShowInEditor"/>. Set before <see cref="Start"/>.
+        /// </summary>
+        public bool ShowInEditor
+        {
+            get => _runner.ShowInEditor;
+            set => _runner.ShowInEditor = value;
+        }
+
+        /// <summary>True when <see cref="Back"/> has a step to go back to.</summary>
+        public bool CanGoBack => _runner.CanGoBack;
+
+        /// <summary>The nodes left so far, oldest first (see <see cref="BaseRunner.HistoryNodes"/>).</summary>
+        public IReadOnlyList<BaseNodeData> HistoryNodes => _runner.HistoryNodes;
+
+        /// <summary>The node the playback is on.</summary>
+        public BaseNodeData CurrentNode => _runner.CurrentNode;
+
+        /// <summary>
+        /// Re-resolves and re-emits the current line or choice (<see cref="OnLine"/> / <see cref="OnChoices"/>) — after
+        /// the context changed from outside (an editor Run's live values): a choice's options re-check their
+        /// conditions. No-op when ended or on a node that shows nothing.
+        /// </summary>
+        public void RefreshCurrentStep() => EmitForCurrentNode();
+
+        /// <summary>True when <see cref="BackToCheckpoint"/> has a checkpoint to go back to.</summary>
+        public bool CanGoBackToCheckpoint => _runner.CanGoBackToCheckpoint;
 
         /// <summary>Steps back one entry, restoring prior context values.</summary>
         public void Back()
@@ -352,7 +381,7 @@ namespace Faolline.GraphDialogue
                     var branchId = _presenter.ResolveRouterBranchId(router, _context);
                     if (string.IsNullOrEmpty(branchId))
                     {
-                        Logging.Warning("GraphDialogue", $"[GraphDialogue] Router '{router.Id}' has no branch whose condition " +
+                        Logging.Warning("GraphDialogue.Runtime", $"Router '{router.Id}' has no branch whose condition " +
                                          $"passes — playback stuck. Add a default (unconditional) branch.");
                         _stuck = true;
                         break;
@@ -376,7 +405,7 @@ namespace Faolline.GraphDialogue
                 }
                 catch (GraphCycleException ex)
                 {
-                    Logging.Error("GraphDialogue", $"[GraphDialogue] Cycle detected entering sub-dialogue: {ex.CyclicGraphId}. Playback stopped.");
+                    Logging.Error("GraphDialogue.Runtime", $"Cycle detected entering sub-dialogue: {ex.CyclicGraphId}. Playback stopped.");
                     _stuck = true;
                     break;
                 }
@@ -384,7 +413,7 @@ namespace Faolline.GraphDialogue
 
             if (!_stuck && guard >= MaxDrainSteps)
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Drain exceeded {MaxDrainSteps} pass-through steps — possible cycle or excessively long chain. Playback stopped.");
+                Logging.Error("GraphDialogue.Runtime", $"Drain exceeded {MaxDrainSteps} pass-through steps — possible cycle or excessively long chain. Playback stopped.");
                 _stuck = true;
             }
 

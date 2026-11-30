@@ -109,7 +109,8 @@ namespace Faolline.GraphCore
 
         private void EditorWireProbe()
         {
-            if (!UnityEngine.Application.isPlaying) return;   // the live cursor only matters in Play
+            // The live cursor matters in Play, and for an editor Run that asks for it (ShowInEditor).
+            if (!UnityEngine.Application.isPlaying && !ShowInEditor) return;
 
             if (!_probeWired)
             {
@@ -128,6 +129,12 @@ namespace Faolline.GraphCore
             GraphRunMonitor.NotifyChanged();
         }
 
+        // GoBack / checkpoint restores move the cursor without an enter event: tell the editor.
+        private void EditorNotifyMoved()
+        {
+            if (_probeWired) GraphRunMonitor.NotifyChanged();
+        }
+
         private void EditorUnwireProbe()
         {
             if (_runProbe != null)
@@ -137,6 +144,14 @@ namespace Faolline.GraphCore
             }
         }
 #endif
+
+        /// <summary>
+        /// Editor only: also show this run on the graph editor's canvas outside Play mode (an editor Run, from a
+        /// graph editor's toolbar) — the live node, the visited path, the unreached nodes dimmed. Set before
+        /// <see cref="Start"/>; call <see cref="DetachEditorProbe"/> when the run is discarded. In Play every run
+        /// shows anyway. No effect in player builds.
+        /// </summary>
+        public bool ShowInEditor { get; set; }
 
         /// <summary>
         /// Unregisters this runner's editor live-cursor probe from <see cref="GraphRunMonitor"/>. A host MUST
@@ -380,8 +395,9 @@ namespace Faolline.GraphCore
         }
 
         /// <summary>
-        /// Advances execution: runs exit-actions on the current node, evaluates outgoing
-        /// edges, snapshots history, then enters the next node. No-op when <c>State == Ended</c>.
+        /// Advances execution: runs exit-actions on the current node, follows its outgoing edge (a router Choice —
+        /// <see cref="ChoiceNodeData.IsRouter"/> — follows the first branch whose condition passes, or is stuck when
+        /// none does), snapshots history, then enters the next node. No-op when <c>State == Ended</c>.
         /// </summary>
         public void Proceed()
         {
@@ -418,6 +434,37 @@ namespace Faolline.GraphCore
         /// Restores the most recent history snapshot where the node had
         /// <c>IsCheckpoint == true</c>. No-op when no such snapshot exists.
         /// </summary>
+        /// <summary>True when <see cref="GoBack"/> has a step to go back to.</summary>
+        public bool CanGoBack => _history.Count > 0;
+
+        /// <summary>
+        /// The nodes left so far, oldest first (the history <see cref="GoBack"/> walks back through: going back
+        /// <c>HistoryNodes.Count - i</c> times returns to <c>HistoryNodes[i]</c>). An entry whose node is gone is null.
+        /// </summary>
+        public IReadOnlyList<BaseNodeData> HistoryNodes
+        {
+            get
+            {
+                var nodes = new List<BaseNodeData>(_history.Count);
+                foreach (var entry in _history) nodes.Add(entry == null ? null : FindNodeInEntry(entry));
+                return nodes;
+            }
+        }
+
+        /// <summary>True when <see cref="GoBackToCheckpoint"/> has a checkpoint node in the history to go back to.</summary>
+        public bool CanGoBackToCheckpoint
+        {
+            get
+            {
+                for (int i = _history.Count - 1; i >= 0; i--)
+                {
+                    var node = FindNodeInEntry(_history[i]);
+                    if (node != null && node.IsCheckpoint) return true;
+                }
+                return false;
+            }
+        }
+
         public void GoBackToCheckpoint()
         {
             for (int i = _history.Count - 1; i >= 0; i--)
@@ -442,7 +489,7 @@ namespace Faolline.GraphCore
             _historySaturationWarned = true;
             var depth = _rootGraph != null ? _rootGraph.HistoryDepth : 0;
             Logging.Warning("GraphCore.Runtime",
-                $"[GraphCore] {operation} could not rewind further: history is capped at HistoryDepth={depth} " +
+                $"{operation} could not rewind further: history is capped at HistoryDepth={depth} " +
                 $"and older steps have been dropped. Raise BaseGraph.HistoryDepth (0 = unlimited) if this run " +
                 $"needs deeper rewind.");
         }
@@ -458,7 +505,7 @@ namespace Faolline.GraphCore
         {
             if (string.IsNullOrEmpty(name))
             {
-                Logging.Warning("GraphCore.Runtime", $"[GraphCore] RaiseSignal called with a null or empty name; ignored.");
+                Logging.Warning("GraphCore.Runtime", $"RaiseSignal called with a null or empty name; ignored.");
                 return;
             }
             _context?.RaiseSignal(name);
@@ -473,7 +520,7 @@ namespace Faolline.GraphCore
         {
             if (string.IsNullOrEmpty(name))
             {
-                Logging.Warning("GraphCore.Runtime", $"[GraphCore] RaiseSignal called with a null or empty name; ignored.");
+                Logging.Warning("GraphCore.Runtime", $"RaiseSignal called with a null or empty name; ignored.");
                 return;
             }
             _context?.RaiseSignal<T>(name, payload);
@@ -548,7 +595,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.Warning("GraphCore.Runtime", $"[GraphCore] Null resume condition skipped on node '{node.Id}'.");
+                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-resume", $"Null resume condition skipped on node '{node.Id}'.");
                     continue;
                 }
                 bool pass = condition is IResumeSignalAwareCondition aware
@@ -585,7 +632,7 @@ namespace Faolline.GraphCore
             var node  = FindNode(frame.Graph, frame.CurrentNodeId);
             if (node == null)
             {
-                Logging.Error("GraphCore.Runtime", $"[GraphCore] Node '{frame.CurrentNodeId}' not found in graph '{frame.Graph.GraphId}'.");
+                Logging.Error("GraphCore.Runtime", $"Node '{frame.CurrentNodeId}' not found in graph '{frame.Graph.GraphId}'.");
                 return;
             }
 
@@ -603,7 +650,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.Warning("GraphCore.Runtime",    $"[GraphCore] Null condition entry skipped on node '{node.Id}'.");
+                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-condition", $"Null condition entry skipped on node '{node.Id}'.");
                     continue;
                 }
                 if (!condition.Evaluate(_context))
@@ -616,7 +663,7 @@ namespace Faolline.GraphCore
             // 2. OnEnterActions
             foreach (var action in node.OnEnterActions)
             {
-                if (action == null) { Logging.Warning("GraphCore.Runtime", $"[GraphCore] Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
@@ -671,10 +718,25 @@ namespace Faolline.GraphCore
             var node  = FindNode(frame.Graph, frame.CurrentNodeId);
             if (node == null) return;
 
+            // A router Choice takes its branch by itself (first passing condition), evaluated before the exit
+            // actions run — as a driver resolving it and calling ChooseById would. No branch passes: stuck here.
+            if (forcedId == null && node is ChoiceNodeData router && router.IsRouter)
+            {
+                forcedId = GraphRouting.ResolveRouterBranch(router, _context);
+                if (forcedId == null)
+                {
+                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|router-stuck",
+                        $"Router '{(string.IsNullOrEmpty(node.Title) ? node.Id : node.Title)}': no branch passes its " +
+                        "condition, the run is stuck. Add a default branch (no condition) last.");
+                    OnStuck?.Invoke();
+                    return;
+                }
+            }
+
             // 5. OnExitActions
             foreach (var action in node.OnExitActions)
             {
-                if (action == null) { Logging.Warning("GraphCore.Runtime", $"[GraphCore] Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
@@ -726,7 +788,7 @@ namespace Faolline.GraphCore
             var targetGraph = subNode.TargetGraph;
             if (targetGraph == null)
             {
-                Logging.Error("GraphCore.Runtime", $"[GraphCore] SubGraphNodeData.TargetGraph is null.");
+                Logging.Error("GraphCore.Runtime", $"SubGraphNodeData.TargetGraph is null.");
                 OnStuck?.Invoke();
                 return;
             }
@@ -740,7 +802,7 @@ namespace Faolline.GraphCore
 
             if (string.IsNullOrEmpty(targetGraph.EntryNodeId))
             {
-                Logging.Error("GraphCore.Runtime", $"[GraphCore] SubGraph '{targetGraph.GraphId}' has no EntryNodeId.");
+                Logging.Error("GraphCore.Runtime", $"SubGraph '{targetGraph.GraphId}' has no EntryNodeId.");
                 OnStuck?.Invoke();
                 return;
             }
@@ -944,12 +1006,8 @@ namespace Faolline.GraphCore
                 return null;
             }
 
-            foreach (var edge in edges)
-            {
-                if (edge.Condition == null || edge.Condition.Evaluate(_context))
-                    return edge;
-            }
-            return null;
+            // No branch picked: follow the first edge (a node branches through a router Choice, not its edges).
+            return edges.Count > 0 ? edges[0] : null;
         }
 
         private Stack<GraphExecutionState> CloneGraphStack()

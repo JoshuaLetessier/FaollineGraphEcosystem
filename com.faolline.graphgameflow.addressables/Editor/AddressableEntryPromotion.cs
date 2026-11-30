@@ -27,7 +27,7 @@ namespace Faolline.GraphGameFlow.Addressables.Editor
         {
             if (settings == null)
             {
-                Logging.Warning("GraphGameFlow", "[GraphGameFlow] No AddressableAssetSettings found in the project; open Window > Asset " +
+                Logging.Warning("GraphGameFlow.Editor", "No AddressableAssetSettings found in the project; open Window > Asset " +
                     "Management > Addressables > Groups once to create it, then try again.");
                 return null;
             }
@@ -35,7 +35,7 @@ namespace Faolline.GraphGameFlow.Addressables.Editor
             var guid = AssetDatabase.AssetPathToGUID(assetPath);
             if (string.IsNullOrEmpty(guid))
             {
-                Logging.Warning("GraphGameFlow", $"[GraphGameFlow] Cannot mark '{assetPath}' as Addressable: no asset at that path.");
+                Logging.Warning("GraphGameFlow.Editor", $"Cannot mark '{assetPath}' as Addressable: no asset at that path.");
                 return null;
             }
 
@@ -44,7 +44,7 @@ namespace Faolline.GraphGameFlow.Addressables.Editor
                 entry = settings.CreateOrMoveEntry(guid, FolderEntryGroupOf(settings, assetPath) ?? settings.DefaultGroup);
 
             entry.address = address;
-            Logging.Info("GraphGameFlow", $"[GraphGameFlow] Marked '{assetPath}' as Addressable with key '{address}' " +
+            Logging.Report("GraphGameFlow.Editor", $"Marked '{assetPath}' as Addressable with key '{address}' " +
                 $"(group '{entry.parentGroup.Name}').");
             return entry;
         }

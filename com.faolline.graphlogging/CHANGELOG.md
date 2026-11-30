@@ -4,6 +4,21 @@ All notable changes to **com.faolline.graphlogging** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0]
+
+### Changed
+- **Info is off by default**: with no settings asset, or for a group not in it yet, `Logging.Info` prints nothing
+  (warnings and errors still do). Turn a lib's Info on in **Faolline ▸ Diagnostics ▸ Log Settings**. Groups already
+  in a project's settings asset keep their stored value.
+- **Every line is prefixed with its lib** — `[GraphCore] …`, the category's group — unless the message already
+  starts with it (`Logging.Format`).
+
+### Added
+- **`Logging.Report`**: the result of something the user asked for (a Validate button, a menu command, a Log action
+  in a graph) — always printed.
+- **`Logging.WarningOnce(category, key, message)`**: a warning printed once per key until the next domain reload or
+  play session (`ResetWarningsOnce()` to forget them) — for checks run every frame or every evaluation.
+
 ## [0.2.0]
 
 ### Changed

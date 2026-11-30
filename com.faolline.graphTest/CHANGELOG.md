@@ -4,6 +4,19 @@ All notable changes to **com.faolline.graphTest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0]
+
+### Changed
+- Tests follow graphcore 0.48.0 (routers instead of edge conditions) and starterGraph 0.10.0 (Run panel).
+- Sample graphs carry their instructions as sticky notes.
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphTest.Runtime` / `GraphTest.Editor` and messages no longer write the `[GraphTest]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- The test Log action always prints; test conditions warn once.
+
+Requires graphcore ≥ 0.48.0, graphstandard ≥ 0.20.0 and starterGraph ≥ 0.10.0.
+
 ## [0.4.2]
 
 ### Changed

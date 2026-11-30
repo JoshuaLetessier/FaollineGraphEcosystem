@@ -89,8 +89,8 @@ namespace Faolline.StarterGraph.Tests
             try
             {
                 _window.ExecuteGraph(g);
-                LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex("Graph ended: Cancelled"));
                 _window.Choose("right");
+                StringAssert.Contains("Ended: Cancelled", _window.StatusText);
             }
             finally { Object.DestroyImmediate(cond); Object.DestroyImmediate(g); }
         }

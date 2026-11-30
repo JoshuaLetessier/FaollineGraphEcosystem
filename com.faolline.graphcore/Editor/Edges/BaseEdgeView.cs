@@ -117,16 +117,15 @@ namespace Faolline.GraphCore.Editor
         /// <summary>The edge's live-run state (set by the canvas while a run is shown).</summary>
         public EdgeRunState RunState => _runState;
 
-        /// <summary>The chip shown in the middle of the line ("if …", "else"), or null.</summary>
+        /// <summary>The chip shown in the middle of the line ("else" on a router's default branch), or null.</summary>
         public Label Chip => _chip;
 
         /// <summary>The line drawing (dash state), for the canvas and tests.</summary>
         public OrthogonalEdgeControl Control => _orthoControl;
 
-        /// <summary>Sets the structural role and repaints. An edge with a condition stays Conditional.</summary>
+        /// <summary>Sets the structural role and repaints.</summary>
         public void SetRole(EdgeRole role)
         {
-            if (EdgeData?.Condition != null) role = EdgeRole.Conditional;
             if (_role == role) return;
             _role = role;
             ApplyDecorations();
@@ -150,22 +149,13 @@ namespace Faolline.GraphCore.Editor
 
         private void ApplyDecorations()
         {
-            if (EdgeData?.Condition != null) _role = EdgeRole.Conditional;
-            else if (_role == EdgeRole.Conditional) _role = EdgeRole.Plain;   // its condition was removed
-
             string chipText = null;
             string chipTooltip = null;
             var chipColor = ChipGrey;
-            if (_role == EdgeRole.Conditional)
-            {
-                chipText = "if " + NodeContentText.Describe(EdgeData.Condition);
-                chipTooltip = "Taken only when this condition passes.";
-                chipColor = ConditionAmber;
-            }
-            else if (_role == EdgeRole.Default)
+            if (_role == EdgeRole.Default)
             {
                 chipText = "else";
-                chipTooltip = "Taken when none of the conditional links from the same output passes.";
+                chipTooltip = "The router's default branch: taken when none of its conditional branches passes.";
             }
             SetChip(chipText, chipColor, chipTooltip);
             if (edgeControl != null) ApplyEdgeColor();
@@ -415,7 +405,7 @@ namespace Faolline.GraphCore.Editor
             Color color;
             float dash = 6f, gap = 4f;
             if (_runState != EdgeRunState.None) { color = RunTurquoise; dash = 3f; gap = 3f; }
-            else if (_role == EdgeRole.Conditional || _role == EdgeRole.GuardedChoice) color = ConditionAmber;
+            else if (_role == EdgeRole.GuardedChoice) color = ConditionAmber;
             else if (_role == EdgeRole.Loop) color = new Color(line.r, line.g, line.b, 1f);
             else { dashed = false; color = default; }
 
