@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.27.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.27.1 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -71,7 +71,8 @@ hand-typed — they are derived from node/choice/speaker identity by `DialogueLo
 5. Build/provide translations (see Localization) and press **Run** (set the locale field first).
    Use **✓ Validate** to check the graph for structural issues.
 
-Or generate a ready-made example: **Faolline ▸ GraphDialogue ▸ Generate Sample Dialogue**.
+Or generate a ready-made example from an editor script: `DialogueSampleBuilder.GenerateSample()` (there is no menu); it is saved under
+`Assets/GraphDialogueSamples`.
 
 ---
 
@@ -213,7 +214,7 @@ A `DialogueDriver` owns the player, routes its steps to an `IDialogueView`, and 
 (**Space**/click = advance, **1–9**/click = choose). Swap front-ends by changing only `DialogueDriver.View`.
 
 **Common setup**
-1. Generate a sample (**Faolline ▸ GraphDialogue ▸ Generate Sample Dialogue**) or author a `DialogueGraph`.
+1. Generate a sample (`DialogueSampleBuilder.GenerateSample()` from an editor script) or author a `DialogueGraph`.
 2. Assign the graph's **Speakers** (graph inspector → *Speakers*) — the driver reads them; no scene list.
 
 **Canvas (UGUI + TextMeshPro)**

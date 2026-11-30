@@ -12,12 +12,11 @@ namespace Faolline.GraphQuest.Editor
     /// in the Quest Graph editor and see objectives, prerequisite edges, conditions, and rewards already wired.
     /// A chain (find clue → open door → escape) plus an optional side objective, with completion driven by
     /// graphstandard <c>BoolCondition</c>s and rewards as <c>SetBoolAction</c>s (all as sub-assets, so the sample is
-    /// self-contained). Menu: <c>Faolline ▸ GraphQuest ▸ Create Sample Quest</c>.
+    /// self-contained). No menu: call it from an editor script; saved under <c>Assets/GraphQuestSamples</c>.
     /// </summary>
     public static class QuestSampleBuilder
     {
-        private const string PackageFolder = "Assets/FaollineGraphEcosystem/com.faolline.graphquest";
-        private const string Folder        = PackageFolder + "/Samples";
+        private const string Folder = "Assets/GraphQuestSamples";
 
         public static void CreateSampleMenu() => CreateSample();
 
@@ -124,7 +123,7 @@ namespace Faolline.GraphQuest.Editor
         private static void EnsureFolder()
         {
             if (!AssetDatabase.IsValidFolder(Folder))
-                AssetDatabase.CreateFolder(PackageFolder, "Samples");
+                AssetDatabase.CreateFolder("Assets", "GraphQuestSamples");
         }
     }
 }

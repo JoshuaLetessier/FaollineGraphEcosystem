@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphsave.savesystem** are documented here
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.2]
+
+### Fixed
+- The EditMode tests compile only when `com.faolline.savesystem.json` is installed (they use its JSON backend):
+  marking the package testable without it no longer breaks the project's compilation.
+
 ## [0.2.1]
 
 ### Changed — logs (requires graphlogging ≥ 0.3.0)

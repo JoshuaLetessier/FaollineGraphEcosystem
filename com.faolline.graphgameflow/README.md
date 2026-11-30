@@ -1,6 +1,6 @@
 # com.faolline.graphgameflow
 
-**Version**: 0.24.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.24.1 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 The **orchestrator / host layer** of the Faolline graph ecosystem. graphcore and graphstandard are strictly
 **headless** (no `MonoBehaviour`, no scene knowledge); graphgameflow is the adapter that **runs** those graphs
@@ -391,8 +391,9 @@ You don't have to build graphs in code. The package ships a visual editor mirror
   at runtime — the inspector warns when it isn't and offers a one-click **Add to Build Settings**. With
   `com.faolline.graphgameflow.addressables` installed, a "Build Settings / Addressable" toolbar switches the
   dropdown to registered Addressable scene addresses instead (see that package's README).
-- **One-click sample**: **Faolline ▸ GraphGameFlow ▸ Create Reference Scene-Flow Sample** generates the flow
-  `start → load A → await "advance" → load B → end`. Assign it to a `GraphFlowDriver` and Play.
+- **Sample**: `GameFlowSampleBuilder.CreateSample()`, called from an editor script (there is no menu), generates
+  the flow `start → load A → await "advance" → load B → end` under `Assets/GraphGameFlowSamples`. Assign it to a
+  `GraphFlowDriver` and Play.
 
 > **The sample is a logic demo.** Its two Load Scene actions point at placeholder scenes named `A` / `B`,
 > which are not in your project. When you Play, the flow runs correctly (it loads-attempts A, parks on the

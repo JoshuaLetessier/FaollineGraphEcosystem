@@ -13,12 +13,11 @@ namespace Faolline.GraphGameFlow.Editor
     /// Generates the reference scene-flow as a runnable <see cref="GameFlowGraph"/> asset:
     /// <c>start → [enter: Load Scene A] → await "advance" → [enter: Load Scene B] → end</c>, with the two
     /// <see cref="LoadSceneAction"/> sub-assets attached. Assign the result to a <c>GraphFlowDriver</c> and
-    /// press Play. Menu: <c>Faolline ▸ GraphGameFlow ▸ Create Reference Scene-Flow Sample</c>.
+    /// press Play. No menu: call it from an editor script; saved under <c>Assets/GraphGameFlowSamples</c>.
     /// </summary>
     public static class GameFlowSampleBuilder
     {
-        private const string PackageFolder = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow";
-        private const string Folder        = PackageFolder + "/Samples";
+        private const string Folder = "Assets/GraphGameFlowSamples";
 
         public static void CreateSampleMenu() => CreateSample();
 
@@ -86,7 +85,7 @@ namespace Faolline.GraphGameFlow.Editor
         private static void EnsureFolder()
         {
             if (AssetDatabase.IsValidFolder(Folder)) return;
-            AssetDatabase.CreateFolder(PackageFolder, "Samples");
+            AssetDatabase.CreateFolder("Assets", "GraphGameFlowSamples");
         }
     }
 }

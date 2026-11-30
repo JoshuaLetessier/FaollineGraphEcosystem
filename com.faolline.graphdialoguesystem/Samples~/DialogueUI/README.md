@@ -4,7 +4,7 @@ Wiring recipes for both front-ends. The C# (views + driver) is fully implemented
 prefabs are assembled in the editor by following these steps (a few minutes each).
 
 Prerequisites:
-- A `DialogueGraph` asset — generate one via **Faolline ▸ GraphDialogue ▸ Generate Sample Dialogue**.
+- A `DialogueGraph` asset — generate one from an editor script with `DialogueSampleBuilder.GenerateSample()`.
 - Its `Speaker` assets (the sample creates `SampleSpeaker_Mayor`). Speakers are assigned **on the graph**
   (graph inspector → *Speakers*); line nodes then pick a speaker from a dropdown and the driver reads them.
 - Localization set up (the sample auto-loads its CSV into `LocalizationContext`).

@@ -4,6 +4,11 @@ All notable changes to **com.faolline.graphTest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1]
+
+### Fixed
+- The test conditions warn once per condition instance (as graphcore 0.48.1), not once per name and key.
+
 ## [0.5.0]
 
 ### Changed

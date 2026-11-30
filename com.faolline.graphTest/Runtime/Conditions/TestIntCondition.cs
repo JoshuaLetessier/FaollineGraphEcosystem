@@ -33,13 +33,13 @@ namespace Faolline.GraphTest
             {
                 if (!context.TryGet<int>(_parameterKey, out value))
                 {
-                    Logging.WarningOnce("GraphTest.Runtime", $"{name}|{_parameterKey}|" + GetType().Name, $"Condition: int parameter '{_parameterKey}' not found in context — evaluating to false.");
+                    Logging.WarningOnce("GraphTest.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"Condition: int parameter '{_parameterKey}' not found in context — evaluating to false.");
                     return false;
                 }
             }
             catch (System.InvalidCastException)
             {
-                Logging.WarningOnce("GraphTest.Runtime", $"{name}|{_parameterKey}|" + GetType().Name, $"Condition: parameter '{_parameterKey}' is not an int — evaluating to false.");
+                Logging.WarningOnce("GraphTest.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"Condition: parameter '{_parameterKey}' is not an int — evaluating to false.");
                 return false;
             }
             return Matches(value.CompareTo(_expectedValue), _operator);
