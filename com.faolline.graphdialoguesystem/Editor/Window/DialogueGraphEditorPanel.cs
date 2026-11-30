@@ -74,16 +74,118 @@ namespace Faolline.GraphDialogue.Editor
 
         // ── Toolbar ───────────────────────────────────────────────────────────
 
-        private ToolbarButton _chooseButton, _continueButton, _backButton, _checkpointButton;
+        // ── Run panel ─────────────────────────────────────────────────────────
 
-        // Choose / Continue / GoBack / Checkpoint are greyed out when they would do nothing.
-        private void UpdateSessionButtons()
+        private bool _runPanelWired;
+        private readonly Dictionary<string, string> _shownText = new Dictionary<string, string>();   // node id → history text
+
+        private void WireRunPanel()
         {
-            bool session = _hasSession && _player != null;
-            _chooseButton?.SetEnabled(IsWaitingForChoice);
-            _continueButton?.SetEnabled(session && !IsWaitingForChoice && _player.State == RunnerState.NodeReady);
-            _backButton?.SetEnabled(session);
-            _checkpointButton?.SetEnabled(session);
+            if (_runPanelWired) return;
+            _runPanelWired = true;
+            RunPanel.ChoiceClicked += Choose;
+            RunPanel.ContinueClicked += Continue;
+            RunPanel.BackClicked += Back;
+            RunPanel.CheckpointClicked += BackToCheckpoint;
+            RunPanel.RestartClicked += RunGraph;
+            RunPanel.StopClicked += StopRun;
+            RunPanel.HistoryClicked += back => { for (int i = 0; i < back && _hasSession; i++) Back(); };
+        }
+
+        /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
+        public void StopRun()
+        {
+            _player?.DetachEditorProbe();
+            _player = null;
+            _hasSession = false;
+            _waitingChoice = null;
+            _shownText.Clear();
+            ShowRunPanel(false);
+            SetStatus(string.Empty);
+            GraphRunMonitor.NotifyChanged();
+        }
+
+        private void AddToHistory(string nodeId, string text)
+        {
+            if (!string.IsNullOrEmpty(nodeId)) _shownText[nodeId] = text;
+        }
+
+        // A history row for a node a reader saw: a line or an offered choice (pass-through nodes and routers are
+        // skipped). Each row knows exactly how many Backs return to it (the runner's own history).
+        private static bool IsReadStep(BaseNodeData node)
+            => node is DialogueLineNodeData || (node is ChoiceNodeData choice && !DialoguePresenter.IsRouter(choice));
+
+        private string RowText(BaseNodeData node)
+            => _shownText.TryGetValue(node.Id, out var text) ? text
+             : !string.IsNullOrEmpty(node.Title) ? node.Title : node.NodeType;
+
+        private List<RunHistoryItem> History()
+        {
+            var rows = new List<RunHistoryItem>();
+            if (_player == null) return rows;
+            var left = _player.HistoryNodes;
+            var current = _player.CurrentNode;
+            bool endedOnLast = _player.State == RunnerState.Ended && left.Count > 0 && left[left.Count - 1] == current;
+            for (int i = 0; i < left.Count; i++)
+            {
+                var node = left[i];
+                if (node == null || !IsReadStep(node)) continue;
+                rows.Add(new RunHistoryItem { Text = RowText(node), StepsBack = endedOnLast && i == left.Count - 1 ? 0 : left.Count - i });
+            }
+            if (!endedOnLast && current != null && IsReadStep(current))
+                rows.Add(new RunHistoryItem { Text = RowText(current), StepsBack = 0 });
+            return rows;
+        }
+
+        private void ShowStep(RunStepInfo step)
+        {
+            if (!_runPanelWired) return;
+            RunPanel.ShowStep(step);
+            RunPanel.SetHistory(History());
+            RunPanel.SetNavigation(_player != null && _player.CanGoBack, _player != null && _player.CanGoBackToCheckpoint);
+        }
+
+        private static RunStepInfo LineStepInfo(LineStep step)
+        {
+            var speaker = !string.IsNullOrEmpty(step.ResolvedSpeakerName) ? step.ResolvedSpeakerName : step.SpeakerId;
+            return new RunStepInfo
+            {
+                Kind = RunStepKind.Line,
+                Speaker = speaker,
+                SpeakerColor = DialogueLineNodeView.SpeakerColor(step.SpeakerId),
+                Text = step.ResolvedText,
+                Caption = string.IsNullOrEmpty(step.ExpressionKey) || step.ExpressionKey == "neutral" ? null : step.ExpressionKey,
+                CanContinue = true
+            };
+        }
+
+        private RunStepInfo ChoiceStepInfo(ChoiceStep step)
+        {
+            var info = new RunStepInfo { Kind = RunStepKind.Choice, Text = "Choose:" };
+            var node = FindChoiceNode(step.NodeId);
+            foreach (var option in step.Options)
+            {
+                string reason = null;
+                if (!option.Available && node != null)
+                    foreach (var c in node.Choices)
+                        if (c != null && c.Id == option.ChoiceId && c.Condition != null) reason = NodeContentText.Describe(c.Condition);
+                info.Choices.Add(new RunChoiceItem
+                {
+                    Id = option.ChoiceId,
+                    Label = string.IsNullOrEmpty(option.ResolvedLabel) ? option.ChoiceId : option.ResolvedLabel,
+                    Available = option.Available,
+                    Reason = reason
+                });
+            }
+            return info;
+        }
+
+        private ChoiceNodeData FindChoiceNode(string nodeId)
+        {
+            if (LoadedGraph == null) return null;
+            foreach (var n in LoadedGraph.Nodes)
+                if (n is ChoiceNodeData c && c.Id == nodeId) return c;
+            return null;
         }
 
         private string _locale = "en";
@@ -92,12 +194,12 @@ namespace Faolline.GraphDialogue.Editor
         protected override void PopulateToolbar(Toolbar toolbar)
         {
             // Playback group — tooltips double as on-screen hints for the primary actions (accessibility, FR-011).
-            toolbar.Add(new ToolbarButton(RunGraph)         { text = "Run",          tooltip = "Start playing this dialogue from its Start node." });
-            toolbar.Add(_chooseButton = new ToolbarButton(ShowChooseMenu)   { text = "Choose",       tooltip = "Pick one of the available options at a Choice node." });
-            toolbar.Add(_continueButton = new ToolbarButton(Continue)       { text = "▶ Continue",   tooltip = "Advance past the current line." });
-            toolbar.Add(_backButton = new ToolbarButton(Back)               { text = "← GoBack",     tooltip = "Step back one node, restoring earlier state." });
-            toolbar.Add(_checkpointButton = new ToolbarButton(BackToCheckpoint) { text = "⏮ Checkpoint", tooltip = "Jump back to the most recent checkpoint node." });
-            UpdateSessionButtons();
+            toolbar.Add(new ToolbarButton(RunGraph)
+            {
+                text = "▶ Run",
+                tooltip = "Play this dialogue here, without Play mode: the Run panel opens below the canvas (lines, " +
+                          "choices as buttons, history) and the canvas follows the run."
+            });
 
             // Verify group.
             toolbar.Add(ToolbarSeparator());
@@ -159,38 +261,51 @@ namespace Faolline.GraphDialogue.Editor
             var provider = LocalizationContext.Current.Provider;
             if (provider is CsvLocalizationProvider csv) csv.SetLocale(_locale);
 
+            _player?.DetachEditorProbe();   // the previous run leaves the canvas
             _player = new DialoguePlayer(graph, _context, provider, BuildSpeakerLookup(),
-                LocalizationContext.Current.StrictMode);
+                LocalizationContext.Current.StrictMode) { ShowInEditor = true };   // the canvas follows this run
+            _shownText.Clear();
+            WireRunPanel();
+            ShowRunPanel(true);
 
-            // The toolbar's status line shows where the session is; the step-by-step trace is Info (opt-in).
+            // The Run panel and the status line show where the session is; the step trace is Info (opt-in).
             _player.OnLine += step =>
             {
                 var who = string.IsNullOrEmpty(step.SpeakerId) ? string.Empty : step.SpeakerId + ": ";
                 SetStatus($"▶ {who}{step.ResolvedText}");
+                AddToHistory(step.NodeId, who + step.ResolvedText);
+                ShowStep(LineStepInfo(step));
                 Logging.Info("GraphDialogue.Editor", $"Line [{step.SpeakerId}] {step.ResolvedText}");
             };
             _player.OnChoices += step =>
             {
                 _waitingChoice = step;
                 SetStatus($"⏸ Choice: {AvailableChoices.Count} option(s), pick one with Choose.");
+                AddToHistory(step.NodeId, $"Choice ({AvailableChoices.Count} option(s))");
+                ShowStep(ChoiceStepInfo(step));
                 Logging.Info("GraphDialogue.Editor", $"Choice at {step.NodeId} ({step.Options.Count} options)");
             };
             _player.OnEnded += step =>
             {
                 _waitingChoice = null;
                 SetStatus($"■ Ended: {step.EndReason}.");
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Ended, Text = $"Ended: {step.EndReason}" });
                 Logging.Info("GraphDialogue.Editor", $"Ended: {step.EndReason}");
             };
             _player.OnStuck += () =>
             {
                 _waitingChoice = null;
                 SetStatus("⚠ Stuck: no valid branch from this node.", warning: true);
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Stuck, Text = "Stuck: no valid branch from this node." });
                 Logging.Warning("GraphDialogue.Editor", $"'{graph.name}' is stuck: no valid branch from the current node.");
             };
+            _player.OnWaitingForSignal += (line, signal) =>
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Waiting, Text = line?.ResolvedText, Caption = $"awaits {signal}" });
+            _player.OnWaitingForTime += (line, seconds) =>
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Waiting, Text = line?.ResolvedText, Caption = $"waits {NodeContentText.Seconds(seconds)}" });
 
             _hasSession = true;
             _player.Start();
-            UpdateSessionButtons();
         }
 
         private bool RequireSession()
@@ -206,7 +321,6 @@ namespace Faolline.GraphDialogue.Editor
             if (!RequireSession()) return;
             _waitingChoice = null;
             _player.Choose(choiceId);
-            UpdateSessionButtons();
         }
 
         /// <summary>Advances past the current line.</summary>
@@ -215,25 +329,43 @@ namespace Faolline.GraphDialogue.Editor
             if (!RequireSession()) return;
             if (IsWaitingForChoice) { SetStatus("⏸ Paused at a choice: use Choose."); return; }
             _player.Advance();
-            UpdateSessionButtons();
         }
 
         /// <summary>Steps back one entry.</summary>
         public void Back()
         {
             if (!RequireSession()) return;
+            if (!_player.CanGoBack) { SetStatus("← Nothing to go back to."); return; }
             _waitingChoice = null;
             _player.Back();
-            UpdateSessionButtons();
+            ShowCurrentStep();
         }
 
         /// <summary>Steps back to the most recent checkpoint.</summary>
         public void BackToCheckpoint()
         {
             if (!RequireSession()) return;
+            if (!_player.CanGoBackToCheckpoint) { SetStatus("⏮ No checkpoint in the history."); return; }
             _waitingChoice = null;
             _player.BackToCheckpoint();
-            UpdateSessionButtons();
+            ShowCurrentStep();
+        }
+
+        // After a rewind: the restored node's step (a pass-through node shows as a plain step with Continue).
+        private void ShowCurrentStep()
+        {
+            var node = _player.CurrentNode;
+            if (node != null && _player.CurrentStep != null && _player.CurrentStep.NodeId == node.Id)
+            {
+                if (_player.CurrentStep is LineStep line) { ShowStep(LineStepInfo(line)); return; }
+                if (_player.CurrentStep is ChoiceStep choice) { _waitingChoice = choice; ShowStep(ChoiceStepInfo(choice)); return; }
+            }
+            ShowStep(new RunStepInfo
+            {
+                Kind = RunStepKind.Node,
+                Text = node == null ? string.Empty : RowText(node),
+                CanContinue = _player.State == RunnerState.NodeReady
+            });
         }
 
         /// <summary>Runs the structural validator on the loaded graph and logs a report to the console.</summary>
@@ -250,24 +382,6 @@ namespace Faolline.GraphDialogue.Editor
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
-        private void ShowChooseMenu()
-        {
-            if (!IsWaitingForChoice)
-            {
-                SetStatus(_hasSession ? "Not at a choice." : "No session: click Run first.");
-                return;
-            }
-
-            var menu = new GenericMenu();
-            foreach (var opt in _waitingChoice.Options)
-            {
-                if (!opt.Available) continue;
-                string id = opt.ChoiceId;
-                string label = string.IsNullOrEmpty(opt.ResolvedLabel) ? id : opt.ResolvedLabel;
-                menu.AddItem(new GUIContent(label), false, () => Choose(id));
-            }
-            menu.ShowAsContext();
-        }
 
         private static System.Func<string, Speaker> BuildSpeakerLookup()
         {

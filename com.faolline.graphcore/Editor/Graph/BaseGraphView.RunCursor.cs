@@ -33,6 +33,35 @@ namespace Faolline.GraphCore.Editor
             });
         }
 
+        private BaseNodeView _lastFollowed;
+
+        /// <summary>When true (default), the canvas scrolls to the live node of a run whenever it moves off screen.</summary>
+        public bool FollowRun { get; set; } = true;
+
+        /// <summary>
+        /// Scrolls the canvas (zoom unchanged) so <paramref name="view"/> is centred, when it is not already fully
+        /// visible. Returns true when it moved.
+        /// </summary>
+        public bool RevealNode(BaseNodeView view)
+        {
+            if (view == null || panel == null || !CanvasGeometry.TryGetRect(view, out var rect)) return false;
+            var size = layout.size;
+            if (float.IsNaN(size.x) || size.x <= 1f || size.y <= 1f) return false;
+            float scale = contentViewContainer.resolvedStyle.scale.value.x;
+            if (scale <= 0f) scale = 1f;
+            var translate = contentViewContainer.resolvedStyle.translate;
+            float w = float.IsNaN(rect.width) ? 200f : rect.width, h = float.IsNaN(rect.height) ? 80f : rect.height;
+            // The node's box in canvas pixels.
+            var min = new Vector2(rect.x * scale + translate.x, rect.y * scale + translate.y);
+            var max = min + new Vector2(w, h) * scale;
+            const float margin = 40f;
+            if (min.x >= margin && min.y >= margin && max.x <= size.x - margin && max.y <= size.y - margin) return false;
+            var centre = new Vector2(rect.x + w * 0.5f, rect.y + h * 0.5f);
+            var newTranslate = new Vector3(size.x * 0.5f - centre.x * scale, size.y * 0.5f - centre.y * scale, 0f);
+            UpdateViewTransform(newTranslate, new Vector3(scale, scale, 1f));
+            return true;
+        }
+
         private void TickPulse()
         {
             foreach (var edge in _liveEdges) edge.AdvanceRunDashes(0.6f);   // the path into the live node moves
@@ -77,7 +106,8 @@ namespace Faolline.GraphCore.Editor
         {
             _pulseNodeView = null;
 
-            bool playing = Application.isPlaying && _graph != null;
+            // A run in Play, or an editor Run that asked to be shown (BaseRunner.ShowInEditor): any probe counts.
+            bool playing = _graph != null && GraphRunMonitor.Probes.Count > 0;
             var probes = playing ? GraphRunMonitor.Probes : null;
 
             foreach (var kv in _nodeViews)
@@ -97,7 +127,7 @@ namespace Faolline.GraphCore.Editor
             }
 
             RefreshRunDecorations();
-            if (!playing) return;
+            if (!playing) { _lastFollowed = null; return; }
 
             // Focus the pulse on the live cursor (top-of-stack) node, if the active graph is the one shown.
             for (int i = 0; i < probes.Count; i++)
@@ -108,6 +138,13 @@ namespace Faolline.GraphCore.Editor
                     _pulseNodeView = view;
                     break;
                 }
+            }
+
+            // Keep the live node in sight as the run moves (only when it changes: the user can pan freely).
+            if (FollowRun && _pulseNodeView != null && _pulseNodeView != _lastFollowed)
+            {
+                _lastFollowed = _pulseNodeView;
+                RevealNode(_pulseNodeView);
             }
         }
     }

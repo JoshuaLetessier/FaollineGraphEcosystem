@@ -78,46 +78,103 @@ namespace Faolline.StarterGraph.Editor
 
         protected override void PopulateToolbar(Toolbar toolbar)
         {
-            toolbar.Add(new ToolbarButton(RunGraph) { text = "Run" });
-            toolbar.Add(_chooseButton = new ToolbarButton(ShowChooseMenu) { text = "Choose" });
-            toolbar.Add(_continueButton = new ToolbarButton(Continue) { text = "▶ Continue" });
-            toolbar.Add(_backButton = new ToolbarButton(GoBack) { text = "← GoBack" });
-            toolbar.Add(_checkpointButton = new ToolbarButton(GoBackToCheckpoint) { text = "⏮ Checkpoint" });
-            UpdateSessionButtons();
+            toolbar.Add(new ToolbarButton(RunGraph)
+            {
+                text = "▶ Run",
+                tooltip = "Run this graph here, without Play: the Run panel opens below the canvas and the canvas follows the run."
+            });
         }
 
-        private ToolbarButton _chooseButton, _continueButton, _backButton, _checkpointButton;
+        // ── Run panel ─────────────────────────────────────────────────────────
 
-        // Choose / Continue / GoBack / Checkpoint are greyed out when they would do nothing.
-        private void UpdateSessionButtons()
+        private bool _runPanelWired;
+        private bool _restoring;   // a rewind re-enters a node: not a new step of the trace
+
+        private void WireRunPanel()
         {
-            _chooseButton?.SetEnabled(_waitingForChoice);
-            _continueButton?.SetEnabled(_hasActiveSession && !_waitingForChoice && _activeRunner != null
-                                        && _activeRunner.State == RunnerState.NodeReady);
-            _backButton?.SetEnabled(_hasActiveSession);
-            _checkpointButton?.SetEnabled(_hasActiveSession);
+            if (_runPanelWired) return;
+            _runPanelWired = true;
+            RunPanel.ChoiceClicked += Choose;
+            RunPanel.ContinueClicked += Continue;
+            RunPanel.BackClicked += GoBack;
+            RunPanel.CheckpointClicked += GoBackToCheckpoint;
+            RunPanel.RestartClicked += () => ExecuteGraph(LoadedGraph);
+            RunPanel.StopClicked += StopRun;
+            RunPanel.HistoryClicked += back => { for (int i = 0; i < back && _hasActiveSession; i++) GoBack(); };
         }
 
-        /// <summary>
-        /// Toolbar Choose handler. When paused at a choice, opens a dropdown of the available
-        /// (condition-passing) choices; selecting one calls <see cref="Choose"/>. Otherwise logs a no-op.
-        /// </summary>
-        private void ShowChooseMenu()
+        /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
+        public void StopRun()
         {
-            if (!_waitingForChoice)
-            {
-                SetStatus(_hasActiveSession ? "Not at a choice." : "No session: click Run first.");
-                return;
-            }
+            _activeRunner?.DetachEditorProbe();
+            _activeRunner = null;
+            _hasActiveSession = false;
+            _waitingForChoice = false;
+            _waitingChoiceNode = null;
+            ShowRunPanel(false);
+            SetStatus(string.Empty);
+            GraphRunMonitor.NotifyChanged();
+        }
 
-            var menu = new GenericMenu();
-            foreach (var choice in AvailableChoices)
+        private static string Label(BaseChoice choice)
+            => choice is StarterChoice sc && !string.IsNullOrEmpty(sc.Label) ? sc.Label
+             : !string.IsNullOrEmpty(choice.Title) ? choice.Title : choice.Id;
+
+        private static string StepText(BaseNodeData node)
+        {
+            if (node == null) return string.Empty;
+            if (node is StarterStatementNodeData stmt && !string.IsNullOrEmpty(stmt.Label)) return stmt.Label;
+            return !string.IsNullOrEmpty(node.Title) ? node.Title : node.NodeType;
+        }
+
+        // The history rows, from the runner's own history (exact steps back for each row) + the current node. When
+        // the run has ended on a node it also left (an End), that last entry is the current row.
+        private List<RunHistoryItem> History()
+        {
+            var rows = new List<RunHistoryItem>();
+            if (_activeRunner == null) return rows;
+            var left = _activeRunner.HistoryNodes;
+            var current = _activeRunner.CurrentNode;
+            bool endedOnLast = _activeRunner.State == RunnerState.Ended && left.Count > 0 && left[left.Count - 1] == current;
+            for (int i = 0; i < left.Count; i++)
+                rows.Add(new RunHistoryItem
+                {
+                    Text = StepText(left[i]),
+                    StepsBack = endedOnLast && i == left.Count - 1 ? 0 : left.Count - i
+                });
+            if (!endedOnLast && current != null) rows.Add(new RunHistoryItem { Text = StepText(current), StepsBack = 0 });
+            return rows;
+        }
+
+        // Shows where the session is: the step card, the choices, the history, Back / Checkpoint.
+        private void UpdateRunPanel(RunStepKind kind, string text)
+        {
+            if (!_runPanelWired) return;
+            var node = _activeRunner?.CurrentNode;
+            var step = new RunStepInfo
             {
-                string label = (choice is StarterChoice tc && !string.IsNullOrEmpty(tc.Label)) ? tc.Label : choice.Id;
-                string id = choice.Id;
-                menu.AddItem(new GUIContent(label), false, () => Choose(id));
-            }
-            menu.ShowAsContext();
+                Kind = kind,
+                Text = text,
+                Caption = node != null ? node.NodeType : null,
+                CanContinue = kind == RunStepKind.Node && _activeRunner != null && _activeRunner.State == RunnerState.NodeReady,
+            };
+            if (kind == RunStepKind.Choice && _waitingChoiceNode != null)
+                foreach (var choice in _waitingChoiceNode.Choices)
+                {
+                    if (choice == null) continue;
+                    bool available = choice.Condition == null || choice.Condition.Evaluate(_activeContext);
+                    step.Choices.Add(new RunChoiceItem
+                    {
+                        Id = choice.Id,
+                        Label = Label(choice),
+                        Available = available,
+                        Reason = available ? null : NodeContentText.Describe(choice.Condition)
+                    });
+                }
+            RunPanel.ShowStep(step);
+            RunPanel.SetHistory(History());
+            RunPanel.SetNavigation(_activeRunner != null && _activeRunner.CanGoBack,
+                                   _activeRunner != null && _activeRunner.CanGoBackToCheckpoint);
         }
 
         private void RunGraph() => ExecuteGraph(LoadedGraph);
@@ -140,10 +197,30 @@ namespace Faolline.StarterGraph.Editor
             _stuck = false;
             _steps = 0;
 
+            if (!_activeRunner.CanGoBack)
+            {
+                SetStatus("← Nothing to go back to.");
+                return;
+            }
+            _restoring = true;
             _activeRunner.GoBack();
+            _restoring = false;
             var node = _activeRunner.CurrentNode;
-            SetStatus(node != null ? $"← Back at {Describe(node)}." : "← Nothing to go back to.");
-            UpdateSessionButtons();
+            SetStatus($"← Back at {Describe(node)}.");
+            ShowCurrentAfterRewind();
+        }
+
+        // After a rewind the runner sits on the restored node, ready: a Choice pauses again, else Continue.
+        private void ShowCurrentAfterRewind()
+        {
+            var node = _activeRunner.CurrentNode;
+            if (node is ChoiceNodeData choice && !choice.IsRouter)
+            {
+                _waitingForChoice = true;
+                _waitingChoiceNode = choice;
+                UpdateRunPanel(RunStepKind.Choice, StepText(choice));
+            }
+            else UpdateRunPanel(RunStepKind.Node, StepText(node));
         }
 
         /// <summary>Restores to the nearest checkpoint node in history and logs the result.</summary>
@@ -162,10 +239,17 @@ namespace Faolline.StarterGraph.Editor
             _stuck = false;
             _steps = 0;
 
+            if (!_activeRunner.CanGoBackToCheckpoint)
+            {
+                SetStatus("⏮ No checkpoint in the history.");
+                return;
+            }
+            _restoring = true;
             _activeRunner.GoBackToCheckpoint();
+            _restoring = false;
             var node = _activeRunner.CurrentNode;
-            SetStatus(node != null ? $"⏮ Back at checkpoint {Describe(node)}." : "⏮ No checkpoint in the history.");
-            UpdateSessionButtons();
+            SetStatus($"⏮ Back at checkpoint {Describe(node)}.");
+            ShowCurrentAfterRewind();
         }
 
         private static string Describe(BaseNodeData node)
@@ -202,13 +286,17 @@ namespace Faolline.StarterGraph.Editor
             _endReason = EndReason.Completed;
             _steps = 0;
 
-            _activeRunner = new BaseRunner();
+            _activeRunner?.DetachEditorProbe();   // the previous run leaves the canvas
+            _activeRunner = new BaseRunner { ShowInEditor = true };   // the canvas follows this run
             _activeContext = new StarterContext();
+            WireRunPanel();
+            ShowRunPanel(true);
             _activeContext.InitFromGraph(graph);
 
             _enteredNodes.Clear();
             _activeRunner.OnNodeEntered += node =>
             {
+                if (_restoring) return;   // a rewind re-enters a node already in the history
                 _enteredNodes.Add(node);
                 string label = (node is StarterStatementNodeData stmt && !string.IsNullOrEmpty(stmt.Label))
                     ? $" \"{stmt.Label}\""
@@ -299,14 +387,16 @@ namespace Faolline.StarterGraph.Editor
                     {
                         SetStatus("⚠ Stuck at a choice: no choice passes its condition (or none defined).", warning: true);
                         Logging.Warning("StarterGraph.Editor", "Run stuck at a choice: no choice passed its condition, or no choices defined.");
-                        UpdateSessionButtons();
+                        _waitingChoiceNode = choiceNode;
+                        UpdateRunPanel(RunStepKind.Stuck, "Stuck at a choice: no choice passes its condition.");
+                        _waitingChoiceNode = null;
                         return;
                     }
 
                     _waitingForChoice = true;
                     _waitingChoiceNode = choiceNode;
                     SetStatus($"⏸ Choice: {available.Count} option(s), pick one with Choose.");
-                    UpdateSessionButtons();
+                    UpdateRunPanel(RunStepKind.Choice, StepText(choiceNode));
                     return;
                 }
 
@@ -318,15 +408,19 @@ namespace Faolline.StarterGraph.Editor
             {
                 SetStatus("⚠ Stuck: no valid outgoing edge, or an entry condition failed.", warning: true);
                 Logging.Warning("StarterGraph.Editor", "Run stuck: no valid outgoing edge, or an entry condition failed. Make sure all nodes are connected.");
+                UpdateRunPanel(RunStepKind.Stuck, "Stuck: no valid outgoing edge, or an entry condition failed.");
             }
             else if (_steps >= MaxSteps)
             {
                 SetStatus($"⚠ Aborted after {MaxSteps} steps: possible infinite loop.", warning: true);
                 Logging.Error("StarterGraph.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
+                UpdateRunPanel(RunStepKind.Stuck, $"Aborted after {MaxSteps} steps: possible infinite loop.");
             }
             else
+            {
                 SetStatus($"■ Ended: {_endReason}.");
-            UpdateSessionButtons();
+                UpdateRunPanel(RunStepKind.Ended, $"Ended: {_endReason}");
+            }
         }
 
         /// <summary>

@@ -105,6 +105,8 @@ namespace Faolline.GraphCore.Editor
                 _root.Add(_graphView);
             }
 
+            if (_runPanel != null) _root.Add(_runPanel);   // a session opened before Build
+
             _root.RegisterCallback<KeyDownEvent>(OnKeyDown);
 
             if (_pendingGraph != null)
@@ -159,6 +161,32 @@ namespace Faolline.GraphCore.Editor
             _inspector = null;
             _pendingGraph = _loadedGraph;   // a later Build reloads the same graph
         }
+
+        // ── Run panel ─────────────────────────────────────────────────────────
+
+        private RunPanel _runPanel;
+
+        /// <summary>
+        /// The Run panel (below the canvas): created on first use, hidden until <see cref="ShowRunPanel"/>. A lib with
+        /// a Run session feeds it and handles its events.
+        /// </summary>
+        public RunPanel RunPanel
+        {
+            get
+            {
+                if (_runPanel != null) return _runPanel;
+                _runPanel = new RunPanel();
+                _runPanel.style.display = DisplayStyle.None;
+                _root?.Add(_runPanel);
+                return _runPanel;
+            }
+        }
+
+        /// <summary>True while the Run panel is shown.</summary>
+        public bool IsRunPanelShown => _runPanel != null && _runPanel.style.display.value == DisplayStyle.Flex;
+
+        /// <summary>Shows or hides the Run panel.</summary>
+        protected void ShowRunPanel(bool show) => RunPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
 
         // ── Status line and notifications ───────────────────────────────────────
 

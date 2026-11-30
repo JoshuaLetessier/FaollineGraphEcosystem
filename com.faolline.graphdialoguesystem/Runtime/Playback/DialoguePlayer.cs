@@ -291,6 +291,28 @@ namespace Faolline.GraphDialogue
         /// </summary>
         public void DetachEditorProbe() => _runner.DetachEditorProbe();
 
+        /// <summary>
+        /// Editor only: show this playback on the graph editor's canvas outside Play (an editor Run) — see
+        /// <see cref="BaseRunner.ShowInEditor"/>. Set before <see cref="Start"/>.
+        /// </summary>
+        public bool ShowInEditor
+        {
+            get => _runner.ShowInEditor;
+            set => _runner.ShowInEditor = value;
+        }
+
+        /// <summary>True when <see cref="Back"/> has a step to go back to.</summary>
+        public bool CanGoBack => _runner.CanGoBack;
+
+        /// <summary>The nodes left so far, oldest first (see <see cref="BaseRunner.HistoryNodes"/>).</summary>
+        public IReadOnlyList<BaseNodeData> HistoryNodes => _runner.HistoryNodes;
+
+        /// <summary>The node the playback is on.</summary>
+        public BaseNodeData CurrentNode => _runner.CurrentNode;
+
+        /// <summary>True when <see cref="BackToCheckpoint"/> has a checkpoint to go back to.</summary>
+        public bool CanGoBackToCheckpoint => _runner.CanGoBackToCheckpoint;
+
         /// <summary>Steps back one entry, restoring prior context values.</summary>
         public void Back()
         {

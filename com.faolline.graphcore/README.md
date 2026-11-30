@@ -679,6 +679,21 @@ A node view that opens another graph overrides `OpensLinkedGraph => true` and `L
 handles the double-click and adds the right-click *Open* item).
 `BaseGraphEditorWindow` (a standalone window hosting one panel) remains for editors that want their own window.
 
+## Run in the editor
+
+A graph editor with a Run session (dialogue, starter / graphTest) plays the graph **without Play mode**:
+
+- **▶ Run** (toolbar) opens the **Run panel** below the canvas: the current step in plain words (a line with its
+  speaker, or the node), the choices as buttons — an unavailable one greyed with the condition that blocks it —
+  Continue, ← Back, ⏮ Checkpoint, ⟲ Restart, ■ Stop, and the history of steps: click a row to go back to it.
+- **The canvas follows the run** like in Play: the live node pulses (and is scrolled into view when it moves off
+  screen — `BaseGraphView.FollowRun`), the path taken is dotted, the nodes not reached are dimmed.
+
+For a lib: set `BaseRunner.ShowInEditor = true` before `Start` to show an editor run on the canvas (call
+`DetachEditorProbe()` when the run is discarded), and feed `GraphEditorPanel.RunPanel` (`ShowStep`, `SetHistory`,
+`SetNavigation`; its events are the buttons). `BaseRunner.HistoryNodes` / `CanGoBack` / `CanGoBackToCheckpoint`
+give the history rows and the navigation state.
+
 ## Node look
 
 Every canvas shares one look, applied by `BaseNodeView`, `BaseEdgeView` and `BaseGraphView`; a lib only describes

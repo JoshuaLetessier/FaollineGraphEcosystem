@@ -109,7 +109,8 @@ namespace Faolline.GraphCore
 
         private void EditorWireProbe()
         {
-            if (!UnityEngine.Application.isPlaying) return;   // the live cursor only matters in Play
+            // The live cursor matters in Play, and for an editor Run that asks for it (ShowInEditor).
+            if (!UnityEngine.Application.isPlaying && !ShowInEditor) return;
 
             if (!_probeWired)
             {
@@ -128,6 +129,12 @@ namespace Faolline.GraphCore
             GraphRunMonitor.NotifyChanged();
         }
 
+        // GoBack / checkpoint restores move the cursor without an enter event: tell the editor.
+        private void EditorNotifyMoved()
+        {
+            if (_probeWired) GraphRunMonitor.NotifyChanged();
+        }
+
         private void EditorUnwireProbe()
         {
             if (_runProbe != null)
@@ -137,6 +144,14 @@ namespace Faolline.GraphCore
             }
         }
 #endif
+
+        /// <summary>
+        /// Editor only: also show this run on the graph editor's canvas outside Play mode (an editor Run, from a
+        /// graph editor's toolbar) — the live node, the visited path, the unreached nodes dimmed. Set before
+        /// <see cref="Start"/>; call <see cref="DetachEditorProbe"/> when the run is discarded. In Play every run
+        /// shows anyway. No effect in player builds.
+        /// </summary>
+        public bool ShowInEditor { get; set; }
 
         /// <summary>
         /// Unregisters this runner's editor live-cursor probe from <see cref="GraphRunMonitor"/>. A host MUST
@@ -419,6 +434,37 @@ namespace Faolline.GraphCore
         /// Restores the most recent history snapshot where the node had
         /// <c>IsCheckpoint == true</c>. No-op when no such snapshot exists.
         /// </summary>
+        /// <summary>True when <see cref="GoBack"/> has a step to go back to.</summary>
+        public bool CanGoBack => _history.Count > 0;
+
+        /// <summary>
+        /// The nodes left so far, oldest first (the history <see cref="GoBack"/> walks back through: going back
+        /// <c>HistoryNodes.Count - i</c> times returns to <c>HistoryNodes[i]</c>). An entry whose node is gone is null.
+        /// </summary>
+        public IReadOnlyList<BaseNodeData> HistoryNodes
+        {
+            get
+            {
+                var nodes = new List<BaseNodeData>(_history.Count);
+                foreach (var entry in _history) nodes.Add(entry == null ? null : FindNodeInEntry(entry));
+                return nodes;
+            }
+        }
+
+        /// <summary>True when <see cref="GoBackToCheckpoint"/> has a checkpoint node in the history to go back to.</summary>
+        public bool CanGoBackToCheckpoint
+        {
+            get
+            {
+                for (int i = _history.Count - 1; i >= 0; i--)
+                {
+                    var node = FindNodeInEntry(_history[i]);
+                    if (node != null && node.IsCheckpoint) return true;
+                }
+                return false;
+            }
+        }
+
         public void GoBackToCheckpoint()
         {
             for (int i = _history.Count - 1; i >= 0; i--)
