@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 Reconstructed retroactively from git history (this file did not exist before 0.5.0) — entries before 0.5.0
 describe what actually shipped in each tagged version, including the quest/flow pipeline later removed.
 
+## [0.7.1]
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphImport.Runtime` / `GraphImport.Editor` and messages no longer write the `[GraphImport]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- The result of a generation from the window is always printed.
+
 ## [0.7.0]
 
 ### Fixed

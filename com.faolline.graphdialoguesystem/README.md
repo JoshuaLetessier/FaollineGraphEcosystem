@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.26.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.47.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.27.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -243,8 +243,8 @@ color, `{key}` text variables, localized voice (Asset Tables + an `AudioSource`)
 
 There are **no** condition/effect node types. Reactivity is attached inline (graphcore's native model):
 
-- **Conditions** (`BaseCondition` subclasses) on a choice option, an edge, or a node's entry
-  conditions. All entry conditions must pass to enter a node; a false edge/option condition blocks
+- **Conditions** (`BaseCondition` subclasses) on a choice option or a node's entry
+  conditions. All entry conditions must pass to enter a node; a false option condition blocks
   that branch. Missing/mistyped keys evaluate to `false` with a `[GraphDialogue]` warning (never throw).
 - **Effects** (`BaseAction` subclasses) on a node's enter/exit actions, reading/writing the typed
   `DialogueContext` blackboard by key.
@@ -253,8 +253,8 @@ Context keys live only in `DialogueContextKeys` (Principle VI — no raw literal
 
 **Choice nodes as routers, not prompts.** A `ChoiceNodeData` whose options are real `DialogueChoice`s
 (authored via the editor or `.Option(label)`) pauses playback and surfaces `OnChoices` — the player
-picks one. A choice node whose options are all plain (non-`DialogueChoice`) condition branches is
-instead a **router**: `DialoguePlayer` auto-resolves it during `Drain()` by taking the first branch
+picks one. A choice node marked **Router** (`ChoiceNodeData.IsRouter`), or whose options are all plain
+(non-`DialogueChoice`) condition branches, is instead a **router**: `DialoguePlayer` auto-resolves it during `Drain()` by taking the first branch
 whose condition passes, and it is never shown as buttons. Use this to branch a graph internally on
 context state (e.g. skip a line if a flag is set) without a fake choice prompt. A router with no
 passing branch is a stuck dialogue (add a default/unconditional branch to avoid it).

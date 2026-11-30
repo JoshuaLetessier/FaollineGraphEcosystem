@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.10.0]
+
+### Added — Run panel
+- **▶ Run** plays the graph in graphcore's Run panel (choices as buttons, history, Back, Checkpoint, Context tab);
+  the toolbar keeps only Run. `StarterGraphEditorPanel.RaiseSignal`, `EnteredNodes`; a signal or timed wait is shown
+  as waiting, Continue skips a timed one. Template for a lib's Run session.
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `StarterGraph.Runtime` / `StarterGraph.Editor` and messages no longer write the `[StarterGraph]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- The generated sample carries its instructions as a sticky note.
+
+Requires graphcore ≥ 0.48.0.
+
 ## [0.9.0]
 
 ### Changed

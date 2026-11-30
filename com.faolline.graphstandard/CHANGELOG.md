@@ -4,6 +4,27 @@ All notable changes to **com.faolline.graphstandard** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.20.0]
+
+### Removed — edge conditions (graphcore 0.48.0)
+- `GraphBuilderBase.Edge(from, to, port, condition)` and `GraphNodeBuilder.To(target, port, condition)`: code that
+  uses them no longer compiles. Branch through `AddRouter()`.
+
+### Added
+- **`GraphBuilderBase.AddRouter()`**: a Choice the run resolves by itself (`ChoiceNodeData.IsRouter`).
+- **`ReactiveEvaluator.ShowInEditor()`**: shows an evaluation run on the canvas outside Play.
+
+### Changed
+- `FlowRunner` forks from a Choice only along the branches whose condition passes (from a router, only the first
+  passing one); before, it ignored branch conditions. Other nodes fork along every edge.
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphStandard.Runtime` / `GraphStandard.Editor` and messages no longer write the `[GraphStandard]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- Reaching the `FlowRunner` fire cap is an error.
+
+Requires graphcore ≥ 0.48.0.
+
 ## [0.19.0]
 
 ### Added

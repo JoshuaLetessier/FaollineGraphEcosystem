@@ -4,6 +4,48 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.48.0]
+
+### Removed — edge conditions (an obsolete, unused API)
+- `BaseEdgeData.Condition` and `EdgeRole.Conditional` are gone: no consumer graph or script set a condition on an
+  edge. Code that uses them no longer compiles; branch through a router Choice instead (below). A value saved on an
+  existing asset is ignored.
+
+### Added — router Choice: a graph branches by itself
+- **`ChoiceNodeData.IsRouter`** (inspector *Is Router*, **ROUTER** tag and *auto* row on the canvas): the run takes
+  the first branch whose condition passes; the branch without condition, placed last, is the default (*else* chip).
+- **`GraphRouting.ResolveRouterBranch` / `BranchPasses`**, shared by the runners.
+- `BaseRunner` resolves a router on Proceed and is stuck when no branch passes. Any other node follows its first
+  outgoing edge.
+- `GraphValidator`: a router's default branch not last (warning) or missing (info); a non-Choice node with several
+  outgoing edges (info).
+
+### Added — Run in the editor (see README, *Run in the editor*)
+- **`RunPanel`** below the canvas (`GraphEditorPanel.RunPanel` / `ShowRunPanel` / `IsRunPanelShown`): the current
+  step, the choices as buttons, Continue / Back / Checkpoint / Restart / Stop, and a history whose rows go back to
+  their step.
+- Its **Context** tab: variables editable during the run, collections, awaited signals raised by hand (any signal
+  too). Back restores the context as it was, so it overwrites those edits.
+- **`RunScenarios`**: named start values per graph, kept in the local `EditorPrefs`, applied at Run / Restart.
+- **The canvas follows the run** outside Play: `BaseRunner.ShowInEditor`, `BaseGraphView.FollowRun` / `RevealNode`.
+- `BaseRunner.HistoryNodes` / `CanGoBack` / `CanGoBackToCheckpoint`.
+- `GraphEditorPanel.OnTeardown()`: a lib ends its run there when the tab closes.
+
+### Added — editor feedback
+- Panel status line (`GraphEditorPanel.SetStatus` / `StatusText` / `StatusIsWarning` / `Notify`).
+- `EditorFeedback.Notify`: a refused action (second Start node, cycle, missing linked graph, empty template) shows as
+  a window notification instead of a console line.
+- `SampleNotes.Add`: a sample graph's instructions as a sticky note in the graph.
+
+### Changed — logs (requires graphlogging ≥ 0.3.0)
+- Categories are `GraphCore.Runtime` / `GraphCore.Editor` and messages no longer write the `[GraphCore]` tag by hand
+  (graphlogging adds it). Info messages are now off by default (**Faolline ▸ Diagnostics ▸ Log Settings**).
+- `LogAction` always prints (`Logging.Report`), as does a validation report. Warnings of conditions evaluated on a
+  missing or mistyped variable are logged once.
+
+### Fixed
+- The signal constants generator printed `{signals.Count}` literally.
+
 ## [0.47.0]
 
 ### Added — graph editor art direction (see README, *Node look*)

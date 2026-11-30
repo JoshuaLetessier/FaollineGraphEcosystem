@@ -6,28 +6,28 @@
     {
       "displayName": "Graph Logging (shared diagnostics)",
       "package": "com.faolline.graphlogging",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "required": true,
       "dependsOn": []
     },
     {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graphcore",
-      "version": "0.47.0",
+      "version": "0.48.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Standard (buffer)",
       "package": "com.faolline.graphstandard",
-      "version": "0.19.0",
+      "version": "0.20.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Localization",
       "package": "com.faolline.graphlocalization",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -42,21 +42,21 @@
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.26.0",
+      "version": "0.27.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Save",
       "package": "com.faolline.graphsave",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Save — UnitySaveSystem bridge",
       "package": "com.faolline.graphsave.savesystem",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphsave", "com.faolline.savesystem.core", "com.faolline.graphlogging" ]
     },
@@ -71,14 +71,14 @@
     {
       "displayName": "Graph GameFlow",
       "package": "com.faolline.graphgameflow",
-      "version": "0.23.1",
+      "version": "0.24.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph GameFlow — Addressables bridge",
       "package": "com.faolline.graphgameflow.addressables",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphgameflow", "com.faolline.graphlogging" ]
     },
@@ -93,14 +93,14 @@
     {
       "displayName": "Graph Quest",
       "package": "com.faolline.graphquest",
-      "version": "0.17.0",
+      "version": "0.18.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",
       "package": "com.faolline.graphimport",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem", "com.faolline.graphlogging" ]
     }

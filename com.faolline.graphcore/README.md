@@ -1,6 +1,6 @@
 # com.faolline.graphcore
 
-**Version**: 0.47.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
+**Version**: 0.48.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
 
 Shared foundation library for graph-based systems in the Faolline ecosystem. Provides the
 **data layer** (graph structure, nodes, edges) and the **execution runtime** (headless state
@@ -404,7 +404,7 @@ Idle ──Start()──► NodeReady ──Proceed() / ChooseById()──► ..
 | `OnNodeEntered(BaseNodeData)` | After conditions pass, enter-actions run, executor called |
 | `OnNodeCompleted(BaseNodeData)` | Immediately after `OnNodeEntered` — runner pauses here |
 | `OnEnded(EndReason)` | When an `EndNodeData` is reached at root level |
-| `OnStuck()` | When an entry condition fails, or outgoing edges exist but **all** of them fail their own conditions. A node with **zero** outgoing edges is NOT stuck — it's treated as a terminal node and raises `OnEnded(EndReason.Completed)` instead (see step 6 below) |
+| `OnStuck()` | When an entry condition fails, or a router Choice has no branch whose condition passes. A node with **zero** outgoing edges is NOT stuck — it's treated as a terminal node and raises `OnEnded(EndReason.Completed)` instead (see step 6 below) |
 | `OnWaitingForSignal(BaseNodeData, string)` | The node declared `AwaitSignalName`; the runner parks (0.4.0) |
 | `OnWaitingForTime(BaseNodeData, float)` | The node declared `WaitDuration`; the runner holds on time (0.6.0) |
 
@@ -417,7 +417,7 @@ Idle ──Start()──► NodeReady ──Proceed() / ChooseById()──► ..
 3. Call `INodeExecutor.Execute` (if registered)
 4. Raise `OnNodeEntered`, then `OnNodeCompleted` — **runner pauses here**
 5. *(on Proceed / ChooseById)* Run `OnExitActions`
-6. Evaluate outgoing edges, append history snapshot — **zero** edges: terminal, raise `OnEnded(Completed)`; edges exist but none pass: raise `OnStuck`, stay `NodeReady`
+6. Pick the outgoing edge (the chosen branch's, else the first), append history snapshot — **zero** edges: terminal, raise `OnEnded(Completed)`. A router Choice picks its branch before step 5; none passing: raise `OnStuck`, stay `NodeReady`
 7. Advance to next node
 
 **Linear execution:**
@@ -681,11 +681,16 @@ handles the double-click and adds the right-click *Open* item).
 
 ## Run in the editor
 
-A graph editor with a Run session (dialogue, starter / graphTest) plays the graph **without Play mode**:
+The dialogue, quest, game flow and starter / graphTest editors run their graph **without Play mode**:
 
 - **▶ Run** (toolbar) opens the **Run panel** below the canvas: the current step in plain words (a line with its
   speaker, or the node), the choices as buttons — an unavailable one greyed with the condition that blocks it —
   Continue, ← Back, ⏮ Checkpoint, ⟲ Restart, ■ Stop, and the history of steps: click a row to go back to it.
+- Its **Context** tab edits the variables and collections while the run goes and raises signals (the awaited ones
+  are listed). Back restores the context of that step, so it overwrites those edits. **Start values** can be saved
+  under a name per graph (local to your machine) and are applied at every Run / Restart.
+- **Quest**: the objectives are listed, an active one is completed by hand with its button. **Game flow**: a dry run —
+  no scene is loaded, loads and unloads are only simulated and listed under the step.
 - **The canvas follows the run** like in Play: the live node pulses (and is scrolled into view when it moves off
   screen — `BaseGraphView.FollowRun`), the path taken is dotted, the nodes not reached are dimmed.
 

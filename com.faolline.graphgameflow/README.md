@@ -1,6 +1,6 @@
 # com.faolline.graphgameflow
 
-**Version**: 0.23.1 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.47.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.2.0
+**Version**: 0.24.0 — **Unity**: 6000.3+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 The **orchestrator / host layer** of the Faolline graph ecosystem. graphcore and graphstandard are strictly
 **headless** (no `MonoBehaviour`, no scene knowledge); graphgameflow is the adapter that **runs** those graphs
@@ -402,6 +402,13 @@ You don't have to build graphs in code. The package ships a visual editor mirror
 > add it to Build Settings if prompted).
 
 Running a flow is the `GraphFlowDriver` in Play; there is no in-editor runner in this version.
+
+### Dry Run (outside Play)
+
+**▶ Run** plays the flow in the editor without loading any scene: loads and unloads are simulated
+(`DryRunSceneLoader`) and the loaded scenes are listed under the step. The flow advances by itself up to a choice, a
+wait or the end; raise the awaited signal from the Context tab, Continue skips a timed wait. It checks the flow's
+logic, not what lives in the scenes.
 
 ## The reference scene-flow
 
