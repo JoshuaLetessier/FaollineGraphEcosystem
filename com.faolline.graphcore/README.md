@@ -584,20 +584,23 @@ identity/islands rules):
 A few idioms the runtime and the `GraphValidator` (Editor) are built around — following them keeps graphs
 readable and lets the validator catch mistakes before play.
 
-### Default / "else" branch = an unconditioned edge, placed last
+### Branching by itself = a router Choice (default branch last)
 
-An auto-advanced node (anything but a choice node) leaves through the **first outgoing edge whose condition
-passes**. An edge with no condition always passes, so:
+Edges carry no condition: a graph branches through a **Choice** node, whose branches carry the conditions. A
+Choice marked **Router** (`ChoiceNodeData.IsRouter`, the *Is Router* box in the inspector, `AddRouter()` in the
+builder; shown as **ROUTER**) is resolved by the run itself — "quest done → ending A, otherwise → ending B" —
+instead of waiting for `ChooseById`:
 
-- To add a fallback branch, give it **no condition** and make it the **last** outgoing edge — it runs only
-  when every earlier (conditioned) branch failed. That is the supported "else"/default.
-- An unconditioned edge that is **not** last makes every branch after it unreachable. `GraphValidator` warns
-  about this ("…branch(es) after it are unreachable…").
-- If two conditioned branches can be true at once, the first still wins; make sibling conditions mutually
-  exclusive (`AndCondition`/`NotCondition`) or rely on the ordered default. A router that resolves >1 branch
-  logs a warning at runtime.
+- It takes the **first branch whose condition passes**. A branch with no condition always passes, so the
+  **default** ("else") is a branch without condition, placed **last** — its link shows an *else* chip.
+- A branch without condition that is **not** last makes every branch after it unreachable; a router with no
+  default is stuck when no condition holds. `GraphValidator` reports both.
+- If two conditional branches can be true at once, the first still wins; make them mutually exclusive
+  (`AndCondition` / `NotCondition`) or rely on the ordered default.
 
-(Choice nodes are different: their edges are picked by port id via `ChooseById`, so edge order does not matter.)
+A Choice that is not a router is offered (a player choice): its branches are picked by id with `ChooseById`, a
+failing condition only hides the branch. Any other node with several outgoing edges follows its first edge in a
+linear run (the Flow engine forks along all of them).
 
 ### Graph-driven gameplay UI (the signal seam)
 
@@ -691,8 +694,8 @@ its own node types.
   (*await*, with resume conditions), wait, enter / exit actions, checkpoint; a SubGraph's target, kind and size; a
   conditional Choice branch greyed with its condition; an End's reason and outcome. A condition or action shows its
   `ToString()` override, else its asset name, else its type name made readable (`HasItemCondition` → "Has item").
-- **Edges.** A link leaving a conditional Choice branch is dashed amber; a link with its own condition is dashed
-  amber with an *if …* chip, and its unconditional sibling gets *else*; the link that goes back in the flow (a
+- **Edges.** A link leaving a conditional Choice branch is dashed amber; a router's default branch (no condition)
+  gets an *else* chip; the link that goes back in the flow (a
   loop) is dashed and routed around the nodes it would cross. *🎨 edge colors* grades each link from its source
   colour to its target colour.
 - **Live run** (Play mode): a status badge on each reached node (▶ running, ⏸ waiting with what it waits for,

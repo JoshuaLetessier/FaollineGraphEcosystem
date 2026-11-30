@@ -380,8 +380,9 @@ namespace Faolline.GraphCore
         }
 
         /// <summary>
-        /// Advances execution: runs exit-actions on the current node, evaluates outgoing
-        /// edges, snapshots history, then enters the next node. No-op when <c>State == Ended</c>.
+        /// Advances execution: runs exit-actions on the current node, follows its outgoing edge (a router Choice —
+        /// <see cref="ChoiceNodeData.IsRouter"/> — follows the first branch whose condition passes, or is stuck when
+        /// none does), snapshots history, then enters the next node. No-op when <c>State == Ended</c>.
         /// </summary>
         public void Proceed()
         {
@@ -671,6 +672,21 @@ namespace Faolline.GraphCore
             var node  = FindNode(frame.Graph, frame.CurrentNodeId);
             if (node == null) return;
 
+            // A router Choice takes its branch by itself (first passing condition), evaluated before the exit
+            // actions run — as a driver resolving it and calling ChooseById would. No branch passes: stuck here.
+            if (forcedId == null && node is ChoiceNodeData router && router.IsRouter)
+            {
+                forcedId = GraphRouting.ResolveRouterBranch(router, _context);
+                if (forcedId == null)
+                {
+                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|router-stuck",
+                        $"Router '{(string.IsNullOrEmpty(node.Title) ? node.Id : node.Title)}': no branch passes its " +
+                        "condition, the run is stuck. Add a default branch (no condition) last.");
+                    OnStuck?.Invoke();
+                    return;
+                }
+            }
+
             // 5. OnExitActions
             foreach (var action in node.OnExitActions)
             {
@@ -944,12 +960,8 @@ namespace Faolline.GraphCore
                 return null;
             }
 
-            foreach (var edge in edges)
-            {
-                if (edge.Condition == null || edge.Condition.Evaluate(_context))
-                    return edge;
-            }
-            return null;
+            // No branch picked: follow the first edge (a node branches through a router Choice, not its edges).
+            return edges.Count > 0 ? edges[0] : null;
         }
 
         private Stack<GraphExecutionState> CloneGraphStack()

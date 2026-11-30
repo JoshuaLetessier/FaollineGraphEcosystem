@@ -291,7 +291,8 @@ namespace Faolline.StarterGraph.Editor
         {
             while (_activeRunner.State == RunnerState.NodeReady && !_stuck && _steps < MaxSteps)
             {
-                if (_activeRunner.CurrentNode is ChoiceNodeData choiceNode)
+                // A router Choice is not a pause: Proceed resolves it (first passing branch) like any node.
+                if (_activeRunner.CurrentNode is ChoiceNodeData choiceNode && !choiceNode.IsRouter)
                 {
                     var available = GetAvailableChoices(choiceNode);
                     if (available.Count == 0)

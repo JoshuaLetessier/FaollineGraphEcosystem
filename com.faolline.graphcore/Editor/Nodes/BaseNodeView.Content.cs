@@ -44,6 +44,7 @@ namespace Faolline.GraphCore.Editor
             foreach (var port in this.Query<Port>(className: "fg-port--conditional").ToList())
                 port.RemoveFromClassList("fg-port--conditional");
 
+            if (_tag != null) _tag.text = HeaderTagText();
             OnBuildContent();
 
             if (_content != null)
@@ -88,7 +89,12 @@ namespace Faolline.GraphCore.Editor
             switch (NodeData)
             {
                 case SubGraphNodeData subGraph: AddSubGraphContent(subGraph); break;
-                case ChoiceNodeData choice: AnnotateChoiceBranches(choice); break;
+                case ChoiceNodeData choice:
+                    if (choice.IsRouter)
+                        AddRow(GraphIcon.Branch, "auto", "first branch whose condition passes",
+                            "Router: the run takes a branch by itself; the branch without condition, last, is the default.");
+                    AnnotateChoiceBranches(choice);
+                    break;
                 case EndNodeData end: AddEndContent(end); break;
             }
             AddUniversalRows(NodeData);
@@ -176,6 +182,10 @@ namespace Faolline.GraphCore.Editor
             if (_chips != null && _chips.parent == _content) _content.Insert(_content.IndexOf(_chips), element);
             else _content.Add(element);
         }
+
+        /// <summary>The header tag: the type's, or ROUTER for a Choice the run resolves by itself.</summary>
+        private string HeaderTagText()
+            => NodeData is ChoiceNodeData choice && choice.IsRouter ? "ROUTER" : TypeStyle?.Tag ?? string.Empty;
 
         // ── graphcore content ──────────────────────────────────────────────────
 

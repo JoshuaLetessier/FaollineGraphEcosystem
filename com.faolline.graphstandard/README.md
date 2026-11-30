@@ -62,10 +62,12 @@ start.To(room); room.To(lever); lever.To(end);
 GameFlowGraph graph = b.Build();
 ```
 
-`AddStart/AddStatement/AddChoice/AddSubGraph/AddEnd` return a node handle; `Title/At/OnEnter/OnExit/When/
+`AddStart/AddStatement/AddChoice/AddRouter/AddSubGraph/AddEnd` return a node handle; `Title/At/OnEnter/OnExit/When/
 Await/ResumeWhen/Wait/Checkpoint/Choice/AsEntry/To` configure it (each returns the handle); `Edge`/`To` wire nodes;
 `Build()` returns the typed graph. Ids are auto-GUID, positions auto-column. Choice edges route by the choice
-**title**: `c.Choice("Win", cond); b.Edge(c, winNode, "Win");`. The builder adds **no** runtime behavior — a
+**title**: `c.Choice("Win", cond); b.Edge(c, winNode, "Win");`. A graph that branches by itself uses a router —
+`b.AddRouter().Choice("Rich", hasGold).Choice("Poor")` (default branch last, no condition). The builder adds
+**no** runtime behavior — a
 built graph runs exactly like a hand-assembled one. Wiring a node from another builder throws.
 
 `Await` takes raw signal names (`Await("lever")`, `Await("a", "b")`) or **`SignalDef` assets**
@@ -237,7 +239,8 @@ burden — owning the evaluator above is already a few lines.)
 ## Flow engine — `FlowRunner`
 
 Cursor-less and **multi-active**. Firing a node runs its graphcore `OnEnterActions` over the shared context,
-emits `OnNodeFired`, then **forks** — delivering a token along *every* outgoing edge whose condition passes.
+emits `OnNodeFired`, then **forks** — delivering a token along *every* outgoing edge (from a Choice, only along
+the branches whose condition passes; from a router Choice, only the first passing one).
 A node with multiple incoming edges **joins**: it fires once enough distinct incoming edges have delivered a
 token (default threshold = its incoming-edge count = AND; per-node configurable for k-of-N / OR). One `Fire`
 resolves the whole reachable sub-flow as a synchronous cascade.

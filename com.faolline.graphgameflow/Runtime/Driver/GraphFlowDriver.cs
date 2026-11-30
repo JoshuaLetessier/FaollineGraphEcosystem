@@ -481,14 +481,15 @@ namespace Faolline.GraphGameFlow
         private void HandleNodeCompleted(BaseNodeData node)
         {
             OnNodeCompleted?.Invoke(node);
-            // A choice requires a deliberate pick (ChooseById); never auto-resolve it by first-passing-edge.
+            // A choice requires a deliberate pick (ChooseById) — except a router, which the runner resolves by
+            // itself (first passing branch) on Proceed, like any auto-advanced node.
             // Only a FLAG is set here — the actual Proceed() happens in DrainAutoAdvance's loop, called by
             // every public entry point after the runner call that might trigger this handler. Calling
             // Proceed() directly from inside this event handler would recurse (Proceed → EnterCurrentNode →
             // OnNodeCompleted → this handler → Proceed → …), and a cycle with no pause node on it would
             // recurse until the native call stack overflows — an uncatchable, unrecoverable editor/player
             // crash. The iterative pump below turns that into a bounded loop instead.
-            if (_autoAdvance && !(node is ChoiceNodeData)) _autoAdvancePending = true;
+            if (_autoAdvance && !(node is ChoiceNodeData choice && !choice.IsRouter)) _autoAdvancePending = true;
         }
 
         // Iteratively drains auto-advance requests queued by HandleNodeCompleted. Call once after any

@@ -14,7 +14,7 @@ namespace Faolline.GraphDialogue.UI.Tests
     {
         private AlwaysFalseCondition _gate;
 
-        // Start → Line "l" → (only edge to End gated false) → advancing the line gets stuck.
+        // Start → Line "l" → router whose only branch is gated false → advancing the line gets stuck.
         private DialogueGraph BuildStuckGraph()
         {
             _gate = ScriptableObject.CreateInstance<AlwaysFalseCondition>();
@@ -25,7 +25,11 @@ namespace Faolline.GraphDialogue.UI.Tests
             g.AddNode(s); g.AddNode(l); g.AddNode(e);
             g.EntryNodeId = "s";
             g.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "s", ToNodeId = "l", PortName = "out" });
-            g.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "l", ToNodeId = "e", PortName = "out", Condition = _gate });
+            var r = new ChoiceNodeData { Id = "r", NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true };
+            r.Choices.Add(new BaseChoice { Id = "go", Condition = _gate });   // never passes, no default branch
+            g.AddNode(r);
+            g.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "l", ToNodeId = "r", PortName = "out" });
+            g.AddEdge(new BaseEdgeData { Id = "e3", FromNodeId = "r", ToNodeId = "e", PortName = "go" });
             return g;
         }
 

@@ -114,6 +114,7 @@ namespace Faolline.GraphDialogue
         public static bool IsRouter(ChoiceNodeData node)
         {
             if (node == null) return false;
+            if (node.IsRouter) return true;   // marked router (graphcore flag)
             bool any = false;
             foreach (var c in node.Choices)
             {
@@ -136,17 +137,7 @@ namespace Faolline.GraphDialogue
         public string ResolveRouterBranchId(ChoiceNodeData node, BaseContext context)
         {
             if (node == null) return null;
-            string first = null;
-            int passing = 0;
-            foreach (var c in node.Choices)
-            {
-                if (c == null) continue;
-                if (c.Condition == null || c.Condition.Evaluate(context))
-                {
-                    if (first == null) first = c.Id;
-                    passing++;
-                }
-            }
+            string first = GraphRouting.ResolveRouterBranch(node, context, out int passing);
             if (passing > 1)
                 Logging.WarningOnce("GraphDialogue.Runtime", System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|" + node.Id + "|router-overlap",
                     $"Router '{node.Id}' has {passing} branches whose conditions pass at once; " +

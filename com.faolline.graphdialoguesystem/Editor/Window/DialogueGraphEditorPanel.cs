@@ -69,10 +69,7 @@ namespace Faolline.GraphDialogue.Editor
         protected override void OnGraphLoaded(BaseGraph graph)
         {
             _inspector?.SetGraph(graph);
-            var view = GraphView as DialogueGraphView;
-            _inspector?.SetGraphView(view);
-            if (view != null && _inspector != null)
-                view.OnEdgeSelected += _inspector.BindEdge;   // FR-021: edit a connection's condition
+            _inspector?.SetGraphView(GraphView as DialogueGraphView);
         }
 
         // ── Toolbar ───────────────────────────────────────────────────────────

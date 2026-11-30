@@ -39,9 +39,14 @@ namespace Faolline.GraphTest.Tests
             graph.AddNode(start);
             graph.AddNode(open);
             graph.AddNode(locked);
-            // Gated edge listed FIRST so SelectEdge prefers it when the key is present.
-            graph.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "start", ToNodeId = "open", Condition = cond });
-            graph.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "start", ToNodeId = "locked" });
+            // A router: the gated branch first, the default (no condition) last.
+            var route = new ChoiceNodeData { Id = "route", NodeType = ChoiceNodeData.NodeTypeId, IsRouter = true };
+            route.Choices.Add(new BaseChoice { Id = "has-key", Condition = cond });
+            route.Choices.Add(new BaseChoice { Id = "default" });
+            graph.AddNode(route);
+            graph.AddEdge(new BaseEdgeData { Id = "e0", FromNodeId = "start", ToNodeId = "route" });
+            graph.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "route", ToNodeId = "open", PortName = "has-key" });
+            graph.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "route", ToNodeId = "locked", PortName = "default" });
             graph.EntryNodeId = "start";
 
             var ctx = new BaseContext();
@@ -49,7 +54,8 @@ namespace Faolline.GraphTest.Tests
 
             var runner = new BaseRunner();
             runner.Start(graph, ctx, new NodeExecutorRegistry());   // at start
-            runner.Proceed();                                       // key present → gated edge wins
+            runner.Proceed();                                       // → router
+            runner.Proceed();                                       // key present → gated branch wins
 
             Assert.AreEqual("open", runner.CurrentNode.Id);
         }

@@ -7,13 +7,14 @@ namespace Faolline.GraphCore.Editor
     {
         /// <summary>A plain link.</summary>
         Plain,
-        /// <summary>Taken only when its condition passes (dashed amber, "if …" chip).</summary>
-        Conditional,
         /// <summary>
         /// Leaves a Choice branch that has a condition (dashed amber; no chip — the port already reads "if …").
         /// </summary>
         GuardedChoice,
-        /// <summary>The unconditional sibling of conditional edges: taken when none of them passes ("else" chip).</summary>
+        /// <summary>
+        /// Leaves the branch without condition of a router whose other branches have one: taken when none of them
+        /// passes ("else" chip).
+        /// </summary>
         Default,
         /// <summary>Goes back in the flow, closing a loop (dashed). Only that edge, not the whole cycle.</summary>
         Loop
@@ -34,35 +35,41 @@ namespace Faolline.GraphCore.Editor
     public static class GraphEdgeRoles
     {
         /// <summary>
-        /// The role of every edge of <paramref name="graph"/>, by edge id. Conditional wins over Loop (a guarded
-        /// loop reads as its condition); Default = no condition while a sibling (same source node and port) has one.
+        /// The role of every edge of <paramref name="graph"/>, by edge id: a branch with a condition wins over a loop
+        /// (a guarded loop reads as its condition); the unconditional branch of a router with conditional branches
+        /// is its default ("else").
         /// </summary>
         public static Dictionary<string, EdgeRole> Compute(BaseGraph graph)
         {
             var roles = new Dictionary<string, EdgeRole>();
             if (graph == null || graph.Edges == null) return roles;
 
-            var guardedOutlets = new HashSet<string>();
-            foreach (var e in graph.Edges)
-                if (e != null && !string.IsNullOrEmpty(e.FromNodeId) && e.Condition != null)
-                    guardedOutlets.Add(Outlet(e));
-
-            // Choice branches with a condition, as outlets (choice node id + choice id = the port name).
+            // Choice branches, as outlets (choice node id + choice id = the port name).
             var guardedChoices = new HashSet<string>();
+            var routerDefaults = new HashSet<string>();
             if (graph.Nodes != null)
                 foreach (var node in graph.Nodes)
-                    if (node is ChoiceNodeData choiceNode && choiceNode.Choices != null)
+                {
+                    if (!(node is ChoiceNodeData choiceNode) || choiceNode.Choices == null) continue;
+                    bool anyGuarded = false;
+                    foreach (var choice in choiceNode.Choices)
+                        if (choice != null && choice.Condition != null && !string.IsNullOrEmpty(choice.Id))
+                        {
+                            guardedChoices.Add(Outlet(choiceNode.Id, choice.Id));
+                            anyGuarded = true;
+                        }
+                    if (choiceNode.IsRouter && anyGuarded)
                         foreach (var choice in choiceNode.Choices)
-                            if (choice != null && choice.Condition != null && !string.IsNullOrEmpty(choice.Id))
-                                guardedChoices.Add(choiceNode.Id + "\n" + choice.Id);
+                            if (choice != null && choice.Condition == null && !string.IsNullOrEmpty(choice.Id))
+                                routerDefaults.Add(Outlet(choiceNode.Id, choice.Id));
+                }
 
             var backEdges = BackEdges(graph);
             foreach (var e in graph.Edges)
             {
                 if (e == null || string.IsNullOrEmpty(e.Id)) continue;
-                if (e.Condition != null) roles[e.Id] = EdgeRole.Conditional;
-                else if (guardedChoices.Contains(Outlet(e))) roles[e.Id] = EdgeRole.GuardedChoice;
-                else if (guardedOutlets.Contains(Outlet(e))) roles[e.Id] = EdgeRole.Default;
+                if (guardedChoices.Contains(Outlet(e))) roles[e.Id] = EdgeRole.GuardedChoice;
+                else if (routerDefaults.Contains(Outlet(e))) roles[e.Id] = EdgeRole.Default;
                 else if (backEdges.Contains(e.Id)) roles[e.Id] = EdgeRole.Loop;
                 else roles[e.Id] = EdgeRole.Plain;
             }
@@ -123,7 +130,9 @@ namespace Faolline.GraphCore.Editor
             return back;
         }
 
-        private static string Outlet(BaseEdgeData e) => e.FromNodeId + "\n" + (e.PortName ?? string.Empty);
+        private static string Outlet(BaseEdgeData e) => Outlet(e.FromNodeId, e.PortName);
+
+        private static string Outlet(string nodeId, string port) => nodeId + "|" + (port ?? string.Empty);
 
         /// <summary>
         /// The live-run state of an edge from its endpoints' statuses: Live when the source is done and the target

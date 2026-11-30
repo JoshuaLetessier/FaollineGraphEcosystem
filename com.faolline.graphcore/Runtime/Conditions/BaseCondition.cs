@@ -4,8 +4,8 @@ namespace Faolline.GraphCore
 {
     /// <summary>
     /// Abstract base for all graph conditions. Subclass and implement <see cref="Evaluate"/>
-    /// to define logic. Attach instances to <see cref="BaseEdgeData.Condition"/>,
-    /// <see cref="BaseChoice.Condition"/>, or <see cref="BaseNodeData.EntryConditions"/>.
+    /// to define logic. Attach instances to a Choice branch (<see cref="BaseChoice.Condition"/> — a router Choice
+    /// branches on them by itself), <see cref="BaseNodeData.EntryConditions"/> or resume conditions.
     /// </summary>
     [Icon("Packages/com.faolline.graphcore/Editor/Icons/ico_condition.png")]
     public abstract class BaseCondition : ScriptableObject

@@ -159,7 +159,8 @@ namespace Faolline.GraphStandard
 
         /// <summary>
         /// Adds a choice (with a human <paramref name="title"/> and optional gating condition) to a Choice
-        /// node; logs and ignores on a non-Choice node. Wire a choice edge with
+        /// node — or a branch to a router (<see cref="GraphBuilderBase.AddRouter"/>), the default branch last
+        /// without condition; logs and ignores on a non-Choice node. Wire it with
         /// <c>Edge(choiceNode, target, title)</c>.
         /// </summary>
         public GraphNodeBuilder Choice(string title, BaseCondition condition = null)
@@ -183,13 +184,6 @@ namespace Faolline.GraphStandard
         public GraphNodeBuilder To(GraphNodeBuilder target, string portName = "out")
         {
             _owner.Edge(this, target, portName);
-            return this;
-        }
-
-        /// <summary>As <see cref="To(GraphNodeBuilder, string)"/>, with a <paramref name="condition"/> gating the edge.</summary>
-        public GraphNodeBuilder To(GraphNodeBuilder target, string portName, BaseCondition condition)
-        {
-            _owner.Edge(this, target, portName, condition);
             return this;
         }
     }

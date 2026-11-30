@@ -35,38 +35,6 @@ namespace Faolline.GraphDialogue.Editor
         /// <summary>Test hook: exposes the protected graph load.</summary>
         public void LoadGraphForTest(BaseGraph graph) => LoadGraph(graph);
 
-        // ── Edge selection → inspector wiring ──────────────────────────────────
-        // graphcore's BaseGraphView surfaces node selection (OnNodeSelected / OnSelectionCleared).
-        // We extend the same overridden selection hooks to also surface a single selected edge, so
-        // the inspector can edit that connection's gating condition (FR-021). No graphcore change.
-
-        /// <summary>Raised when exactly one edge is selected on the canvas.</summary>
-        public System.Action<BaseEdgeData> OnEdgeSelected;
-
-        public override void AddToSelection(ISelectable selectable)
-        {
-            base.AddToSelection(selectable);
-            NotifyEdgeSelection();
-        }
-
-        public override void RemoveFromSelection(ISelectable selectable)
-        {
-            base.RemoveFromSelection(selectable);
-            NotifyEdgeSelection();
-        }
-
-        public override void ClearSelection()
-        {
-            base.ClearSelection();
-            NotifyEdgeSelection();
-        }
-
-        private void NotifyEdgeSelection()
-        {
-            if (selection.Count == 1 && selection[0] is BaseEdgeView edgeView && edgeView.EdgeData != null)
-                OnEdgeSelected?.Invoke(edgeView.EdgeData);
-        }
-
         // ── Choice support ────────────────────────────────────────────────────
 
         /// <summary>Returns the live <see cref="ChoiceNodeView"/> for <paramref name="nodeId"/>, or null.</summary>
