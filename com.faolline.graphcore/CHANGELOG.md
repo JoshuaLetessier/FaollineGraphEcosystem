@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.48.1]
+
+### Fixed
+- A warning logged once (a condition reading a missing or mistyped variable, a null action or condition entry, a
+  stuck router) is now once **per condition or per runner**. It was once per name and node id for the whole
+  session, so a second condition with the same name on the same variable, or another runner with the same node
+  ids, stayed silent.
+
 ## [0.48.0]
 
 ### Removed — edge conditions (an obsolete, unused API)

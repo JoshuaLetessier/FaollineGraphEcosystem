@@ -11,6 +11,24 @@ namespace Faolline.GraphStandard.Tests
     public class ConditionWarnOnMissingTests
     {
         [Test]
+        public void TwoConditions_WithTheSameName_OnTheSameMissingVariable_EachWarn()
+        {
+            var missing = VariableDef.Int("shared_missing");
+            var first = ScriptableObject.CreateInstance<IntCondition>();
+            var second = ScriptableObject.CreateInstance<IntCondition>();
+            first.Variable = second.Variable = missing;
+            first.WarnOnMissing = second.WarnOnMissing = true;
+            try
+            {
+                LogAssert.Expect(LogType.Warning, new Regex("IntCondition.*not found"));
+                Assert.IsFalse(first.Evaluate(new BaseContext()));
+                LogAssert.Expect(LogType.Warning, new Regex("IntCondition.*not found"));
+                Assert.IsFalse(second.Evaluate(new BaseContext()));
+            }
+            finally { Object.DestroyImmediate(first); Object.DestroyImmediate(second); Object.DestroyImmediate(missing); }
+        }
+
+        [Test]
         public void BoolCondition_AbsentKey_IsFalse_Silently_ByDefault()
         {
             var missing = VariableDef.Bool("missing");

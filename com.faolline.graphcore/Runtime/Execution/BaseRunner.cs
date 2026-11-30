@@ -595,7 +595,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-resume", $"Null resume condition skipped on node '{node.Id}'.");
+                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-resume", $"Null resume condition skipped on node '{node.Id}'.");
                     continue;
                 }
                 bool pass = condition is IResumeSignalAwareCondition aware
@@ -650,7 +650,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-condition", $"Null condition entry skipped on node '{node.Id}'.");
+                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-condition", $"Null condition entry skipped on node '{node.Id}'.");
                     continue;
                 }
                 if (!condition.Evaluate(_context))
@@ -663,7 +663,7 @@ namespace Faolline.GraphCore
             // 2. OnEnterActions
             foreach (var action in node.OnEnterActions)
             {
-                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
@@ -725,7 +725,7 @@ namespace Faolline.GraphCore
                 forcedId = GraphRouting.ResolveRouterBranch(router, _context);
                 if (forcedId == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|router-stuck",
+                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|router-stuck",
                         $"Router '{(string.IsNullOrEmpty(node.Title) ? node.Id : node.Title)}': no branch passes its " +
                         "condition, the run is stuck. Add a default branch (no condition) last.");
                     OnStuck?.Invoke();
@@ -736,7 +736,7 @@ namespace Faolline.GraphCore
             // 5. OnExitActions
             foreach (var action in node.OnExitActions)
             {
-                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
