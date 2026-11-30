@@ -49,7 +49,7 @@ com.faolline.graphcore
 │   │   ├── SubGraphNodeData    Delegates execution to a nested BaseGraph
 │   │   └── GraphLinkNodeData   Non-executing documentary cross-reference
 │   ├── Edges/
-│   │   └── BaseEdgeData        Directed connection between two nodes (optional condition)
+│   │   └── BaseEdgeData        Directed connection between two nodes (branch through a router Choice)
 │   ├── Variables/
 │   │   ├── VariableDef             Stable-GUID typed variable asset (identity + type + default)
 │   │   ├── VariableType             Enum: Bool | Int | Float | String | Vector2 | Vector3 | Color
@@ -268,10 +268,13 @@ public class BaseEdgeData
     public string FromNodeId;
     public string ToNodeId;
     public string PortName;          // used with ChooseById for named choices
-    public BaseCondition Condition;  // null = unconditional
     public List<Vector2> Waypoints;  // editor-only bend points (orthogonal routing); no runtime effect (0.8.0)
 }
 ```
+
+An edge carries no condition (removed in 0.48.0). To branch automatically, use a router Choice
+(`ChoiceNodeData.IsRouter`): the run takes the first branch whose condition passes. To block a path, put an entry
+condition on the target node.
 
 **Malleable edges (editor, 0.8.0)**: edges render as right-angle polylines you can shape — **double-click** an
 edge to add a bend point, **drag** the dots to move them, **right-click** a dot to remove it. Bends live in

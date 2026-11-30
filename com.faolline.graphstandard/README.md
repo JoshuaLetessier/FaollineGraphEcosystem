@@ -230,7 +230,8 @@ eval.MarkCompleted("roomA"); // records into the completed-set AND re-derives �
 > **Do not combine them.** `MarkCompleted` already re-derives, so also wiring the `OnCollectionChanged` bridge
 > would double-evaluate. Use `MarkCompleted` **or** the action+bridge — never both.
 
-A Linear edge can *also* gate directly on the same set with `CollectionCountAtLeastCondition { completed, 2 }`.
+A Linear flow can *also* gate directly on the same set with `CollectionCountAtLeastCondition { completed, 2 }`,
+as a node's entry condition or a router Choice's branch condition.
 (A turnkey wrapper that owns the evaluator and auto-bridges is deferred until a real consumer shows it is a
 burden — owning the evaluator above is already a few lines.)
 

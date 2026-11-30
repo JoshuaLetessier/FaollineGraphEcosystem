@@ -269,7 +269,14 @@ covered by this fix and remains a possible future direction if it's ever actuall
 
 ### `BaseEdgeData.Condition` — redondant/mort dans tous les éditeurs shippés
 
-**Statut :** résolu, 2026-08-18 — verdict inverse de la première passe (voir historique ci-dessous) ;
+**Statut : remplacé, 2026-11-30 (graphcore 0.48.0 / graphstandard 0.20.0).** Le champ a finalement été
+supprimé, avec `EdgeRole.Conditional`, l'inspecteur d'edge de graphdialoguesystem et
+`Edge/To(..., condition)` du builder. Le branchement automatique passe par un router Choice
+(`ChoiceNodeData.IsRouter`, `GraphRouting`, `GraphBuilderBase.AddRouter()`). `FlowRunner` fork désormais
+depuis un Choice le long des branches qui passent. Le texte ci-dessous est l'historique de la décision de
+2026-08-18, qui ne tient plus.
+
+**Statut d'origine :** résolu, 2026-08-18 — verdict inverse de la première passe (voir historique ci-dessous) ;
 `BaseEdgeData.Condition` n'apporte rien d'utilisable sur un graphe Linear aujourd'hui. Décision : pas de
 suppression du champ (romprait `graphstandard`/Flow, réel consommateur, + la sérialisation d'assets
 existants), pas de flag d'opt-in par lib non plus (sur-ingénierie pour un périmètre d'un seul champ / un
