@@ -178,9 +178,12 @@ namespace Faolline.GraphStandard
             }
         }
 
+        private bool _showInEditor;
+
         private void EditorWireProbe()
         {
-            if (!UnityEngine.Application.isPlaying) return;   // the live map only matters in Play
+            // The live map matters in Play, and for an editor Run that asks for it (ShowInEditor).
+            if (!UnityEngine.Application.isPlaying && !_showInEditor) return;
             if (!_probeWired)
             {
                 _probeWired = true;
@@ -193,6 +196,19 @@ namespace Faolline.GraphStandard
             GraphRunMonitor.NotifyChanged();
         }
 #endif
+
+        /// <summary>
+        /// Editor only: show this evaluator's states on the graph editor's canvas outside Play (an editor Run) —
+        /// Locked dimmed, Available and Completed marked. Call <see cref="DetachEditorProbe"/> when it is discarded.
+        /// No effect in player builds.
+        /// </summary>
+        public void ShowInEditor()
+        {
+#if UNITY_EDITOR
+            _showInEditor = true;
+            EditorWireProbe();
+#endif
+        }
 
         /// <summary>
         /// Unregisters this evaluator's editor live-state probe from <see cref="GraphRunMonitor"/>. A host

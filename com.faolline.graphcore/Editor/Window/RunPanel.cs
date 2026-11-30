@@ -36,7 +36,7 @@ namespace Faolline.GraphCore.Editor
     public sealed class RunHistoryItem
     {
         public string Text;
-        /// <summary>How many steps back this row is (0 = the current step, not clickable).</summary>
+        /// <summary>How many steps back this row is (0 = the current step; negative = a plain log row, not clickable).</summary>
         public int StepsBack;
     }
 
@@ -106,7 +106,7 @@ namespace Faolline.GraphCore.Editor
             name = "graph-run-panel";
             style.flexDirection = FlexDirection.Row;
             style.flexShrink = 0f;
-            style.height = 190f;
+            style.height = 220f;
             style.borderTopWidth = 1f;
             style.borderTopColor = new Color(0f, 0f, 0f, 0.6f);
             style.backgroundColor = new Color(0.16f, 0.16f, 0.16f);
@@ -185,24 +185,63 @@ namespace Faolline.GraphCore.Editor
             _continue.style.marginTop = 8f;
             main.Add(_continue);
 
-            // ── Right: history ──
+            // ── Right: History | Context tabs ──
             var side = new VisualElement();
-            side.style.width = 260f;
+            side.style.width = 320f;
             side.style.borderLeftWidth = 1f;
             side.style.borderLeftColor = new Color(0f, 0f, 0f, 0.5f);
-            side.style.paddingTop = 6f;
+            side.style.paddingTop = 4f;
             side.style.paddingLeft = 8f;
+            side.style.paddingRight = 4f;
             Add(side);
-            var historyTitle = new Label("HISTORY");
-            historyTitle.style.fontSize = 10;
-            historyTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            historyTitle.style.color = new Color(1f, 1f, 1f, 0.55f);
-            side.Add(historyTitle);
+            var tabs = new VisualElement();
+            tabs.style.flexDirection = FlexDirection.Row;
+            side.Add(tabs);
+            _historyTab = TabButton("HISTORY", () => ShowContextTab(false));
+            _contextTab = TabButton("CONTEXT", () => ShowContextTab(true));
+            _contextTab.tooltip = "Variables, collections and signals of this run — editable live (a Back restores the earlier values).";
+            tabs.Add(_historyTab);
+            tabs.Add(_contextTab);
             _history = new ScrollView(ScrollViewMode.Vertical);
             _history.style.flexGrow = 1f;
             side.Add(_history);
+            Context = new RunContextView();
+            Context.style.flexGrow = 1f;
+            side.Add(Context);
+            ShowContextTab(false);
 
             ShowStep(null);
+        }
+
+        private readonly Button _historyTab;
+        private readonly Button _contextTab;
+
+        /// <summary>The Context tab: the run's variables, collections and signals (the lib binds it).</summary>
+        public RunContextView Context { get; }
+
+        /// <summary>True while the Context tab is shown (else the History).</summary>
+        public bool IsContextTabShown { get; private set; }
+
+        /// <summary>Shows the Context tab (true) or the History (false).</summary>
+        public void ShowContextTab(bool context)
+        {
+            IsContextTabShown = context;
+            _history.style.display = context ? DisplayStyle.None : DisplayStyle.Flex;
+            Context.style.display = context ? DisplayStyle.Flex : DisplayStyle.None;
+            _historyTab.style.opacity = context ? 0.5f : 1f;
+            _contextTab.style.opacity = context ? 1f : 0.5f;
+        }
+
+        private static Button TabButton(string text, Action onClick)
+        {
+            var b = new Button(onClick) { text = text };
+            b.style.fontSize = 9;
+            b.style.unityFontStyleAndWeight = FontStyle.Bold;
+            b.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            b.style.borderTopWidth = b.style.borderRightWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = 0f;
+            b.style.marginLeft = 0f;
+            b.style.marginRight = 8f;
+            return b;
         }
 
         private static Button SmallButton(string text, string tooltip, Action onClick)
@@ -267,7 +306,8 @@ namespace Faolline.GraphCore.Editor
                 var row = new Button(() => PressHistoryRow(index))
                 {
                     text = item.Text,
-                    tooltip = item.StepsBack > 0 ? $"Go back {item.StepsBack} step(s), to this one." : "The current step."
+                    tooltip = item.StepsBack > 0 ? $"Go back {item.StepsBack} step(s), to this one."
+                            : item.StepsBack == 0 ? "The current step." : string.Empty
                 };
                 row.style.unityTextAlign = TextAnchor.MiddleLeft;
                 row.style.whiteSpace = WhiteSpace.NoWrap;

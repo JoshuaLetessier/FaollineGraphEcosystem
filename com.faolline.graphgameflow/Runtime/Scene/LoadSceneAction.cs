@@ -43,10 +43,12 @@ namespace Faolline.GraphGameFlow
                 return;
             }
 
-            if (_setActiveOnLoad && _mode == LoadSceneMode.Additive)
+            var loader = (context as GameFlowContext)?.SceneLoader ?? DefaultLoader;
+
+            // A simulated load (editor dry Run) never raises Unity's scene-loaded event: don't wait for one.
+            if (_setActiveOnLoad && _mode == LoadSceneMode.Additive && !(loader is ISimulatedSceneLoader))
                 RequestSetActiveWhenLoaded();
 
-            var loader = (context as GameFlowContext)?.SceneLoader ?? DefaultLoader;
             loader.LoadScene(_sceneName, _mode);
         }
 

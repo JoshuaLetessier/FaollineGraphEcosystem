@@ -71,6 +71,30 @@ namespace Faolline.GraphDialogue.Tests
             Assert.AreEqual(1, _panel.RunPanel.HistoryRows.Count);
         }
 
+        private sealed class DoorOpen : BaseCondition
+        {
+            public override bool Evaluate(BaseContext context) => context.TryGet<bool>("door", out var open) && open;
+        }
+
+        [Test]
+        public void EditingAValue_ReChecksTheChoice()
+        {
+            var door = ScriptableObject.CreateInstance<DoorOpen>();
+            try
+            {
+                ((ChoiceNodeData)_graph.Nodes[2]).Choices[0].Condition = door;
+                _panel.RunGraph();
+                _panel.RunPanel.PressContinue();   // at the choice
+                Assert.IsFalse(_panel.RunPanel.CurrentStep.Choices[0].Available);
+
+                _panel.RunPanel.Context.Write("door", true);
+                Assert.IsTrue(_panel.RunPanel.CurrentStep.Choices[0].Available, "the player re-resolved the choice");
+                _panel.RunPanel.PressChoice("a");
+                Assert.AreEqual(RunStepKind.Ended, _panel.RunPanel.CurrentStep.Kind, "and accepts the newly available option");
+            }
+            finally { Object.DestroyImmediate(door); }
+        }
+
         [Test]
         public void Stop_ClosesThePanel()
         {

@@ -538,6 +538,12 @@ namespace Faolline.GraphQuest
         public void DetachEditorProbe() => _reactive.DetachEditorProbe();
 
         /// <summary>
+        /// Editor only: show the objectives' states on the graph editor's canvas outside Play (an editor Run). See
+        /// <see cref="ReactiveEvaluator.ShowInEditor"/>; call <see cref="DetachEditorProbe"/> when done.
+        /// </summary>
+        public void ShowInEditor() => _reactive.ShowInEditor();
+
+        /// <summary>
         /// Disables auto-evaluate and unsubscribes from context changes. Idempotent.
         /// </summary>
         public void DisableAutoEvaluate()

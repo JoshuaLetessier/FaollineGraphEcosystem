@@ -90,7 +90,18 @@ namespace Faolline.GraphDialogue.Editor
             RunPanel.RestartClicked += RunGraph;
             RunPanel.StopClicked += StopRun;
             RunPanel.HistoryClicked += back => { for (int i = 0; i < back && _hasSession; i++) Back(); };
+            // Live values: an edit re-resolves the shown step (a choice may become available); Raise resumes.
+            RunPanel.Context.ValueEdited += () => { if (_hasSession) _player?.RefreshCurrentStep(); RunPanel.Context.Rebuild(); };
+            RunPanel.Context.SignalRaiseRequested += name => { if (_hasSession) _player?.RaiseSignal(name); RefreshContextTab(); };
         }
+
+        private void RefreshContextTab()
+        {
+            if (_runPanelWired) RunPanel.Context.Bind(_context, LoadedGraph, _player?.CurrentNode);
+        }
+
+        // Closing the tab ends its Run: the canvas must not keep showing a run nobody can stop.
+        protected override void OnTeardown() { if (HasActiveSession) StopRun(); }
 
         /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
         public void StopRun()
@@ -143,6 +154,7 @@ namespace Faolline.GraphDialogue.Editor
             RunPanel.ShowStep(step);
             RunPanel.SetHistory(History());
             RunPanel.SetNavigation(_player != null && _player.CanGoBack, _player != null && _player.CanGoBackToCheckpoint);
+            RefreshContextTab();
         }
 
         private static RunStepInfo LineStepInfo(LineStep step)
@@ -254,6 +266,7 @@ namespace Faolline.GraphDialogue.Editor
 
             _waitingChoice = null;
             _context = new DialogueContext();
+            var startValues = RunScenarios.ApplySelected(graph, _context);   // the Context tab's selected start values
 
             // Apply the toolbar locale for this Run (FR-032). The CSV provider tracks its own active
             // locale; for other providers the locale is set on the shared settings.
@@ -306,6 +319,7 @@ namespace Faolline.GraphDialogue.Editor
 
             _hasSession = true;
             _player.Start();
+            if (startValues != null) SetStatus($"{StatusText}   (start values: {startValues})");
         }
 
         private bool RequireSession()

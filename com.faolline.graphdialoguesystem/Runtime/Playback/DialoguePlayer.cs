@@ -310,6 +310,13 @@ namespace Faolline.GraphDialogue
         /// <summary>The node the playback is on.</summary>
         public BaseNodeData CurrentNode => _runner.CurrentNode;
 
+        /// <summary>
+        /// Re-resolves and re-emits the current line or choice (<see cref="OnLine"/> / <see cref="OnChoices"/>) — after
+        /// the context changed from outside (an editor Run's live values): a choice's options re-check their
+        /// conditions. No-op when ended or on a node that shows nothing.
+        /// </summary>
+        public void RefreshCurrentStep() => EmitForCurrentNode();
+
         /// <summary>True when <see cref="BackToCheckpoint"/> has a checkpoint to go back to.</summary>
         public bool CanGoBackToCheckpoint => _runner.CanGoBackToCheckpoint;
 

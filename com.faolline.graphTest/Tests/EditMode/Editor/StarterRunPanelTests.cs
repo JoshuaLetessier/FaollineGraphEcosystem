@@ -108,6 +108,66 @@ namespace Faolline.GraphTest.Tests
             Assert.AreEqual(0, GraphRunMonitor.Probes.Count);
         }
 
+        // ── Context tab: live values, signals, start values ─────────────────
+
+        private sealed class DoorOpen : BaseCondition
+        {
+            public override bool Evaluate(BaseContext context) => context.TryGet<bool>("door", out var open) && open;
+        }
+
+        [Test]
+        public void EditingAValue_MakesAChoiceAvailable_AndBackRestoresIt()
+        {
+            var door = ScriptableObject.CreateInstance<DoorOpen>();
+            try
+            {
+                ((ChoiceNodeData)_graph.Nodes[1]).Choices[0].Condition = door;
+                _panel.ExecuteGraph(_graph);
+                Assert.IsFalse(_panel.RunPanel.CurrentStep.Choices[0].Available);
+
+                _panel.RunPanel.Context.Write("door", true);
+                Assert.IsTrue(_panel.RunPanel.CurrentStep.Choices[0].Available, "re-checked at once");
+
+                _panel.RunPanel.PressChoice("left");
+                Assert.IsTrue(_panel.EnteredNodes.Any(n => n.Id == "a"), "the newly available branch is taken");
+            }
+            finally { Object.DestroyImmediate(door); }
+        }
+
+        [Test]
+        public void RaisingTheAwaitedSignal_ResumesTheRun()
+        {
+            ((StarterStatementNodeData)_graph.Nodes[3]).AwaitSignalName = "go";   // "Outside" waits for go
+            _panel.ExecuteGraph(_graph);
+            _panel.RunPanel.PressChoice("right");
+            Assert.AreEqual(RunStepKind.Waiting, _panel.RunPanel.CurrentStep.Kind);
+            CollectionAssert.Contains(_panel.RunPanel.Context.AwaitedSignals.ToList(), "go");
+
+            _panel.RaiseSignal("go");
+            Assert.AreEqual(RunStepKind.Ended, _panel.RunPanel.CurrentStep.Kind);
+        }
+
+        [Test]
+        public void StartValues_AreAppliedAtTheNextRun()
+        {
+            var door = ScriptableObject.CreateInstance<DoorOpen>();
+            try
+            {
+                ((ChoiceNodeData)_graph.Nodes[1]).Choices[0].Condition = door;
+                _panel.ExecuteGraph(_graph);
+                _panel.RunPanel.Context.Write("door", true);
+                RunScenarios.SaveFrom(_graph, "door open", _panel.RunPanel.Context.Context);
+
+                _panel.ExecuteGraph(_graph);   // Restart
+                Assert.IsTrue(_panel.RunPanel.CurrentStep.Choices[0].Available, "the start values opened the door");
+            }
+            finally
+            {
+                RunScenarios.Clear(_graph);
+                Object.DestroyImmediate(door);
+            }
+        }
+
         [Test]
         public void Restart_ReplacesTheRun_OnlyOneShownOnTheCanvas()
         {

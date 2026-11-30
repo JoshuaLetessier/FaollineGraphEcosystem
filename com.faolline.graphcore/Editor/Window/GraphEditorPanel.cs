@@ -69,6 +69,12 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Add right-aligned controls (settings rather than actions, e.g. a language picker). No-op by default.</summary>
         protected virtual void PopulateToolbarRight(UnityEditor.UIElements.Toolbar toolbar) { }
 
+        /// <summary>
+        /// Called when the panel is torn down (its tab closed, its window closed), before the UI goes: end a Run session
+        /// here (detach its canvas probe). No-op by default.
+        /// </summary>
+        protected virtual void OnTeardown() { }
+
         /// <summary>Reload a panel's dynamic data on top of the canvas rebuild (see <see cref="Refresh"/>). No-op by default.</summary>
         protected virtual void OnRefresh() { }
 
@@ -146,6 +152,7 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Persists the canvas into the data, unwires the canvas/inspector and drops the UI.</summary>
         public void Teardown()
         {
+            OnTeardown();   // a Run session ends even when the panel was never shown
             if (_root == null) return;
             PersistToData();
             if (_inspector != null && _graphView != null)

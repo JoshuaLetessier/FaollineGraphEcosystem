@@ -101,7 +101,25 @@ namespace Faolline.StarterGraph.Editor
             RunPanel.RestartClicked += () => ExecuteGraph(LoadedGraph);
             RunPanel.StopClicked += StopRun;
             RunPanel.HistoryClicked += back => { for (int i = 0; i < back && _hasActiveSession; i++) GoBack(); };
+            // Live values: an edit re-shows the step (choice conditions are re-checked); Raise resumes the run.
+            RunPanel.Context.ValueEdited += () => UpdateRunPanel(_lastKind, _lastText);
+            RunPanel.Context.SignalRaiseRequested += RaiseSignal;
         }
+
+        private RunStepKind _lastKind;
+        private string _lastText;
+
+        /// <summary>Raises a signal into the run (the Context tab's Raise): a node waiting for it resumes.</summary>
+        public void RaiseSignal(string name)
+        {
+            if (!_hasActiveSession || string.IsNullOrEmpty(name)) return;
+            _activeRunner.RaiseSignal(name);
+            if (_activeRunner.State == RunnerState.NodeReady) DrainLoop();
+            else UpdateRunPanel(_lastKind, _lastText);
+        }
+
+        // Closing the tab ends its Run: the canvas must not keep showing a run nobody can stop.
+        protected override void OnTeardown() { if (HasActiveSession) StopRun(); }
 
         /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
         public void StopRun()
@@ -150,13 +168,16 @@ namespace Faolline.StarterGraph.Editor
         private void UpdateRunPanel(RunStepKind kind, string text)
         {
             if (!_runPanelWired) return;
+            _lastKind = kind;
+            _lastText = text;
             var node = _activeRunner?.CurrentNode;
             var step = new RunStepInfo
             {
                 Kind = kind,
                 Text = text,
-                Caption = node != null ? node.NodeType : null,
-                CanContinue = kind == RunStepKind.Node && _activeRunner != null && _activeRunner.State == RunnerState.NodeReady,
+                Caption = node == null ? null : kind == RunStepKind.Waiting ? BaseNodeView.WaitReason(node) : node.NodeType,
+                CanContinue = _activeRunner != null && (kind == RunStepKind.Node && _activeRunner.State == RunnerState.NodeReady
+                                                        || _activeRunner.State == RunnerState.WaitingForTime),
             };
             if (kind == RunStepKind.Choice && _waitingChoiceNode != null)
                 foreach (var choice in _waitingChoiceNode.Choices)
@@ -175,6 +196,7 @@ namespace Faolline.StarterGraph.Editor
             RunPanel.SetHistory(History());
             RunPanel.SetNavigation(_activeRunner != null && _activeRunner.CanGoBack,
                                    _activeRunner != null && _activeRunner.CanGoBackToCheckpoint);
+            RunPanel.Context.Bind(_activeContext, LoadedGraph ?? _runGraph, node);
         }
 
         private void RunGraph() => ExecuteGraph(LoadedGraph);
@@ -292,6 +314,8 @@ namespace Faolline.StarterGraph.Editor
             WireRunPanel();
             ShowRunPanel(true);
             _activeContext.InitFromGraph(graph);
+            var startValues = RunScenarios.ApplySelected(graph, _activeContext);   // the Context tab's selected start values
+            _runGraph = graph;
 
             _enteredNodes.Clear();
             _activeRunner.OnNodeEntered += node =>
@@ -324,7 +348,10 @@ namespace Faolline.StarterGraph.Editor
             }
 
             DrainLoop();
+            if (startValues != null) SetStatus($"{StatusText}   (start values: {startValues})");
         }
+
+        private BaseGraph _runGraph;
 
         /// <summary>
         /// Selects the choice with <paramref name="choiceId"/> on the paused Choice node and resumes
@@ -360,6 +387,12 @@ namespace Faolline.StarterGraph.Editor
             if (_waitingForChoice)
             {
                 SetStatus("⏸ Paused at a choice: use Choose.");
+                return;
+            }
+            if (_activeRunner.State == RunnerState.WaitingForTime)
+            {
+                _activeRunner.Tick(float.MaxValue);   // skip the wait
+                if (_activeRunner.State == RunnerState.NodeReady) DrainLoop();
                 return;
             }
             if (_activeRunner.State != RunnerState.NodeReady)
@@ -404,6 +437,14 @@ namespace Faolline.StarterGraph.Editor
                 _steps++;
             }
 
+            if (_activeRunner.State == RunnerState.WaitingForSignal || _activeRunner.State == RunnerState.WaitingForTime)
+            {
+                var waiting = _activeRunner.CurrentNode;
+                var reason = BaseNodeView.WaitReason(waiting);
+                SetStatus($"⏸ Waiting: {reason}.");
+                UpdateRunPanel(RunStepKind.Waiting, StepText(waiting));
+                return;
+            }
             if (_stuck)
             {
                 SetStatus("⚠ Stuck: no valid outgoing edge, or an entry condition failed.", warning: true);
