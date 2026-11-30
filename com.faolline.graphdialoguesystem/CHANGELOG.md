@@ -4,6 +4,16 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.27.1]
+
+### Fixed
+- **`com.unity.ugui` is now a declared dependency** (≥ 2.0.0, which carries TextMeshPro). The UI assembly
+  (`CanvasDialogueView`, `CanvasDialogueBacklog`) uses uGUI and TMP: a project without uGUI did not compile.
+
+### Changed
+- The README and code comments no longer point at a *Generate Sample Dialogue* menu, removed earlier:
+  `DialogueSampleBuilder.GenerateSample()` is called from an editor script.
+
 ## [0.27.0]
 
 ### Removed — edge conditions (graphcore 0.48.0)

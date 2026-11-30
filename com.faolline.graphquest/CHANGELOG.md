@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphquest** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.18.1]
+
+### Fixed
+- `QuestSampleBuilder.CreateSample()` saves under **`Assets/GraphQuestSamples`**. It wrote inside the package's
+  folder in this repository's layout, so it failed in any other project. Orphan `Samples.meta` removed.
+
 ## [0.18.0]
 
 ### Added — Run in the editor

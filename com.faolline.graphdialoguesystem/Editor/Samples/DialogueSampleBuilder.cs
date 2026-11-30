@@ -9,10 +9,10 @@ using Faolline.GraphLogging;
 namespace Faolline.GraphDialogue.Editor
 {
     /// <summary>
-    /// Editor menu utility that programmatically builds a sample dialogue: a parent
+    /// Editor utility that programmatically builds a sample dialogue: a parent
     /// <see cref="DialogueGraph"/> with a sub-dialogue, two speakers, a gated choice, inline
     /// conditions/actions, a checkpoint, typed parameters, and a 2-locale CSV table — the same shape
-    /// the EditMode tests cover. Menu: <c>Faolline/GraphDialogue/Generate Sample Dialogue</c>.
+    /// the EditMode tests cover. No menu: call it from an editor script; saved under <c>Assets/GraphDialogueSamples</c>.
     /// </summary>
     public static class DialogueSampleBuilder
     {

@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.24.1]
+
+### Fixed
+- `GameFlowSampleBuilder.CreateSample()` saves under **`Assets/GraphGameFlowSamples`**. It wrote inside the
+  package's folder in this repository's layout, so it failed in any other project.
+- The README no longer documents a *Create Reference Scene-Flow Sample* menu, removed earlier: the builder is
+  called from an editor script.
+
 ## [0.24.0]
 
 ### Added — dry Run in the editor

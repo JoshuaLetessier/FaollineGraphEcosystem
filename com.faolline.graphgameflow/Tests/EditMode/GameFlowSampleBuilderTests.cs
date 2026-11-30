@@ -28,6 +28,19 @@ namespace Faolline.GraphGameFlow.Tests
                 AssetDatabase.DeleteAsset(_createdPath);
                 _createdPath = null;
             }
+            if (AssetDatabase.IsValidFolder(SampleFolder) && AssetDatabase.FindAssets("", new[] { SampleFolder }).Length == 0)
+                AssetDatabase.DeleteAsset(SampleFolder);
+        }
+
+        private const string SampleFolder = "Assets/GraphGameFlowSamples";
+
+        [Test]
+        public void CreateSample_SavesUnderTheProjectsAssets_NotInsideThePackage()
+        {
+            var graph = GameFlowSampleBuilder.CreateSample();
+            _createdPath = AssetDatabase.GetAssetPath(graph);
+
+            StringAssert.StartsWith(SampleFolder + "/", _createdPath);
         }
 
         [Test]
