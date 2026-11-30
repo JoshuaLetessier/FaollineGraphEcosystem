@@ -122,7 +122,7 @@ namespace Faolline.GraphLocalization.Editor
             }
             catch (Exception ex)
             {
-                Logging.Error(LogCategory, $"[GraphTextSync] [{libName}] Graph-text check failed: {ex}");
+                Logging.Error(LogCategory, $"GraphTextSync: [{libName}] Graph-text check failed: {ex}");
             }
         }
 
@@ -186,7 +186,7 @@ namespace Faolline.GraphLocalization.Editor
             }
 
             if (skipped.Count > 0)
-                Logging.Warning(LogCategory, $"[GraphTextSync] {skipped.Count} graph text(s) not updated (no writer for " +
+                Logging.Warning(LogCategory, $"GraphTextSync: {skipped.Count} graph text(s) not updated (no writer for " +
                     "their lib, or the text is no longer in the graph): " +
                     string.Join(", ", skipped.Take(ReportedEntries).Select(d => $"{d.LibName}: {d.Location}")) +
                     (skipped.Count > ReportedEntries ? ", …" : "."));
@@ -207,10 +207,10 @@ namespace Faolline.GraphLocalization.Editor
                 adapter.ScanAndIndex(db);
                 var drifts = Compare(adapter.LibName, db, ReadTableTexts(adapter.LibName, db));
                 total += drifts.Count;
-                foreach (var d in drifts) Logging.Warning(LogCategory, $"[GraphTextSync] [{adapter.LibName}] {d}");
+                foreach (var d in drifts) Logging.Warning(LogCategory, $"GraphTextSync: [{adapter.LibName}] {d}");
             }
-            if (total == 0) Logging.Info(LogCategory, "[GraphTextSync] Every graph text matches its localization table.");
-            else Logging.Warning(LogCategory, $"[GraphTextSync] {total} graph text(s) differ from their table (listed above). " +
+            if (total == 0) Logging.Report(LogCategory, "GraphTextSync: Every graph text matches its localization table.");
+            else Logging.Warning(LogCategory, $"GraphTextSync: {total} graph text(s) differ from their table (listed above). " +
                 $"The table is the reference; run {MenuLabel(UpdateMenuPath)} to copy the table texts into the graphs.");
         }
 
@@ -220,7 +220,7 @@ namespace Faolline.GraphLocalization.Editor
             var drifts = FindDrifts();
             if (drifts.Count == 0)
             {
-                Logging.Info(LogCategory, "[GraphTextSync] Every graph text already matches its localization table.");
+                Logging.Report(LogCategory, "GraphTextSync: Every graph text already matches its localization table.");
                 return;
             }
             if (!EditorUtility.DisplayDialog("Update Graph Texts From Tables",
@@ -229,7 +229,7 @@ namespace Faolline.GraphLocalization.Editor
                 return;
 
             int applied = ApplyAll(drifts);
-            Logging.Info(LogCategory, $"[GraphTextSync] Updated {applied}/{drifts.Count} graph text(s) from their table.");
+            Logging.Report(LogCategory, $"GraphTextSync: Updated {applied}/{drifts.Count} graph text(s) from their table.");
         }
 
         // ── Helpers ─────────────────────────────────────────────────────────────

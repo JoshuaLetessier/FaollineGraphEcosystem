@@ -36,6 +36,14 @@ namespace Faolline.GraphTest.Tests
             Object.DestroyImmediate(_graph);
         }
 
+        // True when the last Run entered the statement labelled `label`.
+        private bool Entered(string label)
+        {
+            foreach (var node in _window.EnteredNodes)
+                if (node is StarterStatementNodeData statement && statement.Label == label) return true;
+            return false;
+        }
+
         [Test]
         public void ExecuteGraph_SetsHasActiveSession()
         {
@@ -48,15 +56,15 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void GoBack_WithNoSession_LogsWarning()
         {
-            LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(@"No active session"));
             _window.GoBack();
+            StringAssert.Contains("No session", _window.StatusText, "the status line says why nothing happened");
         }
 
         [Test]
         public void GoBackToCheckpoint_WithNoSession_LogsWarning()
         {
-            LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(@"No active session"));
             _window.GoBackToCheckpoint();
+            StringAssert.Contains("No session", _window.StatusText, "the status line says why nothing happened");
         }
 
         [Test]
@@ -113,11 +121,9 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void Choose_NotWaiting_LogsNoOpMessage()
         {
-            LogAssert.Expect(LogType.Log,
-                new System.Text.RegularExpressions.Regex(@"No active choice — click Run first"));
-
             Assert.DoesNotThrow(() => _window.Choose("anything"),
                 "Choosing while not paused must not throw");
+            StringAssert.Contains("No session", _window.StatusText);
             Assert.IsFalse(_window.IsWaitingForChoice);
         }
 
@@ -130,12 +136,10 @@ namespace Faolline.GraphTest.Tests
                 _window.ExecuteGraph(graph);
                 Assert.IsTrue(_window.IsWaitingForChoice, "Must pause at the choice first");
 
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex("Node: startergraph/statement \"A\""));
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex(@"Graph ended"));
-
                 _window.Choose("left");
+
+                Assert.IsTrue(Entered("A"), "the left branch runs statement A");
+                StringAssert.Contains("Ended", _window.StatusText);
 
                 Assert.IsFalse(_window.IsWaitingForChoice,
                     "After choosing, execution must resume and clear the waiting flag");
@@ -151,10 +155,9 @@ namespace Faolline.GraphTest.Tests
             {
                 _window.ExecuteGraph(graph);
 
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex("Node: startergraph/statement \"B\""));
-
                 _window.Choose("right");
+
+                Assert.IsTrue(Entered("B"), "the right branch runs statement B");
 
                 Assert.IsFalse(_window.IsWaitingForChoice);
             }
@@ -252,11 +255,9 @@ namespace Faolline.GraphTest.Tests
         [Test]
         public void Continue_NoSession_LogsMessage()
         {
-            LogAssert.Expect(LogType.Log,
-                new System.Text.RegularExpressions.Regex(@"No active session"));
-
             Assert.DoesNotThrow(() => _window.Continue(),
                 "Continue without a session must not throw");
+            StringAssert.Contains("No session", _window.StatusText);
         }
 
         [Test]
@@ -264,10 +265,8 @@ namespace Faolline.GraphTest.Tests
         {
             _window.ExecuteGraph(_graph); // Start → End, runs to completion
 
-            LogAssert.Expect(LogType.Log,
-                new System.Text.RegularExpressions.Regex(@"Nothing to continue"));
-
             _window.Continue();
+            StringAssert.Contains("Nothing to continue", _window.StatusText);
         }
 
         [Test]
@@ -299,10 +298,8 @@ namespace Faolline.GraphTest.Tests
                 _window.ExecuteGraph(graph);
                 Assert.IsTrue(_window.IsWaitingForChoice);
 
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex(@"use Choose, not Continue"));
-
                 _window.Continue();
+                StringAssert.Contains("use Choose", _window.StatusText);
 
                 Assert.IsTrue(_window.IsWaitingForChoice,
                     "Continue must not bypass a pending choice");

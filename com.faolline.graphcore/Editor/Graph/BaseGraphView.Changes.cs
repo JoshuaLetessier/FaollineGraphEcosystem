@@ -116,7 +116,7 @@ namespace Faolline.GraphCore.Editor
                     if (cycleResult.HasCycle)
                     {
                         var path = string.Join(" → ", cycleResult.CyclePath);
-                        Logging.Error("GraphCore", $"[GraphCore] Cycle detected: {path}");
+                        Logging.Error("GraphCore.Editor", $"Cycle detected: {path}");
                         edges.Remove(edge);
                         continue;
                     }

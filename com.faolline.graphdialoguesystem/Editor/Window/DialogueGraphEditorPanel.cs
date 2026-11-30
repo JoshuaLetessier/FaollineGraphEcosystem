@@ -77,6 +77,18 @@ namespace Faolline.GraphDialogue.Editor
 
         // ── Toolbar ───────────────────────────────────────────────────────────
 
+        private ToolbarButton _chooseButton, _continueButton, _backButton, _checkpointButton;
+
+        // Choose / Continue / GoBack / Checkpoint are greyed out when they would do nothing.
+        private void UpdateSessionButtons()
+        {
+            bool session = _hasSession && _player != null;
+            _chooseButton?.SetEnabled(IsWaitingForChoice);
+            _continueButton?.SetEnabled(session && !IsWaitingForChoice && _player.State == RunnerState.NodeReady);
+            _backButton?.SetEnabled(session);
+            _checkpointButton?.SetEnabled(session);
+        }
+
         private string _locale = "en";
         private PopupField<string> _localeField;
 
@@ -84,10 +96,11 @@ namespace Faolline.GraphDialogue.Editor
         {
             // Playback group — tooltips double as on-screen hints for the primary actions (accessibility, FR-011).
             toolbar.Add(new ToolbarButton(RunGraph)         { text = "Run",          tooltip = "Start playing this dialogue from its Start node." });
-            toolbar.Add(new ToolbarButton(ShowChooseMenu)   { text = "Choose",       tooltip = "Pick one of the available options at a Choice node." });
-            toolbar.Add(new ToolbarButton(Continue)         { text = "▶ Continue",   tooltip = "Advance past the current line." });
-            toolbar.Add(new ToolbarButton(Back)             { text = "← GoBack",     tooltip = "Step back one node, restoring earlier state." });
-            toolbar.Add(new ToolbarButton(BackToCheckpoint) { text = "⏮ Checkpoint", tooltip = "Jump back to the most recent checkpoint node." });
+            toolbar.Add(_chooseButton = new ToolbarButton(ShowChooseMenu)   { text = "Choose",       tooltip = "Pick one of the available options at a Choice node." });
+            toolbar.Add(_continueButton = new ToolbarButton(Continue)       { text = "▶ Continue",   tooltip = "Advance past the current line." });
+            toolbar.Add(_backButton = new ToolbarButton(Back)               { text = "← GoBack",     tooltip = "Step back one node, restoring earlier state." });
+            toolbar.Add(_checkpointButton = new ToolbarButton(BackToCheckpoint) { text = "⏮ Checkpoint", tooltip = "Jump back to the most recent checkpoint node." });
+            UpdateSessionButtons();
 
             // Verify group.
             toolbar.Add(ToolbarSeparator());
@@ -130,12 +143,13 @@ namespace Faolline.GraphDialogue.Editor
             var graph = LoadedGraph as DialogueGraph;
             if (graph == null)
             {
-                Logging.Error("GraphDialogue", "[GraphDialogue] No DialogueGraph loaded. Open a dialogue asset first.");
+                SetStatus("No dialogue loaded.", warning: true);
                 return;
             }
             if (string.IsNullOrEmpty(graph.EntryNodeId))
             {
-                Logging.Error("GraphDialogue", "[GraphDialogue] Graph has no entry node. Add a Start node and save before running.");
+                SetStatus("No Start node: add one and save before running.", warning: true);
+                Notify("Add a Start node and save before running.");
                 return;
             }
 
@@ -151,58 +165,78 @@ namespace Faolline.GraphDialogue.Editor
             _player = new DialoguePlayer(graph, _context, provider, BuildSpeakerLookup(),
                 LocalizationContext.Current.StrictMode);
 
+            // The toolbar's status line shows where the session is; the step-by-step trace is Info (opt-in).
             _player.OnLine += step =>
-                Logging.Info("GraphDialogue", $"[GraphDialogue] Line [{step.SpeakerId}] {step.ResolvedText}");
+            {
+                var who = string.IsNullOrEmpty(step.SpeakerId) ? string.Empty : step.SpeakerId + ": ";
+                SetStatus($"▶ {who}{step.ResolvedText}");
+                Logging.Info("GraphDialogue.Editor", $"Line [{step.SpeakerId}] {step.ResolvedText}");
+            };
             _player.OnChoices += step =>
             {
                 _waitingChoice = step;
-                Logging.Info("GraphDialogue", $"[GraphDialogue] Choice at {step.NodeId} ({step.Options.Count} options)");
+                SetStatus($"⏸ Choice: {AvailableChoices.Count} option(s), pick one with Choose.");
+                Logging.Info("GraphDialogue.Editor", $"Choice at {step.NodeId} ({step.Options.Count} options)");
             };
             _player.OnEnded += step =>
             {
                 _waitingChoice = null;
-                Logging.Info("GraphDialogue", $"[GraphDialogue] Ended: {step.EndReason}");
+                SetStatus($"■ Ended: {step.EndReason}.");
+                Logging.Info("GraphDialogue.Editor", $"Ended: {step.EndReason}");
             };
             _player.OnStuck += () =>
             {
                 _waitingChoice = null;
-                Logging.Warning("GraphDialogue", "[GraphDialogue] Stuck — no valid branch.");
+                SetStatus("⚠ Stuck: no valid branch from this node.", warning: true);
+                Logging.Warning("GraphDialogue.Editor", $"'{graph.name}' is stuck: no valid branch from the current node.");
             };
 
             _hasSession = true;
             _player.Start();
+            UpdateSessionButtons();
+        }
+
+        private bool RequireSession()
+        {
+            if (_hasSession && _player != null) return true;
+            SetStatus("No session: click Run first.");
+            return false;
         }
 
         /// <summary>Selects a choice by id and resumes. No-op when not waiting at a choice.</summary>
         public void Choose(string choiceId)
         {
-            if (!_hasSession || _player == null) { Logging.Info("GraphDialogue", "[GraphDialogue] No active session — click Run first."); return; }
+            if (!RequireSession()) return;
             _waitingChoice = null;
             _player.Choose(choiceId);
+            UpdateSessionButtons();
         }
 
         /// <summary>Advances past the current line.</summary>
         public void Continue()
         {
-            if (!_hasSession || _player == null) { Logging.Info("GraphDialogue", "[GraphDialogue] No active session — click Run first."); return; }
-            if (IsWaitingForChoice) { Logging.Info("GraphDialogue", "[GraphDialogue] Paused at a choice — use Choose."); return; }
+            if (!RequireSession()) return;
+            if (IsWaitingForChoice) { SetStatus("⏸ Paused at a choice: use Choose."); return; }
             _player.Advance();
+            UpdateSessionButtons();
         }
 
         /// <summary>Steps back one entry.</summary>
         public void Back()
         {
-            if (!_hasSession || _player == null) { Logging.Info("GraphDialogue", "[GraphDialogue] No active session — click Run first."); return; }
+            if (!RequireSession()) return;
             _waitingChoice = null;
             _player.Back();
+            UpdateSessionButtons();
         }
 
         /// <summary>Steps back to the most recent checkpoint.</summary>
         public void BackToCheckpoint()
         {
-            if (!_hasSession || _player == null) { Logging.Info("GraphDialogue", "[GraphDialogue] No active session — click Run first."); return; }
+            if (!RequireSession()) return;
             _waitingChoice = null;
             _player.BackToCheckpoint();
+            UpdateSessionButtons();
         }
 
         /// <summary>Runs the structural validator on the loaded graph and logs a report to the console.</summary>
@@ -211,7 +245,7 @@ namespace Faolline.GraphDialogue.Editor
             var graph = LoadedGraph;
             if (graph == null)
             {
-                Logging.Warning("GraphDialogue", "[GraphDialogue] No graph loaded to validate.");
+                SetStatus("No dialogue loaded.", warning: true);
                 return;
             }
             GraphValidator.LogReport(graph.name, GraphValidator.Validate(graph));
@@ -223,7 +257,7 @@ namespace Faolline.GraphDialogue.Editor
         {
             if (!IsWaitingForChoice)
             {
-                Logging.Info("GraphDialogue", "[GraphDialogue] No active choice — click Run first.");
+                SetStatus(_hasSession ? "Not at a choice." : "No session: click Run first.");
                 return;
             }
 

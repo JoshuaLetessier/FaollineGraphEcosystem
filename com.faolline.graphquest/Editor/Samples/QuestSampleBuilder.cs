@@ -1,4 +1,5 @@
 using UnityEditor;
+using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphStandard;
@@ -64,10 +65,10 @@ namespace Faolline.GraphQuest.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            SampleNotes.Add(g, "Set the bool variables (found_clue, door_open, escaped…) on a quest context: each " +
+                "objective's state derives from them and from its prerequisites.");
             Selection.activeObject = g;
             EditorGUIUtility.PingObject(g);
-            Logging.Info("GraphQuest.Editor", $"[GraphQuest] Sample created: {path}. Double-click it to open the Quest Graph editor — " +
-                      "set the bool params (found_clue, door_open, escaped…) on a context and the objectives derive.");
             return g;
         }
 

@@ -181,7 +181,7 @@ namespace Faolline.GraphCore.Editor
                 if (result.HasCycle)
                 {
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    Logging.Warning("GraphCore", $"[{LogContext}] Cycle refused: {path}");
+                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
                     return false;
                 }
             }
@@ -222,7 +222,7 @@ namespace Faolline.GraphCore.Editor
                 {
                     var result = CycleDetector.Check(Graph, proposed);
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    Logging.Warning("GraphCore", $"[{LogContext}] Cycle refused: {path}");
+                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
                     targetField.SetValueWithoutNotify(node.TargetGraph);
                     return;
                 }

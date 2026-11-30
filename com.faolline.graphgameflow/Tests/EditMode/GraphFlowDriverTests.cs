@@ -87,7 +87,7 @@ namespace Faolline.GraphGameFlow.Tests
             var g = NewGraph("");   // empty EntryNodeId
             g.AddNode(St("a"));
             var d = NewDriver(g, autoAdvance: true);
-            LogAssert.Expect(LogType.Warning, "[GraphGameFlow] GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
+            LogAssert.Expect(LogType.Error, "[GraphGameFlow] GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
             d.Boot();
             Assert.IsFalse(d.IsRunning);
         }

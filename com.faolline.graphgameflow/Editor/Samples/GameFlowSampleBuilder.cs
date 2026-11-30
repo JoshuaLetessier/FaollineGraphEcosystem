@@ -1,4 +1,5 @@
 using UnityEditor;
+using Faolline.GraphCore.Editor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Faolline.GraphCore;
@@ -60,10 +61,10 @@ namespace Faolline.GraphGameFlow.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            SampleNotes.Add(g, "Assign this graph to a GraphFlowDriver and press Play: scene A loads, the flow waits, " +
+                "then RaiseSignal(\"advance\") loads scene B.");
             Selection.activeObject = g;
             EditorGUIUtility.PingObject(g);
-            Logging.Info("GraphGameFlow", $"[GraphGameFlow] Sample created: {path}. Assign it to a GraphFlowDriver and press Play — " +
-                      "scene A loads, the flow waits, then RaiseSignal(\"advance\") loads scene B.");
             return g;
         }
 

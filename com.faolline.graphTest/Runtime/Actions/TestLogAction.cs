@@ -19,7 +19,7 @@ namespace Faolline.GraphTest
         /// <inheritdoc/>
         public override void Execute(BaseContext context)
         {
-            Logging.Info("GraphTest", $"[GraphTest] Action: {_message}");
+            Logging.Report("GraphTest.Runtime", $"Action: {_message}");
         }
     }
 }

@@ -1,6 +1,6 @@
 # Faolline GraphLogging
 
-**Version**: 0.2.0 — **Unity**: 6000.x — **Depends on**: nothing
+**Version**: 0.3.0 — **Unity**: 6000.x — **Depends on**: nothing
 
 Shared, category-based logging control for the Faolline graph ecosystem. Any package routes its
 `Debug.Log`/`Debug.LogWarning` through `Logging` instead of calling Unity's console API directly, and the
@@ -18,23 +18,30 @@ https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.
 
 ## What it gives you
 
-- **`Logging.Info` / `Logging.Warning` / `Logging.Error`** — drop-in replacements for
-  `Debug.Log`/`Debug.LogWarning`/`Debug.LogError`, each taking a `category` string first:
+- **Four levels**, each taking a `category` string first (and an optional `UnityEngine.Object context`, as in
+  `Debug.Log(message, context)`, to keep click-to-ping):
   ```csharp
   using Faolline.GraphLogging;
 
-  Logging.Info("GraphCore.Context", "Signal raised: DoorUnlocked");
-  Logging.Warning("GraphDialogue.Driver", "No speaker set for line 12", this);   // context object, click-to-ping
-  Logging.Error("GraphSave.Store", "Failed to write slot 'autosave'");
+  Logging.Info("GraphCore.Runtime", "Signal raised: DoorUnlocked");          // diagnostic chatter — off by default
+  Logging.Report("GraphCore.Editor", "Generated 12 signal constant(s).");    // result the user asked for — always shown
+  Logging.Warning("GraphDialogue.Runtime", "No speaker set for line 12", this);
+  Logging.WarningOnce("GraphCore.Runtime", key, "Variable 'hp' not found");  // once per key per session
+  Logging.Error("GraphSave.Runtime", "Failed to write slot 'autosave'");     // never gated
   ```
-  The trailing `UnityEngine.Object context` parameter is optional (default `null`) and mirrors
-  `Debug.Log(message, context)` — pass `this` from a `MonoBehaviour` to keep click-to-ping working in the
-  console.
-- **`GraphLoggingSettings`** — a project-wide `ScriptableObject`, loaded from `Resources`, with a
-  per-GROUP Info/Warning toggle (see below). **`Error` is never gated** — a real problem must always be
-  visible, matching every other "fail loud" precedent in this ecosystem. No settings asset, or an unknown
-  category/group within it, means "log everything": adopting this facade never silently loses a message
-  that used to show.
+  - **`Info`** is diagnostic chatter (a Run's step trace, an automatic rebuild): **off by default**, turned on per
+    lib in the settings when you need it.
+  - **`Report`** is the result of something the user explicitly asked for — a Validate button, a menu command, a
+    Log action placed in a graph: always shown.
+  - **`Warning`** is something probably wrong: on by default, can be silenced per lib. **`WarningOnce`** prints a
+    given warning once per key until the next domain reload / play session — for checks that run every frame or
+    every evaluation (`ResetWarningsOnce()` forgets them).
+  - **`Error`** is never gated — a real problem must always be visible.
+- **The lib prefix is added for you**: every line reads `[GraphCore] …` — the category's group — unless the
+  message already starts with it (`Logging.Format`). Write the message only.
+- **`GraphLoggingSettings`** — a project-wide `ScriptableObject`, loaded from `Resources`, with a per-GROUP
+  Info/Warning toggle (see below). No settings asset, or a group not in it yet, means: warnings and errors shown,
+  Info hidden.
 - **Self-registering categories** — a category (and its group, the first time one of its members logs)
   appears in the settings inspector the first time it logs (`EnsureCategoryKnown`, Editor-only). No
   upfront registry to maintain: as packages adopt `Logging`, their categories just show up.
@@ -53,15 +60,18 @@ entries.
 
 ## Category naming convention
 
-Categories follow `"<Package>.<Area>"`, e.g. `"GraphCore.Context"`, `"GraphDialogue.Driver"`,
-`"GraphSave.Store"` — the prefix before `.` is what the settings UI groups on, so keeping to this shape is
-what makes the per-package master toggle useful. A category with no `.` groups under its own full name.
+Categories are `"<Lib>.Runtime"` for runtime code and `"<Lib>.Editor"` for editor code (e.g. `"GraphCore.Runtime"`,
+`"GraphDialogue.Editor"`), or `"<Lib>.<Area>"` for a functional area that deserves its own toggle
+(`"GraphCore.Context"`, `"GraphLocalization.AutoBuild"`). The part before `.` is the group: the settings UI's
+per-lib toggle and the `[Lib]` prefix of every line.
 
 ## Adopting this in your own package
 
 1. Add `com.faolline.graphlogging` as a dependency (any tier can — it has none of its own).
-2. Replace `Debug.Log`/`LogWarning`/`LogError` call sites with `Logging.Info`/`Warning`/`Error`, picking a
-   `"<YourPackage>.<Area>"` category per call site (or per class).
+2. Replace `Debug.Log`/`LogWarning`/`LogError` call sites with `Logging.Info` / `Report` / `Warning` / `Error`
+   under `"<YourPackage>.Runtime"` or `"<YourPackage>.Editor"`; write the message without a `[YourPackage]` tag
+   (the prefix is added). Feedback on a click in an editor window (an action refused, a hint) belongs in the window
+   (a notification, a status line), not in the console.
 3. Nothing else to register — the category appears in the settings asset the first time it actually logs.
 
 ## Architecture
@@ -69,7 +79,7 @@ what makes the per-package master toggle useful. A category with no `.` groups u
 ```
 com.faolline.graphlogging/
   Runtime/
-    Logging.cs                    ← the Info/Warning/Error facade
+    Logging.cs                    ← the Info/Report/Warning/WarningOnce/Error facade
     GraphLoggingSettings.cs       ← project-wide settings asset (per-group defaults, per-category overrides)
     GraphLoggingSettingsLoader.cs ← Resources.Load wrapper + default asset path
   Editor/

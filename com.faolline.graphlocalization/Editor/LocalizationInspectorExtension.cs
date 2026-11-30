@@ -90,7 +90,7 @@ namespace Faolline.GraphLocalization.Editor
                     if (n != null && !string.IsNullOrEmpty(n.Id)) nodeIds.Add(n.Id);
                 locData.ApplyDefaultToAll(nodeIds);
                 EditorUtility.SetDirty(graph);
-                Logging.Info("GraphLocalization.Editor", $"[GraphLocalization] Applied {locData.DefaultFlags} to {nodeIds.Count} nodes.");
+                Logging.Report("GraphLocalization.Editor", $"Applied {locData.DefaultFlags} to {nodeIds.Count} nodes.");
             })
             { text = "Apply to all nodes" };
             applyBtn.style.marginTop = 4;

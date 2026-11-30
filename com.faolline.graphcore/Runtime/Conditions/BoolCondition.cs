@@ -40,7 +40,7 @@ namespace Faolline.GraphCore
             if (!context.TryGet<bool>(_variable, out var value))
             {
                 if (_warnOnMissing)
-                    Logging.Warning("GraphCore.Runtime", $"[GraphCore] BoolCondition: parameter '{_variable.DisplayName}' not found — false.");
+                    Logging.WarningOnce("GraphCore.Runtime", $"{name}|missing|{_variable.DisplayName}", $"BoolCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
                 return false;
             }
             return value == _expectedValue;

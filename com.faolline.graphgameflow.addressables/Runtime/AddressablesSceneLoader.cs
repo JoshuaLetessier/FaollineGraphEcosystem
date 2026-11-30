@@ -192,7 +192,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] AddressablesSceneLoader.LoadScene called with a null or empty key; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "AddressablesSceneLoader.LoadScene called with a null or empty key; ignored.");
                 return;
             }
 
@@ -204,7 +204,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] AddressablesSceneLoader.UnloadScene called with a null or empty key; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "AddressablesSceneLoader.UnloadScene called with a null or empty key; ignored.");
                 return;
             }
 
@@ -219,7 +219,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (_pendingHandle == null)
             {
-                Logging.Warning("GraphGameFlow", "[GraphGameFlow] AddressablesSceneLoader.ActivateReadyScene called with no scene ready to activate; ignored.");
+                Logging.Warning("GraphGameFlow.Runtime", "AddressablesSceneLoader.ActivateReadyScene called with no scene ready to activate; ignored.");
                 return;
             }
 
@@ -297,7 +297,7 @@ namespace Faolline.GraphGameFlow.Addressables
                 // frame of delay lets that chain finish first, so the failure signal is delivered live
                 // instead of needing ResumeIfSignalAlreadyRaised to recover it from history.
                 yield return null;
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason}");
+                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
                 SceneLoadFailed?.Invoke(key, reason);
                 RaiseFailureSignal(_loadFailedSignal, key, reason);
                 yield break;
@@ -341,7 +341,7 @@ namespace Faolline.GraphGameFlow.Addressables
             {
                 yield return null;   // see the matching comment in LoadRoutine
                 var reason = $"Scene '{key}' was not loaded by this AddressablesSceneLoader; unload ignored.";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason}");
+                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
                 SceneUnloadFailed?.Invoke(key, reason);
                 RaiseFailureSignal(_unloadFailedSignal, key, reason);
                 yield break;
@@ -353,7 +353,7 @@ namespace Faolline.GraphGameFlow.Addressables
                 Forget(key);
                 yield return null;   // see the matching comment in LoadRoutine
                 var reason = $"Scene '{key}' is no longer loaded: something other than this AddressablesSceneLoader unloaded it (a Single-mode load, or SceneManager directly); unload ignored.";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason}");
+                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
                 SceneUnloadFailed?.Invoke(key, reason);
                 RaiseFailureSignal(_unloadFailedSignal, key, reason);
                 yield break;
@@ -363,7 +363,7 @@ namespace Faolline.GraphGameFlow.Addressables
             {
                 yield return null;   // see the matching comment in LoadRoutine
                 var reason = $"Scene '{key}' is the last loaded scene; Unity cannot unload it.";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {reason} Ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"{reason} Ignored.");
                 SceneUnloadFailed?.Invoke(key, reason);
                 RaiseFailureSignal(_unloadFailedSignal, key, reason);
                 yield break;
@@ -426,7 +426,7 @@ namespace Faolline.GraphGameFlow.Addressables
             if (elapsed < _stuckOperationWarningAfter) return;
 
             warned = true;
-            Logging.Warning("GraphGameFlow", (
+            Logging.Warning("GraphGameFlow.Runtime", (
                 $"[GraphGameFlow] Addressables scene operation for '{key}' has been in flight for {elapsed:0.0}s " +
                 $"(over the {_stuckOperationWarningAfter:0.0}s warning threshold) — it may be hung. No " +
                 "automatic action is taken; this is a visibility aid only."));
@@ -452,7 +452,7 @@ namespace Faolline.GraphGameFlow.Addressables
             var driver = _signalDriver != null ? _signalDriver : GraphFlowDriver.Active;
             if (driver == null)
             {
-                Logging.Warning("GraphGameFlow", (
+                Logging.Warning("GraphGameFlow.Runtime", (
                     $"[GraphGameFlow] AddressablesSceneLoader: signal configured but no target driver " +
                     $"(SignalDriver unset and GraphFlowDriver.Active is null); signal for '{key}' dropped."));
                 return;

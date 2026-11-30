@@ -102,10 +102,8 @@ namespace Faolline.GraphTest.Tests
             var node = new SubGraphNodeData { Id = "sg", NodeType = SubGraphNodeData.NodeTypeId };
             try
             {
-                LogAssert.Expect(LogType.Warning,
-                    new System.Text.RegularExpressions.Regex(@"Cycle refused"));
-
                 bool accepted = inspector.SetSubGraphTarget(node, graphA);
+                StringAssert.Contains("Cycle refused", Faolline.GraphCore.Editor.EditorFeedback.LastMessage);
 
                 Assert.IsFalse(accepted, "Assigning the graph as its own sub-graph must be refused");
                 Assert.IsNull(node.TargetGraph, "A refused target must not be stored");

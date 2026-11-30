@@ -62,7 +62,7 @@ namespace Faolline.GraphLocalization
                     var stamp = $"{_currentLocale} {key}";
                     if ((_auditedMissing ??= new System.Collections.Generic.HashSet<string>()).Add(stamp))
                         Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                            $"[GraphLocalization] Missing localization key '{key}' for locale '{_currentLocale}'.");
+                            $"Missing localization key '{key}' for locale '{_currentLocale}'.");
                     break;
                 // Permissive: return the marker silently.
             }

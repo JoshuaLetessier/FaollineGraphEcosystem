@@ -48,6 +48,11 @@ namespace Faolline.StarterGraph.Editor
         /// </summary>
         public IReadOnlyList<BaseChoice> AvailableChoices => GetAvailableChoices(_waitingChoiceNode);
 
+        private readonly List<BaseNodeData> _enteredNodes = new List<BaseNodeData>();
+
+        /// <summary>The nodes entered since the last Run, in order (the step trace, also logged as opt-in Info).</summary>
+        public IReadOnlyList<BaseNodeData> EnteredNodes => _enteredNodes;
+
         [InitializeOnLoadMethod]
         private static void Register() =>
             GraphEditorWindowRegistry.RegisterPanel(typeof(StarterGraph), () => new StarterGraphEditorPanel());
@@ -74,10 +79,23 @@ namespace Faolline.StarterGraph.Editor
         protected override void PopulateToolbar(Toolbar toolbar)
         {
             toolbar.Add(new ToolbarButton(RunGraph) { text = "Run" });
-            toolbar.Add(new ToolbarButton(ShowChooseMenu) { text = "Choose" });
-            toolbar.Add(new ToolbarButton(Continue) { text = "▶ Continue" });
-            toolbar.Add(new ToolbarButton(GoBack) { text = "← GoBack" });
-            toolbar.Add(new ToolbarButton(GoBackToCheckpoint) { text = "⏮ Checkpoint" });
+            toolbar.Add(_chooseButton = new ToolbarButton(ShowChooseMenu) { text = "Choose" });
+            toolbar.Add(_continueButton = new ToolbarButton(Continue) { text = "▶ Continue" });
+            toolbar.Add(_backButton = new ToolbarButton(GoBack) { text = "← GoBack" });
+            toolbar.Add(_checkpointButton = new ToolbarButton(GoBackToCheckpoint) { text = "⏮ Checkpoint" });
+            UpdateSessionButtons();
+        }
+
+        private ToolbarButton _chooseButton, _continueButton, _backButton, _checkpointButton;
+
+        // Choose / Continue / GoBack / Checkpoint are greyed out when they would do nothing.
+        private void UpdateSessionButtons()
+        {
+            _chooseButton?.SetEnabled(_waitingForChoice);
+            _continueButton?.SetEnabled(_hasActiveSession && !_waitingForChoice && _activeRunner != null
+                                        && _activeRunner.State == RunnerState.NodeReady);
+            _backButton?.SetEnabled(_hasActiveSession);
+            _checkpointButton?.SetEnabled(_hasActiveSession);
         }
 
         /// <summary>
@@ -88,7 +106,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_waitingForChoice)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] No active choice — click Run first.");
+                SetStatus(_hasActiveSession ? "Not at a choice." : "No session: click Run first.");
                 return;
             }
 
@@ -111,7 +129,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] No active session — click Run first.");
+                SetStatus("No session: click Run first.");
                 return;
             }
 
@@ -124,9 +142,8 @@ namespace Faolline.StarterGraph.Editor
 
             _activeRunner.GoBack();
             var node = _activeRunner.CurrentNode;
-            Logging.Info("StarterGraph", node != null
-                ? $"[StarterGraph] GoBack → {node.NodeType}"
-                : "[StarterGraph] GoBack — nothing to go back to.");
+            SetStatus(node != null ? $"← Back at {Describe(node)}." : "← Nothing to go back to.");
+            UpdateSessionButtons();
         }
 
         /// <summary>Restores to the nearest checkpoint node in history and logs the result.</summary>
@@ -134,7 +151,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] No active session — click Run first.");
+                SetStatus("No session: click Run first.");
                 return;
             }
 
@@ -147,10 +164,14 @@ namespace Faolline.StarterGraph.Editor
 
             _activeRunner.GoBackToCheckpoint();
             var node = _activeRunner.CurrentNode;
-            Logging.Info("StarterGraph", node != null
-                ? $"[StarterGraph] GoBack to checkpoint → {node.NodeType}"
-                : "[StarterGraph] GoBackToCheckpoint — no checkpoint in history.");
+            SetStatus(node != null ? $"⏮ Back at checkpoint {Describe(node)}." : "⏮ No checkpoint in the history.");
+            UpdateSessionButtons();
         }
+
+        private static string Describe(BaseNodeData node)
+            => node is StarterStatementNodeData stmt && !string.IsNullOrEmpty(stmt.Label)
+                ? $"\"{stmt.Label}\""
+                : (!string.IsNullOrEmpty(node.Title) ? $"\"{node.Title}\"" : node.NodeType);
 
         // ── Execution ─────────────────────────────────────────────────────────
 
@@ -162,13 +183,14 @@ namespace Faolline.StarterGraph.Editor
         {
             if (graph == null)
             {
-                Logging.Error("StarterGraph", "[StarterGraph] No graph loaded. Open a StarterGraph asset first.");
+                SetStatus("No graph loaded.", warning: true);
                 return;
             }
 
             if (string.IsNullOrEmpty(graph.EntryNodeId))
             {
-                Logging.Error("StarterGraph", "[StarterGraph] Graph has no entry node set. Add a Start node and save before running.");
+                SetStatus("No Start node: add one and save before running.", warning: true);
+                Notify("Add a Start node and save before running.");
                 return;
             }
 
@@ -184,12 +206,14 @@ namespace Faolline.StarterGraph.Editor
             _activeContext = new StarterContext();
             _activeContext.InitFromGraph(graph);
 
+            _enteredNodes.Clear();
             _activeRunner.OnNodeEntered += node =>
             {
+                _enteredNodes.Add(node);
                 string label = (node is StarterStatementNodeData stmt && !string.IsNullOrEmpty(stmt.Label))
                     ? $" \"{stmt.Label}\""
                     : string.Empty;
-                Logging.Info("StarterGraph", $"[StarterGraph] Node: {node.NodeType}{label}");
+                Logging.Info("StarterGraph.Editor", $"Node: {node.NodeType}{label}");   // step trace: opt-in Info
             };
 
             _activeRunner.OnEnded += reason => _endReason = reason;
@@ -202,12 +226,12 @@ namespace Faolline.StarterGraph.Editor
             }
             catch (GraphCycleException ex)
             {
-                Logging.Error("StarterGraph", $"[StarterGraph] Cycle detected in graph: {ex.CyclicGraphId}. Execution aborted.");
+                Logging.Error("StarterGraph.Editor", $"Cycle detected in graph: {ex.CyclicGraphId}. Execution aborted.");
                 return;
             }
             catch (System.InvalidOperationException ex)
             {
-                Logging.Error("StarterGraph", $"[StarterGraph] Cannot run graph: {ex.Message}");
+                Logging.Error("StarterGraph.Editor", $"Cannot run graph: {ex.Message}");
                 return;
             }
 
@@ -222,7 +246,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_waitingForChoice)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] No active choice — click Run first.");
+                SetStatus(_hasActiveSession ? "Not at a choice." : "No session: click Run first.");
                 return;
             }
 
@@ -242,17 +266,17 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] No active session — click Run first.");
+                SetStatus("No session: click Run first.");
                 return;
             }
             if (_waitingForChoice)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] Paused at a choice — use Choose, not Continue.");
+                SetStatus("⏸ Paused at a choice: use Choose.");
                 return;
             }
             if (_activeRunner.State != RunnerState.NodeReady)
             {
-                Logging.Info("StarterGraph", "[StarterGraph] Nothing to continue — execution has ended. Use GoBack first.");
+                SetStatus("Nothing to continue: the run has ended. Use GoBack first.");
                 return;
             }
 
@@ -272,13 +296,16 @@ namespace Faolline.StarterGraph.Editor
                     var available = GetAvailableChoices(choiceNode);
                     if (available.Count == 0)
                     {
-                        Logging.Warning("StarterGraph", "[StarterGraph] Execution stopped: runner is stuck (no choice passed its condition or no choices defined).");
+                        SetStatus("⚠ Stuck at a choice: no choice passes its condition (or none defined).", warning: true);
+                        Logging.Warning("StarterGraph.Editor", "Run stuck at a choice: no choice passed its condition, or no choices defined.");
+                        UpdateSessionButtons();
                         return;
                     }
 
                     _waitingForChoice = true;
                     _waitingChoiceNode = choiceNode;
-                    Logging.Info("StarterGraph", $"[StarterGraph] Waiting for choice at node: {choiceNode.Id}");
+                    SetStatus($"⏸ Choice: {available.Count} option(s), pick one with Choose.");
+                    UpdateSessionButtons();
                     return;
                 }
 
@@ -287,11 +314,18 @@ namespace Faolline.StarterGraph.Editor
             }
 
             if (_stuck)
-                Logging.Warning("StarterGraph", "[StarterGraph] Execution stopped: runner is stuck (no valid outgoing edge or entry condition failed). Make sure all nodes are connected.");
+            {
+                SetStatus("⚠ Stuck: no valid outgoing edge, or an entry condition failed.", warning: true);
+                Logging.Warning("StarterGraph.Editor", "Run stuck: no valid outgoing edge, or an entry condition failed. Make sure all nodes are connected.");
+            }
             else if (_steps >= MaxSteps)
-                Logging.Error("StarterGraph", $"[StarterGraph] Execution aborted after {MaxSteps} steps — possible infinite loop.");
+            {
+                SetStatus($"⚠ Aborted after {MaxSteps} steps: possible infinite loop.", warning: true);
+                Logging.Error("StarterGraph.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
+            }
             else
-                Logging.Info("StarterGraph", $"[StarterGraph] Graph ended: {_endReason}");
+                SetStatus($"■ Ended: {_endReason}.");
+            UpdateSessionButtons();
         }
 
         /// <summary>

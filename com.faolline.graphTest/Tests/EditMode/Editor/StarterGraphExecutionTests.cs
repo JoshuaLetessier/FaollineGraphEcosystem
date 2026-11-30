@@ -102,10 +102,8 @@ namespace Faolline.GraphTest.Tests
             var graph  = BuildChoiceGraph();
             try
             {
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex(@"Waiting for choice at node: choice"));
-
                 window.ExecuteGraph(graph);
+                StringAssert.Contains("Choice", window.StatusText, "the status line shows the pause");
 
                 Assert.IsTrue(window.IsWaitingForChoice,
                     "Execution must pause and set the waiting flag at a Choice node");
@@ -131,10 +129,12 @@ namespace Faolline.GraphTest.Tests
             try
             {
                 LogAssert.Expect(LogType.Warning,
-                    new System.Text.RegularExpressions.Regex(@"runner is stuck"));
+                    new System.Text.RegularExpressions.Regex(@"Run stuck at a choice"));
 
                 window.ExecuteGraph(graph);
 
+                StringAssert.Contains("Stuck", window.StatusText);
+                Assert.IsTrue(window.StatusIsWarning);
                 Assert.IsFalse(window.IsWaitingForChoice,
                     "When no choice passes its condition, execution must not wait — it halts as stuck");
             }
@@ -230,10 +230,8 @@ namespace Faolline.GraphTest.Tests
                 graph.EntryNodeId = "s";
                 graph.AddEdge(new BaseEdgeData { Id = "e1", FromNodeId = "s", ToNodeId = "e", PortName = "out" });
 
-                LogAssert.Expect(LogType.Log,
-                    new System.Text.RegularExpressions.Regex(@"Graph ended: Cancelled"));
-
                 window.ExecuteGraph(graph);
+                StringAssert.Contains("Ended: Cancelled", window.StatusText);
             }
             finally
             {
@@ -248,9 +246,9 @@ namespace Faolline.GraphTest.Tests
             var window = new StarterGraphEditorPanel();
             try
             {
-                LogAssert.Expect(LogType.Error,
-                    "[StarterGraph] No graph loaded. Open a StarterGraph asset first.");
                 window.ExecuteGraph(null);
+                StringAssert.Contains("No graph loaded", window.StatusText);
+                Assert.IsTrue(window.StatusIsWarning);
             }
             finally { window?.Teardown(); }
         }
@@ -262,10 +260,11 @@ namespace Faolline.GraphTest.Tests
             var graph  = ScriptableObject.CreateInstance<StarterGraphAsset>();
             try
             {
-                // Graph has no EntryNodeId set
-                LogAssert.Expect(LogType.Error,
-                    "[StarterGraph] Graph has no entry node set. Add a Start node and save before running.");
+                // Graph has no EntryNodeId set: the status line says so (not a console error)
                 window.ExecuteGraph(graph);
+                StringAssert.Contains("No Start node", window.StatusText);
+                Assert.IsTrue(window.StatusIsWarning);
+                Assert.IsFalse(window.HasActiveSession);
             }
             finally
             {

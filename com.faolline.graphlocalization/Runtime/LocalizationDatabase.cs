@@ -91,7 +91,7 @@ namespace Faolline.GraphLocalization
 
             if (first != normalized && _reportedGroupVariants.Add(normalized))
                 Faolline.GraphLogging.Logging.Warning("GraphLocalization.Validation",
-                    $"[LocalizationDatabase] Group '{normalized}' differs from group '{first}' only by letter case or by " +
+                    $"LocalizationDatabase: Group '{normalized}' differs from group '{first}' only by letter case or by " +
                     $"characters invalid in table names, so both share the table of '{first}'. Use one spelling.");
             return first;
         }

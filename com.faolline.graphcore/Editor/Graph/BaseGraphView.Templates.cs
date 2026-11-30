@@ -35,7 +35,7 @@ namespace Faolline.GraphCore.Editor
 
             if (nodes.Count == 0)
             {
-                Logging.Warning("GraphCore.Editor", "[GraphCore] No nodes selected — template not created.");
+                EditorFeedback.Notify(this, "Select nodes first: nothing to save as a template.");
                 return;
             }
 
@@ -48,7 +48,7 @@ namespace Faolline.GraphCore.Editor
             template.Capture(nodes, edges);
             AssetDatabase.CreateAsset(template, path);
             AssetDatabase.SaveAssets();
-            Logging.Info("GraphCore.Editor", $"[GraphCore] Template saved: {path} ({nodes.Count} nodes, {edges.Count} internal edges).");
+            Logging.Report("GraphCore.Editor", $"Template saved: {path} ({nodes.Count} nodes, {edges.Count} internal edges).");
         }
 
         private void InsertTemplate(GraphTemplate template, Vector2 insertPosition)

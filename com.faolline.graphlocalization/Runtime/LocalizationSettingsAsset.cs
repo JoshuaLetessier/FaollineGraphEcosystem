@@ -143,7 +143,7 @@ namespace Faolline.GraphLocalization
                 var collections = manifest != null ? manifest.AllUnityCollections() : new List<string>();
                 var unityProvider = TryCreateUnityProvider(collections, null);
                 if (unityProvider != null) return unityProvider;
-                Logging.Warning("GraphLocalization.Playback", "[GraphLocalization] Mode is UnityLocalization but the Unity provider could not " +
+                Logging.Warning("GraphLocalization.Playback", "Mode is UnityLocalization but the Unity provider could not " +
                     "be created (is com.unity.localization installed?). Falling back to CSV.");
             }
 

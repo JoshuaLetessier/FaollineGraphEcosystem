@@ -88,7 +88,7 @@ namespace Faolline.GraphQuest.Editor
         {
             if (!(Selection.activeObject is QuestGraph quest))
             {
-                Logging.Warning("GraphQuest.Editor", "[QuestGraphValidator] Select a QuestGraph asset first.");
+                Logging.Warning("GraphQuest.Editor", "QuestGraphValidator: Select a QuestGraph asset first.");
                 return;
             }
             GraphValidator.LogReport(quest.name, Validate(quest));

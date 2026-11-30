@@ -33,13 +33,13 @@ namespace Faolline.GraphTest
             {
                 if (!context.TryGet<float>(_parameterKey, out value))
                 {
-                    Logging.Warning("GraphTest", $"[GraphTest] Condition: float parameter '{_parameterKey}' not found in context — evaluating to false.");
+                    Logging.WarningOnce("GraphTest.Runtime", $"{name}|{_parameterKey}|" + GetType().Name, $"Condition: float parameter '{_parameterKey}' not found in context — evaluating to false.");
                     return false;
                 }
             }
             catch (System.InvalidCastException)
             {
-                Logging.Warning("GraphTest", $"[GraphTest] Condition: parameter '{_parameterKey}' is not a float — evaluating to false.");
+                Logging.WarningOnce("GraphTest.Runtime", $"{name}|{_parameterKey}|" + GetType().Name, $"Condition: parameter '{_parameterKey}' is not a float — evaluating to false.");
                 return false;
             }
             return Matches(value.CompareTo(_expectedValue), _operator);

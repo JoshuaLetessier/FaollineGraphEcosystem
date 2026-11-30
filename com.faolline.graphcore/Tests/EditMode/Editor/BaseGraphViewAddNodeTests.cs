@@ -134,8 +134,8 @@ namespace Faolline.GraphCore.Tests
             _view.CallAddNodeToCanvas(new StartNodeData { NodeType = StartNodeData.NodeTypeId }, Vector2.zero);
             Assert.AreEqual(1, _graph.Nodes.Count, "Precondition: the first Start node is added.");
 
-            LogAssert.Expect(LogType.Warning, new Regex("already has a Start node"));
             _view.CallAddNodeToCanvas(new StartNodeData { NodeType = StartNodeData.NodeTypeId }, Vector2.zero);
+            StringAssert.Contains("already has a Start node", EditorFeedback.LastMessage, "the refusal is shown to the user");
 
             Assert.AreEqual(1, _graph.Nodes.Count, "A second Start node must be refused (one Start per graph max).");
         }

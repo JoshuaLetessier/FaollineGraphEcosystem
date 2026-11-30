@@ -168,7 +168,7 @@ namespace Faolline.GraphCore.Editor
             if (graph == null) return;
             if (!GraphEditorWindowRegistry.HasPanel(graph.GetType()))
             {
-                Logging.Warning("GraphCore", $"[GraphCore] Graph Editor: no panel registered for '{graph.GetType().Name}'.");
+                Logging.Warning("GraphCore.Editor", $"Graph Editor: no panel registered for '{graph.GetType().Name}'.");
                 return;
             }
             EnsureUi();
@@ -210,7 +210,7 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public void NavigateInto(BaseGraph target)
         {
-            if (target == null) { Logging.Warning("GraphCore", "[GraphCore] Graph Editor: the linked graph is missing."); return; }
+            if (target == null) { EditorFeedback.Notify(rootVisualElement, "The linked graph is missing."); return; }
             if (G.Active < 0) { OpenGraph(target); return; }
             if (!GraphEditorWindowRegistry.HasPanel(target.GetType())) { GraphEditorWindowRegistry.Open(target); return; }
             if (target == ActiveGraph) return;
@@ -283,7 +283,7 @@ namespace Faolline.GraphCore.Editor
             if (index < 0 || index >= G.Tabs.Count) return;
             if (_groups.Count == 1 && G.Tabs.Count < 2)
             {
-                Logging.Info("GraphCore", "[GraphCore] Graph Editor: open a second graph to split the window.");
+                EditorFeedback.Notify(rootVisualElement, "Open a second graph to split the window.");
                 return;
             }
             _vertical = vertical;

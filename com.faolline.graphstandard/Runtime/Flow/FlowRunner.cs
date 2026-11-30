@@ -77,7 +77,7 @@ namespace Faolline.GraphStandard
 
             if (graph == null || context == null)
             {
-                Logging.Warning("GraphStandard", "[GraphStandard] FlowRunner created with a null graph/context; it will be inert.");
+                Logging.Warning("GraphStandard.Runtime", "FlowRunner created with a null graph/context; it will be inert.");
                 return;
             }
 
@@ -196,7 +196,7 @@ namespace Faolline.GraphStandard
             {
                 if (!_capWarned)
                 {
-                    Logging.Warning("GraphStandard", $"[GraphStandard] FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
+                    Logging.Error("GraphStandard.Runtime", $"FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
                     _capWarned = true;
                 }
                 return;

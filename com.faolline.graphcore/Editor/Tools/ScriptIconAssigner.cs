@@ -95,7 +95,7 @@ namespace Faolline.GraphCore.Editor
             }
 
             RefreshExistingAssets();
-            Logging.Info("GraphCore.Editor", $"[GraphCore] Assigned icons to {assigned} scripts and refreshed existing assets.");
+            Logging.Report("GraphCore.Editor", $"Assigned icons to {assigned} scripts and refreshed existing assets.");
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace Faolline.GraphCore.Editor
                 }
             }
             if (refreshed > 0)
-                Logging.Info("GraphCore.Editor", $"[GraphCore] Reimported {refreshed} existing assets to refresh their icons.");
+                Logging.Info("GraphCore.Editor", $"Reimported {refreshed} existing assets to refresh their icons.");
         }
 
         private static string ResolveIconKey(Type type)

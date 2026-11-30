@@ -19,13 +19,13 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] UnitySceneLoader.LoadScene called with a null or empty scene name; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "UnitySceneLoader.LoadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] Scene '{sceneName}' cannot be loaded (not in Build Settings / Addressables); ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' cannot be loaded (not in Build Settings / Addressables); ignored.");
                 return;
             }
 
@@ -37,19 +37,19 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] UnitySceneLoader.UnloadScene called with a null or empty scene name; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "UnitySceneLoader.UnloadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
             if (!SceneManager.GetSceneByName(sceneName).isLoaded)
             {
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] Scene '{sceneName}' is not loaded; unload ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' is not loaded; unload ignored.");
                 return;
             }
 
             if (SceneManager.sceneCount <= 1)
             {
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] Scene '{sceneName}' is the last loaded scene; Unity cannot unload it. Ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' is the last loaded scene; Unity cannot unload it. Ignored.");
                 return;
             }
 

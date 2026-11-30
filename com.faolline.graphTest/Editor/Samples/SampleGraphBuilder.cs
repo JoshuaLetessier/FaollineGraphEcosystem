@@ -1,4 +1,5 @@
 using UnityEditor;
+using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphTest;
@@ -90,9 +91,9 @@ namespace Faolline.GraphTest.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            SampleNotes.Add(graph, "Press Run, then Choose at the Choice node.");
             Selection.activeObject = graph;
             EditorGUIUtility.PingObject(graph);
-            Logging.Info("GraphTest", $"[GraphTest] Sample graph created at {AssetPath}. Double-click to open, press Run, then Choose at the Choice node.");
         }
 
         // ── Feature 008 sample (EndReason + SubGraph + typed params) ───────────────
@@ -199,11 +200,10 @@ namespace Faolline.GraphTest.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            SampleNotes.Add(parent, "Press Run: it descends into the sub-graph, then pauses at the Choice. Win and Retreat " +
+                "are offered (Surrender is filtered out by its condition). Win ends Completed, Retreat ends Cancelled.");
             Selection.activeObject = parent;
             EditorGUIUtility.PingObject(parent);
-            Logging.Info("GraphTest", $"[GraphTest] 008 authoring sample created: {AuthoringPath} (+ child {ChildPath}). " +
-                      "Open the parent, press Run → it descends into the sub-graph, then pauses at the Choice; " +
-                      "Win/Retreat are offered (Surrender is filtered out). Win → Completed, Retreat → Cancelled.");
         }
 
         // ── History-depth stress sample ────────────────────────────────────────────
@@ -253,11 +253,11 @@ namespace Faolline.GraphTest.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            SampleNotes.Add(g, $"{steps} steps, HistoryDepth = {depth}. Run, then click ← GoBack repeatedly: it rewinds only " +
+                $"~{depth} steps (older history is dropped, so you cannot reach Start). Raise HistoryDepth on the asset to " +
+                "rewind further.");
             Selection.activeObject = g;
             EditorGUIUtility.PingObject(g);
-            Logging.Info("GraphTest", $"[GraphTest] History-depth stress sample: {steps} steps, HistoryDepth={depth}. " +
-                      $"Run, then click ← GoBack repeatedly — it rewinds only ~{depth} steps before stopping " +
-                      "(older history is dropped, so you cannot reach Start). Raise HistoryDepth on the asset to rewind further.");
         }
 
         private static Vector2 GridPos(int index, int perRow)

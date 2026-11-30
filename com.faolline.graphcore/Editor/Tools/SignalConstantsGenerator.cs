@@ -61,13 +61,13 @@ namespace Faolline.GraphCore.Editor
 
             if (signals.Count == 0)
             {
-                Logging.Info("GraphCore.Editor","[GraphCore] No SignalDef assets found — nothing to generate.");
+                Logging.Report("GraphCore.Editor", "No SignalDef assets found — nothing to generate.");
                 return;
             }
 
             if (!TryBuildSource(signals, out var source, out var errors))
             {
-                Logging.Error("GraphCore.Editor","[GraphCore] Signal constant generation aborted (fix the display names and " +
+                Logging.Error("GraphCore.Editor","Signal constant generation aborted (fix the display names and " +
                     "regenerate):\n - " + string.Join("\n - ", errors));
                 return;
             }
@@ -76,7 +76,7 @@ namespace Faolline.GraphCore.Editor
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
             File.WriteAllText(outputPath, source);
             AssetDatabase.ImportAsset(outputPath);
-            Logging.Info("GraphCore.Editor","[GraphCore] Generated {signals.Count} signal constant(s) → {outputPath}");
+            Logging.Report("GraphCore.Editor", $"Generated {signals.Count} signal constant(s) → {outputPath}");
         }
 
         /// <summary>

@@ -36,7 +36,7 @@ namespace Faolline.GraphLocalization.Editor
             if (db == null) return written;
             if (locales == null || locales.Count == 0)
             {
-                Logging.Warning("GraphLocalization.Validation", $"[CsvLocalizationExporter] [{libName}] No CSV locales configured. Skipping.");
+                Logging.Warning("GraphLocalization.Validation", $"CsvLocalizationExporter: [{libName}] No CSV locales configured. Skipping.");
                 return written;
             }
 
@@ -153,7 +153,7 @@ namespace Faolline.GraphLocalization.Editor
             if (unused.Count > 0)
             {
                 unused.Sort(System.StringComparer.Ordinal);
-                Logging.Warning("GraphLocalization.Validation", $"[CsvLocalizationExporter] [{libName}] CSV file(s) under '{libFolder}' " +
+                Logging.Warning("GraphLocalization.Validation", $"CsvLocalizationExporter: [{libName}] CSV file(s) under '{libFolder}' " +
                     $"no longer produced by the build (not deleted automatically, not loaded at runtime): {string.Join(", ", unused)}. " +
                     "Translations of any key that moved to another file were carried over; once you have checked nothing " +
                     "else uses them, these files can be deleted.");
@@ -265,7 +265,7 @@ namespace Faolline.GraphLocalization.Editor
             foreach (var (loc, filled, total) in coverage)
             {
                 if (total == 0 || filled >= total) continue;
-                var msg = $"[CsvLocalizationExporter] [{libName}] Locale '{loc}': {filled}/{total} ({Pct(filled, total)}%), {total - filled} missing.";
+                var msg = $"CsvLocalizationExporter: [{libName}] Locale '{loc}': {filled}/{total} ({Pct(filled, total)}%), {total - filled} missing.";
                 if (validation == LocaleValidationMode.Strict) Logging.Error("GraphLocalization.Validation", msg);
                 else Logging.Warning("GraphLocalization.Validation", msg);
             }

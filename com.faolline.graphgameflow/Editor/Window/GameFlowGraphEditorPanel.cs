@@ -45,24 +45,24 @@ namespace Faolline.GraphGameFlow.Editor
         {
             if (LoadedGraph == null)
             {
-                Logging.Warning("GraphGameFlow", "[GraphGameFlow] No graph loaded to validate.");
+                SetStatus("No graph loaded.", warning: true);
                 return;
             }
 
             var report = GraphValidator.Validate(LoadedGraph);
             if (report.Issues.Count == 0)
             {
-                Logging.Info("GraphGameFlow", "[GraphGameFlow] Validation passed: no issues.");
+                Logging.Report("GraphGameFlow.Editor", "Validation passed: no issues.");
                 return;
             }
 
             foreach (var issue in report.Issues)
             {
-                var msg = $"[GraphGameFlow] {issue.Severity}: {issue.Message}" +
+                var msg = $"{issue.Severity}: {issue.Message}" +
                           (string.IsNullOrEmpty(issue.NodeId) ? "" : $" (node {issue.NodeId})");
-                if (issue.Severity == GraphIssueSeverity.Error) Logging.Error("GraphGameFlow", msg);
-                else if (issue.Severity == GraphIssueSeverity.Warning) Logging.Warning("GraphGameFlow", msg);
-                else Logging.Info("GraphGameFlow", msg);
+                if (issue.Severity == GraphIssueSeverity.Error) Logging.Error("GraphGameFlow.Editor", msg);
+                else if (issue.Severity == GraphIssueSeverity.Warning) Logging.Warning("GraphGameFlow.Editor", msg);
+                else Logging.Report("GraphGameFlow.Editor", msg);
             }
         }
     }

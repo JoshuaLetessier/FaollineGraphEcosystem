@@ -39,7 +39,7 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(_sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] LoadSceneAction has an empty scene name; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "LoadSceneAction has an empty scene name; ignored.");
                 return;
             }
 

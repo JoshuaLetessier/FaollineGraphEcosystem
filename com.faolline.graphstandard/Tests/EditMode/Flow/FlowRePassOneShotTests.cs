@@ -50,7 +50,7 @@ namespace Faolline.GraphStandard.Tests
             g.AddEdge(new BaseEdgeData { Id = "e2", FromNodeId = "b", ToNodeId = "a" });
 
             var flow = new FlowRunner(g, new BaseContext(), maxFiresPerPropagation: 10);
-            LogAssert.Expect(LogType.Warning,
+            LogAssert.Expect(LogType.Error,
                 "[GraphStandard] FlowRunner exceeded 10 fires in one propagation (possible cycle); stopping.");
             Assert.DoesNotThrow(() => flow.Fire("a"));   // bounded — does not hang
         }

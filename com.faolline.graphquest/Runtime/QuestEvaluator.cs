@@ -77,7 +77,7 @@ namespace Faolline.GraphQuest
                         foreach (var e in quest.Edges) if (e != null && e.ToNodeId == obj.Id) prereqCount++;
                         if (obj.RequiredPrerequisiteCount > prereqCount)
                             Logging.Warning("GraphQuest.Runtime",
-                                $"[GraphQuest] Objective '{obj.Id}' requires at least {obj.RequiredPrerequisiteCount} of " +
+                                $"Objective '{obj.Id}' requires at least {obj.RequiredPrerequisiteCount} of " +
                                 $"only {prereqCount} prerequisite(s) — it can never unlock (stays Locked). Lower the " +
                                 $"count or add prerequisites.");
                     }

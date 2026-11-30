@@ -127,7 +127,7 @@ namespace Faolline.GraphGameFlow.Editor
                 {
                     var result = CycleDetector.Check(Graph, proposed);
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    Logging.Warning("GraphGameFlow", $"[GraphGameFlow] Cycle refused: {path}");
+                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
                     targetField.SetValueWithoutNotify(node.TargetGraph);
                     return;
                 }

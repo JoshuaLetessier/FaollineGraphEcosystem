@@ -38,7 +38,7 @@ namespace Faolline.GraphDialogue
         {
             if (_dialogueGraph == null)
             {
-                Logging.Warning("GraphDialogue", "[GraphDialogue] PlayDialogueAction: no dialogue graph assigned; skipping.");
+                Logging.Warning("GraphDialogue.Runtime", "PlayDialogueAction: no dialogue graph assigned; skipping.");
                 return;
             }
 

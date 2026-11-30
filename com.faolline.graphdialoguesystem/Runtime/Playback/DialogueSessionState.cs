@@ -97,7 +97,7 @@ namespace Faolline.GraphDialogue
             try { return JsonUtility.FromJson<DialogueSessionState>(json); }
             catch (Exception ex)
             {
-                Logging.Error("GraphDialogue", $"[GraphDialogue] DialogueSessionState.FromJson failed: {ex.Message}");
+                Logging.Error("GraphDialogue.Runtime", $"DialogueSessionState.FromJson failed: {ex.Message}");
                 return null;
             }
         }
@@ -137,13 +137,13 @@ namespace Faolline.GraphDialogue
                         context.Set(entry.Key, entry.Value);
                         break;
                     default:
-                        Logging.Warning("GraphDialogue", $"[GraphDialogue] Unknown context type '{entry.Type}' for key '{entry.Key}' — skipped.");
+                        Logging.Warning("GraphDialogue.Runtime", $"Unknown context type '{entry.Type}' for key '{entry.Key}' — skipped.");
                         break;
                 }
             }
             catch (Exception ex)
             {
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] Could not restore context key '{entry.Key}': {ex.Message}");
+                Logging.Warning("GraphDialogue.Runtime", $"Could not restore context key '{entry.Key}': {ex.Message}");
             }
         }
     }

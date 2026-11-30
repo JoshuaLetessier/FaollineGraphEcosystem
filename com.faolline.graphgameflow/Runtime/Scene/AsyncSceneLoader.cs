@@ -188,7 +188,7 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] AsyncSceneLoader.LoadScene called with a null or empty scene name; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "AsyncSceneLoader.LoadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
@@ -200,7 +200,7 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow", "[GraphGameFlow] AsyncSceneLoader.UnloadScene called with a null or empty scene name; ignored.");
+                Logging.Error("GraphGameFlow.Runtime", "AsyncSceneLoader.UnloadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
@@ -215,7 +215,7 @@ namespace Faolline.GraphGameFlow
         {
             if (_pendingOperation == null)
             {
-                Logging.Warning("GraphGameFlow", "[GraphGameFlow] AsyncSceneLoader.ActivateReadyScene called with no scene ready to activate; ignored.");
+                Logging.Warning("GraphGameFlow.Runtime", "AsyncSceneLoader.ActivateReadyScene called with no scene ready to activate; ignored.");
                 return;
             }
 
@@ -234,7 +234,7 @@ namespace Faolline.GraphGameFlow
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 _lastFailureReason = $"Scene '{sceneName}' cannot be loaded (not in Build Settings / Addressables).";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {_lastFailureReason} Ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"{_lastFailureReason} Ignored.");
                 return null;
             }
 
@@ -251,14 +251,14 @@ namespace Faolline.GraphGameFlow
             if (!SceneManager.GetSceneByName(sceneName).isLoaded)
             {
                 _lastFailureReason = $"Scene '{sceneName}' is not loaded; unload ignored.";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {_lastFailureReason}");
+                Logging.Error("GraphGameFlow.Runtime", $"{_lastFailureReason}");
                 return null;
             }
 
             if (SceneManager.sceneCount <= 1)
             {
                 _lastFailureReason = $"Scene '{sceneName}' is the last loaded scene; Unity cannot unload it.";
-                Logging.Error("GraphGameFlow", $"[GraphGameFlow] {_lastFailureReason} Ignored.");
+                Logging.Error("GraphGameFlow.Runtime", $"{_lastFailureReason} Ignored.");
                 return null;
             }
 
@@ -409,8 +409,8 @@ namespace Faolline.GraphGameFlow
             if (elapsed < _stuckOperationWarningAfter) return;
 
             warned = true;
-            Logging.Warning("GraphGameFlow", 
-                $"[GraphGameFlow] Scene operation for '{sceneName}' has been in flight for {elapsed:0.0}s " +
+            Logging.Warning("GraphGameFlow.Runtime", 
+                $"Scene operation for '{sceneName}' has been in flight for {elapsed:0.0}s " +
                 $"(over the {_stuckOperationWarningAfter:0.0}s warning threshold) — it may be hung. No " +
                 "automatic action is taken; this is a visibility aid only.");
             OperationTakingTooLong?.Invoke(sceneName, elapsed);
@@ -444,8 +444,8 @@ namespace Faolline.GraphGameFlow
             var driver = _signalDriver != null ? _signalDriver : GraphFlowDriver.Active;
             if (driver == null)
             {
-                Logging.Warning("GraphGameFlow", 
-                    $"[GraphGameFlow] AsyncSceneLoader: signal configured but no target driver " +
+                Logging.Warning("GraphGameFlow.Runtime", 
+                    $"AsyncSceneLoader: signal configured but no target driver " +
                     $"(SignalDriver unset and GraphFlowDriver.Active is null); signal for '{sceneName}' dropped.");
                 return;
             }

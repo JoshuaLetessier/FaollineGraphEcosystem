@@ -70,7 +70,7 @@ namespace Faolline.GraphStandard
 
             if (graph == null || context == null || string.IsNullOrEmpty(completedSetKey))
             {
-                Logging.Warning("GraphStandard", "[GraphStandard] ReactiveEvaluator created with a null graph/context or empty completed-set key; it will be inert.");
+                Logging.Warning("GraphStandard.Runtime", "ReactiveEvaluator created with a null graph/context or empty completed-set key; it will be inert.");
                 return;
             }
 

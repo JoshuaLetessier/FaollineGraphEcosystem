@@ -111,7 +111,7 @@ namespace Faolline.GraphStandard
             {
                 var match = choice.Choices.FirstOrDefault(ch => ch != null && ch.Title == portName);
                 if (match != null) return match.Id;
-                Logging.Warning("GraphStandard", $"[GraphStandard] GraphBuilder.Edge: no choice titled '{portName}' on the choice node; using it literally.");
+                Logging.Warning("GraphStandard.Runtime", $"GraphBuilder.Edge: no choice titled '{portName}' on the choice node; using it literally.");
             }
             return portName;
         }

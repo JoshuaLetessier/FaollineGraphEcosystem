@@ -160,6 +160,43 @@ namespace Faolline.GraphCore.Editor
             _pendingGraph = _loadedGraph;   // a later Build reloads the same graph
         }
 
+        // ── Status line and notifications ───────────────────────────────────────
+
+        private Label _statusLabel;
+        private string _statusText;
+        private bool _statusIsWarning;
+
+        /// <summary>The text of the toolbar's status line (empty when none).</summary>
+        public string StatusText => _statusText ?? string.Empty;
+
+        /// <summary>True when the status line shows a problem (amber).</summary>
+        public bool StatusIsWarning => _statusIsWarning;
+
+        /// <summary>
+        /// Shows <paramref name="text"/> in the toolbar's status line — what a Run session is doing ("▶ Line …",
+        /// "⏸ Choice …", "■ Ended"), or why a button did nothing — instead of a console line.
+        /// <paramref name="warning"/> draws it amber. Kept until the next call; empty clears it.
+        /// </summary>
+        protected void SetStatus(string text, bool warning = false)
+        {
+            _statusText = text ?? string.Empty;
+            _statusIsWarning = warning && !string.IsNullOrEmpty(text);
+            if (_statusLabel == null) return;
+            _statusLabel.text = _statusText;
+            _statusLabel.tooltip = _statusText;
+            ApplyStatusStyle();
+        }
+
+        private void ApplyStatusStyle()
+        {
+            if (_statusLabel == null) return;
+            _statusLabel.style.color = _statusIsWarning ? new Color(1f, 0.75f, 0.3f) : new StyleColor(StyleKeyword.Null);
+            _statusLabel.style.opacity = _statusIsWarning ? 1f : 0.8f;
+        }
+
+        /// <summary>A short notification over the window hosting this panel (an action refused, a hint).</summary>
+        protected void Notify(string message) => EditorFeedback.Notify(_root, message);
+
         /// <summary>A thin vertical divider for grouping toolbar items by usage.</summary>
         protected static VisualElement ToolbarSeparator()
         {
@@ -209,6 +246,17 @@ namespace Faolline.GraphCore.Editor
             // Divider: the shared document tools (above) form their own group; a lib's buttons follow as the next.
             toolbar.Add(ToolbarSeparator());
             PopulateToolbar(toolbar);
+
+            // Status line (SetStatus): where a lib shows what its Run session is doing, instead of the console.
+            _statusLabel = new Label(_statusText ?? string.Empty) { name = "graph-editor-status" };
+            _statusLabel.style.flexShrink = 1f;
+            _statusLabel.style.marginLeft = 10f;
+            _statusLabel.style.unityTextAlign = TextAnchor.MiddleLeft;
+            _statusLabel.style.overflow = Overflow.Hidden;
+            _statusLabel.style.textOverflow = TextOverflow.Ellipsis;
+            _statusLabel.style.whiteSpace = WhiteSpace.NoWrap;
+            ApplyStatusStyle();
+            toolbar.Add(_statusLabel);
 
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;

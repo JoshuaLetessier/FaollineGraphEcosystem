@@ -117,7 +117,7 @@ namespace Faolline.GraphDialogue.UI
                 }
             }
             if (options.Count > shown)
-                Logging.Warning("GraphDialogue", $"[GraphDialogue] UIToolkitDialogueView: {options.Count} options but only " +
+                Logging.Warning("GraphDialogue.Runtime", $"UIToolkitDialogueView: {options.Count} options but only " +
                     $"{shown} slot(s) found with prefix '{choiceSlotPrefix}' — extra options are not shown.");
         }
 

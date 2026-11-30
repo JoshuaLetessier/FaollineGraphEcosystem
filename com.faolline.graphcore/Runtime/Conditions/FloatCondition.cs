@@ -47,13 +47,13 @@ namespace Faolline.GraphCore
                 if (!context.TryGet<float>(_variable, out value))
                 {
                     if (_warnOnMissing)
-                        Logging.Warning("GraphCore.Runtime", $"[GraphCore] FloatCondition: parameter '{_variable.DisplayName}' not found — false.");
+                        Logging.WarningOnce("GraphCore.Runtime", $"{name}|missing|{_variable.DisplayName}", $"FloatCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
                     return false;
                 }
             }
             catch (System.InvalidCastException)
             {
-                Logging.Warning("GraphCore.Runtime", $"[GraphCore] FloatCondition: parameter '{_variable.DisplayName}' is not a float — false.");
+                Logging.WarningOnce("GraphCore.Runtime", $"{name}|type|{_variable.DisplayName}", $"FloatCondition '{name}': variable '{_variable.DisplayName}' is not a float, evaluates to false.");
                 return false;
             }
             return _operator.Matches(value.CompareTo(_expectedValue));

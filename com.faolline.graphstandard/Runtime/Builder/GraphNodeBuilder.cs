@@ -40,7 +40,7 @@ namespace Faolline.GraphStandard
         public GraphNodeBuilder Id(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Id: empty id ignored; keeping the auto-GUID.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Id: empty id ignored; keeping the auto-GUID.");
             else
                 Node.Id = id;
             return this;
@@ -90,7 +90,7 @@ namespace Faolline.GraphStandard
             {
                 if (string.IsNullOrWhiteSpace(name))
                 {
-                    Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null/blank signal name skipped.");
+                    Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null/blank signal name skipped.");
                     continue;
                 }
                 if (string.IsNullOrEmpty(Node.AwaitSignalName))
@@ -110,7 +110,7 @@ namespace Faolline.GraphStandard
         {
             if (signal == null)
             {
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal ignored.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null signal ignored.");
                 return this;
             }
             Node.AwaitSignalAsset = signal;
@@ -129,7 +129,7 @@ namespace Faolline.GraphStandard
             {
                 if (signal == null)
                 {
-                    Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Await: null signal skipped.");
+                    Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Await: null signal skipped.");
                     continue;
                 }
                 if (string.IsNullOrEmpty(Node.AwaitSignalName))
@@ -172,7 +172,7 @@ namespace Faolline.GraphStandard
                     Condition = condition
                 });
             else
-                Logging.Warning("GraphStandard", "[GraphStandard] GraphNodeBuilder.Choice: node is not a Choice node; ignored.");
+                Logging.Warning("GraphStandard.Runtime", "GraphNodeBuilder.Choice: node is not a Choice node; ignored.");
             return this;
         }
 
