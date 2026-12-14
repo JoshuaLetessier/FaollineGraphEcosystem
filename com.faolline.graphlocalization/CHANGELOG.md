@@ -4,6 +4,27 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.2]
+
+### Fixed — projects converted to Unity 6.7's built-in localization
+Unity 6.7 can convert a project's String/Asset Tables to its own Resource Tables (*Upgrade to Built-in
+Localization*). In a converted project:
+- **localized assets (voices, sprites…) are found again.** None was, in any language;
+- **a text not translated in the selected language falls back to another language again**, instead of showing
+  `#key`;
+- **the build stops with one warning and changes nothing** (tables and manifest), as do `TranslationImportBatch`
+  and the *Check / Update Graph Texts* menus. The old tables they work on are no longer read by the game: a new text
+  was written there without any warning and stayed missing.
+
+Projects that did not run the conversion are unaffected, on 6.7 included. See the README, *Unity 6.7 and the built-in
+localization*.
+
+### Added
+- `UnityLocalizationConversion.GetNotice()` (Editor): why the tables must not be written, or null.
+
+### Changed
+- `UnityLocalizationSyncer.SyncDatabase` returns null, after a warning, in a converted project.
+
 ## [0.11.1]
 
 ### Changed — logs (requires graphlogging ≥ 0.3.0)

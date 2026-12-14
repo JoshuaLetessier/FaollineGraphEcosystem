@@ -1,4 +1,7 @@
 #if GRAPHLOCALIZATION_UNITY_LOCALIZATION
+using System.Collections.Generic;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityLocalizationSettings = UnityEngine.Localization.Settings.LocalizationSettings;
 
 namespace Faolline.GraphLocalization.Unity
@@ -13,41 +16,62 @@ namespace Faolline.GraphLocalization.Unity
             try
             {
                 var db = UnityLocalizationSettings.StringDatabase;
-                if (db == null) return false;
-                var table = db.GetTableAsync(collection).WaitForCompletion();
-                var shared = table != null ? table.SharedData : null;
-                if (shared == null) return false;
-
-                var sharedEntry = shared.GetEntry(key);
-                if (sharedEntry == null) return false; // key not defined in this collection
-
-                // Selected locale first.
-                var selected = table.GetEntry(sharedEntry.Id);
-                var selectedValue = selected != null ? selected.GetLocalizedString() : null;
-                if (!string.IsNullOrEmpty(selectedValue)) { value = selectedValue; return true; }
-
-                // Graceful fallback: any locale with a non-empty value (typically the source text).
-                var locales = UnityLocalizationSettings.AvailableLocales != null
-                    ? UnityLocalizationSettings.AvailableLocales.Locales : null;
-                if (locales != null)
-                {
-                    foreach (var loc in locales)
-                    {
-                        if (loc == null) continue;
-                        var localeTable = db.GetTableAsync(collection, loc).WaitForCompletion();
-                        var entry = localeTable != null ? localeTable.GetEntry(sharedEntry.Id) : null;
-                        var localeValue = entry != null ? entry.GetLocalizedString() : null;
-                        if (!string.IsNullOrEmpty(localeValue)) { value = localeValue; return true; }
-                    }
-                }
-
-                value = string.Empty; // key exists but untranslated everywhere
-                return true;
+                return db != null && TryRead(db, UnityLocalizationSettings.AvailableLocales?.Locales, IsConverted(db),
+                    collection, key, out value);
             }
             catch
             {
+                value = null;
                 return false;
             }
+        }
+
+        /// <param name="converted">
+        /// True when Unity 6.7 converted the project to its built-in localization: a table then lists only the keys
+        /// filled in its own locale, so a key absent from the selected locale's table may still exist in another one.
+        /// Otherwise that absence settles it, and probing a collection never loads the other languages.
+        /// </param>
+        internal static bool TryRead(LocalizedStringDatabase db, IList<Locale> locales, bool converted,
+            string collection, string key, out string value)
+        {
+            value = null;
+            var table = db.GetTableAsync(collection).WaitForCompletion();
+            var shared = table != null ? table.SharedData : null;
+            bool defined = shared != null && shared.GetEntry(key) != null;
+            if (!defined && !converted) return false;
+
+            if (defined)
+            {
+                var selected = table.GetEntry(key)?.GetLocalizedString();
+                if (!string.IsNullOrEmpty(selected)) { value = selected; return true; }
+            }
+
+            // Graceful fallback: any locale with a non-empty value (typically the source text).
+            if (locales != null)
+            {
+                foreach (var locale in locales)
+                {
+                    if (locale == null) continue;
+                    var localeTable = db.GetTableAsync(collection, locale).WaitForCompletion();
+                    if (localeTable == null || localeTable.SharedData == null) continue;
+                    if (localeTable.SharedData.GetEntry(key) == null) continue;
+                    defined = true;
+                    var localeValue = localeTable.GetEntry(key)?.GetLocalizedString();
+                    if (!string.IsNullOrEmpty(localeValue)) { value = localeValue; return true; }
+                }
+            }
+
+            if (defined) value = string.Empty; // key exists but untranslated everywhere
+            return defined;
+        }
+
+        private static bool IsConverted(LocalizedStringDatabase db)
+        {
+#if GRAPHLOCALIZATION_UNITY_LOCALIZATION_2 && GRAPHLOCALIZATION_BUILTIN_LOCALIZATION
+            return db is UnityEngine.Localization.Upgrade.UpgradedStringDatabase;
+#else
+            return false;
+#endif
         }
     }
 }

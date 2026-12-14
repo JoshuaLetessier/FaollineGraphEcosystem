@@ -63,7 +63,8 @@ namespace Faolline.GraphLocalization.Editor
         /// The source-language cell (key → text, non-empty only) of every key of <paramref name="database"/>, read
         /// from the backend and the source language the build uses (see <see cref="LocalizationBuilderCore"/>):
         /// Unity Localization → the settings' Unity Source Locale (else Project Locale, else first locale);
-        /// CSV → the first CSV locale under the CSV output folder. Empty when there is nothing to read.
+        /// CSV → the first CSV locale under the CSV output folder. Empty when there is nothing to read, or when Unity
+        /// converted the project to its built-in localization (the old tables are then outdated).
         /// </summary>
         public static IReadOnlyDictionary<string, string> ReadTableTexts(string libName, LocalizationDatabase database)
         {
@@ -200,6 +201,8 @@ namespace Faolline.GraphLocalization.Editor
         [MenuItem(CheckMenuPath)]
         private static void CheckMenu()
         {
+            if (WarnIfConverted()) return;
+
             int total = 0;
             foreach (var adapter in GraphLocalizationAdapterRegistry.DiscoverAdapters())
             {
@@ -217,6 +220,8 @@ namespace Faolline.GraphLocalization.Editor
         [MenuItem(UpdateMenuPath)]
         private static void UpdateMenu()
         {
+            if (WarnIfConverted()) return;
+
             var drifts = FindDrifts();
             if (drifts.Count == 0)
             {
@@ -233,6 +238,14 @@ namespace Faolline.GraphLocalization.Editor
         }
 
         // ── Helpers ─────────────────────────────────────────────────────────────
+
+        private static bool WarnIfConverted()
+        {
+            var notice = LocalizationBuilderCore.UnityConversionNotice();
+            if (notice == null) return false;
+            Logging.Warning(LogCategory, notice);
+            return true;
+        }
 
         private static string NormalizeLineEndings(string s) => (s ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 

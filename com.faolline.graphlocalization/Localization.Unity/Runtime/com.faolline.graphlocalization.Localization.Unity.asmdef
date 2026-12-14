@@ -21,6 +21,16 @@
             "name": "com.unity.localization",
             "expression": "1.0.0",
             "define": "GRAPHLOCALIZATION_UNITY_LOCALIZATION"
+        },
+        {
+            "name": "com.unity.localization",
+            "expression": "2.0.0",
+            "define": "GRAPHLOCALIZATION_UNITY_LOCALIZATION_2"
+        },
+        {
+            "name": "com.unity.modules.localizationruntime",
+            "expression": "1.0.0",
+            "define": "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
         }
     ],
     "noEngineReferences": false

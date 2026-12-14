@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.27.2]
+
+### Removed
+- The empty assembly `com.faolline.graphdialoguesystem.Localization.Unity`. It contained no script, and Unity logged
+  "will not be compiled, because it has no scripts associated with it" in projects with com.unity.localization.
+
 ## [0.27.1]
 
 ### Fixed

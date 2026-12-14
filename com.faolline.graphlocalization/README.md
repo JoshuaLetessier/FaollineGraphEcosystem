@@ -1,6 +1,6 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.11.1 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.11.2 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
@@ -87,6 +87,19 @@ them reports its mismatches but leaves them alone.
 - **Backend** (`LocalizationSettingsAsset.Mode`): `Csv` (default) or `UnityLocalization`.
 - **Build validation** (`LocaleValidationMode`): `Permissive` / `Warn` (default) / `Strict`.
 - **Runtime strictness** (`LocalizationStrictMode`): `Permissive` / `Audit` (default) / `Strict`.
+
+### Unity 6.7 and the built-in localization
+
+Unity 6.7 has its own localization (Resource Tables). `com.unity.localization` still works there, and so does this
+package, with nothing to change.
+
+**Do not run Unity's *Upgrade to Built-in Localization* wizard if you rely on *Build All Tables***: it converts the
+tables to a format this package does not write to yet, and the conversion can only be undone from version control.
+If the project is already converted, with the wizard's *Redirect Old API Calls* option left on:
+
+- the converted texts and assets keep working in the game, including the fallback to another language;
+- the build, the CSV batch import and the *Check / Update Graph Texts* menus stop with a warning and change nothing.
+  New or edited graph texts must be added to the Resource Tables by hand.
 
 ### CLI batch import — unattended / CI (UnityLocalization backend, 0.9.0)
 

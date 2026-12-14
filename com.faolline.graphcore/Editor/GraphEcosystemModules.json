@@ -13,7 +13,7 @@
     {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graphcore",
-      "version": "0.48.1",
+      "version": "0.48.2",
       "required": true,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -27,7 +27,7 @@
     {
       "displayName": "Graph Localization",
       "package": "com.faolline.graphlocalization",
-      "version": "0.11.1",
+      "version": "0.11.2",
       "required": false,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -42,7 +42,7 @@
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.27.1",
+      "version": "0.27.2",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },

@@ -32,6 +32,8 @@ namespace Faolline.GraphLocalization.Unity.Editor
         /// Returns text collection names, a "|" separator, then asset collection names — the builder
         /// splits them into <c>UnityCollections</c> and <c>UnityAssetCollections</c> in the manifest.
         /// Asset Tables are created per flag type (Audio, Sprite, etc.) only for keys with matching flags.
+        /// Returns null, after a warning, when Unity converted the project to its built-in localization
+        /// (<see cref="UnityLocalizationConversion"/>): nothing is written.
         /// </summary>
         public static string[] SyncDatabase(string libName, LocalizationDatabase database,
             LocaleValidationMode validation, bool generateStringTables, bool generateAssetTables,
@@ -45,6 +47,13 @@ namespace Faolline.GraphLocalization.Unity.Editor
             string sourceLocaleCode, string collectionsRoot)
         {
             if (database == null) return System.Array.Empty<string>();
+
+            var notice = UnityLocalizationConversion.GetNotice();
+            if (notice != null)
+            {
+                Logging.Warning("GraphLocalization.Validation", $"UnityLocalizationSyncer: [{libName}] {notice}");
+                return null;
+            }
 
             var locales = LocalizationEditorSettings.GetLocales();
             if (locales == null || locales.Count == 0)
@@ -157,7 +166,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             string sourceLocaleCode)
         {
             var result = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (database == null) return result;
+            if (database == null || UnityLocalizationConversion.GetNotice() != null) return result;
 
             var locales = LocalizationEditorSettings.GetLocales();
             if (locales == null || locales.Count == 0) return result;

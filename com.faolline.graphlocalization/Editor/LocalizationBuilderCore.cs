@@ -17,9 +17,22 @@ namespace Faolline.GraphLocalization.Editor
     {
         private const string CollectionsRoot = "Assets/Localization/Collections";
 
+        private const string UnityEditorAssembly = "com.faolline.graphlocalization.Localization.Unity.Editor";
+
         [MenuItem("Faolline/Localization/Build All Tables")]
         public static void BuildAll()
         {
+            var notice = UnityConversionNotice();
+            if (notice != null)
+            {
+                // Saving a graph triggers a build: repeating this on every save would flood the console.
+                if (LocalizationAutoBuilder.Building)
+                    Logging.WarningOnce("GraphLocalization.Validation", nameof(UnityConversionNotice), notice);
+                else
+                    Logging.Warning("GraphLocalization.Validation", notice);
+                return;
+            }
+
             var adapters = GraphLocalizationAdapterRegistry.DiscoverAdapters();
             if (adapters.Count == 0)
             {
@@ -139,6 +152,18 @@ namespace Faolline.GraphLocalization.Editor
             libEntry.TotalGraphsScanned = db.TotalGraphsScanned;
             libEntry.TotalKeysFound = db.TotalKeysFound;
             return true;
+        }
+
+        /// <summary>
+        /// Why the Unity tables must not be written or compared — Unity converted the project to its built-in
+        /// localization — or null when they can be (including in CSV mode, or without com.unity.localization).
+        /// </summary>
+        internal static string UnityConversionNotice()
+        {
+            var settings = LocalizationSettingsLoader.Load();
+            if (settings == null || settings.Mode != LocalizationMode.UnityLocalization) return null;
+            var type = Type.GetType("Faolline.GraphLocalization.Unity.Editor.UnityLocalizationConversion, " + UnityEditorAssembly);
+            return type?.GetMethod("GetNotice")?.Invoke(null, null) as string;
         }
 
         private static bool ListsEqual<T>(List<T> a, List<T> b)

@@ -46,7 +46,6 @@ namespace Faolline.GraphTest.Tests
         private const string AddrBridgeTestsPlay = "com.faolline.graphgameflow.addressables.Tests.PlayMode";
         private const string DialogueRuntime     = "com.faolline.graphdialoguesystem.Runtime";
         private const string DialogueEditor      = "com.faolline.graphdialoguesystem.Editor";
-        private const string DialogueLocUnity    = "com.faolline.graphdialoguesystem.Localization.Unity";
         private const string DialogueUI          = "com.faolline.graphdialoguesystem.UI";
         private const string DialogueTests       = "com.faolline.graphdialoguesystem.Tests.EditMode";
         private const string DialogueTestsPlay   = "com.faolline.graphdialoguesystem.Tests.PlayMode";
@@ -108,7 +107,6 @@ namespace Faolline.GraphTest.Tests
 
             // ── Tier 3 · Adapters (the only runtime assemblies with external refs) ──
             [LocUnity]          = new[] { LocRuntime, LogRuntime, UnityLoc, UnityResourceMgr },
-            [DialogueLocUnity]  = new[] { DialogueRuntime, UnityLoc },
             [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem },
             [SaveBridgeRuntime] = new[] { SaveRuntime, LogRuntime, SaveSystemCore },
             [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
@@ -147,7 +145,7 @@ namespace Faolline.GraphTest.Tests
             // ── Test assemblies ─────────────────────────────────────────────────
             [CoreTests]           = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
             [LocTests]            = new[] { LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
-            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, TestRunner, TestRunnerEditor },
+            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [LogTests]            = new[] { LogRuntime, LogEditor, TestRunner, TestRunnerEditor },
             [StdTests]            = new[] { StdRuntime, StdEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [SaveTests]           = new[] { SaveRuntime, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },

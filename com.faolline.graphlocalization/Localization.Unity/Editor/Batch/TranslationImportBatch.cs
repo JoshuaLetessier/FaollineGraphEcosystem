@@ -47,6 +47,9 @@ namespace Faolline.GraphLocalization.Unity.Editor
 
         static void RunInternal()
         {
+            var notice = UnityLocalizationConversion.GetNotice();
+            if (notice != null) throw new InvalidOperationException(notice);
+
             var args = ParseArgs(Environment.GetCommandLineArgs());
 
             var failures = new List<string>();
