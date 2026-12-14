@@ -86,7 +86,7 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         public void ConversionCheck_ListsWhatTheBuiltInTablesLack()
         {
             var package = TableStores.Find(UnityLocalizationBackend.Package);
-            Assume.That(package != null && package.LocaleCodes.Count > 0, "needs com.unity.localization with a locale");
+            if (package == null || package.LocaleCodes.Count == 0) Assert.Ignore("needs com.unity.localization with a locale");
             var locale = package.LocaleCodes[0];
             foreach (var code in package.LocaleCodes) _settings.AddLocale(new Locale(code));
             TableBuild.EnsureFolderPath(Root + "/Old");
