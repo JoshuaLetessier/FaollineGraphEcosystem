@@ -2,7 +2,7 @@
 
 **Feature Branch**: `063-builtin-localization` (on top of `062-unity-6.7-fixes`)
 **Created**: 2026-12-14
-**Status**: D1–D4 approved (2026-12-14)
+**Status**: Implemented (2026-12-14), not merged. D3 (text and voice in separate tables) to revisit later
 **Input**: "the goal is not only to move to the new Unity version, but to do it without losing a single useful tool of
 our ecosystem".
 

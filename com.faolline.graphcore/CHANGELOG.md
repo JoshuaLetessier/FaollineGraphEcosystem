@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 ### Fixed
 - `GraphLinkNodeData` no longer raises compiler warning CS0414 (a field assigned but never read) in player builds.
 
+### Changed
+- Module selector: graphlocalization 0.12.0; the Unity Localization package is marked as not needed on Unity 6.7+.
+
 ## [0.48.1]
 
 ### Fixed

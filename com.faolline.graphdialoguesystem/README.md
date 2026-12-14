@@ -268,8 +268,8 @@ Localization is provided by the **`com.faolline.graphlocalization`** package (a 
 resolves every line/choice/speaker through its `ILocalizationProvider`, returning a defined `#key` fallback
 (with a warning) when a key is missing — never empty.
 
-- **CSV** (default, no external dependency) or **Unity Localization** String Tables (optional, gated by
-  `GRAPHLOCALIZATION_UNITY_LOCALIZATION`) — selected project-wide in the localization settings asset.
+- **CSV** (default, no external dependency) or **Unity's localization** (built into Unity 6.7, or the
+  `com.unity.localization` package) — selected project-wide in the localization settings asset.
 - Keys are **derived** from node/choice/speaker identity (`DialogueLocalizationKeys`); a node/choice
   **Title** and a speaker **Display Name Fallback** seed the source-language cell of their table on its first build.
 - Build via **Faolline ▸ Localization ▸ Build All Tables**; review coverage in the dashboard.
@@ -280,7 +280,7 @@ The game shows the text of the **table**, never the node's. The build only fills
 line's/choice's `Title` (or a speaker's `Display Name Fallback`) into the source-language cell the first time the key
 is built, and never overwrites a cell afterwards — so translators' and proofreaders' edits are never lost.
 
-So, once a text is in the table, **change it in the table** (CSV file or Unity String Table), not in the node. A
+So, once a text is in the table, **change it in the table** (CSV file or Unity table), not in the node. A
 change made in the node afterwards does not reach the game.
 
 To keep the graph view readable, the build compares every node/choice/speaker text with its table's source cell and

@@ -1,8 +1,8 @@
 {
   "name": "com.faolline.graphlocalization",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "displayName": "Faolline GraphLocalization",
-  "description": "Provider-agnostic localization layer for graph-based systems: CSV or Unity Localization backends, automatic key indexing per graph lib, per-locale validation, and a build dashboard. Each graph lib registers an IGraphLocalizationAdapter to be indexed in a single 'Build All Tables' pass.",
+  "description": "Provider-agnostic localization layer for graph-based systems: CSV, Unity 6.7 built-in localization or com.unity.localization backends, automatic key indexing per graph lib, per-locale validation, and a build dashboard. Each graph lib registers an IGraphLocalizationAdapter to be indexed in a single 'Build All Tables' pass.",
   "unity": "6000.0",
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.graphlocalization/README.md",
