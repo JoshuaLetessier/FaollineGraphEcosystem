@@ -2,7 +2,7 @@
 
 **Feature Branch**: `063-builtin-localization` (on top of `062-unity-6.7-fixes`)
 **Created**: 2026-12-14
-**Status**: Draft — D1–D4 to approve
+**Status**: D1–D4 approved (2026-12-14)
 **Input**: "the goal is not only to move to the new Unity version, but to do it without losing a single useful tool of
 our ecosystem".
 
@@ -102,6 +102,12 @@ before creation.
 - **D3** Text and asset collections stay separate (`X_Text`, `X_Audio`), although the built-in format could merge
   them. It keeps the manifest, the per-type packaging and converted projects valid.
 - **D4** No new setting for the content source: Unity's own setting is used (FR-005).
+
+## Known discomfort, to revisit after this feature
+
+D3 leaves a line's text and its voice in two tables, so Unity's window never shows them side by side. They share the
+same key, and a built-in table holds one value per key and language, so merging them would mean new keys. A lighter
+option: show both together in the dialogue editor, tables unchanged.
 
 ## Out of scope
 
