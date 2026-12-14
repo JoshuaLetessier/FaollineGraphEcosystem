@@ -143,7 +143,19 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                 }
             }
 
-            public bool ReadableAtOnce => Source is ISynchronousAssetProvider;
+            public string ReadProblem
+            {
+                get
+                {
+                    var source = Source;
+                    if (source == null)
+                        return $"its Content Source ({_collection.ProviderId}) is not in Project Settings ▸ Localization; add it there";
+                    return source is ISynchronousAssetProvider
+                        ? null
+                        : $"its Content Source ({source.GetType().Name}) only loads asynchronously, and graph texts are read at once; " +
+                          "choose Direct References, Resources or Addressables in the collection's inspector";
+                }
+            }
 
             public IReadOnlyList<string> Keys
                 => Shared.Entries.Where(e => e != null && !string.IsNullOrEmpty(e.Key)).Select(e => e.Key).ToList();

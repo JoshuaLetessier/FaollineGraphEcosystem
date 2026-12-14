@@ -257,6 +257,7 @@ namespace Faolline.GraphLocalization.Editor
                 var col = store.Find(TableKind.Asset, name) ?? store.Create(TableKind.Asset, name, folder, sibling);
                 if (col == null) continue;
 
+                MoveIfNeeded(col, $"{folder}/{name}");
                 EnsureLocales(col, locales);
                 foreach (var key in desired)
                     col.EnsureKey(key);
@@ -310,11 +311,8 @@ namespace Faolline.GraphLocalization.Editor
 
         private static void ReportUnreadable(string libName, IEnumerable<ITableCollection> managed)
         {
-            var names = managed.Where(c => !c.ReadableAtOnce).Select(c => c.Name).ToList();
-            if (names.Count > 0)
-                Logging.Warning(LogCategory, $"[{libName}] The game will show #key instead of the texts of: {string.Join(", ", names)}. " +
-                    "Their Content Source only loads asynchronously, and graph texts are read at once. Set it to Direct References, " +
-                    "Resources or Addressables in each collection's inspector.");
+            foreach (var problem in managed.Where(c => c.ReadProblem != null).GroupBy(c => c.ReadProblem, c => c.Name))
+                Logging.Warning(LogCategory, $"[{libName}] The game cannot read {string.Join(", ", problem)}: {problem.Key}.");
         }
 
         // ── Coverage ─────────────────────────────────────────────────────────────

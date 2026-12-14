@@ -1,4 +1,5 @@
 using System;
+using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Unity.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -9,7 +10,7 @@ using UnityEngine.Localization.Tables;
 namespace Faolline.GraphLocalization.Unity.Tests
 {
     /// <summary>
-    /// 054, Unity Localization backend: <see cref="UnityLocalizationSyncer.ReadSourceTexts"/> returns, per key, the
+    /// 054, Unity Localization backend: <see cref="TableBuild.ReadSourceTexts"/> returns, per key, the
     /// source-locale value of the collection the build files that key in — the value the game shows, whether the
     /// build pre-filled it or someone edited it since. Throwaway collections root and unique names, as in
     /// <see cref="UnityLocalizationSyncerGroupTests"/>.
@@ -68,7 +69,7 @@ namespace Faolline.GraphLocalization.Unity.Tests
             var db = Db();
             Sync(db);
 
-            var texts = UnityLocalizationSyncer.ReadSourceTexts(_lib, db, _source.Identifier.Code);
+            var texts = TableBuild.ReadSourceTexts(new PackageTableStore(), _lib, db, _source.Identifier.Code);
 
             Assert.AreEqual("Bonjour", texts["line_a"]);
             Assert.AreEqual("Maire", texts["speaker_m"]);
@@ -82,7 +83,7 @@ namespace Faolline.GraphLocalization.Unity.Tests
             SetValue(LocalizationTableNames.TextCollection("Graph" + _lib), _source, "line_a", "Bonjour, voyageur");
             SetValue(LocalizationTableNames.TextCollection("Graph" + _lib), _other, "line_a", "Hello, traveller");
 
-            var texts = UnityLocalizationSyncer.ReadSourceTexts(_lib, db, _source.Identifier.Code);
+            var texts = TableBuild.ReadSourceTexts(new PackageTableStore(), _lib, db, _source.Identifier.Code);
 
             Assert.AreEqual("Bonjour, voyageur", texts["line_a"]);
         }
@@ -98,8 +99,8 @@ namespace Faolline.GraphLocalization.Unity.Tests
             absent.GetOrCreateGraphEntry("guid-none", "NeverBuilt" + _lib)
                 .AddKey("line_z", LocalizationKeyType.Text, defaultHint: "z");
 
-            Assert.IsFalse(UnityLocalizationSyncer.ReadSourceTexts(_lib, db, _source.Identifier.Code).ContainsKey("line_a"));
-            Assert.IsEmpty(UnityLocalizationSyncer.ReadSourceTexts(_lib, absent, _source.Identifier.Code));
+            Assert.IsFalse(TableBuild.ReadSourceTexts(new PackageTableStore(), _lib, db, _source.Identifier.Code).ContainsKey("line_a"));
+            Assert.IsEmpty(TableBuild.ReadSourceTexts(new PackageTableStore(), _lib, absent, _source.Identifier.Code));
         }
     }
 }

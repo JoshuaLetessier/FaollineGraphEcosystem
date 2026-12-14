@@ -163,6 +163,19 @@ namespace Faolline.GraphLocalization.Tests
         }
 
         [Test]
+        public void AnAssetCollectionElsewhere_JoinsTheTexts()
+        {
+            var name = "Voiced" + Lib;
+            var voices = LocalizationTableNames.AssetCollection(name, "Audio");
+            TableBuild.EnsureFolderPath(Root + "/Elsewhere");
+            Store.Create(TableKind.Asset, voices, Root + "/Elsewhere", null);
+
+            Build(Graph(name, ("spoken", "Hi", 1 << 1)));
+
+            StringAssert.StartsWith($"{Collections}/{Lib}/{name}/", Store.Find(TableKind.Asset, voices).AssetPath);
+        }
+
+        [Test]
         public void FlaggedKeys_GetAnAssetCollection_NextToTheTexts()
         {
             const int audio = 1 << 1;

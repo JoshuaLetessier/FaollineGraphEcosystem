@@ -112,12 +112,28 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         }
 
         [Test]
-        public void AnAsynchronousContentSource_IsReported()
+        public void ATableTheGameCannotRead_IsReported()
         {
             _settings.Database.AssetProvider.AddProvider(new SecondSource());
             Build(Globals(("a", "A", "One")));
-            Assert.IsFalse(Text(Group("One")).ReadableAtOnce);
+            StringAssert.Contains("asynchronously", Text(Group("One")).ReadProblem);
+
             _settings.Database.AssetProvider.RemoveProvider(_settings.Database.AssetProvider.GetProvider<SecondSource>());
+            StringAssert.Contains("not in Project Settings", Text(Group("One")).ReadProblem);
+
+            Build(Globals(("a", "A", "One"), ("b", "B", "Two")));
+            Assert.IsNull(Text(Group("Two")).ReadProblem);
+        }
+
+        [Test]
+        public void ContentSources_AreReadFromTheSettingsFile()
+        {
+            const string text =
+                "      type: {class: ResourceDatabase, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}\r\n" +
+                "      type: {class: ReferencedAssetProvider, ns: Unity.Localization.Providers, asm: UnityEngine.LocalizationRuntimeModule}\r\n" +
+                "      type: {class: Removed, ns: Some.Package, asm: Some.Package}\r\n" +
+                "      type: {class: , ns: , asm: }\r\n";
+            CollectionAssert.AreEqual(new[] { typeof(ReferencedAssetProvider) }, MissingContentSourceFix.SourcesIn(text));
         }
 
         [Test]
