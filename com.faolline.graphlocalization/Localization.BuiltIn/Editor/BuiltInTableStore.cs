@@ -143,6 +143,8 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                 }
             }
 
+            public bool ReadableAtOnce => Source is ISynchronousAssetProvider;
+
             public IReadOnlyList<string> Keys
                 => Shared.Entries.Where(e => e != null && !string.IsNullOrEmpty(e.Key)).Select(e => e.Key).ToList();
 

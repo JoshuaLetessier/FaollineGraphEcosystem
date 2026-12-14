@@ -143,7 +143,8 @@ namespace Faolline.GraphLocalization.Editor
             var settingsAsset = LocalizationSettingsLoader.Load();
             if (settingsAsset != null)
             {
-                GUILayout.Label($"Mode: {settingsAsset.Mode}  |  Validation: {settingsAsset.LocaleValidation}",
+                var tables = settingsAsset.Mode == LocalizationMode.UnityLocalization ? $" ({TableStores.ActiveLabel})" : "";
+                GUILayout.Label($"Mode: {settingsAsset.Mode}{tables}  |  Validation: {settingsAsset.LocaleValidation}",
                     _dimStyle ?? EditorStyles.miniLabel);
 
                 if (GUILayout.Button("Settings", EditorStyles.toolbarButton, GUILayout.Width(60)))

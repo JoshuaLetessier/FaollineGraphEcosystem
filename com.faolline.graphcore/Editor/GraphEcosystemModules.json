@@ -32,7 +32,7 @@
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
     {
-      "displayName": "↳ Unity Localization backend",
+      "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
       "package": "com.unity.localization",
       "version": "1.5.11",
       "required": false,

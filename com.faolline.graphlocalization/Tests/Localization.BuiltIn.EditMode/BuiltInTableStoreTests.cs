@@ -83,6 +83,44 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         }
 
         [Test]
+        public void ConversionCheck_ListsWhatTheBuiltInTablesLack()
+        {
+            var package = TableStores.Find(UnityLocalizationBackend.Package);
+            Assume.That(package != null && package.LocaleCodes.Count > 0, "needs com.unity.localization with a locale");
+            var locale = package.LocaleCodes[0];
+            foreach (var code in package.LocaleCodes) _settings.AddLocale(new Locale(code));
+            TableBuild.EnsureFolderPath(Root + "/Old");
+            TableBuild.EnsureFolderPath(Root + "/New");
+            var old = package.Create(TableKind.Text, Group("One"), Root + "/Old", null);
+            foreach (var key in new[] { "same", "changed", "missing" }) Write(old, locale, key, "Text " + key);
+            old.EnsureKey("empty");
+            Assert.AreEqual(1, ConversionCheck.Compare(package, Store, Root + "/Old").Differences.Count, "no such table yet");
+
+            var converted = Store.Create(TableKind.Text, Group("One"), Root + "/New", null);
+            Write(converted, locale, "same", "Text same");
+            Write(converted, locale, "changed", "Other");
+            converted.EnsureKey("empty");
+            Write(converted, locale, "extra", "New since");
+
+            var result = ConversionCheck.Compare(package, Store, Root + "/Old");
+
+            Assert.AreEqual(1, result.Tables);
+            Assert.AreEqual(2, result.Differences.Count, string.Join("\n", result.Differences));
+            StringAssert.Contains("changed", result.Differences[0]);
+            StringAssert.Contains("missing", result.Differences[1]);
+            AssetDatabase.DeleteAsset(old.AssetPath);
+        }
+
+        [Test]
+        public void AnAsynchronousContentSource_IsReported()
+        {
+            _settings.Database.AssetProvider.AddProvider(new SecondSource());
+            Build(Globals(("a", "A", "One")));
+            Assert.IsFalse(Text(Group("One")).ReadableAtOnce);
+            _settings.Database.AssetProvider.RemoveProvider(_settings.Database.AssetProvider.GetProvider<SecondSource>());
+        }
+
+        [Test]
         public void AnUnknownLocale_IsRefused_AndTheSelectionKept()
         {
             var game = Game();

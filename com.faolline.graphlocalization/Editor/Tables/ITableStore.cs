@@ -48,6 +48,12 @@ namespace Faolline.GraphLocalization.Editor
         /// <summary>The asset files of the collection, the collection itself last.</summary>
         IReadOnlyList<UnityEngine.Object> Files { get; }
 
+        /// <summary>
+        /// Whether the game can read the tables without waiting for them, as every graph lookup does. False for a
+        /// content source that only loads asynchronously.
+        /// </summary>
+        bool ReadableAtOnce { get; }
+
         IReadOnlyList<string> Keys { get; }
         bool HasKey(string key);
 

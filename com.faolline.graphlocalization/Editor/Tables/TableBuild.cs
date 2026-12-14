@@ -89,6 +89,7 @@ namespace Faolline.GraphLocalization.Editor
 
             ReportOrphans(libName, owned, result.TextCollections);
             AssetDatabase.SaveAssets();
+            ReportUnreadable(libName, managed);
             ReportCoverage(libName, managed, locales, validation);
             return result;
         }
@@ -305,6 +306,15 @@ namespace Faolline.GraphLocalization.Editor
                 col.RemoveKey(key);
             col.MarkDirty();
             return count;
+        }
+
+        private static void ReportUnreadable(string libName, IEnumerable<ITableCollection> managed)
+        {
+            var names = managed.Where(c => !c.ReadableAtOnce).Select(c => c.Name).ToList();
+            if (names.Count > 0)
+                Logging.Warning(LogCategory, $"[{libName}] The game will show #key instead of the texts of: {string.Join(", ", names)}. " +
+                    "Their Content Source only loads asynchronously, and graph texts are read at once. Set it to Direct References, " +
+                    "Resources or Addressables in each collection's inspector.");
         }
 
         // ── Coverage ─────────────────────────────────────────────────────────────

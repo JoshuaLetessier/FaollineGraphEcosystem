@@ -28,6 +28,17 @@ namespace Faolline.GraphLocalization.Editor
         /// <summary>The system holding the project's tables, or null when the project has none.</summary>
         public static ITableStore Active => Pick(All);
 
+        /// <summary>The system in use, in words for the settings inspector and the dashboard.</summary>
+        public static string ActiveLabel
+        {
+            get
+            {
+                var active = Active;
+                if (active == null) return "none — install com.unity.localization, or use Unity 6.7 or later";
+                return active.Backend == UnityLocalizationBackend.BuiltIn ? "Unity's built-in localization" : "com.unity.localization";
+            }
+        }
+
         public static ITableStore Find(UnityLocalizationBackend backend) => Find(All, backend);
 
         /// <summary>

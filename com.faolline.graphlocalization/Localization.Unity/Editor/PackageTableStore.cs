@@ -94,6 +94,8 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 }
             }
 
+            public bool ReadableAtOnce => true;
+
             public IReadOnlyList<string> Keys
                 => Shared.Entries.Where(e => e != null && !string.IsNullOrEmpty(e.Key)).Select(e => e.Key).ToList();
 

@@ -13,7 +13,7 @@ namespace Faolline.GraphLocalization
         [Header("Provider")]
         [SerializeField, Tooltip("Project-wide localization backend.\n\n" +
             "• Csv: lightweight in-memory table, no external package.\n" +
-            "• UnityLocalization: com.unity.localization String Tables (if installed).")]
+            "• UnityLocalization: Unity's own tables (built into Unity 6.7, or the com.unity.localization package).")]
         private LocalizationMode _mode = LocalizationMode.Csv;
 
         [SerializeField, Tooltip("UnityLocalization mode: which tables Build All Tables generates.\n\n" +
