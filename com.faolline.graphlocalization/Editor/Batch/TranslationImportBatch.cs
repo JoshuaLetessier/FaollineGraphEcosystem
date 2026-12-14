@@ -181,7 +181,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 {
                     var key = row[0];
                     if (string.IsNullOrEmpty(key)) continue;
-                    if (!collection.HasKey(key)) collection.AddKey(key);
+                    if (!collection.EnsureKey(key)) continue;
                     foreach (var (index, locale) in columns)
                     {
                         var value = index < row.Count ? row[index] : string.Empty;

@@ -6,6 +6,7 @@
         "com.faolline.graphlocalization.Editor",
         "com.faolline.graphlocalization.Localization.Unity",
         "com.faolline.graphlocalization.Localization.Unity.Editor",
+        "com.faolline.graphlocalization.Tests.EditMode",
         "com.faolline.graphlogging.Runtime",
         "Unity.Localization",
         "Unity.Localization.Editor",

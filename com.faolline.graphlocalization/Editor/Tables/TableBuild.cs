@@ -145,6 +145,8 @@ namespace Faolline.GraphLocalization.Editor
             if (col == null || string.IsNullOrEmpty(col.AssetPath)) return;
             var currentFolder = FolderOf(col.AssetPath);
             if (currentFolder == desiredFolder) return;
+            // A Resources folder decides how the tables are loaded: leaving one would change that behind the user's back.
+            if (IsUnderResources(currentFolder) != IsUnderResources(desiredFolder)) return;
 
             EnsureFolderPath(desiredFolder);
             foreach (var asset in col.Files)
@@ -162,7 +164,9 @@ namespace Faolline.GraphLocalization.Editor
                 AssetDatabase.DeleteAsset(currentFolder);
         }
 
-        private static string FolderOf(string path) => System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/');
+        internal static bool IsUnderResources(string folder) => $"{folder}/".IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        internal static string FolderOf(string path) => System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/');
 
         // ── Collections ──────────────────────────────────────────────────────────
 
@@ -254,7 +258,7 @@ namespace Faolline.GraphLocalization.Editor
 
                 EnsureLocales(col, locales);
                 foreach (var key in desired)
-                    if (!col.HasKey(key)) col.AddKey(key);
+                    col.EnsureKey(key);
                 foreach (var key in col.Keys.Where(k => !desired.Contains(k)).ToList())
                     col.RemoveKey(key);
                 col.MarkDirty();
@@ -280,7 +284,7 @@ namespace Faolline.GraphLocalization.Editor
                 if (keyEntry == null || string.IsNullOrWhiteSpace(keyEntry.Key)) continue;
                 var key = keyEntry.Key;
                 desired.Add(key);
-                if (!col.HasKey(key) && !col.AddKey(key)) continue;
+                if (!col.EnsureKey(key)) continue;
 
                 carry.TryGetValue(key, out var previous);
                 foreach (var locale in locales)

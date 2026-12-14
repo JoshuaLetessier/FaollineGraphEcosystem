@@ -114,9 +114,9 @@ namespace Faolline.GraphLocalization
             var collections = manifest != null ? manifest.AllUnityAssetCollections() : null;
             if (collections == null || collections.Count == 0) return null;
 
-            var type = manifest.UnityBackend == UnityLocalizationBackend.BuiltIn
-                ? Type.GetType("Faolline.GraphLocalization.BuiltIn.BuiltInLocalizedAssetProvider, com.faolline.graphlocalization.Localization.BuiltIn")
-                : Type.GetType("Faolline.GraphLocalization.Unity.UnityLocalizedAssetProvider, com.faolline.graphlocalization.Localization.Unity");
+            var type = UnityProviderType(manifest.UnityBackend,
+                Type.GetType("Faolline.GraphLocalization.Unity.UnityLocalizedAssetProvider, com.faolline.graphlocalization.Localization.Unity"),
+                Type.GetType("Faolline.GraphLocalization.BuiltIn.BuiltInLocalizedAssetProvider, com.faolline.graphlocalization.Localization.BuiltIn"));
             if (type == null || !typeof(ILocalizedAssetProvider).IsAssignableFrom(type)) return null;
 
             // Prefer the overload that also knows the text collections (lets a table-targeted asset lookup tell a
@@ -144,10 +144,8 @@ namespace Faolline.GraphLocalization
                 var backend = manifest != null ? manifest.UnityBackend : UnityLocalizationBackend.Package;
                 var unityProvider = TryCreateUnityProvider(backend, collections, null);
                 if (unityProvider != null) return unityProvider;
-                Logging.Warning("GraphLocalization.Playback", "Mode is UnityLocalization but the Unity provider could not " +
-                    (backend == UnityLocalizationBackend.BuiltIn
-                        ? "be created (the tables were built with Unity 6.7's built-in localization). Falling back to CSV."
-                        : "be created (is com.unity.localization installed?). Falling back to CSV."));
+                Logging.Warning("GraphLocalization.Playback", "Mode is UnityLocalization but the project has no Unity " +
+                    "localization (install com.unity.localization, or use Unity 6.7 or later). Falling back to CSV.");
             }
 
             // CSV mode (or fallback): merge every generated CSV so keys spread across per-graph files resolve.
@@ -158,12 +156,18 @@ namespace Faolline.GraphLocalization
             return provider;
         }
 
+        // The system the tables were built with; the other one when it is gone — a project converted to the built-in
+        // system that removed the package before its next build. Table names are the same in both.
+        // Types come as literals at the call sites: code stripping only keeps those.
+        private static Type UnityProviderType(UnityLocalizationBackend backend, Type package, Type builtIn)
+            => backend == UnityLocalizationBackend.BuiltIn ? builtIn ?? package : package ?? builtIn;
+
         private static ILocalizationProvider TryCreateUnityProvider(UnityLocalizationBackend backend,
             IEnumerable<string> collections, string fallbackCollectionName)
         {
-            var type = backend == UnityLocalizationBackend.BuiltIn
-                ? Type.GetType("Faolline.GraphLocalization.BuiltIn.BuiltInLocalizationProvider, com.faolline.graphlocalization.Localization.BuiltIn")
-                : Type.GetType("Faolline.GraphLocalization.Unity.UnityLocalizationProvider, com.faolline.graphlocalization.Localization.Unity");
+            var type = UnityProviderType(backend,
+                Type.GetType("Faolline.GraphLocalization.Unity.UnityLocalizationProvider, com.faolline.graphlocalization.Localization.Unity"),
+                Type.GetType("Faolline.GraphLocalization.BuiltIn.BuiltInLocalizationProvider, com.faolline.graphlocalization.Localization.BuiltIn"));
             if (type == null || !typeof(ILocalizationProvider).IsAssignableFrom(type)) return null;
 
             var ctor = type.GetConstructor(new[] { typeof(IEnumerable<string>), typeof(string) });

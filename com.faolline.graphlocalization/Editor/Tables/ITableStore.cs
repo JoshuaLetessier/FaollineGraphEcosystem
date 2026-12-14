@@ -50,7 +50,12 @@ namespace Faolline.GraphLocalization.Editor
 
         IReadOnlyList<string> Keys { get; }
         bool HasKey(string key);
-        bool AddKey(string key);
+
+        /// <summary>
+        /// Adds a key if missing. False when it could not be added. In an asset collection the key also gets an empty
+        /// cell when the system would otherwise show it as a text to fill in.
+        /// </summary>
+        bool EnsureKey(string key);
 
         /// <summary>Removes a key and its cells in every locale.</summary>
         void RemoveKey(string key);

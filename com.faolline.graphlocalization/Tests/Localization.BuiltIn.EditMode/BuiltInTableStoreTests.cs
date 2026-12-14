@@ -1,0 +1,161 @@
+using System.Linq;
+using Faolline.GraphLocalization.BuiltIn.Editor;
+using Faolline.GraphLocalization.Editor;
+using Faolline.GraphLocalization.Tests;
+using NUnit.Framework;
+using Unity.Localization;
+using Unity.Localization.Editor;
+using Unity.Localization.Providers;
+using UnityEditor;
+using UnityEngine;
+using UnityLocalizationSettings = Unity.Localization.LocalizationSettings;
+
+namespace Faolline.GraphLocalization.BuiltIn.Tests
+{
+    /// <summary>
+    /// The contract against Unity 6.7's built-in localization, in throwaway settings with three locales, plus what only
+    /// this system does. Results are read back through Unity's own API and through the game's providers.
+    /// </summary>
+    public class BuiltInTableStoreTests : TableStoreContract
+    {
+        private UnityLocalizationSettings _projectSettings;
+        private UnityLocalizationSettings _settings;
+
+        internal override ITableStore CreateStore()
+        {
+            _projectSettings = LocalizationEditorSettings.ActiveSettings;
+            _settings = ScriptableObject.CreateInstance<UnityLocalizationSettings>();
+            _settings.AddLocale(new Locale("en"));
+            _settings.AddLocale(new Locale("fr"));
+            _settings.ProjectLocale = _settings.GetLocale(new LocaleIdentifier("en"));
+            AssetDatabase.CreateAsset(_settings, Root + "/Settings.asset");
+            LocalizationEditorSettings.ActiveSettings = _settings;
+            return new BuiltInTableStore();
+        }
+
+        protected override void DeleteCollection(string assetPath) => AssetDatabase.DeleteAsset(assetPath);
+
+        [TearDown]
+        public void RestoreSettings() => LocalizationEditorSettings.ActiveSettings = _projectSettings;
+
+        private static ResourceTableCollection Native(string name) => LocalizationEditorSettings.GetCollection(name);
+
+        private BuiltInLocalizationProvider Game(params string[] collections) => new BuiltInLocalizationProvider(collections);
+
+        [Test]
+        public void TheGame_ReadsTheBuiltTexts_InTheSelectedLocale()
+        {
+            Build(Globals(("a", "Hello {name}", "One"), ("untranslated", "Source", "One"), ("empty", "", "One")));
+            Write(Text(Group("One")), "fr", "a", "Bonjour {name}");
+            var game = Game(Group("Missing"), Group("One"));
+
+            game.SetLocale("en");
+            Assert.AreEqual("Hello {name}", game.Resolve("a", null), "braces are not formatted");
+            game.SetLocale("fr");
+            Assert.AreEqual("fr", game.CurrentLocale);
+            Assert.AreEqual("Bonjour {name}", game.Resolve("a", null));
+            Assert.AreEqual("Source", game.Resolve("untranslated", null), "falls back to the language that has a text");
+            Assert.AreEqual("#empty", game.Resolve("empty", null));
+            Assert.AreEqual("#unknown", game.Resolve("unknown", null));
+            Assert.AreEqual("Bonjour {name}", game.ResolveInTable(LocalizationTableNames.ForGroup(Lib, "One"), "a", null));
+        }
+
+        [Test]
+        public void TheGame_ReadsAVoice_AssignedInUnitysTable()
+        {
+            const int audio = 1 << 1;
+            var name = "Voiced" + Lib;
+            var built = Build(Graph(name, ("line", "Hi", audio), ("unassigned", "Hm", audio)));
+            var clip = AudioClip.Create("voice", 8, 1, 8000, false);
+            AssetDatabase.CreateAsset(clip, Root + "/voice.asset");
+
+            var entry = Native(built.AssetCollections[0]).GetTable(new LocaleIdentifier("fr")).GetEntry("line");
+            Assert.IsInstanceOf<AssetEntry>(entry, "Unity's window only shows an object field for a key with an asset entry");
+            ((AssetEntry)entry).DirectAsset = clip;
+            Build(Graph(name, ("line", "Hi", audio), ("unassigned", "Hm", audio)));
+
+            var game = new BuiltInLocalizedAssetProvider(built.AssetCollections, built.TextCollections);
+            Game(built.TextCollections.ToArray()).SetLocale("fr");
+            Assert.AreSame(clip, game.ResolveAsset<AudioClip>("line"), "a rebuild keeps the assigned voice");
+            Assert.AreSame(clip, game.ResolveAssetInTable<AudioClip>(name, "line"));
+            Assert.IsNull(game.ResolveAsset<AudioClip>("unassigned"));
+            Assert.AreSame(clip, Store.Find(TableKind.Asset, built.AssetCollections[0]).GetAsset("fr", "line"));
+        }
+
+        [Test]
+        public void AnUnknownLocale_IsRefused_AndTheSelectionKept()
+        {
+            var game = Game();
+            game.SetLocale("fr");
+            game.SetLocale("xx");
+            Assert.AreEqual("fr", game.CurrentLocale);
+        }
+
+        [Test]
+        public void ALocaleAddedLater_GetsItsTable_OnTheNextBuild()
+        {
+            Build(Globals(("a", "A", "One")));
+            _settings.AddLocale(new Locale("de"));
+
+            Build(Globals(("a", "A", "One")));
+
+            Assert.IsNotNull(Native(Group("One")).GetTable(new LocaleIdentifier("de")));
+        }
+
+        [Test]
+        public void AFolderLeftBehind_DoesNotChangeTheCollectionsName()
+        {
+            var name = Group("One");
+            var folder = $"{Collections}/{Lib}/_Global/{LocalizationTableNames.ForGroup(Lib, "One")}/{name}";
+            TableBuild.EnsureFolderPath(folder + "/Notes");
+
+            Build(Globals(("a", "Hello", "One")));
+
+            Assert.IsNotNull(Native(name));
+            var game = Game(name);
+            game.SetLocale("en");
+            Assert.AreEqual("Hello", game.Resolve("a", null), "served to the game under its name");
+        }
+
+        [Test]
+        public void ANewCollection_UsesTheContentSourceOfTheLibsOthers()
+        {
+            Build(Globals(("a", "A", "One")));
+            var first = _settings.Database.AssetProvider.Providers.Single();
+            var second = new SecondSource();
+            _settings.Database.AssetProvider.AddProvider(second);
+            _settings.SelectedProvider = second;
+
+            Build(Globals(("a", "A", "One"), ("b", "B", "Two")));
+
+            Assert.AreEqual(first.Id, Native(Group("Two")).ProviderId);
+            Assert.AreSame(second, _settings.SelectedProvider, "the project's choice is left as it was");
+        }
+
+        [System.Serializable]
+        private sealed class SecondSource : IAssetProvider
+        {
+            public string Id => "graphlocalization-test";
+            public void Release(Object asset) { }
+        }
+
+        [Test]
+        public void ACollectionInAResourcesFolder_StaysThere_AndNewOnesJoinIt()
+        {
+            TableBuild.EnsureFolderPath(Root + "/Resources/Tables");
+            var col = Store.Create(TableKind.Text, Group("One"), Root + "/Resources/Tables", null);
+            Write(col, "fr", "a", "Traduit");
+            AssetDatabase.SaveAssets();
+            Assert.IsInstanceOf<ResourceFolderProvider>(_settings.Database.AssetProvider.Providers.Single(p => p.Id == Native(Group("One")).ProviderId));
+
+            Build(Globals(("a", "A", "One"), ("b", "B", "Two")), previous: new[] { Group("One") });
+
+            StringAssert.StartsWith(Root + "/Resources/Tables/", Text(Group("One")).AssetPath);
+            StringAssert.StartsWith(Root + "/Resources/Tables/", Text(Group("Two")).AssetPath);
+            var game = Game(Group("One"), Group("Two"));
+            game.SetLocale("fr");
+            Assert.AreEqual("Traduit", game.Resolve("a", null));
+            Assert.AreEqual("B", game.Resolve("b", null));
+        }
+    }
+}

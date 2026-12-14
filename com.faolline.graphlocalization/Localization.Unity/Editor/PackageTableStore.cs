@@ -98,7 +98,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 => Shared.Entries.Where(e => e != null && !string.IsNullOrEmpty(e.Key)).Select(e => e.Key).ToList();
 
             public bool HasKey(string key) => Shared.GetEntry(key) != null;
-            public bool AddKey(string key) => Shared.AddKey(key) != null;
+            public bool EnsureKey(string key) => HasKey(key) || Shared.AddKey(key) != null;
 
             public void RemoveKey(string key)
             {

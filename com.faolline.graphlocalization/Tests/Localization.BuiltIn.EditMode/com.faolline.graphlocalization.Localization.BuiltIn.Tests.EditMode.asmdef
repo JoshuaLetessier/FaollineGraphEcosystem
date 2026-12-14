@@ -1,0 +1,35 @@
+{
+    "name": "com.faolline.graphlocalization.Localization.BuiltIn.Tests.EditMode",
+    "rootNamespace": "Faolline.GraphLocalization.BuiltIn.Tests",
+    "references": [
+        "com.faolline.graphlocalization.Runtime",
+        "com.faolline.graphlocalization.Editor",
+        "com.faolline.graphlocalization.Localization.BuiltIn",
+        "com.faolline.graphlocalization.Localization.BuiltIn.Editor",
+        "com.faolline.graphlocalization.Tests.EditMode",
+        "com.faolline.graphlogging.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.localizationruntime",
+            "expression": "1.0.0",
+            "define": "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+        }
+    ],
+    "noEngineReferences": false
+}
