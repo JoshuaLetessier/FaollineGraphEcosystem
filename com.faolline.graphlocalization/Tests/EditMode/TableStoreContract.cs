@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Unity.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Faolline.GraphLocalization.Tests
 {
@@ -194,6 +197,16 @@ namespace Faolline.GraphLocalization.Tests
             Build(Graph(name, ("spoken", "Hi", 0), ("silent", "...", audio)));
             voices = Store.Find(TableKind.Asset, voices.Name);
             CollectionAssert.AreEqual(new[] { "silent" }, voices.Keys);
+        }
+
+        [Test]
+        public void AnAssetCollectionNoKeyUsesAnyMore_IsReported()
+        {
+            var name = "Voiced" + Lib;
+            Build(Graph(name, ("spoken", "Hi", 1 << 1)));
+
+            LogAssert.Expect(LogType.Warning, new Regex($"Orphan.*{LocalizationTableNames.AssetCollection(name, "Audio")}"));
+            Build(Graph(name, ("spoken", "Hi", 0)));
         }
 
         [Test]

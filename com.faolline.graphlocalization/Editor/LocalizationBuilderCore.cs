@@ -98,7 +98,8 @@ namespace Faolline.GraphLocalization.Editor
                 }
 
                 var built = TableBuild.Sync(store, adapter.LibName, db, validation, settingsAsset.GeneratesStringTables,
-                    settingsAsset.GeneratesAssetTables, settingsAsset.UnitySourceLocale, previousCollections: libEntry.UnityCollections);
+                    settingsAsset.GeneratesAssetTables, settingsAsset.UnitySourceLocale, previousCollections: libEntry.UnityCollections,
+                    previousAssetCollections: libEntry.UnityAssetCollections);
                 if (built == null) return false; // nothing was built: the manifest still describes the tables the game reads
                 newUnityCollections = built.TextCollections;
                 newUnityAssetCollections = built.AssetCollections;

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 - **Converted projects** (*Upgrade to Built-in Localization*) keep building on the converted tables.
   **Faolline ▸ Localization ▸ Verify Conversion To Built-in Localization** compares them with the old ones, text by
   text and asset by asset. See the README, *Unity 6.7 and the built-in localization*.
+- Unity's conversion puts every table in one folder: the Editor offers to file them in the same subfolders as before.
 - `BuiltInLocalizationProvider`, `BuiltInLocalizedAssetProvider`, `UnityLocalizationBackend`, and
   `GraphLocalizationManifest.UnityBackend`: which system the tables were built with.
 - The build warns when the game could not read a table (asynchronous or missing content source).
@@ -28,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 ### Changed
 - `TranslationImportBatch` is now in the main Editor assembly (same full name and command line).
+- The build's orphan warning also lists asset tables (voices, sprites) no key uses any more.
 - Asset tables found outside their lib's folder are moved into it by the build, as text tables already were.
 
 ## [0.11.1]

@@ -32,12 +32,14 @@ namespace Faolline.GraphLocalization.Editor
         /// Asset Tables are created per flag type (Audio, Sprite, etc.) only for keys with matching flags.
         /// </summary>
         /// <param name="previousCollections">
-        /// The text collections the last build recorded for this lib. They belong to it wherever they are: Unity's
+        /// The text collections the last build recorded for this lib (<paramref name="previousAssetCollections"/>: the
+        /// asset ones). They belong to it wherever they are: Unity's
         /// conversion to the built-in system creates them in one flat folder.
         /// </param>
         public static Result Sync(ITableStore store, string libName, LocalizationDatabase database,
             LocaleValidationMode validation, bool textTables, bool assetTables, string sourceLocaleCode,
-            string collectionsRoot = null, IReadOnlyCollection<string> previousCollections = null)
+            string collectionsRoot = null, IReadOnlyCollection<string> previousCollections = null,
+            IReadOnlyCollection<string> previousAssetCollections = null)
         {
             if (database == null) return null;
 
@@ -51,7 +53,7 @@ namespace Faolline.GraphLocalization.Editor
             var libFolder = $"{collectionsRoot ?? store.CollectionsRoot}/{LocalizationTableNames.Sanitize(libName)}";
             EnsureFolderPath(libFolder);
             var sourceLocale = SourceLocale(store, libName, sourceLocaleCode, warn: true);
-            var owned = OwnedCollections(store, libFolder, previousCollections);
+            var owned = OwnedCollections(store, TableKind.Text, libFolder, previousCollections);
             int carried = 0;
             var managed = new List<ITableCollection>();
             var result = new Result();
@@ -87,7 +89,11 @@ namespace Faolline.GraphLocalization.Editor
                 Logging.Info("GraphLocalization.AutoBuild", $"[{libName}] Carried {carried} " +
                     "existing translation(s) into the table their key moved to.");
 
-            ReportOrphans(libName, owned, result.TextCollections);
+            var orphans = owned.Select(c => c.Name).Except(result.TextCollections).ToList();
+            if (assetTables)
+                orphans.AddRange(OwnedCollections(store, TableKind.Asset, libFolder, previousAssetCollections)
+                    .Select(c => c.Name).Except(result.AssetCollections));
+            ReportOrphans(libName, orphans);
             AssetDatabase.SaveAssets();
             ReportUnreadable(libName, managed);
             ReportCoverage(libName, managed, locales, validation);
@@ -141,13 +147,10 @@ namespace Faolline.GraphLocalization.Editor
         /// Relocates an existing collection into <paramref name="desiredFolder"/> (its own per-collection
         /// subfolder). GUIDs are preserved, so cross-references stay intact. No-op when already there.
         /// </summary>
-        private static void MoveIfNeeded(ITableCollection col, string desiredFolder)
+        internal static void MoveIfNeeded(ITableCollection col, string desiredFolder)
         {
-            if (col == null || string.IsNullOrEmpty(col.AssetPath)) return;
+            if (col == null || !CanMove(col, desiredFolder)) return;
             var currentFolder = FolderOf(col.AssetPath);
-            if (currentFolder == desiredFolder) return;
-            // A Resources folder decides how the tables are loaded: leaving one would change that behind the user's back.
-            if (IsUnderResources(currentFolder) != IsUnderResources(desiredFolder)) return;
 
             EnsureFolderPath(desiredFolder);
             foreach (var asset in col.Files)
@@ -165,17 +168,28 @@ namespace Faolline.GraphLocalization.Editor
                 AssetDatabase.DeleteAsset(currentFolder);
         }
 
+        /// <summary>
+        /// Whether a collection is elsewhere and may be moved. A Resources folder decides how the tables are loaded:
+        /// leaving or entering one would change that behind the user's back.
+        /// </summary>
+        internal static bool CanMove(ITableCollection col, string desiredFolder)
+        {
+            if (string.IsNullOrEmpty(col.AssetPath)) return false;
+            var currentFolder = FolderOf(col.AssetPath);
+            return currentFolder != desiredFolder && IsUnderResources(currentFolder) == IsUnderResources(desiredFolder);
+        }
+
         internal static bool IsUnderResources(string folder) => $"{folder}/".IndexOf("/Resources/", StringComparison.OrdinalIgnoreCase) >= 0;
 
         internal static string FolderOf(string path) => System.IO.Path.GetDirectoryName(path)?.Replace('\\', '/');
 
         // ── Collections ──────────────────────────────────────────────────────────
 
-        private static List<ITableCollection> OwnedCollections(ITableStore store, string libFolder,
+        private static List<ITableCollection> OwnedCollections(ITableStore store, TableKind kind, string libFolder,
             IReadOnlyCollection<string> previous)
         {
             var prefix = libFolder + "/";
-            return store.Collections(TableKind.Text)
+            return store.Collections(kind)
                 .Where(c => c.AssetPath.StartsWith(prefix, StringComparison.Ordinal) || (previous != null && previous.Contains(c.Name)))
                 .OrderBy(c => c.Name, StringComparer.Ordinal)
                 .ToList();
@@ -225,9 +239,8 @@ namespace Faolline.GraphLocalization.Editor
             return carry;
         }
 
-        private static void ReportOrphans(string libName, IEnumerable<ITableCollection> owned, List<string> desired)
+        private static void ReportOrphans(string libName, List<string> orphans)
         {
-            var orphans = owned.Select(c => c.Name).Where(n => !desired.Contains(n)).ToList();
             if (orphans.Count > 0)
                 Logging.Warning(LogCategory, $"[{libName}] Orphan collection(s) " +
                     $"no longer produced by the build (not deleted automatically): {string.Join(", ", orphans)}. " +

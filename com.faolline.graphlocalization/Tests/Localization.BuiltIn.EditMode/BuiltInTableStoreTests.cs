@@ -112,6 +112,35 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         }
 
         [Test]
+        public void ConvertedTables_GoBackToTheFoldersTheyHad_EvenOnceTheOldOnesAreDeleted()
+        {
+            var package = TableStores.Find(UnityLocalizationBackend.Package);
+            if (package == null || package.LocaleCodes.Count == 0) Assert.Ignore("needs com.unity.localization with a locale");
+            string used = Group("One"), voices = LocalizationTableNames.AssetCollection("Voiced" + Lib, "Audio"), own = "Own" + Lib;
+            foreach (var folder in new[] { "/Old/Lib/_Global", "/Old/Lib/Graph", "/Elsewhere", "/Flat" })
+                TableBuild.EnsureFolderPath(Root + folder);
+            var old = new[]
+            {
+                package.Create(TableKind.Text, used, Root + "/Old/Lib/_Global", null),
+                package.Create(TableKind.Asset, voices, Root + "/Old/Lib/Graph", null),
+                package.Create(TableKind.Text, own, Root + "/Elsewhere", null),
+            };
+            var places = ConversionFiling.Note(package, Root + "/Old");
+            foreach (var table in old) AssetDatabase.DeleteAsset(table.AssetPath);
+            Store.Create(TableKind.Text, used, Root + "/Flat", null);
+            Store.Create(TableKind.Asset, voices, Root + "/Flat", null);
+            Store.Create(TableKind.Text, own, Root + "/Flat", null);
+
+            foreach (var (table, folder) in ConversionFiling.Unfiled(places, Store, Root + "/Flat", Root + "/New"))
+                TableBuild.MoveIfNeeded(table, folder);
+
+            Assert.AreEqual($"{Root}/New/Lib/_Global/{used}", TableBuild.FolderOf(Text(used).AssetPath));
+            Assert.AreEqual($"{Root}/New/Lib/Graph/{voices}", TableBuild.FolderOf(Store.Find(TableKind.Asset, voices).AssetPath));
+            Assert.AreEqual($"{Root}/Flat/{own}", TableBuild.FolderOf(Text(own).AssetPath), "a table the build did not file is not ours");
+            Assert.IsEmpty(ConversionFiling.Unfiled(places, Store, Root + "/Flat", Root + "/New"));
+        }
+
+        [Test]
         public void ATableTheGameCannotRead_IsReported()
         {
             _settings.Database.AssetProvider.AddProvider(new SecondSource());

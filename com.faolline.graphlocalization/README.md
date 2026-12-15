@@ -109,11 +109,13 @@ and the dashboard:
 **Converting an existing project** is optional. Unity's conversion cannot be undone, so start from a committed
 project:
 
-1. Run Unity's *Upgrade to Built-in Localization*. Leave *Delete old collections* **off**: the next step needs them.
-2. **Faolline ▸ Localization ▸ Verify Conversion To Built-in Localization** compares every text and asset with the old
+1. Run Unity's *Upgrade to Built-in Localization*. Leave *Delete old collections* **off**: step 3 needs them.
+2. Unity puts every table together in one folder. Choose **File Tables** when asked: they go back to the same
+   subfolders as before, under `Assets/Localization/ResourceTables/`.
+3. **Faolline ▸ Localization ▸ Verify Conversion To Built-in Localization** compares every text and asset with the old
    tables and lists what differs. It changes nothing.
-3. **Build All Tables**. It continues on the converted tables and files them in the folders above.
-4. Delete `Assets/Localization/Collections` once everything is verified.
+4. **Build All Tables**. It continues on the converted tables, and lists those no graph uses any more.
+5. Delete `Assets/Localization/Collections` once everything is verified.
 
 If you package tables per chapter with *Addressable Group Rules*, choose *Keep Addressables* in the wizard and set the
 rule's **Resource Tables Resolver** as your String/Asset Tables ones: until then Unity groups the converted tables by
