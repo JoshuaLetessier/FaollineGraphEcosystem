@@ -48,7 +48,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 | **T0 · Foundation** | `graphcore.Runtime.Core`, `graphcore.Runtime`, `graphlocalization`, `graphlogging` | `graphcore.Runtime` → `graphcore.Runtime.Core` + `graphlogging`; `graphlocalization` → `graphlogging` only; `graphcore.Runtime.Core` and `graphlogging`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graphstandard`, `graphsave` | T0 | each other, T2+ |
 | **T2 · Verticals** | `graphdialoguesystem`, `graphquest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
-| **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
+| **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graphimport` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
 | **Dev tooling** | `graphTest`, `starterGraph` | T0, T1; `graphTest` also references `starterGraph` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
 
@@ -73,7 +73,8 @@ Tier definitions:
   - a **separate package** when the external dependency can't be assumed installed
     (`graphsave.savesystem` → UnitySaveSystem, `graphgameflow.addressables` → `com.unity.addressables`);
   - a **sub-assembly of the package** when it adapts an optional Unity package
-    (`graphlocalization/Localization.Unity`, `graphdialoguesystem/UI`).
+    or module (`graphlocalization/Localization.Unity` → `com.unity.localization`,
+    `graphlocalization/Localization.BuiltIn` → the localization built into Unity 6.7, `graphdialoguesystem/UI`).
 
 - **Generation tooling** — `graphimport` reads structured external data (spreadsheets, or a small
   dedicated dialogue interchange format) and *authors* real assets for one or more T2 verticals

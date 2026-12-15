@@ -4,16 +4,13 @@ using System.IO;
 using System.Linq;
 using Faolline.GraphLocalization.Editor;
 using UnityEditor;
-using UnityEditor.Localization;
-using UnityEditor.Localization.Plugins.CSV;
-using UnityEditor.Localization.Plugins.CSV.Columns;
 
 namespace Faolline.GraphLocalization.Unity.Editor
 {
     /// <summary>
     /// Minimal -executeMethod entry point that imports externally-authored translation CSVs
     /// (Dialogue Studio's export format -- "Key" + one column per locale, RFC4180) into the
-    /// String Table Collections <see cref="UnityLocalizationSyncer"/> already created for this
+    /// table collections <i>Build All Tables</i> already created for this
     /// project's graphs. Never creates a collection itself -- an import for a dialogue whose
     /// collection doesn't exist yet (i.e. its graph was never generated/synced) is reported as a
     /// failure, not silently skipped nor auto-created, same never-guess precedent as the rest of
@@ -21,7 +18,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
     ///
     /// Command line: -dialogueTranslationsDir &lt;path&gt; (every "*.csv" in this folder is
     /// imported into the collection of the graph the file is named after --
-    /// <see cref="LocalizationTableNames.ForGraph"/>, exactly the rule <see cref="UnityLocalizationSyncer"/>
+    /// <see cref="LocalizationTableNames.ForGraph"/>, exactly the rule the build
     /// used to create it, so no separate manifest/lookup is needed) and/or -speakersCsv &lt;path&gt;
     /// (a single CSV of global keys -- dialogue-studio's speakers.csv -- routed row by row to the
     /// collection holding each key, see <see cref="GlobalKeyCsvRouter"/>: speaker names live in one
@@ -47,6 +44,8 @@ namespace Faolline.GraphLocalization.Unity.Editor
 
         static void RunInternal()
         {
+            var store = TableStores.Active
+                ?? throw new InvalidOperationException("This project has no Unity localization to import into.");
             var args = ParseArgs(Environment.GetCommandLineArgs());
 
             var failures = new List<string>();
@@ -56,7 +55,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
             if (args.TryGetValue("-speakersCsv", out var speakersCsv))
             {
                 anyFlag = true;
-                var (count, speakerFailures) = ImportGlobalKeysCsv(speakersCsv, UnityLocalizationSyncer.CollectionsRoot);
+                var (count, speakerFailures) = ImportGlobalKeysCsv(store, speakersCsv, store.CollectionsRoot);
                 imported += count;
                 failures.AddRange(speakerFailures);
             }
@@ -74,7 +73,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
                     {
                         var collectionName = LocalizationTableNames.TextCollection(
                             LocalizationTableNames.ForGraph(Path.GetFileNameWithoutExtension(csvPath)));
-                        if (TryImport(csvPath, collectionName, failures))
+                        if (TryImport(store, csvPath, collectionName, failures))
                             imported++;
                     }
                 }
@@ -100,7 +99,7 @@ namespace Faolline.GraphLocalization.Unity.Editor
         /// collections were imported into, and one failure per problem (missing file, unroutable key, unknown
         /// locale column, import error). Never calls <c>EditorApplication.Exit</c>.
         /// </summary>
-        internal static (int imported, List<string> failures) ImportGlobalKeysCsv(string csvPath, string collectionsRoot)
+        internal static (int imported, List<string> failures) ImportGlobalKeysCsv(ITableStore store, string csvPath, string collectionsRoot)
         {
             var failures = new List<string>();
             if (!File.Exists(csvPath))
@@ -110,19 +109,17 @@ namespace Faolline.GraphLocalization.Unity.Editor
             }
 
             var prefix = collectionsRoot.TrimEnd('/') + "/";
-            var collections = new Dictionary<string, StringTableCollection>(StringComparer.Ordinal);
+            var collections = new Dictionary<string, ITableCollection>(StringComparer.Ordinal);
             var holdersByKey = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-            foreach (var col in LocalizationEditorSettings.GetStringTableCollections())
+            foreach (var col in store.Collections(TableKind.Text))
             {
-                if (col == null || col.SharedData == null) continue;
-                if (!AssetDatabase.GetAssetPath(col).StartsWith(prefix, StringComparison.Ordinal)) continue;
-                collections[col.TableCollectionName] = col;
-                foreach (var entry in col.SharedData.Entries)
+                if (!col.AssetPath.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                collections[col.Name] = col;
+                foreach (var key in col.Keys)
                 {
-                    if (entry == null || string.IsNullOrEmpty(entry.Key)) continue;
-                    if (!holdersByKey.TryGetValue(entry.Key, out var holders))
-                        holdersByKey[entry.Key] = holders = new List<string>();
-                    holders.Add(col.TableCollectionName);
+                    if (!holdersByKey.TryGetValue(key, out var holders))
+                        holdersByKey[key] = holders = new List<string>();
+                    holders.Add(col.Name);
                 }
             }
 
@@ -132,12 +129,12 @@ namespace Faolline.GraphLocalization.Unity.Editor
 
             var imported = 0;
             foreach (var bucket in routed.CsvByCollection)
-                if (ImportText(bucket.Value, collections[bucket.Key], csvPath, failures))
+                if (ImportText(store, bucket.Value, collections[bucket.Key], csvPath, failures))
                     imported++;
             return (imported, failures);
         }
 
-        static bool TryImport(string csvPath, string collectionName, List<string> failures)
+        static bool TryImport(ITableStore store, string csvPath, string collectionName, List<string> failures)
         {
             if (!File.Exists(csvPath))
             {
@@ -145,52 +142,59 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 return false;
             }
 
-            var collection = LocalizationEditorSettings.GetStringTableCollections()
-                .FirstOrDefault(c => c.TableCollectionName == collectionName);
+            var collection = store.Find(TableKind.Text, collectionName);
             if (collection == null)
             {
-                failures.Add($"No String Table Collection named '{collectionName}' -- run the graph generation/sync first.");
+                failures.Add($"No text table collection named '{collectionName}' -- run the graph generation/sync first.");
                 return false;
             }
 
-            return ImportText(File.ReadAllText(csvPath), collection, csvPath, failures);
+            return ImportText(store, File.ReadAllText(csvPath), collection, csvPath, failures);
         }
 
         /// <summary>
-        /// Imports CSV text into <paramref name="collection"/> with columns mapped from ITS header: "Key", then one
-        /// locale column per header cell, matched by locale code (<see cref="GlobalKeyCsvRouter.LocaleCodeOfColumn"/>).
-        /// Unity's default mapping only recognizes its own "French(fr)" headers, so a "Key,en,fr" file would
-        /// otherwise import empty values. Entries absent from the CSV are left untouched.
+        /// Imports CSV text into <paramref name="collection"/>: the header's first column is the key, then one locale
+        /// column per cell, matched by locale code (<see cref="GlobalKeyCsvRouter.LocaleCodeOfColumn"/>). A cell of the
+        /// CSV replaces the table's, an empty one included; a key the collection lacks is added; entries absent from
+        /// the CSV are left untouched.
         /// </summary>
-        static bool ImportText(string csvText, StringTableCollection collection, string sourcePath, List<string> failures)
+        static bool ImportText(ITableStore store, string csvText, ITableCollection collection, string sourcePath, List<string> failures)
         {
             try
             {
                 var records = LocalizationCsv.ParseRecords(csvText);
                 if (records.Count == 0) return false;
 
-                var columns = new List<CsvColumns> { new KeyIdColumns { KeyFieldName = records[0][0].Trim(), IncludeSharedComments = false } };
-                var locales = LocalizationEditorSettings.GetLocales();
+                var columns = new List<(int index, string locale)>();
                 for (int i = 1; i < records[0].Count; i++)
                 {
-                    var header = records[0][i];
-                    var code = GlobalKeyCsvRouter.LocaleCodeOfColumn(header);
-                    var locale = locales?.FirstOrDefault(l => l != null && l.Identifier.Code == code);
-                    if (locale == null)
+                    var locale = GlobalKeyCsvRouter.LocaleCodeOfColumn(records[0][i]);
+                    if (!store.LocaleCodes.Contains(locale))
                     {
-                        failures.Add($"{sourcePath}: column '{header}' matches no project locale -- its values were not imported.");
+                        failures.Add($"{sourcePath}: column '{records[0][i]}' matches no project locale -- its values were not imported.");
                         continue;
                     }
-                    columns.Add(new LocaleColumns { LocaleIdentifier = locale.Identifier, FieldName = header, IncludeComments = false });
+                    if (collection.Locales.Contains(locale)) columns.Add((i, locale));
                 }
 
-                using var reader = new StringReader(csvText);
-                Csv.ImportInto(reader, collection, columns);
+                foreach (var row in records.Skip(1))
+                {
+                    var key = row[0];
+                    if (string.IsNullOrEmpty(key)) continue;
+                    if (!collection.EnsureKey(key)) continue;
+                    foreach (var (index, locale) in columns)
+                    {
+                        var value = index < row.Count ? row[index] : string.Empty;
+                        if (value.Length > 0 || collection.GetText(locale, key) != null)
+                            collection.SetText(locale, key, value);
+                    }
+                }
+                collection.MarkDirty();
                 return true;
             }
             catch (Exception ex)
             {
-                failures.Add($"Import failed for collection '{collection.TableCollectionName}' ({sourcePath}): {ex.Message}");
+                failures.Add($"Import failed for collection '{collection.Name}' ({sourcePath}): {ex.Message}");
                 return false;
             }
         }

@@ -4,6 +4,34 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.0]
+
+### Added — Unity 6.7's built-in localization
+- **The `UnityLocalization` mode works on the localization built into Unity 6.7** (Resource Tables), without the
+  `com.unity.localization` package, with every tool: build, carried translations, orphan and coverage reports,
+  *Check / Update Graph Texts*, CSV batch import (same command line), language picker, texts and voices in game.
+  The package keeps working as before on 6.3, 6.6 and 6.7; the one your project uses is chosen automatically and shown
+  in the settings inspector and the dashboard.
+- **Converted projects** (*Upgrade to Built-in Localization*) keep building on the converted tables.
+  **Faolline ▸ Localization ▸ Verify Conversion To Built-in Localization** compares them with the old ones, text by
+  text and asset by asset. See the README, *Unity 6.7 and the built-in localization*.
+- Unity's conversion puts every table in one folder: the Editor offers to file them in the same subfolders as before.
+- `BuiltInLocalizationProvider`, `BuiltInLocalizedAssetProvider`, `UnityLocalizationBackend`, and
+  `GraphLocalizationManifest.UnityBackend`: which system the tables were built with.
+- The build warns when the game could not read a table (asynchronous or missing content source).
+- Workaround for a Unity 6.7.0 bug that drops the Addressables content source from Unity's settings when the Editor
+  starts: voices and texts read as missing in Play mode, and the next save lost the setting.
+
+### Fixed
+- In a project converted to the built-in localization but not rebuilt yet, localized assets are found again and an
+  untranslated text falls back to another language instead of showing `#key`.
+- The runtime providers are kept by managed code stripping.
+
+### Changed
+- `TranslationImportBatch` is now in the main Editor assembly (same full name and command line).
+- The build's orphan warning also lists asset tables (voices, sprites) no key uses any more.
+- Asset tables found outside their lib's folder are moved into it by the build, as text tables already were.
+
 ## [0.11.1]
 
 ### Changed — logs (requires graphlogging ≥ 0.3.0)

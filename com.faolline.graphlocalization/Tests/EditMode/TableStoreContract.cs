@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Faolline.GraphLocalization.Editor;
+using Faolline.GraphLocalization.Unity.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Faolline.GraphLocalization.Tests
+{
+    /// <summary>
+    /// What every localization tool promises, checked against each of Unity's localization systems: one derived class
+    /// per system. Runs in a throwaway folder with unique names, so the project's own tables are never touched.
+    /// </summary>
+    public abstract class TableStoreContract
+    {
+        private string _csvPath;
+
+        internal ITableStore Store { get; private set; }
+        protected string Root { get; private set; }
+        protected string Collections => Root + "/Collections";
+        protected string Lib { get; private set; }
+        protected string Source { get; private set; }
+        protected string Other { get; private set; }
+
+        internal abstract ITableStore CreateStore();
+        protected abstract void DeleteCollection(string assetPath);
+
+        [SetUp]
+        public void SetUpStore()
+        {
+            var id = Guid.NewGuid().ToString("N").Substring(0, 8);
+            Root = "Assets/__GLStoreTest_" + id;
+            AssetDatabase.CreateFolder("Assets", "__GLStoreTest_" + id);
+            Lib = "TestLib" + id;
+            _csvPath = Path.Combine(Path.GetTempPath(), $"store_{id}.csv");
+
+            Store = CreateStore();
+            var locales = Store.LocaleCodes;
+            Assume.That(locales.Count >= 2, "needs at least two project locales");
+            Source = locales[0];
+            Other = locales[1];
+        }
+
+        [TearDown]
+        public void TearDownStore()
+        {
+            foreach (var kind in new[] { TableKind.Text, TableKind.Asset })
+                foreach (var col in Store.Collections(kind))
+                    if (col.AssetPath.StartsWith(Root + "/", StringComparison.Ordinal)) DeleteCollection(col.AssetPath);
+            AssetDatabase.DeleteAsset(Root);
+            if (File.Exists(_csvPath)) File.Delete(_csvPath);
+        }
+
+        internal TableBuild.Result Build(LocalizationDatabase db, IReadOnlyCollection<string> previous = null)
+            => TableBuild.Sync(Store, Lib, db, LocaleValidationMode.Permissive, true, true, Source, Collections, previous);
+
+        protected string Group(string group) => LocalizationTableNames.TextCollection(LocalizationTableNames.ForGroup(Lib, group));
+
+        internal ITableCollection Text(string name) => Store.Find(TableKind.Text, name);
+
+        internal static void Write(ITableCollection col, string locale, string key, string value)
+        {
+            col.EnsureKey(key);
+            col.SetText(locale, key, value);
+            col.MarkDirty();
+        }
+
+        protected static LocalizationDatabase Globals(params (string key, string hint, string group)[] keys)
+        {
+            var db = new LocalizationDatabase();
+            foreach (var (key, hint, group) in keys) db.AddGlobalKey(key, LocalizationKeyType.SpeakerName, hint, group);
+            return db;
+        }
+
+        protected static LocalizationDatabase Graph(string name, params (string key, string hint, int flags)[] keys)
+        {
+            var db = new LocalizationDatabase();
+            var entry = db.GetOrCreateGraphEntry("guid-1", name);
+            foreach (var (key, hint, flags) in keys) entry.AddKey(key, LocalizationKeyType.Text, defaultHint: hint, assetFlags: flags);
+            return db;
+        }
+
+        [Test]
+        public void EachGroup_GetsItsOwnCollection_WithOnlyItsKeys_AndTheSourceFilled()
+        {
+            Build(Globals(("a", "Aubergiste", "One"), ("b", "Forgeron", "Two")));
+
+            CollectionAssert.AreEqual(new[] { "a" }, Text(Group("One")).Keys);
+            CollectionAssert.AreEqual(new[] { "b" }, Text(Group("Two")).Keys);
+            Assert.AreEqual("Aubergiste", Text(Group("One")).GetText(Source, "a"));
+            Assert.That(Text(Group("One")).GetText(Other, "a"), Is.Null.Or.Empty);
+            CollectionAssert.IsSupersetOf(Text(Group("One")).Locales, new[] { Source, Other });
+            StringAssert.StartsWith($"{Collections}/{Lib}/_Global/", Text(Group("Two")).AssetPath);
+        }
+
+        [Test]
+        public void Rebuild_KeepsEditedTexts_AndRemovesKeysNoLongerUsed()
+        {
+            Build(Globals(("a", "Hint", "One"), ("gone", "Gone", "One")));
+            Write(Text(Group("One")), Source, "a", "Edited");
+            Write(Text(Group("One")), Other, "a", "Traduit");
+
+            Build(Globals(("a", "New hint", "One")));
+
+            CollectionAssert.AreEqual(new[] { "a" }, Text(Group("One")).Keys);
+            Assert.AreEqual("Edited", Text(Group("One")).GetText(Source, "a"));
+            Assert.AreEqual("Traduit", Text(Group("One")).GetText(Other, "a"));
+        }
+
+        [Test]
+        public void KeyChangingTable_CarriesItsTranslations_AndLeavesTheOldTable()
+        {
+            Build(Globals(("a", "A", "One"), ("keep", "K", "One")));
+            Write(Text(Group("One")), Other, "a", "Traduit");
+
+            Build(Globals(("a", "A", "Two"), ("keep", "K", "One")));
+
+            Assert.AreEqual("Traduit", Text(Group("Two")).GetText(Other, "a"));
+            Assert.IsFalse(Text(Group("One")).HasKey("a"));
+        }
+
+        [Test]
+        public void RenamedGraph_CarriesItsTexts_AndTheOldCollectionIsKept()
+        {
+            var oldName = LocalizationTableNames.TextCollection("Old" + Lib);
+            var newName = LocalizationTableNames.TextCollection("New" + Lib);
+            Build(Graph("Old" + Lib, ("line", "Hello", 0)));
+            Write(Text(oldName), Other, "line", "Bonjour");
+
+            Build(Graph("New" + Lib, ("line", "Hello", 0)));
+
+            Assert.AreEqual("Bonjour", Text(newName).GetText(Other, "line"));
+            Assert.IsNotNull(Text(oldName), "orphans are reported, never deleted");
+        }
+
+        [Test]
+        public void AValueAlreadyThere_IsNeverOverwrittenByACarriedOne()
+        {
+            Build(Globals(("a", "A", "Two"), ("keep", "K", "One")));
+            Write(Text(Group("Two")), Other, "a", "Mine");
+            Write(Text(Group("One")), Other, "a", "Stale");
+
+            Build(Globals(("a", "A", "Two"), ("keep", "K", "One")));
+
+            Assert.AreEqual("Mine", Text(Group("Two")).GetText(Other, "a"));
+        }
+
+        [Test]
+        public void CollectionFromThePreviousBuild_IsOwnedWhereverItIs_AndMovedWithItsTexts()
+        {
+            TableBuild.EnsureFolderPath(Root + "/Elsewhere");
+            var col = Store.Create(TableKind.Text, Group("One"), Root + "/Elsewhere", null);
+            Write(col, Other, "a", "Traduit");
+            AssetDatabase.SaveAssets();
+
+            Build(Globals(("a", "A", "One")), previous: new[] { Group("One") });
+
+            StringAssert.StartsWith($"{Collections}/{Lib}/", Text(Group("One")).AssetPath);
+            Assert.AreEqual("Traduit", Text(Group("One")).GetText(Other, "a"));
+            Assert.IsFalse(AssetDatabase.IsValidFolder($"{Root}/Elsewhere/{Group("One")}"), "the emptied folder goes away");
+        }
+
+        [Test]
+        public void AnAssetCollectionElsewhere_JoinsTheTexts()
+        {
+            var name = "Voiced" + Lib;
+            var voices = LocalizationTableNames.AssetCollection(name, "Audio");
+            TableBuild.EnsureFolderPath(Root + "/Elsewhere");
+            Store.Create(TableKind.Asset, voices, Root + "/Elsewhere", null);
+
+            Build(Graph(name, ("spoken", "Hi", 1 << 1)));
+
+            StringAssert.StartsWith($"{Collections}/{Lib}/{name}/", Store.Find(TableKind.Asset, voices).AssetPath);
+        }
+
+        [Test]
+        public void FlaggedKeys_GetAnAssetCollection_NextToTheTexts()
+        {
+            const int audio = 1 << 1;
+            var name = "Voiced" + Lib;
+
+            var built = Build(Graph(name, ("spoken", "Hi", audio), ("silent", "...", 0)));
+
+            CollectionAssert.AreEqual(new[] { LocalizationTableNames.TextCollection(name) }, built.TextCollections);
+            CollectionAssert.AreEqual(new[] { LocalizationTableNames.AssetCollection(name, "Audio") }, built.AssetCollections);
+            var voices = Store.Find(TableKind.Asset, LocalizationTableNames.AssetCollection(name, "Audio"));
+            CollectionAssert.AreEqual(new[] { "spoken" }, voices.Keys);
+            Assert.IsNull(voices.GetAsset(Source, "spoken"));
+            CollectionAssert.DoesNotContain(Store.Collections(TableKind.Text).Select(c => c.Name), voices.Name);
+            CollectionAssert.Contains(Store.Collections(TableKind.Asset).Select(c => c.Name), voices.Name);
+
+            Build(Graph(name, ("spoken", "Hi", 0), ("silent", "...", audio)));
+            voices = Store.Find(TableKind.Asset, voices.Name);
+            CollectionAssert.AreEqual(new[] { "silent" }, voices.Keys);
+        }
+
+        [Test]
+        public void AnAssetCollectionNoKeyUsesAnyMore_IsReported()
+        {
+            var name = "Voiced" + Lib;
+            Build(Graph(name, ("spoken", "Hi", 1 << 1)));
+
+            LogAssert.Expect(LogType.Warning, new Regex($"Orphan.*{LocalizationTableNames.AssetCollection(name, "Audio")}"));
+            Build(Graph(name, ("spoken", "Hi", 0)));
+        }
+
+        [Test]
+        public void ReadSourceTexts_ReadsTheSourceColumn_NonEmptyOnly()
+        {
+            var db = Globals(("a", "Hint", "One"), ("empty", "", "One"));
+            Build(db);
+            Write(Text(Group("One")), Source, "a", "Edited {name}");
+
+            var texts = TableBuild.ReadSourceTexts(Store, Lib, db, Source);
+
+            CollectionAssert.AreEquivalent(new[] { "a" }, texts.Keys);
+            Assert.AreEqual("Edited {name}", texts["a"]);
+        }
+
+        [Test]
+        public void CsvImport_RoutesEachRowToTheTableOfItsKey()
+        {
+            const int audio = 1 << 1;
+            var db = Globals(("a", "Innkeeper", "One"), ("b", "Smith", "Two"), ("keep", "Keeper", "Two"));
+            foreach (var t in db.GlobalKeys) if (t.Key == "a") t.AssetFlags |= audio; // the voice table holds "a" too
+            Build(db);
+            Write(Text(Group("Two")), Other, "b", "To blank");
+            File.WriteAllText(_csvPath, $"Key,{Source},{Other},xx-XX\na,Innkeeper,\"Auber,giste\",x\nb,Smith,,x\nghost,Ghost,Fantome,x\n");
+
+            var (imported, failures) = TranslationImportBatch.ImportGlobalKeysCsv(Store, _csvPath, Collections);
+
+            Assert.AreEqual(2, imported, string.Join("\n", failures));
+            Assert.IsTrue(failures.Any(f => f.Contains("ghost")));
+            Assert.IsTrue(failures.Any(f => f.Contains("xx-XX")));
+            Assert.AreEqual("Auber,giste", Text(Group("One")).GetText(Other, "a"));
+            Assert.AreEqual("", Text(Group("Two")).GetText(Other, "b"), "an empty cell replaces the text");
+            Assert.AreEqual("Keeper", Text(Group("Two")).GetText(Source, "keep"), "a key absent from the CSV is untouched");
+        }
+    }
+}

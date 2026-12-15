@@ -32,6 +32,10 @@ namespace Faolline.GraphLocalization
         }
 
         [SerializeField] private List<LibEntry> _libs = new List<LibEntry>();
+        [SerializeField] private UnityLocalizationBackend _unityBackend = UnityLocalizationBackend.Package;
+
+        /// <summary>The Unity localization system the last build wrote the tables to (editor/build use for writing).</summary>
+        public UnityLocalizationBackend UnityBackend { get => _unityBackend; set => _unityBackend = value; }
 
         public IReadOnlyList<LibEntry> Libs => _libs;
 

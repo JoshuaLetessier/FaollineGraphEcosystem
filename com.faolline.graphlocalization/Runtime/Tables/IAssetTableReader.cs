@@ -1,9 +1,8 @@
-#if GRAPHLOCALIZATION_UNITY_LOCALIZATION
-namespace Faolline.GraphLocalization.Unity
+namespace Faolline.GraphLocalization
 {
     /// <summary>
-    /// The one place <see cref="UnityLocalizedAssetProvider"/> opens an Asset Table Collection — a seam so tests can
-    /// observe which collections a lookup opened.
+    /// The one place a lookup opens an asset collection of one of Unity's localization systems. Also lets tests observe
+    /// which collections a lookup opened.
     /// </summary>
     internal interface IAssetTableReader
     {
@@ -14,4 +13,3 @@ namespace Faolline.GraphLocalization.Unity
         bool TryRead<T>(string collection, string key, out T asset) where T : UnityEngine.Object;
     }
 }
-#endif

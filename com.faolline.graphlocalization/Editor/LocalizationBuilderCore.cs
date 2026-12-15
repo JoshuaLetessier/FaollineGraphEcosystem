@@ -15,8 +15,6 @@ namespace Faolline.GraphLocalization.Editor
     /// </summary>
     public static class LocalizationBuilderCore
     {
-        private const string CollectionsRoot = "Assets/Localization/Collections";
-
         [MenuItem("Faolline/Localization/Build All Tables")]
         public static void BuildAll()
         {
@@ -87,24 +85,26 @@ namespace Faolline.GraphLocalization.Editor
             var newUnityCollections = new List<string>();
             var newUnityAssetCollections = new List<string>();
             var newCsvFiles = new List<TextAsset>();
+            bool backendChanged = false;
 
             if (mode == LocalizationMode.UnityLocalization)
             {
-                // Unity Localization sync (via reflection — keeps this assembly dependency-free)
-                bool genText = settingsAsset == null || settingsAsset.GeneratesStringTables;
-                bool genAsset = settingsAsset != null && settingsAsset.GeneratesAssetTables;
-                var collections = TrySyncToUnityLocalization(adapter.LibName, db, validation, genText, genAsset);
-                if (collections != null)
+                var store = TableStores.Active;
+                if (store == null)
                 {
-                    // The syncer returns [textNames..., "|", assetNames...].
-                    bool inAssets = false;
-                    foreach (var c in collections)
-                    {
-                        if (c == "|") { inAssets = true; continue; }
-                        if (inAssets) newUnityAssetCollections.Add(c);
-                        else newUnityCollections.Add(c);
-                    }
+                    Logging.Warning("GraphLocalization.Validation", $"[{adapter.LibName}] This project has no Unity localization: " +
+                        "install com.unity.localization, or use Unity 6.7 or later. Tables not built.");
+                    return false;
                 }
+
+                var built = TableBuild.Sync(store, adapter.LibName, db, validation, settingsAsset.GeneratesStringTables,
+                    settingsAsset.GeneratesAssetTables, settingsAsset.UnitySourceLocale, previousCollections: libEntry.UnityCollections,
+                    previousAssetCollections: libEntry.UnityAssetCollections);
+                if (built == null) return false; // nothing was built: the manifest still describes the tables the game reads
+                newUnityCollections = built.TextCollections;
+                newUnityAssetCollections = built.AssetCollections;
+                backendChanged = manifest.UnityBackend != store.Backend;
+                manifest.UnityBackend = store.Backend;
             }
             else
             {
@@ -125,7 +125,8 @@ namespace Faolline.GraphLocalization.Editor
             // that no longer match their table (the graph view is out of date). Report only — nothing is written.
             GraphTextSync.ReportAfterBuild(adapter.LibName, db);
 
-            bool changed = !ListsEqual(libEntry.UnityCollections, newUnityCollections)
+            bool changed = backendChanged
+                || !ListsEqual(libEntry.UnityCollections, newUnityCollections)
                 || !ListsEqual(libEntry.UnityAssetCollections, newUnityAssetCollections)
                 || !ListsEqual(libEntry.CsvFiles, newCsvFiles)
                 || libEntry.TotalGraphsScanned != db.TotalGraphsScanned
@@ -180,41 +181,6 @@ namespace Faolline.GraphLocalization.Editor
             if (string.IsNullOrEmpty(parent) || string.IsNullOrEmpty(leaf)) return;
             if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
             AssetDatabase.CreateFolder(parent, leaf);
-        }
-
-        private static string[] TrySyncToUnityLocalization(string libName, LocalizationDatabase db,
-            LocaleValidationMode validation, bool generateStringTables, bool generateAssetTables)
-        {
-            var settingsAsset = LocalizationSettingsLoader.Load();
-            if (settingsAsset == null)
-            {
-                Logging.Warning("GraphLocalization.Validation", $"LocalizationBuilderCore: [{libName}] No LocalizationSettingsAsset found. " +
-                    "Create one via Faolline ▸ Localization ▸ Localization Settings. Skipping Phase 2.");
-                return null;
-            }
-
-            if (settingsAsset.Mode != LocalizationMode.UnityLocalization)
-                return null;
-
-            var syncerType = Type.GetType(
-                "Faolline.GraphLocalization.Unity.Editor.UnityLocalizationSyncer, " +
-                "com.faolline.graphlocalization.Localization.Unity.Editor");
-
-            if (syncerType == null)
-            {
-                Logging.Warning("GraphLocalization.Validation", $"LocalizationBuilderCore: [{libName}] Unity Localization adapter not found. Skipping Phase 2.");
-                return null;
-            }
-
-            var method = syncerType.GetMethod("SyncDatabase",
-                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (method == null)
-            {
-                Logging.Error("GraphLocalization.Validation", $"LocalizationBuilderCore: [{libName}] SyncDatabase method not found.");
-                return null;
-            }
-
-            return method.Invoke(null, new object[] { libName, db, validation, generateStringTables, generateAssetTables, settingsAsset.UnitySourceLocale }) as string[];
         }
 
         private static GraphLocalizationManifest GetOrCreateManifest()

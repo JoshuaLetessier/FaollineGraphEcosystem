@@ -76,7 +76,7 @@ namespace Faolline.GraphLocalization.Unity.Tests
                 "speaker_b,Smith,Forgeron\n" +
                 "speaker_ghost,Ghost,Fantome\n");
 
-            var (imported, failures) = TranslationImportBatch.ImportGlobalKeysCsv(_csvPath, _collections);
+            var (imported, failures) = TranslationImportBatch.ImportGlobalKeysCsv(new PackageTableStore(), _csvPath, _collections);
 
             Assert.AreEqual(2, imported, "one import per target collection");
             Assert.AreEqual(1, failures.Count);
@@ -90,7 +90,7 @@ namespace Faolline.GraphLocalization.Unity.Tests
         [Test]
         public void MissingCsvFile_IsAFailure()
         {
-            var (imported, failures) = TranslationImportBatch.ImportGlobalKeysCsv(_csvPath, _collections);
+            var (imported, failures) = TranslationImportBatch.ImportGlobalKeysCsv(new PackageTableStore(), _csvPath, _collections);
             Assert.AreEqual(0, imported);
             Assert.AreEqual(1, failures.Count);
         }

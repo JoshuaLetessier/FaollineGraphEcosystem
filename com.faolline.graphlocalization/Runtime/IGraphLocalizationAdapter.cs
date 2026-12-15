@@ -8,15 +8,14 @@ namespace Faolline.GraphLocalization
     /// <see cref="GraphLocalizationAdapterRegistry"/> at editor load time (via [InitializeOnLoad]).
     ///
     /// The builder calls <see cref="ScanAndIndex"/> per adapter, then hands the resulting database
-    /// to the syncer which creates collections under
-    /// <c>Assets/Localization/Collections/&lt;LibName&gt;/</c>.
+    /// to the build, which turns it into one table collection per graph, filed under
+    /// <c>&lt;LibName&gt;/</c> in the folder of the localization system in use.
     /// </summary>
     public interface IGraphLocalizationAdapter
     {
         /// <summary>
-        /// Human-readable name of this graph lib. Used as the subfolder name under the Collections
-        /// root (e.g. "GraphDialogue" → Assets/Localization/Collections/GraphDialogue/).
-        /// Must be a valid directory name.
+        /// Human-readable name of this graph lib. Used as the subfolder name under the tables
+        /// root (e.g. "GraphDialogue"). Must be a valid directory name.
         /// </summary>
         string LibName { get; }
 

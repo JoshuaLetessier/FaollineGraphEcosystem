@@ -33,7 +33,9 @@ namespace Faolline.GraphCore
         // freshly-created, not-yet-saved graph) — AssetDatabase has no GUID for such an object, so the GUID
         // field stays empty and this cache is what TargetGraph reflects back until the process ends. Never
         // serialized: on the next domain reload/session an unsaved target is expected to be gone anyway.
+#if UNITY_EDITOR
         [NonSerialized] private BaseGraph _targetGraphSessionCache;
+#endif
 
         /// <summary>Raw GUID backing <see cref="TargetGraph"/>. Empty/null means unlinked. Available in
         /// Runtime too (unlike <see cref="TargetGraph"/>) so authoring-time validation can detect a target
@@ -41,7 +43,13 @@ namespace Faolline.GraphCore
         public string TargetGraphGuid
         {
             get => _targetGraphGuid;
-            set { _targetGraphGuid = value; _targetGraphSessionCache = null; }
+            set
+            {
+                _targetGraphGuid = value;
+#if UNITY_EDITOR
+                _targetGraphSessionCache = null;
+#endif
+            }
         }
 
         /// <summary>The associated graph this annotation points at (any kind). May be <c>null</c> (unlinked).

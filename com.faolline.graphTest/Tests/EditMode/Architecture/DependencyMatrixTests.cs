@@ -28,7 +28,10 @@ namespace Faolline.GraphTest.Tests
         private const string LocEditor           = "com.faolline.graphlocalization.Editor";
         private const string LocUnity            = "com.faolline.graphlocalization.Localization.Unity";
         private const string LocUnityEditor      = "com.faolline.graphlocalization.Localization.Unity.Editor";
+        private const string LocBuiltIn          = "com.faolline.graphlocalization.Localization.BuiltIn";
+        private const string LocBuiltInEditor    = "com.faolline.graphlocalization.Localization.BuiltIn.Editor";
         private const string LocTests            = "com.faolline.graphlocalization.Tests.EditMode";
+        private const string LocBuiltInTests     = "com.faolline.graphlocalization.Localization.BuiltIn.Tests.EditMode";
         private const string LocUnityTests       = "com.faolline.graphlocalization.Localization.Unity.Tests.EditMode";
         private const string LogRuntime          = "com.faolline.graphlogging.Runtime";
         private const string LogEditor           = "com.faolline.graphlogging.Editor";
@@ -46,7 +49,6 @@ namespace Faolline.GraphTest.Tests
         private const string AddrBridgeTestsPlay = "com.faolline.graphgameflow.addressables.Tests.PlayMode";
         private const string DialogueRuntime     = "com.faolline.graphdialoguesystem.Runtime";
         private const string DialogueEditor      = "com.faolline.graphdialoguesystem.Editor";
-        private const string DialogueLocUnity    = "com.faolline.graphdialoguesystem.Localization.Unity";
         private const string DialogueUI          = "com.faolline.graphdialoguesystem.UI";
         private const string DialogueTests       = "com.faolline.graphdialoguesystem.Tests.EditMode";
         private const string DialogueTestsPlay   = "com.faolline.graphdialoguesystem.Tests.PlayMode";
@@ -108,7 +110,7 @@ namespace Faolline.GraphTest.Tests
 
             // ── Tier 3 · Adapters (the only runtime assemblies with external refs) ──
             [LocUnity]          = new[] { LocRuntime, LogRuntime, UnityLoc, UnityResourceMgr },
-            [DialogueLocUnity]  = new[] { DialogueRuntime, UnityLoc },
+            [LocBuiltIn]        = new[] { LocRuntime, LogRuntime }, // Unity 6.7's own module: no asmdef reference to declare
             [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem },
             [SaveBridgeRuntime] = new[] { SaveRuntime, LogRuntime, SaveSystemCore },
             [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
@@ -117,6 +119,7 @@ namespace Faolline.GraphTest.Tests
             [CoreEditor]     = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
             [LocEditor]      = new[] { LocRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
             [LocUnityEditor] = new[] { LocRuntime, LocEditor, LocUnity, LogRuntime, UnityLoc, UnityLocEditor },
+            [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn, LogRuntime },
             [LogEditor]      = new[] { LogRuntime },
             [StdEditor]      = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
             [DialogueEditor] = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime },
@@ -147,7 +150,8 @@ namespace Faolline.GraphTest.Tests
             // ── Test assemblies ─────────────────────────────────────────────────
             [CoreTests]           = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
             [LocTests]            = new[] { LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
-            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, TestRunner, TestRunnerEditor },
+            [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, LogRuntime, TestRunner, TestRunnerEditor },
+            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocTests, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [LogTests]            = new[] { LogRuntime, LogEditor, TestRunner, TestRunnerEditor },
             [StdTests]            = new[] { StdRuntime, StdEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [SaveTests]           = new[] { SaveRuntime, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },

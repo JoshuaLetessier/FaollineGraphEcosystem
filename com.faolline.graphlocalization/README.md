@@ -1,10 +1,10 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.11.1 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.12.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
-time (CSV or Unity Localization String Tables). Other libs (e.g. `com.faolline.graphdialoguesystem`)
+time (CSV or Unity's own localization tables). Other libs (e.g. `com.faolline.graphdialoguesystem`)
 resolve their text through this package without taking a hard dependency on any specific backend.
 
 ---
@@ -30,7 +30,8 @@ Pin `#master` to a tag (e.g. `#graphlocalization-v0.1.0`) for reproducible insta
 |------|------|
 | `ILocalizationProvider` | Resolves a key → localized string for a locale. |
 | `CsvLocalizationProvider` | Self-contained provider parsing a `Key,locale1,locale2,…` CSV. Merge several with `Append`. |
-| `UnityLocalizationProvider` | Gated provider over **com.unity.localization** String Tables (compiled only when that package is present). Searches all collections in the manifest and falls back across locales. |
+| `UnityLocalizationProvider` | Reads the tables of the **com.unity.localization** package (compiled only when it is installed). Searches all collections in the manifest and falls back across locales. |
+| `BuiltInLocalizationProvider` | The same over the localization built into **Unity 6.7** (no package needed). |
 | `LocalizationContext` | Ambient `Current` settings (provider + locale + strict mode). |
 | `LocalizationSettingsAsset` | Project-wide config (mode, locales, validation, strict mode); creates the runtime provider. |
 | `GraphLocalizationManifest` | Build-time index (in `Resources`) of the collections/CSV files produced per lib, so the runtime provider can resolve keys spread across per-graph files. |
@@ -44,8 +45,9 @@ Pin `#master` to a tag (e.g. `#graphlocalization-v0.1.0`) for reproducible insta
 1. **Faolline ▸ Localization ▸ Build All Tables** — scans every adapter, writes a per-lib
    `LocalizationDatabase`, then exports to the configured backend:
    - **Csv** → one CSV per graph under `Assets/Localization/Csv/<lib>/`
-   - **UnityLocalization** → one String Table collection per graph under
-     `Assets/Localization/Collections/<lib>/<graph>/` (+ a `_Global` collection)
+   - **UnityLocalization** → one table collection per graph (+ one per global-key group, under `_Global`), in
+     `Assets/Localization/ResourceTables/<lib>/` with Unity 6.7's built-in localization, in
+     `Assets/Localization/Collections/<lib>/` with the `com.unity.localization` package
    - both indexed by `Assets/Resources/GraphLocalizationManifest.asset`
 2. **Faolline ▸ Localization ▸ Dashboard** — review coverage per lib/locale.
 3. Translate the empty entries, rebuild as graphs change.
@@ -88,10 +90,50 @@ them reports its mismatches but leaves them alone.
 - **Build validation** (`LocaleValidationMode`): `Permissive` / `Warn` (default) / `Strict`.
 - **Runtime strictness** (`LocalizationStrictMode`): `Permissive` / `Audit` (default) / `Strict`.
 
+### Unity 6.7 and the built-in localization
+
+Unity 6.7 has its own localization (Resource Tables), without a package. The `UnityLocalization` mode works with both,
+with the same tools and the same results: build, carried translations, coverage, *Check / Update Graph Texts*, CSV
+import, language picker, voices, per-chapter tables. The system is chosen for you, and shown in the settings inspector
+and the dashboard:
+
+| Project | Tables |
+|---|---|
+| Unity before 6.7 | `com.unity.localization` |
+| Unity 6.7+, package installed with its settings, not converted | `com.unity.localization` |
+| Unity 6.7+, converted, or without the package | built-in |
+
+**A new 6.7 project**: create the settings and the languages in *Project Settings ▸ Localization*, set the mode to
+`UnityLocalization`, build.
+
+**Converting an existing project** is optional. Unity's conversion cannot be undone, so start from a committed
+project:
+
+1. Run Unity's *Upgrade to Built-in Localization*. Leave *Delete old collections* **off**: step 3 needs them.
+2. Unity puts every table together in one folder. Choose **File Tables** when asked: they go back to the same
+   subfolders as before, under `Assets/Localization/ResourceTables/`.
+3. **Faolline ▸ Localization ▸ Verify Conversion To Built-in Localization** compares every text and asset with the old
+   tables and lists what differs. It changes nothing.
+4. **Build All Tables**. It continues on the converted tables, and lists those no graph uses any more.
+5. Delete `Assets/Localization/Collections` once everything is verified.
+
+If you package tables per chapter with *Addressable Group Rules*, choose *Keep Addressables* in the wizard and set the
+rule's **Resource Tables Resolver** as your String/Asset Tables ones: until then Unity groups the converted tables by
+language.
+
+Good to know:
+
+- Texts and their voices stay in separate tables (`X_Text`, `X_Audio`): they share the same key.
+- Content sources: Direct References, Resources and Addressables work. *Data Files (JSON)* only loads
+  asynchronously, while graph texts are read at once: the build warns about it.
+- New tables use the same content source as the lib's other tables, else the one selected in Unity's settings.
+- Unity 6.7.0 can drop the Addressables content source from its settings when the Editor starts. This package
+  restores it.
+
 ### CLI batch import — unattended / CI (UnityLocalization backend, 0.9.0)
 
 `TranslationImportBatch.Run` via `-executeMethod` imports externally-authored translation CSVs (e.g. from
-a dialogue tool's export) into the String Table Collections the build already created — it never creates
+a dialogue tool's export) into the table collections the build already created — it never creates
 a collection itself, so importing into one that doesn't exist yet fails loudly instead of skipping silently:
 
 ```
@@ -108,8 +150,7 @@ each row to the collection holding its key — speaker names live in one collect
 & groups* below). A key held by no collection, or by several, is reported and skipped; the other rows are still
 imported. Locale columns are matched by locale code (`fr`, or Unity's own `French(fr)` header); a column
 matching no project locale is reported. At least one of the two flags is required. Exits `0` only if every
-requested import succeeded. Only compiled when **com.unity.localization** is installed (`Localization.Unity`
-sub-assembly).
+requested import succeeded. The command is the same for both of Unity's localization systems.
 
 ---
 
@@ -142,8 +183,7 @@ string text = TableScopedLookup.Resolve(provider, LocalizationTableNames.ForGrap
   table the build manifest doesn't know (e.g. a graph renamed `X(Clone)` by `Instantiate`) falls back to the
   classic search, warned once per table.
 - The dialogue and quest libs already pass their tables (owning graph, speaker group, quest graph).
-- Assigning tables to Addressables groups stays your project's configuration (Unity Localization's Addressables
-  group rules); this lib only produces separable tables and stops loading them all.
+- Assigning tables to Addressables groups stays your project's configuration (Unity's *Addressable Group Rules*); this lib only produces separable tables and stops loading them all.
 
 ### Asset Tables & per-node filtering
 

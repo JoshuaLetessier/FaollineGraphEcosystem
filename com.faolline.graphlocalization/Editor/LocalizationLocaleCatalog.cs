@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Reflection;
 
 namespace Faolline.GraphLocalization.Editor
 {
@@ -16,7 +14,7 @@ namespace Faolline.GraphLocalization.Editor
         /// <summary>
         /// The locale codes available for the active mode, in configured order (the first is the source /
         /// default where known). In UnityLocalization mode these are the Project Settings locales; otherwise
-        /// (or if the Unity adapter is absent / has no locales) the CSV locale columns; finally a single
+        /// (or if the project has no Unity localization / no locales) the CSV locale columns; finally a single
         /// <c>"en"</c> so the result is never empty.
         /// </summary>
         public static IReadOnlyList<string> AvailableLocales(LocalizationSettingsAsset settings = null)
@@ -25,9 +23,9 @@ namespace Faolline.GraphLocalization.Editor
 
             if (settings != null && settings.Mode == LocalizationMode.UnityLocalization)
             {
-                var unity = TryGetUnityLocaleCodes();
+                var unity = TableStores.Active?.LocaleCodes;
                 if (unity != null && unity.Count > 0) return Dedup(unity);
-                // Unity adapter missing or no locales configured → fall through to the CSV columns.
+                // No Unity localization or no locales configured → fall through to the CSV columns.
             }
 
             var csv = settings != null ? settings.CsvLocales : null;
@@ -46,17 +44,6 @@ namespace Faolline.GraphLocalization.Editor
             foreach (var c in codes)
                 if (!string.IsNullOrEmpty(c) && !list.Contains(c)) list.Add(c);
             return list;
-        }
-
-        // Reflects into the gated Unity Localization editor adapter (the same seam the table builder uses), so
-        // the core editor needs no compile-time dependency on com.unity.localization.
-        private static IReadOnlyList<string> TryGetUnityLocaleCodes()
-        {
-            var type = Type.GetType(
-                "Faolline.GraphLocalization.Unity.Editor.UnityLocalizationSyncer, " +
-                "com.faolline.graphlocalization.Localization.Unity.Editor");
-            var method = type?.GetMethod("GetAvailableLocaleCodes", BindingFlags.Public | BindingFlags.Static);
-            return method?.Invoke(null, null) as string[];
         }
     }
 }

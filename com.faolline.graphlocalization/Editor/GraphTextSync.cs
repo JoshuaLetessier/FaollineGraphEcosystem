@@ -76,13 +76,8 @@ namespace Faolline.GraphLocalization.Editor
             if (mode == LocalizationMode.UnityLocalization)
             {
                 if (settings == null || !settings.GeneratesStringTables) return empty;
-                var syncer = Type.GetType("Faolline.GraphLocalization.Unity.Editor.UnityLocalizationSyncer, " +
-                                          "com.faolline.graphlocalization.Localization.Unity.Editor");
-                var method = syncer?.GetMethod("ReadSourceTexts",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                if (method == null) return empty;
-                return method.Invoke(null, new object[] { libName, database, settings.UnitySourceLocale })
-                    as IReadOnlyDictionary<string, string> ?? empty;
+                var store = TableStores.Active;
+                return store != null ? TableBuild.ReadSourceTexts(store, libName, database, settings.UnitySourceLocale) : empty;
             }
 
             var locales = settings != null ? settings.CsvLocales : new[] { "en" };

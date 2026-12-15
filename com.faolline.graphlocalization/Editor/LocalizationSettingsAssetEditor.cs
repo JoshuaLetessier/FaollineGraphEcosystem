@@ -54,10 +54,11 @@ namespace Faolline.GraphLocalization.Editor
             {
                 EditorGUILayout.PropertyField(_tableMode, new GUIContent("Tables To Generate"));
                 EditorGUILayout.PropertyField(_unitySourceLocale, new GUIContent("Source Locale"));
-                EditorGUILayout.HelpBox("Build All Tables generates:\n" +
-                    "• Text — String Tables only (classic text).\n" +
-                    "• Asset — Asset Tables per type (Audio, Sprite…), only for flagged nodes.\n" +
-                    "• Both — String Tables + per-type Asset Tables.\n" +
+                EditorGUILayout.HelpBox($"Tables: {TableStores.ActiveLabel}.\n" +
+                    "Build All Tables generates:\n" +
+                    "• Text — text tables only.\n" +
+                    "• Asset — asset tables per type (Audio, Sprite…), only for flagged nodes.\n" +
+                    "• Both — text tables + per-type asset tables.\n" +
                     "Source Locale = the language the authored text is written in (its column is pre-filled). " +
                     "Empty: Project Locale, else first configured locale (with a build warning).",
                     MessageType.None);

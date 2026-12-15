@@ -1,9 +1,8 @@
-#if GRAPHLOCALIZATION_UNITY_LOCALIZATION
-namespace Faolline.GraphLocalization.Unity
+namespace Faolline.GraphLocalization
 {
     /// <summary>
-    /// The one place <see cref="UnityLocalizationProvider"/> opens a String Table Collection. A seam so tests can
-    /// observe exactly which collections a lookup opened (the point of table-targeted lookups).
+    /// The one place a lookup opens a text collection of one of Unity's localization systems. Also lets tests observe
+    /// exactly which collections a lookup opened (the point of table-targeted lookups).
     /// </summary>
     internal interface IStringTableReader
     {
@@ -15,4 +14,3 @@ namespace Faolline.GraphLocalization.Unity
         bool TryRead(string collection, string key, out string value);
     }
 }
-#endif

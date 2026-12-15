@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.48.2]
+
+### Fixed
+- `GraphLinkNodeData` no longer raises compiler warning CS0414 (a field assigned but never read) in player builds.
+
+### Changed
+- Module selector: graphlocalization 0.12.0; the Unity Localization package is marked as not needed on Unity 6.7+.
+
 ## [0.48.1]
 
 ### Fixed
