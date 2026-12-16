@@ -5,7 +5,8 @@ namespace Faolline.GraphLocalization
 {
     /// <summary>
     /// Finds a key's localized asset among the build manifest's asset collections, for either of Unity's localization
-    /// systems. Returns null when the key is unknown or the asset is unassigned for the active locale.
+    /// systems. Returns null when the key is unknown or the asset is unassigned for the requested locale (none given: the
+    /// active one).
     /// </summary>
     internal sealed class AssetTableLookup
     {
@@ -35,16 +36,16 @@ namespace Faolline.GraphLocalization
         public int UnknownTablesReported => _unknownTablesReported.Count;
 
         /// <summary>Searches the manifest's asset collections in order, caching which one holds each key.</summary>
-        public T ResolveAsset<T>(string key) where T : UnityEngine.Object
+        public T ResolveAsset<T>(string key, string locale = null) where T : UnityEngine.Object
         {
             if (string.IsNullOrEmpty(key)) return null;
 
-            if (_keyToCollection.TryGetValue(key, out var cached) && _reader.TryRead<T>(cached, key, out var cachedAsset))
+            if (_keyToCollection.TryGetValue(key, out var cached) && _reader.TryRead<T>(cached, key, locale, out var cachedAsset))
                 return cachedAsset;
 
             foreach (var collection in _collections)
             {
-                if (!_reader.TryRead<T>(collection, key, out var asset)) continue;
+                if (!_reader.TryRead<T>(collection, key, locale, out var asset)) continue;
                 _keyToCollection[key] = collection;
                 return asset;
             }
@@ -55,10 +56,10 @@ namespace Faolline.GraphLocalization
         /// Resolves the asset for <paramref name="key"/> reading only <paramref name="table"/>'s asset collections.
         /// An empty table is the classic <see cref="ResolveAsset{T}"/>.
         /// </summary>
-        public T ResolveAssetInTable<T>(string table, string key) where T : UnityEngine.Object
+        public T ResolveAssetInTable<T>(string table, string key, string locale = null) where T : UnityEngine.Object
         {
             if (string.IsNullOrEmpty(key)) return null;
-            if (string.IsNullOrEmpty(table)) return ResolveAsset<T>(key);
+            if (string.IsNullOrEmpty(table)) return ResolveAsset<T>(key, locale);
 
             bool anyCandidate = false;
             foreach (var (_, typeName) in LocalizationTableNames.AssetTypes)
@@ -66,7 +67,7 @@ namespace Faolline.GraphLocalization
                 var collection = LocalizationTableNames.AssetCollection(table, typeName);
                 if (!_collectionSet.Contains(collection)) continue;
                 anyCandidate = true;
-                if (_reader.TryRead<T>(collection, key, out var asset)) return asset;
+                if (_reader.TryRead<T>(collection, key, locale, out var asset)) return asset;
             }
             if (anyCandidate) return null;
 
@@ -80,7 +81,7 @@ namespace Faolline.GraphLocalization
                     $"Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
                     "or tables not rebuilt). Searching every asset table instead — run Faolline ▸ Localization ▸ Build " +
                     "All Tables, and look graphs up by their asset name.");
-            return ResolveAsset<T>(key);
+            return ResolveAsset<T>(key, locale);
         }
     }
 }

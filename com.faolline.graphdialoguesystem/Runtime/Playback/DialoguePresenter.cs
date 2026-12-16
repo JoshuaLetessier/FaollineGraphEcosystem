@@ -84,7 +84,8 @@ namespace Faolline.GraphDialogue
 
         /// <summary>
         /// As <see cref="ResolveLine(DialogueLineNodeData, BaseContext)"/>, looking the text and voice up in the table
-        /// of <paramref name="ownerGraph"/> (null: untargeted). The speaker name is always looked up in the speaker's
+        /// of <paramref name="ownerGraph"/> (null: untargeted). The voice is the one of
+        /// <see cref="LocalizationSettings.VoiceLocale"/> when set. The speaker name is always looked up in the speaker's
         /// own table (<see cref="DialogueLocalizationKeys.ForSpeakerTable"/>).
         /// </summary>
         public LineStep ResolveLine(DialogueLineNodeData line, BaseContext context, BaseGraph ownerGraph)
@@ -97,7 +98,8 @@ namespace Faolline.GraphDialogue
 
             // Voice is resolved by the line's key from the localized asset tables (no per-node clip).
             var voice = _assets != null
-                ? TableScopedLookup.ResolveAsset<AudioClip>(_assets, table, DialogueLocalizationKeys.ForLine(line))
+                ? TableScopedLookup.ResolveAsset<AudioClip>(_assets, table, DialogueLocalizationKeys.ForLine(line),
+                    LocalizationContext.Current.VoiceLocale)
                 : null;
 
             return new LineStep(line.Id, line.SpeakerKey, speakerName, text, line.ExpressionKey, voice);

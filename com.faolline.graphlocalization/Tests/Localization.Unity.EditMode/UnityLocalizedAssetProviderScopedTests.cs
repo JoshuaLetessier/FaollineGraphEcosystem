@@ -16,7 +16,7 @@ namespace Faolline.GraphLocalization.Unity.Tests
             public readonly Dictionary<(string, string), Object> Assets = new Dictionary<(string, string), Object>();
             public readonly List<string> Reads = new List<string>();
 
-            public bool TryRead<T>(string collection, string key, out T asset) where T : Object
+            public bool TryRead<T>(string collection, string key, string locale, out T asset) where T : Object
             {
                 Reads.Add(collection);
                 asset = Assets.TryGetValue((collection, key), out var a) ? a as T : null;

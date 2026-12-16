@@ -21,7 +21,8 @@ namespace Faolline.GraphLocalization.Unity
     /// Returns null when the key is unknown or the asset is unassigned for the active locale. Gated so projects
     /// without com.unity.localization take no dependency.
     /// </summary>
-    public sealed class UnityLocalizedAssetProvider : ILocalizedAssetProvider, ITableScopedLocalizedAssetProvider
+    public sealed class UnityLocalizedAssetProvider : ILocalizedAssetProvider, ITableScopedLocalizedAssetProvider,
+        ILocaleScopedLocalizedAssetProvider
     {
         private readonly AssetTableLookup _lookup;
 
@@ -53,6 +54,10 @@ namespace Faolline.GraphLocalization.Unity
         /// </summary>
         public T ResolveAssetInTable<T>(string table, string key) where T : Object
             => _lookup.ResolveAssetInTable<T>(table, key);
+
+        /// <summary>Resolves the asset for <paramref name="key"/> in <paramref name="locale"/> instead of the selected one.</summary>
+        public T ResolveAssetInLocale<T>(string table, string key, string locale) where T : Object
+            => _lookup.ResolveAssetInTable<T>(table, key, locale);
     }
 }
 #endif
