@@ -22,7 +22,6 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
         // incident this convention exists to prevent.
         private const string SceneA = "AsyncLoaderSceneA";
         private const string SceneB = "AsyncLoaderSceneB";
-        private const string ScenesDir = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow/Tests/PlayMode/Scenes";
 
         /// <summary>Loads by editor path instead of Build Settings index, exactly like <c>CrossSceneSurvivalTests.EditorPathSceneLoader</c>.</summary>
         private sealed class EditorPathAsyncSceneLoader : AsyncSceneLoader
@@ -30,7 +29,7 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             protected override AsyncOperation BeginLoad(string sceneName, LoadSceneMode mode)
             {
 #if UNITY_EDITOR
-                var path = $"{ScenesDir}/{sceneName}.unity";
+                var path = TestScenes.Path(sceneName);
                 return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(mode));
 #else
                 return SceneManager.LoadSceneAsync(sceneName, mode);

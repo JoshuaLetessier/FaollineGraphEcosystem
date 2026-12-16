@@ -26,7 +26,6 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
         // still picks its target dynamically instead of hardcoding one.
         private const string SceneA = "SceneRegistrySceneA";
         private const string SceneB = "SceneRegistrySceneB";
-        private const string ScenesDir = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow/Tests/PlayMode/Scenes";
 
         /// <summary>Loads/unloads by editor path instead of Build Settings, matching this package's other PlayMode fixtures.</summary>
         private sealed class EditorPathSceneLoader : ISceneLoader, ISceneUnloader
@@ -34,7 +33,7 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             public void LoadScene(string sceneName, LoadSceneMode mode)
             {
 #if UNITY_EDITOR
-                var path = $"{ScenesDir}/{sceneName}.unity";
+                var path = TestScenes.Path(sceneName);
                 UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(mode));
 #else
                 SceneManager.LoadScene(sceneName, mode);

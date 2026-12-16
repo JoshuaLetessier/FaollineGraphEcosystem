@@ -4,6 +4,11 @@ All notable changes to **com.faolline.graphgameflow.addressables** are documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.2]
+
+### Fixed
+- The PlayMode tests find their scenes when the package is installed from git: their path was this repository's.
+
 ## [0.7.1]
 
 ### Changed — logs (requires graphlogging ≥ 0.3.0)

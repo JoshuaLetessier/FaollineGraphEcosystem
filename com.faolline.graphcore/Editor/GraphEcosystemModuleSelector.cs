@@ -24,7 +24,7 @@ namespace Faolline.GraphCore.Editor
     public class GraphEcosystemModuleSelector : EditorWindow
     {
         [Serializable]
-        private class ModuleEntry
+        internal class ModuleEntry
         {
             public string displayName;
             public string package;
@@ -296,12 +296,13 @@ namespace Faolline.GraphCore.Editor
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
         }
 
+        /// <summary>Fetches every installed module again, whatever its version. Adds nothing else than the dependencies
+        /// an update may have gained.</summary>
         private void ForceUpdateAll()
         {
             if (_config?.modules == null) return;
-            var toAdd = new List<string>();
-            foreach (var m in _config.modules)
-                toAdd.Add(BuildIdentifier(m));
+            var modules = WithDependencies(_config.modules, _installed.Keys);
+            var toAdd = _config.modules.Where(m => modules.Contains(m.package)).Select(BuildIdentifier).ToList();
 
             _status = $"Force-updating {toAdd.Count} package(s)…";
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
@@ -311,20 +312,9 @@ namespace Faolline.GraphCore.Editor
 
         private void Apply()
         {
-            var byPackage = _config.modules.ToDictionary(m => m.package, m => m);
-
-            // Final desired set = toggled-on (or required) modules + their dependency closure.
-            var final = new HashSet<string>();
-            void AddClosure(string pkg)
-            {
-                if (final.Contains(pkg) || !byPackage.TryGetValue(pkg, out var mod)) return;
-                final.Add(pkg);
-                if (mod.dependsOn != null)
-                    foreach (var dep in mod.dependsOn) AddClosure(dep);
-            }
-            foreach (var m in _config.modules)
-                if (m.required || (_desired.TryGetValue(m.package, out var on) && on))
-                    AddClosure(m.package);
+            var final = WithDependencies(_config.modules, _config.modules
+                .Where(m => m.required || (_desired.TryGetValue(m.package, out var on) && on))
+                .Select(m => m.package));
 
             var toAdd = new List<string>();
             var toRemove = new List<string>();
@@ -344,6 +334,20 @@ namespace Faolline.GraphCore.Editor
 
             _status = $"Applying  (+{toAdd.Count} / -{toRemove.Count})…";
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), toRemove.ToArray());
+        }
+
+        /// <summary>The given packages that are modules, and every module they depend on.</summary>
+        internal static HashSet<string> WithDependencies(IEnumerable<ModuleEntry> modules, IEnumerable<string> packages)
+        {
+            var byPackage = modules.ToDictionary(m => m.package);
+            var result = new HashSet<string>();
+            void Add(string package)
+            {
+                if (!byPackage.TryGetValue(package, out var module) || !result.Add(package) || module.dependsOn == null) return;
+                foreach (var dependency in module.dependsOn) Add(dependency);
+            }
+            foreach (var package in packages) Add(package);
+            return result;
         }
 
         /// <summary>UPM identifier for a module: a bare package name for <see cref="ModuleEntry.registry"/>

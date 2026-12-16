@@ -42,8 +42,6 @@ namespace Faolline.GraphGameFlow.Addressables.Tests.PlayMode
         // GameFlowCrossSceneA/B (which several of ITS OWN fixtures already share), so a Single load here can
         // never collide with an unrelated fixture in another package's test assembly. See
         // AsyncSceneLoaderTests (core package) for the incident this convention exists to prevent.
-        private const string SceneAPath = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow.addressables/Tests/PlayMode/Scenes/AddressablesSceneA.unity";
-        private const string SceneBPath = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow.addressables/Tests/PlayMode/Scenes/AddressablesSceneB.unity";
         private const string SceneAName = "AddressablesSceneA";
         private const string SceneBName = "AddressablesSceneB";
         private const string KeyA = "AddrTest.SceneA";
@@ -68,10 +66,10 @@ namespace Faolline.GraphGameFlow.Addressables.Tests.PlayMode
             _settings.ActivePlayModeDataBuilderIndex = fastModeIndex;
 
             var group = _settings.DefaultGroup;
-            var guidA = AssetDatabase.AssetPathToGUID(SceneAPath);
-            var guidB = AssetDatabase.AssetPathToGUID(SceneBPath);
-            Assert.IsFalse(string.IsNullOrEmpty(guidA), $"test scene missing at {SceneAPath}");
-            Assert.IsFalse(string.IsNullOrEmpty(guidB), $"test scene missing at {SceneBPath}");
+            var guidA = AssetDatabase.AssetPathToGUID(TestScenes.Path(SceneAName));
+            var guidB = AssetDatabase.AssetPathToGUID(TestScenes.Path(SceneBName));
+            Assert.IsFalse(string.IsNullOrEmpty(guidA), $"test scene missing at {TestScenes.Path(SceneAName)}");
+            Assert.IsFalse(string.IsNullOrEmpty(guidB), $"test scene missing at {TestScenes.Path(SceneBName)}");
 
             _entryA = _settings.CreateOrMoveEntry(guidA, group);
             _entryA.address = KeyA;

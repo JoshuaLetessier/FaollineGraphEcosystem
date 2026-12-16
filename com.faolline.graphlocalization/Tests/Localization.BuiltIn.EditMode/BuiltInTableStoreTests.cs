@@ -1,13 +1,16 @@
 using System.Linq;
+using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.BuiltIn.Editor;
 using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Tests;
+using Faolline.GraphLogging;
 using NUnit.Framework;
 using Unity.Localization;
 using Unity.Localization.Editor;
 using Unity.Localization.Providers;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityLocalizationSettings = Unity.Localization.LocalizationSettings;
 
 namespace Faolline.GraphLocalization.BuiltIn.Tests
@@ -152,6 +155,20 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
 
             Build(Globals(("a", "A", "One"), ("b", "B", "Two")));
             Assert.IsNull(Text(Group("Two")).ReadProblem);
+        }
+
+        [Test]
+        public void ARefusedRead_WarnsOnceInEachPlaySession()
+        {
+            var reason = new System.Exception("refused " + Lib);
+            LogAssert.Expect(LogType.Warning, new Regex(reason.Message));
+            BuiltInReadFailure.Report(reason);
+            BuiltInReadFailure.Report(reason);
+            LogAssert.NoUnexpectedReceived();
+
+            Logging.ResetWarningsOnce(); // entering Play mode does this
+            LogAssert.Expect(LogType.Warning, new Regex(reason.Message));
+            BuiltInReadFailure.Report(reason);
         }
 
         [Test]
