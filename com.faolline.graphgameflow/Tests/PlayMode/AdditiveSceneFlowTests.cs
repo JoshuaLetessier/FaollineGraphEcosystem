@@ -22,7 +22,6 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
         // share scene names with another one.
         private const string HubScene     = "AdditiveHubScene";
         private const string OverlayScene = "AdditiveOverlayScene";
-        private const string ScenesDir    = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow/Tests/PlayMode/Scenes";
 
         /// <summary>Loads by editor path instead of Build Settings, exactly like <c>AsyncSceneLoaderTests</c>.</summary>
         private sealed class EditorPathAsyncSceneLoader : AsyncSceneLoader
@@ -30,7 +29,7 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             protected override AsyncOperation BeginLoad(string sceneName, LoadSceneMode mode)
             {
 #if UNITY_EDITOR
-                var path = $"{ScenesDir}/{sceneName}.unity";
+                var path = TestScenes.Path(sceneName);
                 return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(mode));
 #else
                 return SceneManager.LoadSceneAsync(sceneName, mode);
@@ -227,7 +226,7 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             public void LoadScene(string key, LoadSceneMode mode)
             {
 #if UNITY_EDITOR
-                var path = $"{ScenesDir}/{_realSceneName}.unity";
+                var path = TestScenes.Path(_realSceneName);
                 UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(mode));
 #else
                 SceneManager.LoadScene(_realSceneName, mode);

@@ -20,8 +20,6 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
         private const string SceneA = "GameFlowCrossSceneA";
         private const string SceneB = "GameFlowCrossSceneB";
 
-        private const string ScenesDir = "Assets/FaollineGraphEcosystem/com.faolline.graphgameflow/Tests/PlayMode/Scenes";
-
         private readonly List<Object> _objects = new List<Object>();
 
         // Loads the committed test scenes BY PATH during play mode, so the test is self-contained: it needs no
@@ -33,7 +31,7 @@ namespace Faolline.GraphGameFlow.Tests.PlayMode
             public void LoadScene(string sceneName, LoadSceneMode mode)
             {
 #if UNITY_EDITOR
-                var path = $"{ScenesDir}/{sceneName}.unity";
+                var path = TestScenes.Path(sceneName);
                 UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path, new LoadSceneParameters(mode));
 #else
                 SceneManager.LoadScene(sceneName, mode);

@@ -4,6 +4,11 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.24.2]
+
+### Fixed
+- The PlayMode tests find their scenes when the package is installed from git: their path was this repository's.
+
 ## [0.24.1]
 
 ### Fixed
