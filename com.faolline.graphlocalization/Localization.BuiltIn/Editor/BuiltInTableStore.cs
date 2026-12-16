@@ -19,6 +19,7 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
     {
         public UnityLocalizationBackend Backend => UnityLocalizationBackend.BuiltIn;
         public bool IsInUse => Settings != null;
+        public bool SupportsTakes => true;
         public string CollectionsRoot => "Assets/Localization/ResourceTables";
 
         private static UnityLocalizationSettings Settings => LocalizationEditorSettings.ActiveSettings;
@@ -297,6 +298,45 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                 if (bracket < 0) return AssetDatabase.LoadMainAssetAtPath(path);
                 var name = address.Substring(bracket + 1).TrimEnd(']');
                 return AssetDatabase.LoadAllAssetsAtPath(path).FirstOrDefault(a => a != null && a.name == name);
+            }
+
+            public string GetNote(string key) => Shared.GetEntry(key)?.Metadata.GetMetadata<Comment>()?.CommentText;
+
+            public void SetNote(string key, string note)
+            {
+                var metadata = Shared.GetEntry(key)?.Metadata;
+                if (metadata == null) return;
+                var comment = metadata.GetMetadata<Comment>();
+                if (string.IsNullOrEmpty(note))
+                {
+                    if (comment != null) metadata.RemoveMetadata(comment);
+                    return;
+                }
+                if (comment == null) metadata.AddMetadata(comment = new Comment());
+                comment.CommentText = note;
+            }
+
+            public VoiceTake GetTake(string locale, string key)
+            {
+                var table = Table(locale);
+                var take = table != null ? table.GetEntry(key)?.Metadata.GetMetadata<VoiceTakeMetadata>() : null;
+                return take == null ? null : new VoiceTake { State = take.State, RecordedText = take.RecordedText };
+            }
+
+            public void SetTake(string locale, string key, VoiceTake take)
+            {
+                var table = Table(locale);
+                var metadata = table != null ? table.GetEntry(key)?.Metadata : null;
+                if (metadata == null) return;
+                var existing = metadata.GetMetadata<VoiceTakeMetadata>();
+                if (take == null)
+                {
+                    if (existing != null) metadata.RemoveMetadata(existing);
+                    return;
+                }
+                if (existing == null) metadata.AddMetadata(existing = new VoiceTakeMetadata());
+                existing.State = take.State;
+                existing.RecordedText = take.RecordedText;
             }
 
             public void MarkDirty()

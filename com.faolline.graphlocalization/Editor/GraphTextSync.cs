@@ -231,7 +231,7 @@ namespace Faolline.GraphLocalization.Editor
 
         private static string NormalizeLineEndings(string s) => (s ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 
-        private static string Comparable(string s) => NormalizeLineEndings(s).Trim();
+        internal static string Comparable(string s) => NormalizeLineEndings(s).Trim();
 
         private static string MenuLabel(string path) => path.Replace("/", " ▸ ");
 

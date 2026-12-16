@@ -93,8 +93,8 @@ namespace Faolline.GraphLocalization.Editor
                 Logging.Info("GraphLocalization.AutoBuild", $"[{libName}] Carried {carried} " +
                     "existing translation(s) into the table their key moved to.");
             if (keptUnflagged.Count > 0)
-                Logging.Warning(LogCategory, $"[{libName}] Assigned asset(s) kept although their key no longer asks for " +
-                    $"one: {string.Join(", ", keptUnflagged)}. Tick the asset type again on the node, or empty the cells.");
+                Logging.Warning(LogCategory, $"[{libName}] Assigned asset(s) or note(s) kept although their key no longer " +
+                    $"asks for an asset: {string.Join(", ", keptUnflagged)}. Tick the asset type again on the node, or empty them.");
             if (!assetTables) ReportFlaggedWithoutTables(libName, plan);
 
             var orphans = owned.Select(c => c.Name).Except(result.TextCollections).ToList();
@@ -257,11 +257,18 @@ namespace Faolline.GraphLocalization.Editor
 
         // ── Asset tables (same keys as the text tables) ──────────────────────────
 
+        private sealed class CarriedAssets
+        {
+            public string Note;
+            public readonly Dictionary<string, (UnityEngine.Object asset, VoiceTake take)> ByLocale =
+                new Dictionary<string, (UnityEngine.Object, VoiceTake)>(StringComparer.Ordinal);
+        }
+
         /// <summary>
         /// Assigned assets (asset type → key → locale code → asset) of the keys that left their table: renamed graph,
         /// group change. A key its table still has is not one of them, even when another table has it too.
         /// </summary>
-        private static Dictionary<(string type, string key), Dictionary<string, UnityEngine.Object>> CollectAssetCarry(
+        private static Dictionary<(string type, string key), CarriedAssets> CollectAssetCarry(
             IReadOnlyList<ITableCollection> owned,
             List<(string table, string folder, IReadOnlyList<LocalizationKeyEntry> keys)> plan)
         {
@@ -274,7 +281,7 @@ namespace Faolline.GraphLocalization.Editor
                 planned.UnionWith(names);
             }
 
-            var carry = new Dictionary<(string, string), Dictionary<string, UnityEngine.Object>>();
+            var carry = new Dictionary<(string, string), CarriedAssets>();
             foreach (var (_, typeName) in LocalizationTableNames.AssetTypes)
             {
                 var suffix = LocalizationTableNames.AssetCollection(string.Empty, typeName);
@@ -284,13 +291,15 @@ namespace Faolline.GraphLocalization.Editor
                     foreach (var key in col.Keys)
                     {
                         if (!planned.Contains(key) || (stillThere != null && stillThere.Contains(key))) continue;
+                        if (!HasAsset(col, key)) continue;
+                        if (!carry.TryGetValue((typeName, key), out var kept))
+                            carry[(typeName, key)] = kept = new CarriedAssets();
+                        if (string.IsNullOrEmpty(kept.Note)) kept.Note = col.GetNote(key);
                         foreach (var locale in col.Locales)
                         {
                             var asset = col.GetAsset(locale, key);
-                            if (asset == null) continue;
-                            if (!carry.TryGetValue((typeName, key), out var byLocale))
-                                carry[(typeName, key)] = byLocale = new Dictionary<string, UnityEngine.Object>(StringComparer.Ordinal);
-                            if (!byLocale.ContainsKey(locale)) byLocale[locale] = asset;
+                            if (asset != null && !kept.ByLocale.ContainsKey(locale))
+                                kept.ByLocale[locale] = (asset, col.GetTake(locale, key));
                         }
                     }
                 }
@@ -314,7 +323,7 @@ namespace Faolline.GraphLocalization.Editor
         /// </summary>
         private static int SyncAssetCollections(ITableStore store, string table, string folder,
             IReadOnlyList<LocalizationKeyEntry> keys, IReadOnlyList<string> locales, ITableCollection sibling,
-            Dictionary<(string type, string key), Dictionary<string, UnityEngine.Object>> carry,
+            Dictionary<(string type, string key), CarriedAssets> carry,
             List<string> keptUnflagged, List<string> outNames)
         {
             int carried = 0;
@@ -343,10 +352,12 @@ namespace Faolline.GraphLocalization.Editor
                 foreach (var key in desired)
                 {
                     if (!col.EnsureKey(key) || !carry.TryGetValue((typeName, key), out var previous)) continue;
+                    if (string.IsNullOrEmpty(col.GetNote(key))) col.SetNote(key, previous.Note);
                     foreach (var locale in col.Locales)
                     {
-                        if (!previous.TryGetValue(locale, out var asset) || col.GetAsset(locale, key) != null) continue;
-                        col.SetAsset(locale, key, asset);
+                        if (!previous.ByLocale.TryGetValue(locale, out var cell) || col.GetAsset(locale, key) != null) continue;
+                        col.SetAsset(locale, key, cell.asset);
+                        col.SetTake(locale, key, cell.take);
                         carried++;
                     }
                 }
@@ -358,7 +369,8 @@ namespace Faolline.GraphLocalization.Editor
         }
 
         private static bool HasAsset(ITableCollection col, string key)
-            => col != null && col.HasKey(key) && col.Locales.Any(l => col.GetAsset(l, key) != null);
+            => col != null && col.HasKey(key) &&
+               (!string.IsNullOrEmpty(col.GetNote(key)) || col.Locales.Any(l => col.GetAsset(l, key) != null));
 
         // ── Entries ──────────────────────────────────────────────────────────────
 
@@ -438,7 +450,7 @@ namespace Faolline.GraphLocalization.Editor
         // Resolution order: the explicit code from LocalizationSettingsAsset.UnitySourceLocale, then the
         // Project Locale, then the first configured locale — the last one WITH a warning, because it is an
         // accident: authored French text would silently be filed as the 'en' source column.
-        private static string SourceLocale(ITableStore store, string libName, string sourceLocaleCode, bool warn)
+        internal static string SourceLocale(ITableStore store, string libName, string sourceLocaleCode, bool warn)
         {
             var locales = store.LocaleCodes;
             if (!string.IsNullOrEmpty(sourceLocaleCode))
