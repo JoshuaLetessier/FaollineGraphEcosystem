@@ -149,7 +149,7 @@ namespace Faolline.GraphTest.Tests
 
             // ── Test assemblies ─────────────────────────────────────────────────
             [CoreTests]           = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
-            [LocTests]            = new[] { LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
+            [LocTests]            = new[] { LocRuntime, LocEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, LogRuntime, TestRunner, TestRunnerEditor },
             [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocTests, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [LogTests]            = new[] { LogRuntime, LogEditor, TestRunner, TestRunnerEditor },

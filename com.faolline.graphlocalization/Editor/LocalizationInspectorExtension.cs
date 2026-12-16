@@ -25,6 +25,17 @@ namespace Faolline.GraphLocalization.Editor
             ("Font",    (int)LocalizedAssetFlags.Font),
         };
 
+        private static readonly List<Func<BaseGraph, BaseNodeData, LocalizedAssetFlags>> s_shownElsewhere =
+            new List<Func<BaseGraph, BaseNodeData, LocalizedAssetFlags>>();
+
+        /// <summary>
+        /// Declares the flags a graph lib's own inspector already edits for a node: "Localized Assets" leaves them out.
+        /// </summary>
+        public static void HideFlags(Func<BaseGraph, BaseNodeData, LocalizedAssetFlags> flagsOf)
+        {
+            if (flagsOf != null) s_shownElsewhere.Add(flagsOf);
+        }
+
         static LocalizationInspectorExtension()
         {
             InspectorExtensionRegistry.RegisterNodeSection(BuildNodeSection);
@@ -43,8 +54,12 @@ namespace Faolline.GraphLocalization.Editor
 
             var currentFlags = (int)locData.GetFlags(node.Id);
 
+            int hidden = 0;
+            foreach (var flagsOf in s_shownElsewhere) hidden |= (int)flagsOf(graph, node);
+
             foreach (var (label, value) in FlagDefs)
             {
+                if ((hidden & value) != 0) continue;
                 var toggle = new Toggle(label) { value = (currentFlags & value) != 0 };
                 int flagValue = value;
                 toggle.RegisterValueChangedCallback(e =>

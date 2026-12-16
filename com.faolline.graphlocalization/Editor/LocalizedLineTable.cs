@@ -38,11 +38,14 @@ namespace Faolline.GraphLocalization.Editor
         private ITableCollection _voices;
 
         /// <summary>
-        /// Raised after a write, with its graph; with null when an Undo or Redo may have changed any of them.
+        /// Raised after a write, with its graph; with null when an Undo, a Redo or a build may have changed any of them
+        /// (a build can also create tables: <see cref="Reload"/>).
         /// </summary>
         public static event Action<BaseGraph> Changed;
 
         static LocalizedLineTable() => Undo.undoRedoPerformed += () => Changed?.Invoke(null);
+
+        internal static void NotifyAllChanged() => Changed?.Invoke(null);
 
         /// <param name="keyOf">The localization key of a node's text, also the one of its voice.</param>
         public LocalizedLineTable(BaseGraph graph, Func<BaseNodeData, string> keyOf)

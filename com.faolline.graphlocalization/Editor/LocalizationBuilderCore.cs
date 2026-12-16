@@ -60,6 +60,8 @@ namespace Faolline.GraphLocalization.Editor
 
             Logging.Info("GraphLocalization.AutoBuild", $"LocalizationBuilderCore: Done. {adapters.Count} lib(s) processed.");
 
+            LocalizedLineTable.NotifyAllChanged();
+
             // Refresh the dashboard if it is already open.
             if (EditorWindow.HasOpenInstances<LocalizationDashboardWindow>())
                 EditorWindow.GetWindow<LocalizationDashboardWindow>().Refresh();

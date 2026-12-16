@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
+using Faolline.GraphLocalization;
+using Faolline.GraphLocalization.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {
@@ -17,6 +19,24 @@ namespace Faolline.GraphDialogue.Editor
     public class DialogueNodeInspectorView : BaseNodeInspectorView
     {
         private DialogueGraphView _graphView;
+        private LocalizedLineTable _lines;
+
+        [InitializeOnLoadMethod]
+        private static void HideFlagsOfTheTextsAndVoicesSection() => LocalizationInspectorExtension.HideFlags(
+            (graph, node) => node is DialogueLineNodeData ? LocalizedAssetFlags.Text | LocalizedAssetFlags.Audio : LocalizedAssetFlags.None);
+
+        /// <summary>The texts and voices of the loaded dialogue's lines; null without a dialogue.</summary>
+        internal LocalizedLineTable Lines
+        {
+            get => _lines ??= Graph != null ? new LocalizedLineTable(Graph, DialogueLocalizationKeys.ForLine) : null;
+            set => _lines = value;
+        }
+
+        public override void SetGraph(BaseGraph graph)
+        {
+            if (graph != Graph) _lines = null;
+            base.SetGraph(graph);
+        }
 
         /// <summary>Provides the canvas view so the inspector can rebuild choice ports and edges.</summary>
         public void SetGraphView(DialogueGraphView graphView) => _graphView = graphView;
@@ -47,6 +67,10 @@ namespace Faolline.GraphDialogue.Editor
 
             if (nodeElement != null && SerializedGraph != null)
                 AddBaseNodeSection(nodeElement, SerializedGraph);
+
+            // The line's title is its text in the source language, which the section above edits.
+            if (node is DialogueLineNodeData && Lines.Problem == null)
+                this.Query<PropertyField>().Where(f => f.bindingPath != null && f.bindingPath.EndsWith("._title")).First()?.RemoveFromHierarchy();
         }
 
         public override void ClearInspector()
@@ -71,6 +95,8 @@ namespace Faolline.GraphDialogue.Editor
             foldout.Add(BuildSpeakerField(node));
             foldout.Add(BuildExpressionField(node));
             Add(foldout);
+            Lines.Reload();
+            Add(new LineTextsAndVoicesSection(Lines, Graph, node));
         }
 
         // Expression picker: a dropdown sourced from the selected speaker's expressions (never free text).

@@ -73,6 +73,7 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Rebuilds the body and repaints the colours: what an inspector edit needs.</summary>
         public void RefreshVisuals()
         {
+            ApplyTitleFromData();   // the title can be edited, or undone, outside the canvas
             RefreshContent();
             ApplyNodeColor();
         }

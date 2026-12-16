@@ -63,7 +63,14 @@ namespace Faolline.GraphDialogue.Editor
         protected override BaseNodeInspectorView CreateNodeInspectorView()
         {
             _inspector = new DialogueNodeInspectorView();
+            LocalizedLineTable.Changed += OnLinesChanged;
             return _inspector;
+        }
+
+        // A line's source text is its title on the canvas.
+        private void OnLinesChanged(BaseGraph graph)
+        {
+            if (graph == null || graph == LoadedGraph) GraphView?.RefreshNodeColors();
         }
 
         protected override void OnGraphLoaded(BaseGraph graph)
@@ -101,7 +108,11 @@ namespace Faolline.GraphDialogue.Editor
         }
 
         // Closing the tab ends its Run: the canvas must not keep showing a run nobody can stop.
-        protected override void OnTeardown() { if (HasActiveSession) StopRun(); }
+        protected override void OnTeardown()
+        {
+            LocalizedLineTable.Changed -= OnLinesChanged;
+            if (HasActiveSession) StopRun();
+        }
 
         /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
         public void StopRun()
