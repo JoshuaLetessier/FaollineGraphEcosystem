@@ -209,6 +209,91 @@ namespace Faolline.GraphLocalization.Tests
             Build(Graph(name, ("spoken", "Hi", 0)));
         }
 
+        private const int Audio = 1 << 1;
+
+        private ITableCollection Voices(string graph)
+            => Store.Find(TableKind.Asset, LocalizationTableNames.AssetCollection(graph, "Audio"));
+
+        // By name: the package reimports the clip it marks Addressable, which gives it another instance.
+        private string Voice(string graph, string locale, string key = "line")
+        {
+            var asset = Voices(graph).GetAsset(locale, key);
+            return asset != null ? asset.name : null;
+        }
+
+        private AudioClip Clip(string name)
+        {
+            var clip = AudioClip.Create(name, 8, 1, 8000, false);
+            AssetDatabase.CreateAsset(clip, $"{Root}/{name}.asset");
+            return clip;
+        }
+
+        [Test]
+        public void AVoice_IsAssignedPerLanguage_ReplacedAndRemoved()
+        {
+            var name = "Voiced" + Lib;
+            Build(Graph(name, ("line", "Hi", Audio)));
+            var first = Clip("first");
+            var second = Clip("second");
+
+            Voices(name).SetAsset(Other, "line", first);
+            Assert.AreEqual("first", Voice(name, Other));
+            Assert.IsNull(Voice(name, Source));
+
+            Voices(name).SetAsset(Other, "line", second);
+            Assert.AreEqual("second", Voice(name, Other));
+
+            Voices(name).SetAsset(Other, "line", null);
+            Assert.IsNull(Voice(name, Other));
+            Assert.IsTrue(Voices(name).HasKey("line"));
+        }
+
+        [Test]
+        public void AVoicedLineNoLongerFlagged_KeepsItsVoice_UntilTheLineIsDeleted()
+        {
+            var name = "Voiced" + Lib;
+            Build(Graph(name, ("line", "Hi", Audio), ("other", "Hm", Audio)));
+            var clip = Clip("voice");
+            Voices(name).SetAsset(Other, "line", clip);
+
+            LogAssert.Expect(LogType.Warning, new Regex("line"));
+            var built = Build(Graph(name, ("line", "Hi", 0), ("other", "Hm", 0)));
+
+            CollectionAssert.AreEqual(new[] { "line" }, Voices(name).Keys);
+            Assert.AreEqual("voice", Voice(name, Other));
+            CollectionAssert.AreEqual(new[] { Voices(name).Name }, built.AssetCollections, "the game still reads it");
+
+            Build(Graph(name, ("other", "Hm", Audio)));
+            CollectionAssert.AreEqual(new[] { "other" }, Voices(name).Keys);
+        }
+
+        [Test]
+        public void RenamedGraph_CarriesItsVoices_WithoutReplacingNewerOnes()
+        {
+            string before = "Old" + Lib, after = "New" + Lib;
+            Build(Graph(before, ("line", "Hi", Audio)));
+            var old = Clip("old");
+            Voices(before).SetAsset(Other, "line", old);
+
+            Build(Graph(after, ("line", "Hi", Audio)));
+            Assert.AreEqual("old", Voice(after, Other));
+            Assert.IsNull(Voice(after, Source));
+            Assert.AreEqual("old", Voice(before, Other), "the old table is left as it was");
+
+            var newer = Clip("newer");
+            Voices(after).SetAsset(Other, "line", newer);
+            Build(Graph(after, ("line", "Hi", Audio)));
+            Assert.AreEqual("newer", Voice(after, Other));
+        }
+
+        [Test]
+        public void VoicedLines_WithoutAssetTablesInTheSettings_AreReported()
+        {
+            LogAssert.Expect(LogType.Warning, new Regex("Unity Table Mode"));
+            TableBuild.Sync(Store, Lib, Graph("Voiced" + Lib, ("line", "Hi", Audio)), LocaleValidationMode.Permissive,
+                true, false, Source, Collections);
+        }
+
         [Test]
         public void ReadSourceTexts_ReadsTheSourceColumn_NonEmptyOnly()
         {

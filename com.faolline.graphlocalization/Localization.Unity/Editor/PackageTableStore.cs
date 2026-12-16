@@ -142,6 +142,13 @@ namespace Faolline.GraphLocalization.Unity.Editor
                     : AssetDatabase.LoadMainAssetAtPath(path);
             }
 
+            public void SetAsset(string locale, string key, UnityEngine.Object asset)
+            {
+                if (!(_collection is AssetTableCollection assets) || !(Table(locale) is AssetTable table)) return;
+                if (asset != null) assets.AddAssetToTable(table, key, asset);
+                else if (table.GetEntry(key) is { IsEmpty: false }) assets.RemoveAssetFromTable(table, key);
+            }
+
             public void MarkDirty()
             {
                 EditorUtility.SetDirty(Shared);

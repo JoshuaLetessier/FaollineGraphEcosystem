@@ -76,6 +76,12 @@ namespace Faolline.GraphLocalization.Editor
         /// <summary>The asset of a cell, or null.</summary>
         UnityEngine.Object GetAsset(string locale, string key);
 
+        /// <summary>
+        /// Assigns the asset of an existing key, or empties the cell (null). The asset has to be saved in the project.
+        /// It is stored the way the cell already stores its own.
+        /// </summary>
+        void SetAsset(string locale, string key, UnityEngine.Object asset);
+
         void MarkDirty();
     }
 }
