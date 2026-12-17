@@ -111,7 +111,7 @@ namespace Faolline.GraphCore.Editor
                 _root.Add(_graphView);
             }
 
-            if (_runPanel != null) _root.Add(_runPanel);   // a session opened before Build
+            _root.Add(_dock);
 
             _root.RegisterCallback<KeyDownEvent>(OnKeyDown);
 
@@ -169,6 +169,22 @@ namespace Faolline.GraphCore.Editor
             _pendingGraph = _loadedGraph;   // a later Build reloads the same graph
         }
 
+        // ── Dock (below the canvas) ───────────────────────────────────────────
+
+        private readonly GraphEditorDock _dock = new GraphEditorDock();
+
+        /// <summary>
+        /// Shows <paramref name="content"/> in the resizable area below the canvas, in front of what is already there:
+        /// with several panels, each has a tab called <paramref name="title"/>.
+        /// </summary>
+        protected void ShowInDock(VisualElement content, string title) => _dock.Show(content, title);
+
+        /// <summary>Removes <paramref name="content"/> from the area below the canvas, which closes when empty.</summary>
+        protected void HideFromDock(VisualElement content) => _dock.Hide(content);
+
+        /// <summary>The panel in front below the canvas, or null when there is none.</summary>
+        public VisualElement DockFront => _dock.Front;
+
         // ── Run panel ─────────────────────────────────────────────────────────
 
         private RunPanel _runPanel;
@@ -177,23 +193,17 @@ namespace Faolline.GraphCore.Editor
         /// The Run panel (below the canvas): created on first use, hidden until <see cref="ShowRunPanel"/>. A lib with
         /// a Run session feeds it and handles its events.
         /// </summary>
-        public RunPanel RunPanel
+        public RunPanel RunPanel => _runPanel ??= new RunPanel();
+
+        /// <summary>True while the Run panel is open, even behind another tab (see <see cref="DockFront"/>).</summary>
+        public bool IsRunPanelShown => _runPanel != null && _dock.Holds(_runPanel);
+
+        /// <summary>Shows (in front) or hides the Run panel.</summary>
+        protected void ShowRunPanel(bool show)
         {
-            get
-            {
-                if (_runPanel != null) return _runPanel;
-                _runPanel = new RunPanel();
-                _runPanel.style.display = DisplayStyle.None;
-                _root?.Add(_runPanel);
-                return _runPanel;
-            }
+            if (show) ShowInDock(RunPanel, "Run");
+            else if (_runPanel != null) HideFromDock(_runPanel);
         }
-
-        /// <summary>True while the Run panel is shown.</summary>
-        public bool IsRunPanelShown => _runPanel != null && _runPanel.style.display.value == DisplayStyle.Flex;
-
-        /// <summary>Shows or hides the Run panel.</summary>
-        protected void ShowRunPanel(bool show) => RunPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
 
         // ── Status line and notifications ───────────────────────────────────────
 
@@ -347,6 +357,12 @@ namespace Faolline.GraphCore.Editor
             edgeHint.style.opacity = 0.6f;
             edgeHint.style.marginRight = 6f;
             toolbar.Add(edgeHint);
+
+            // In a narrow window the status line gives way, then the display settings at the right end are cut off:
+            // shrinking every item made the buttons overlap.
+            toolbar.style.overflow = Overflow.Hidden;
+            foreach (var item in toolbar.Children())
+                if (item != _statusLabel) item.style.flexShrink = 0f;
 
             return toolbar;
         }
