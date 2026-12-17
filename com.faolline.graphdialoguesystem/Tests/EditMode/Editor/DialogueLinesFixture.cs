@@ -86,9 +86,27 @@ namespace Faolline.GraphDialogue.Tests
 
         protected AudioClip Clip(string name)
         {
-            var clip = AudioClip.Create(name, 8, 1, 8000, false);
-            AssetDatabase.CreateAsset(clip, $"{_root}/{name}.asset");
-            return clip;
+            // A real file: Unity cannot preview a clip made in code.
+            const int samples = 800;
+            var path = $"{_root}/{name}.wav";
+            using (var wav = new System.IO.BinaryWriter(System.IO.File.Create(path)))
+            {
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+                wav.Write(36 + samples * 2);
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+                wav.Write(16);
+                wav.Write((short)1);      // PCM
+                wav.Write((short)1);      // mono
+                wav.Write(8000);
+                wav.Write(8000 * 2);
+                wav.Write((short)2);
+                wav.Write((short)16);
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+                wav.Write(samples * 2);
+                wav.Write(new byte[samples * 2]);
+            }
+            AssetDatabase.ImportAsset(path);
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
         }
     }
 }

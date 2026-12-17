@@ -58,7 +58,13 @@ namespace Faolline.GraphDialogue.Editor
         private static void Register() =>
             GraphEditorWindowRegistry.RegisterPanel(typeof(DialogueGraph), () => new DialogueGraphEditorPanel());
 
-        protected override BaseGraphView CreateGraphView() => new DialogueGraphView();
+        protected override BaseGraphView CreateGraphView()
+        {
+            var view = new DialogueGraphView();
+            view.NodeSelected += node => _voices?.SelectLine(node?.Id);
+            view.SelectionCleared += () => _voices?.SelectLine(null);
+            return view;
+        }
 
         protected override BaseNodeInspectorView CreateNodeInspectorView()
         {
@@ -77,9 +83,86 @@ namespace Faolline.GraphDialogue.Editor
         {
             _inspector?.SetGraph(graph);
             _inspector?.SetGraphView(GraphView as DialogueGraphView);
+            ShowVoices(EditorPrefs.GetBool(VoicesOpenPrefKey, false));
         }
 
-        // ── Toolbar ───────────────────────────────────────────────────────────
+        // ── Voices panel ──────────────────────────────────────────────────────
+
+        private const string VoicesOpenPrefKey = "Faolline.GraphDialogue.Editor.VoicesOpen";
+        private DialogueVoicesPanel _voices;
+        private ToolbarToggle _voicesToggle;
+
+        /// <summary>The list of the dialogue's lines to record, or null while it is closed.</summary>
+        internal DialogueVoicesPanel Voices => _voices;
+
+        /// <summary>Opens or closes the list of the dialogue's lines (texts, voices, takes, notes) below the canvas.</summary>
+        public void ShowVoices(bool show)
+        {
+            CloseVoices();
+            _voicesToggle?.SetValueWithoutNotify(show);
+            if (!show || _inspector == null || !(LoadedGraph is DialogueGraph graph)) return;
+            _voices = new DialogueVoicesPanel(_inspector.Lines, graph);
+            _voices.LineSelected += id => GraphView?.FocusNode(id);
+            ShowInDock(_voices, "Voices");
+        }
+
+        private void CloseVoices()
+        {
+            if (_voices == null) return;
+            HideFromDock(_voices);
+            _voices = null;
+        }
+
+        // ── Voices heard during a Run ─────────────────────────────────────────
+
+        private const string RunVoicePrefKey = "Faolline.GraphDialogue.Editor.RunVoice";
+        private const string VoiceAsText = "";
+        private const string VoiceOff = "off";
+        private PopupField<string> _voiceField;
+        private bool _refreshingStep;
+
+        /// <summary>The voice of the line the Run is at, or null.</summary>
+        internal AudioClip RunVoice { get; private set; }
+
+        // The language of the voices: a locale code, or null for silence.
+        private string RunVoiceLocale()
+        {
+            var chosen = _voiceField != null ? _voiceField.value : VoiceAsText;
+            return chosen == VoiceOff ? null : string.IsNullOrEmpty(chosen) ? _locale : chosen;
+        }
+
+        private PopupField<string> BuildVoiceField()
+        {
+            string Label(string choice) => choice == VoiceOff ? "♪ off" : string.IsNullOrEmpty(choice) ? "♪ same" : "♪ " + choice;
+            var field = new PopupField<string>(new List<string> { VoiceAsText }, 0, Label, Label)
+            {
+                tooltip = "Voices heard during a Run: in the language of the texts (same), in another one, or none."
+            };
+            field.RegisterValueChangedCallback(e => { if (e.target == field) EditorPrefs.SetString(RunVoicePrefKey, e.newValue); });
+            return field;
+        }
+
+        private void RefreshVoiceChoices(List<string> locales)
+        {
+            if (_voiceField == null) return;
+            var choices = new List<string> { VoiceAsText };
+            choices.AddRange(locales);
+            choices.Add(VoiceOff);
+            _voiceField.choices = choices;
+            var chosen = EditorPrefs.GetString(RunVoicePrefKey, VoiceAsText);
+            _voiceField.SetValueWithoutNotify(choices.Contains(chosen) ? chosen : VoiceAsText);
+            var settings = LocalizationSettingsLoader.Load();
+            bool hasVoices = settings != null && settings.Mode == LocalizationMode.UnityLocalization && settings.GeneratesAssetTables;
+            _voiceField.style.display = hasVoices ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void Speak(LineStep step)
+        {
+            if (_refreshingStep) return;   // the same line, shown again after a value was edited
+            if (RunVoice != null) AudioPreview.Stop();
+            RunVoice = step?.VoiceClip;
+            if (RunVoice != null) AudioPreview.Play(RunVoice);
+        }
 
         // ── Run panel ─────────────────────────────────────────────────────────
 
@@ -98,7 +181,13 @@ namespace Faolline.GraphDialogue.Editor
             RunPanel.StopClicked += StopRun;
             RunPanel.HistoryClicked += back => { for (int i = 0; i < back && _hasSession; i++) Back(); };
             // Live values: an edit re-resolves the shown step (a choice may become available); Raise resumes.
-            RunPanel.Context.ValueEdited += () => { if (_hasSession) _player?.RefreshCurrentStep(); RunPanel.Context.Rebuild(); };
+            RunPanel.Context.ValueEdited += () =>
+            {
+                _refreshingStep = true;
+                try { if (_hasSession) _player?.RefreshCurrentStep(); }
+                finally { _refreshingStep = false; }
+                RunPanel.Context.Rebuild();
+            };
             RunPanel.Context.SignalRaiseRequested += name => { if (_hasSession) _player?.RaiseSignal(name); RefreshContextTab(); };
         }
 
@@ -112,6 +201,7 @@ namespace Faolline.GraphDialogue.Editor
         {
             LocalizedLineTable.Changed -= OnLinesChanged;
             if (HasActiveSession) StopRun();
+            CloseVoices();
         }
 
         /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
@@ -122,6 +212,7 @@ namespace Faolline.GraphDialogue.Editor
             _hasSession = false;
             _waitingChoice = null;
             _shownText.Clear();
+            Speak(null);
             ShowRunPanel(false);
             SetStatus(string.Empty);
             GraphRunMonitor.NotifyChanged();
@@ -224,6 +315,18 @@ namespace Faolline.GraphDialogue.Editor
                           "choices as buttons, history) and the canvas follows the run."
             });
 
+            _voicesToggle = new ToolbarToggle
+            {
+                text = "♪ Voices",
+                tooltip = "The dialogue's lines in a list below the canvas: texts, voices, takes and recording notes, one language at a time."
+            };
+            _voicesToggle.RegisterValueChangedCallback(e =>
+            {
+                EditorPrefs.SetBool(VoicesOpenPrefKey, e.newValue);
+                ShowVoices(e.newValue);
+            });
+            toolbar.Add(_voicesToggle);
+
             // Verify group.
             toolbar.Add(ToolbarSeparator());
             toolbar.Add(new ToolbarButton(ValidateGraph)    { text = "✓ Validate",   tooltip = "Check this graph for structural issues (Start/End, dangling edges, empty choices…)." });
@@ -241,12 +344,18 @@ namespace Faolline.GraphDialogue.Editor
             };
             _localeField.style.minWidth = 56;
             _localeField.RegisterValueChangedCallback(e => _locale = string.IsNullOrEmpty(e.newValue) ? "en" : e.newValue);
+            _voiceField = BuildVoiceField();
             RefreshLocaleChoices();
             toolbar.Add(_localeField);
+            toolbar.Add(_voiceField);
         }
 
         /// <summary>Reloads the toolbar's language list from the localization settings (Save / ↻ Refresh).</summary>
-        protected override void OnRefresh() => RefreshLocaleChoices();
+        protected override void OnRefresh()
+        {
+            RefreshLocaleChoices();
+            _voices?.Refresh();
+        }
 
         private void RefreshLocaleChoices()
         {
@@ -255,7 +364,11 @@ namespace Faolline.GraphDialogue.Editor
             _localeField.choices = locales;
             if (!locales.Contains(_locale)) _locale = locales.Count > 0 ? locales[0] : "en";
             _localeField.SetValueWithoutNotify(_locale);
+            RefreshVoiceChoices(locales);
         }
+
+        /// <summary>Where a Run takes its voices; null (the default): the project's tables.</summary>
+        internal ILocalizedAssetProvider VoiceSource { get; set; }
 
         // ── Public session API (also used by tests) ───────────────────────────
 
@@ -287,7 +400,7 @@ namespace Faolline.GraphDialogue.Editor
 
             _player?.DetachEditorProbe();   // the previous run leaves the canvas
             _player = new DialoguePlayer(graph, _context, provider, BuildSpeakerLookup(),
-                LocalizationContext.Current.StrictMode) { ShowInEditor = true };   // the canvas follows this run
+                LocalizationContext.Current.StrictMode, VoiceSource ?? new EditorVoiceProvider(RunVoiceLocale)) { ShowInEditor = true };   // the canvas follows this run
             _shownText.Clear();
             WireRunPanel();
             ShowRunPanel(true);
@@ -299,10 +412,12 @@ namespace Faolline.GraphDialogue.Editor
                 SetStatus($"▶ {who}{step.ResolvedText}");
                 AddToHistory(step.NodeId, who + step.ResolvedText);
                 ShowStep(LineStepInfo(step));
+                Speak(step);
                 Logging.Info("GraphDialogue.Editor", $"Line [{step.SpeakerId}] {step.ResolvedText}");
             };
             _player.OnChoices += step =>
             {
+                Speak(null);
                 _waitingChoice = step;
                 SetStatus($"⏸ Choice: {AvailableChoices.Count} option(s), pick one with Choose.");
                 AddToHistory(step.NodeId, $"Choice ({AvailableChoices.Count} option(s))");
@@ -311,6 +426,7 @@ namespace Faolline.GraphDialogue.Editor
             };
             _player.OnEnded += step =>
             {
+                Speak(null);
                 _waitingChoice = null;
                 SetStatus($"■ Ended: {step.EndReason}.");
                 ShowStep(new RunStepInfo { Kind = RunStepKind.Ended, Text = $"Ended: {step.EndReason}" });
@@ -382,7 +498,7 @@ namespace Faolline.GraphDialogue.Editor
             var node = _player.CurrentNode;
             if (node != null && _player.CurrentStep != null && _player.CurrentStep.NodeId == node.Id)
             {
-                if (_player.CurrentStep is LineStep line) { ShowStep(LineStepInfo(line)); return; }
+                if (_player.CurrentStep is LineStep line) { ShowStep(LineStepInfo(line)); Speak(line); return; }
                 if (_player.CurrentStep is ChoiceStep choice) { _waitingChoice = choice; ShowStep(ChoiceStepInfo(choice)); return; }
             }
             ShowStep(new RunStepInfo
