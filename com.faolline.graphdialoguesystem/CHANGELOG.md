@@ -19,6 +19,10 @@ Requires graphcore ≥ 0.49.0 and graphlocalization ≥ 0.13.0.
 - On a line, the *Text* and *Audio* boxes of *Localized Assets* and the *Title* field are replaced by the new section
   (*Voiced* is the former *Audio*). Other nodes are unchanged. Without Unity tables, *Title* stays.
 
+### Fixed
+- `DialogueDriver` with *Auto Start* on no longer restarts a dialogue started from code in the frame it is created: its
+  first line was shown, and its voice played, twice.
+
 ## [0.27.2]
 
 ### Removed

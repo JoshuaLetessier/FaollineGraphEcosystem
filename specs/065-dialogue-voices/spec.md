@@ -2,7 +2,7 @@
 
 **Feature Branch**: `065-dialogue-voices`
 **Created**: 2026-12-16
-**Status**: Implemented (2026-12-17), not merged
+**Status**: Implemented and merged (2026-12-17)
 **Input**: rethink texts and voices from scratch, with what Unity 6.7's built-in localization adds.
 
 ## Problem

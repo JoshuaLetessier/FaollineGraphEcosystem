@@ -114,7 +114,8 @@ namespace Faolline.GraphDialogue.UI
 
         private void Start()
         {
-            if (autoStart && graph != null)
+            // StartDialogue may already have been called from code, before this component's first frame.
+            if (autoStart && graph != null && _player == null)
                 StartDialogue(graph);
         }
 
