@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Faolline.GraphLocalization.Editor;
+using Faolline.GraphLogging;
 using Unity.Localization;
 using Unity.Localization.Editor;
 using Unity.Localization.Providers;
@@ -18,6 +19,7 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
     {
         public UnityLocalizationBackend Backend => UnityLocalizationBackend.BuiltIn;
         public bool IsInUse => Settings != null;
+        public bool SupportsTakes => true;
         public string CollectionsRoot => "Assets/Localization/ResourceTables";
 
         private static UnityLocalizationSettings Settings => LocalizationEditorSettings.ActiveSettings;
@@ -224,6 +226,68 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                 }
             }
 
+            public void SetAsset(string locale, string key, UnityEngine.Object asset)
+            {
+                var table = Table(locale);
+                var shared = Shared.GetEntry(key);
+                if (table == null || shared == null) return;
+
+                var entry = table.GetEntry(shared.Id);
+                if (!(entry is IAssetEntry))
+                {
+                    if (asset == null) return;
+                    table.AddEntry(entry = NewAssetEntry(shared.Id));
+                }
+                switch (entry)
+                {
+                    case AssetEntry direct:
+                        direct.DirectAsset = asset;
+                        break;
+                    case ResourceAssetEntry resource when asset == null || ResourcesAddress(asset) != null:
+                        resource.Default = ResourcesAddress(asset);
+                        break;
+                    case ResourceAssetEntry resource: // the new asset is outside Resources: this cell references it directly
+                        var replacement = new AssetEntry(shared.Id) { DirectAsset = asset };
+                        foreach (var item in resource.Metadata.Entries) replacement.Metadata.AddMetadata(item);
+                        table.AddEntry(replacement);
+                        break;
+                    case AssetEntryBase<string> addressable:
+                        addressable.Default = ToGuidAddress(asset);
+                        if (asset != null) MarkAddressable(asset, table.LocaleIdentifier);
+                        break;
+                }
+            }
+
+            private static string ResourcesAddress(UnityEngine.Object asset)
+            {
+                const string folder = "/Resources/";
+                var path = AssetDatabase.GetAssetPath(asset);
+                var i = string.IsNullOrEmpty(path) ? -1 : path.LastIndexOf(folder, StringComparison.OrdinalIgnoreCase);
+                if (i < 0) return null;
+                var address = System.IO.Path.ChangeExtension(path.Substring(i + folder.Length), null);
+                return AssetDatabase.IsSubAsset(asset) ? $"{address}[{asset.name}]" : address;
+            }
+
+            private static string ToGuidAddress(UnityEngine.Object asset)
+            {
+                var path = AssetDatabase.GetAssetPath(asset);
+                if (string.IsNullOrEmpty(path)) return null;
+                var guid = AssetDatabase.AssetPathToGUID(path);
+                return AssetDatabase.IsSubAsset(asset) ? $"{guid}[{asset.name}]" : guid;
+            }
+
+            // Not public in com.unity.localization, whose table window does this when an asset is assigned there.
+            private static void MarkAddressable(UnityEngine.Object asset, LocaleIdentifier locale)
+            {
+                var mark = Type.GetType("UnityEditor.Localization.Addressables.AddressablesAssetMarker, Unity.Localization.Editor")
+                    ?.GetMethod("Mark", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public |
+                        System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(UnityEngine.Object), typeof(LocaleIdentifier) }, null);
+                if (mark != null) mark.Invoke(null, new object[] { asset, locale });
+                else
+                    Logging.Warning("GraphLocalization.Validation", $"'{asset.name}' could not be marked Addressable: " +
+                        "tick Addressable in its inspector, or the game cannot load it.");
+            }
+
             // An Addressables entry stores "guid" or "guid[sub-asset name]".
             private static UnityEngine.Object FromGuidAddress(string address)
             {
@@ -234,6 +298,45 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                 if (bracket < 0) return AssetDatabase.LoadMainAssetAtPath(path);
                 var name = address.Substring(bracket + 1).TrimEnd(']');
                 return AssetDatabase.LoadAllAssetsAtPath(path).FirstOrDefault(a => a != null && a.name == name);
+            }
+
+            public string GetNote(string key) => Shared.GetEntry(key)?.Metadata.GetMetadata<Comment>()?.CommentText;
+
+            public void SetNote(string key, string note)
+            {
+                var metadata = Shared.GetEntry(key)?.Metadata;
+                if (metadata == null) return;
+                var comment = metadata.GetMetadata<Comment>();
+                if (string.IsNullOrEmpty(note))
+                {
+                    if (comment != null) metadata.RemoveMetadata(comment);
+                    return;
+                }
+                if (comment == null) metadata.AddMetadata(comment = new Comment());
+                comment.CommentText = note;
+            }
+
+            public VoiceTake GetTake(string locale, string key)
+            {
+                var table = Table(locale);
+                var take = table != null ? table.GetEntry(key)?.Metadata.GetMetadata<VoiceTakeMetadata>() : null;
+                return take == null ? null : new VoiceTake { State = take.State, RecordedText = take.RecordedText };
+            }
+
+            public void SetTake(string locale, string key, VoiceTake take)
+            {
+                var table = Table(locale);
+                var metadata = table != null ? table.GetEntry(key)?.Metadata : null;
+                if (metadata == null) return;
+                var existing = metadata.GetMetadata<VoiceTakeMetadata>();
+                if (take == null)
+                {
+                    if (existing != null) metadata.RemoveMetadata(existing);
+                    return;
+                }
+                if (existing == null) metadata.AddMetadata(existing = new VoiceTakeMetadata());
+                existing.State = take.State;
+                existing.RecordedText = take.RecordedText;
             }
 
             public void MarkDirty()

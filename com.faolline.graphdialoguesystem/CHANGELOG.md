@@ -4,6 +4,25 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.28.0]
+
+Requires graphcore ≥ 0.49.0 and graphlocalization ≥ 0.13.0.
+
+### Added — texts and voices in the dialogue editor (Unity's localization)
+- **Texts & Voices** section on a selected line: text, voice, listening, take state and recording note, one language at a
+  time, with what each language lacks. Written straight to the localization tables, with Undo.
+- **♪ Voices** (toolbar): the dialogue's lines in a list below the graph, with the same fields, filters and a counter.
+- **▶ Run** plays each line's voice; a menu picks the language of the voices, or turns them off.
+- Voices can be in another language than the texts, in game too: `LocalizationContext.Current.VoiceLocale`.
+
+### Changed
+- On a line, the *Text* and *Audio* boxes of *Localized Assets* and the *Title* field are replaced by the new section
+  (*Voiced* is the former *Audio*). Other nodes are unchanged. Without Unity tables, *Title* stays.
+
+### Fixed
+- `DialogueDriver` with *Auto Start* on no longer restarts a dialogue started from code in the frame it is created: its
+  first line was shown, and its voice played, twice.
+
 ## [0.27.2]
 
 ### Removed

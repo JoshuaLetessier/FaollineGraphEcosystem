@@ -24,6 +24,8 @@ namespace Faolline.GraphLocalization.Unity.Editor
             }
         }
 
+        public bool SupportsTakes => false;
+
         public string CollectionsRoot => "Assets/Localization/Collections";
 
         public IReadOnlyList<string> LocaleCodes
@@ -141,6 +143,18 @@ namespace Faolline.GraphLocalization.Unity.Editor
                     ? AssetDatabase.LoadAllAssetsAtPath(path).FirstOrDefault(a => a != null && a.name == entry.SubAssetName)
                     : AssetDatabase.LoadMainAssetAtPath(path);
             }
+
+            public void SetAsset(string locale, string key, UnityEngine.Object asset)
+            {
+                if (!(_collection is AssetTableCollection assets) || !(Table(locale) is AssetTable table)) return;
+                if (asset != null) assets.AddAssetToTable(table, key, asset);
+                else if (table.GetEntry(key) is { IsEmpty: false }) assets.RemoveAssetFromTable(table, key);
+            }
+
+            public string GetNote(string key) => null;
+            public void SetNote(string key, string note) { }
+            public VoiceTake GetTake(string locale, string key) => null;
+            public void SetTake(string locale, string key, VoiceTake take) { }
 
             public void MarkDirty()
             {

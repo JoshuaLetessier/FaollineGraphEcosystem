@@ -8,8 +8,8 @@ namespace Faolline.GraphLocalization
     {
         /// <summary>
         /// True when <paramref name="collection"/> defines <paramref name="key"/>; <paramref name="asset"/> may be
-        /// null when the key exists but is unassigned for the active locale.
+        /// null when the key exists but is unassigned for <paramref name="locale"/> (null: the active locale).
         /// </summary>
-        bool TryRead<T>(string collection, string key, out T asset) where T : UnityEngine.Object;
+        bool TryRead<T>(string collection, string key, string locale, out T asset) where T : UnityEngine.Object;
     }
 }

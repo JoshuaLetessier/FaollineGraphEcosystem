@@ -105,10 +105,6 @@ namespace Faolline.GraphCore.Editor
         {
             name = "graph-run-panel";
             style.flexDirection = FlexDirection.Row;
-            style.flexShrink = 0f;
-            style.height = 220f;
-            style.borderTopWidth = 1f;
-            style.borderTopColor = new Color(0f, 0f, 0f, 0.6f);
             style.backgroundColor = new Color(0.16f, 0.16f, 0.16f);
 
             // ── Left: header, step card, choices / continue ──

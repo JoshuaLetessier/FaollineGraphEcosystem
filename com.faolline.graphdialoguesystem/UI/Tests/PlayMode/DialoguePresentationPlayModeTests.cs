@@ -88,6 +88,41 @@ namespace Faolline.GraphDialogue.UI.Tests
         }
 
         [UnityTest]
+        public IEnumerator AutoStart_LeavesADialogueAlreadyStartedFromCode()
+        {
+            var go = new GameObject("driver");
+            var driver = go.AddComponent<DialogueDriver>();
+            driver.View = new FakeView();
+            var shown = new List<string>();
+            driver.OnLineShown += line => shown.Add(line.NodeId);
+
+            driver.StartDialogue(BuildTwoLineGraph());
+            yield return null;
+            yield return null;
+
+            CollectionAssert.AreEqual(new[] { "l1" }, shown);
+            UnityEngine.Object.Destroy(go);
+        }
+
+        [UnityTest]
+        public IEnumerator AutoStart_PlaysTheAssignedGraph()
+        {
+            var go = new GameObject("driver");
+            var driver = go.AddComponent<DialogueDriver>();
+            driver.View = new FakeView();
+            typeof(DialogueDriver).GetField("graph", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(driver, BuildTwoLineGraph());
+            var shown = new List<string>();
+            driver.OnLineShown += line => shown.Add(line.NodeId);
+
+            yield return null;
+            yield return null;
+
+            CollectionAssert.AreEqual(new[] { "l1" }, shown);
+            UnityEngine.Object.Destroy(go);
+        }
+
+        [UnityTest]
         public IEnumerator AutoAdvance_MovesToNextLine_AfterDelay()
         {
             var graph = BuildTwoLineGraph();

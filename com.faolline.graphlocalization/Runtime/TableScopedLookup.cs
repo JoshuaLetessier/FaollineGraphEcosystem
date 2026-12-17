@@ -34,5 +34,17 @@ namespace Faolline.GraphLocalization
                 return scoped.ResolveAssetInTable<T>(table, key);
             return provider.ResolveAsset<T>(key);
         }
+
+        /// <summary>
+        /// As <see cref="ResolveAsset{T}(ILocalizedAssetProvider, string, string)"/>, in <paramref name="locale"/> when
+        /// the provider is a <see cref="ILocaleScopedLocalizedAssetProvider"/>; null or empty is the active locale.
+        /// </summary>
+        public static T ResolveAsset<T>(ILocalizedAssetProvider provider, string table, string key, string locale)
+            where T : UnityEngine.Object
+        {
+            if (!string.IsNullOrEmpty(locale) && provider is ILocaleScopedLocalizedAssetProvider scoped)
+                return scoped.ResolveAssetInLocale<T>(table, key, locale);
+            return ResolveAsset<T>(provider, table, key);
+        }
     }
 }

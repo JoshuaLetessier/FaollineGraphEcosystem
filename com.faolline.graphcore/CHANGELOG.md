@@ -4,6 +4,21 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.49.0]
+
+### Added
+- The area below the canvas is resizable (drag its top edge; the height is remembered) and can hold several panels
+  behind tabs. The Run panel lives there; a lib adds its own with `GraphEditorPanel.ShowInDock` / `HideFromDock`
+  (`DockFront`: the one in front).
+
+### Changed
+- `GraphEditorPanel.IsRunPanelShown` is true while the Run panel is open, even behind another tab.
+- Module selector: graphlocalization 0.13.0, graphdialoguesystem 0.28.0.
+
+### Fixed
+- The toolbar's buttons no longer overlap in a narrow window: the status line gives way first.
+- `BaseNodeView.RefreshVisuals` also refreshes the node's title, edited outside the canvas or undone.
+
 ## [0.48.2]
 
 ### Fixed

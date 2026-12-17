@@ -22,6 +22,9 @@ namespace Faolline.GraphLocalization.Editor
         /// </summary>
         string CollectionsRoot { get; }
 
+        /// <summary>Whether the tables can hold a note per key and a <see cref="VoiceTake"/> per cell.</summary>
+        bool SupportsTakes { get; }
+
         /// <summary>The project's locale codes, in their configured order.</summary>
         IReadOnlyList<string> LocaleCodes { get; }
 
@@ -37,6 +40,13 @@ namespace Faolline.GraphLocalization.Editor
         /// <paramref name="sibling"/> when the system lets the project choose (null: the project's default).
         /// </summary>
         ITableCollection Create(TableKind kind, string name, string parentFolder, ITableCollection sibling);
+    }
+
+    /// <summary>A recording, in one language: where it stands and the text it was recorded from.</summary>
+    internal sealed class VoiceTake
+    {
+        public VoiceTakeState State;
+        public string RecordedText;
     }
 
     /// <summary>One table collection: a set of keys, and a table of cells per locale.</summary>
@@ -75,6 +85,24 @@ namespace Faolline.GraphLocalization.Editor
 
         /// <summary>The asset of a cell, or null.</summary>
         UnityEngine.Object GetAsset(string locale, string key);
+
+        /// <summary>
+        /// Assigns the asset of an existing key, or empties the cell (null). The asset has to be saved in the project.
+        /// It is stored the way the cell already stores its own.
+        /// </summary>
+        void SetAsset(string locale, string key, UnityEngine.Object asset);
+
+        /// <summary>The note of a key, shared by every language; null when it has none or they are not supported.</summary>
+        string GetNote(string key);
+
+        /// <summary>Writes the note of an existing key; null or empty removes it.</summary>
+        void SetNote(string key, string note);
+
+        /// <summary>What is known of a cell's recording; null when nothing is.</summary>
+        VoiceTake GetTake(string locale, string key);
+
+        /// <summary>Writes a cell's recording information; null removes it.</summary>
+        void SetTake(string locale, string key, VoiceTake take);
 
         void MarkDirty();
     }

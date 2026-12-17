@@ -8,7 +8,8 @@ namespace Faolline.GraphLocalization.BuiltIn
     /// <see cref="ILocalizedAssetProvider"/> backed by the localization built into Unity 6.7. Resolves an asset by the
     /// same key as the text, for the selected locale; null when the key is unknown or the asset is unassigned.
     /// </summary>
-    public sealed class BuiltInLocalizedAssetProvider : ILocalizedAssetProvider, ITableScopedLocalizedAssetProvider
+    public sealed class BuiltInLocalizedAssetProvider : ILocalizedAssetProvider, ITableScopedLocalizedAssetProvider,
+        ILocaleScopedLocalizedAssetProvider
     {
         private readonly AssetTableLookup _lookup;
 
@@ -27,5 +28,9 @@ namespace Faolline.GraphLocalization.BuiltIn
         /// <summary>Resolves the asset for <paramref name="key"/> reading only <paramref name="table"/>'s asset collections.</summary>
         public T ResolveAssetInTable<T>(string table, string key) where T : Object
             => _lookup.ResolveAssetInTable<T>(table, key);
+
+        /// <summary>Resolves the asset for <paramref name="key"/> in <paramref name="locale"/> instead of the selected one.</summary>
+        public T ResolveAssetInLocale<T>(string table, string key, string locale) where T : Object
+            => _lookup.ResolveAssetInTable<T>(table, key, locale);
     }
 }

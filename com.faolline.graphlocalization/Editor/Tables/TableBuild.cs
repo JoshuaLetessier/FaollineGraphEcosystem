@@ -65,6 +65,9 @@ namespace Faolline.GraphLocalization.Editor
                 plan.Add((t.Table, t.IsGraphTable ? $"{libFolder}/{t.Table}" : $"{libFolder}/{GlobalFolderName}/{t.Table}", t.Keys));
 
             var carry = textTables ? CollectCarry(owned, plan) : null;
+            var ownedAssets = OwnedCollections(store, TableKind.Asset, libFolder, previousAssetCollections);
+            var assetCarry = assetTables ? CollectAssetCarry(ownedAssets, plan) : null;
+            var keptUnflagged = new List<string>();
 
             // Per-graph collections in {lib}/{graph}/, global groups in {lib}/_Global/{table}/.
             foreach (var (table, folder, keys) in plan)
@@ -82,17 +85,21 @@ namespace Faolline.GraphLocalization.Editor
                     managed.Add(text);
                 }
                 if (assetTables)
-                    SyncAssetCollections(store, table, folder, keys, locales, text ?? owned.FirstOrDefault(), result.AssetCollections);
+                    carried += SyncAssetCollections(store, table, folder, keys, locales, text ?? owned.FirstOrDefault(),
+                        assetCarry, keptUnflagged, result.AssetCollections);
             }
 
             if (carried > 0)
                 Logging.Info("GraphLocalization.AutoBuild", $"[{libName}] Carried {carried} " +
                     "existing translation(s) into the table their key moved to.");
+            if (keptUnflagged.Count > 0)
+                Logging.Warning(LogCategory, $"[{libName}] Assigned asset(s) or note(s) kept although their key no longer " +
+                    $"asks for an asset: {string.Join(", ", keptUnflagged)}. Tick the asset type again on the node, or empty them.");
+            if (!assetTables) ReportFlaggedWithoutTables(libName, plan);
 
             var orphans = owned.Select(c => c.Name).Except(result.TextCollections).ToList();
             if (assetTables)
-                orphans.AddRange(OwnedCollections(store, TableKind.Asset, libFolder, previousAssetCollections)
-                    .Select(c => c.Name).Except(result.AssetCollections));
+                orphans.AddRange(ownedAssets.Select(c => c.Name).Except(result.AssetCollections));
             ReportOrphans(libName, orphans);
             AssetDatabase.SaveAssets();
             ReportUnreadable(libName, managed);
@@ -250,35 +257,120 @@ namespace Faolline.GraphLocalization.Editor
 
         // ── Asset tables (same keys as the text tables) ──────────────────────────
 
-        private static void SyncAssetCollections(ITableStore store, string table, string folder,
-            IReadOnlyList<LocalizationKeyEntry> keys, IReadOnlyList<string> locales, ITableCollection sibling, List<string> outNames)
+        private sealed class CarriedAssets
         {
+            public string Note;
+            public readonly Dictionary<string, (UnityEngine.Object asset, VoiceTake take)> ByLocale =
+                new Dictionary<string, (UnityEngine.Object, VoiceTake)>(StringComparer.Ordinal);
+        }
+
+        /// <summary>
+        /// Assigned assets (asset type → key → locale code → asset) of the keys that left their table: renamed graph,
+        /// group change. A key its table still has is not one of them, even when another table has it too.
+        /// </summary>
+        private static Dictionary<(string type, string key), CarriedAssets> CollectAssetCarry(
+            IReadOnlyList<ITableCollection> owned,
+            List<(string table, string folder, IReadOnlyList<LocalizationKeyEntry> keys)> plan)
+        {
+            var keysByTable = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            var planned = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (table, _, keys) in plan)
+            {
+                var names = new HashSet<string>(keys.Where(k => k != null && !string.IsNullOrWhiteSpace(k.Key)).Select(k => k.Key), StringComparer.Ordinal);
+                keysByTable[table] = names;
+                planned.UnionWith(names);
+            }
+
+            var carry = new Dictionary<(string, string), CarriedAssets>();
+            foreach (var (_, typeName) in LocalizationTableNames.AssetTypes)
+            {
+                var suffix = LocalizationTableNames.AssetCollection(string.Empty, typeName);
+                foreach (var col in owned.Where(c => c.Name.EndsWith(suffix, StringComparison.Ordinal)))
+                {
+                    keysByTable.TryGetValue(col.Name.Substring(0, col.Name.Length - suffix.Length), out var stillThere);
+                    foreach (var key in col.Keys)
+                    {
+                        if (!planned.Contains(key) || (stillThere != null && stillThere.Contains(key))) continue;
+                        if (!HasAsset(col, key)) continue;
+                        if (!carry.TryGetValue((typeName, key), out var kept))
+                            carry[(typeName, key)] = kept = new CarriedAssets();
+                        if (string.IsNullOrEmpty(kept.Note)) kept.Note = col.GetNote(key);
+                        foreach (var locale in col.Locales)
+                        {
+                            var asset = col.GetAsset(locale, key);
+                            if (asset != null && !kept.ByLocale.ContainsKey(locale))
+                                kept.ByLocale[locale] = (asset, col.GetTake(locale, key));
+                        }
+                    }
+                }
+            }
+            return carry;
+        }
+
+        private static void ReportFlaggedWithoutTables(string libName,
+            List<(string table, string folder, IReadOnlyList<LocalizationKeyEntry> keys)> plan)
+        {
+            int mask = LocalizationTableNames.AssetTypes.Aggregate(0, (m, t) => m | t.flag);
+            int count = plan.SelectMany(p => p.keys).Count(k => k != null && (k.AssetFlags & mask) != 0);
+            if (count > 0)
+                Logging.Warning(LogCategory, $"[{libName}] {count} key(s) ask for a localized asset (voice, image…), but the " +
+                    "localization settings only build the text tables: set Unity Table Mode to Both.");
+        }
+
+        /// <summary>
+        /// A key that no longer asks for an asset keeps the one it has (reported in <paramref name="keptUnflagged"/>):
+        /// unticking a box must not throw a recording away. Returns how many assets were carried over.
+        /// </summary>
+        private static int SyncAssetCollections(ITableStore store, string table, string folder,
+            IReadOnlyList<LocalizationKeyEntry> keys, IReadOnlyList<string> locales, ITableCollection sibling,
+            Dictionary<(string type, string key), CarriedAssets> carry,
+            List<string> keptUnflagged, List<string> outNames)
+        {
+            int carried = 0;
             foreach (var (flag, typeName) in LocalizationTableNames.AssetTypes)
             {
                 var desired = new HashSet<string>(StringComparer.Ordinal);
-                bool flagged = false;
+                var name = LocalizationTableNames.AssetCollection(table, typeName);
+                var col = store.Find(TableKind.Asset, name);
                 foreach (var k in keys)
                 {
-                    if (k == null || (k.AssetFlags & flag) == 0) continue;
-                    flagged = true;
-                    if (!string.IsNullOrWhiteSpace(k.Key)) desired.Add(k.Key);
+                    if (k == null || string.IsNullOrWhiteSpace(k.Key)) continue;
+                    if ((k.AssetFlags & flag) != 0) desired.Add(k.Key);
+                    else if (carry.ContainsKey((typeName, k.Key)) || HasAsset(col, k.Key))
+                    {
+                        if (desired.Add(k.Key)) keptUnflagged.Add($"{k.Key} ({name})");
+                    }
                 }
-                if (!flagged) continue;
+                if (desired.Count == 0) continue;
 
-                var name = LocalizationTableNames.AssetCollection(table, typeName);
                 outNames.Add(name);
-                var col = store.Find(TableKind.Asset, name) ?? store.Create(TableKind.Asset, name, folder, sibling);
+                col ??= store.Create(TableKind.Asset, name, folder, sibling);
                 if (col == null) continue;
 
                 MoveIfNeeded(col, $"{folder}/{name}");
                 EnsureLocales(col, locales);
                 foreach (var key in desired)
-                    col.EnsureKey(key);
+                {
+                    if (!col.EnsureKey(key) || !carry.TryGetValue((typeName, key), out var previous)) continue;
+                    if (string.IsNullOrEmpty(col.GetNote(key))) col.SetNote(key, previous.Note);
+                    foreach (var locale in col.Locales)
+                    {
+                        if (!previous.ByLocale.TryGetValue(locale, out var cell) || col.GetAsset(locale, key) != null) continue;
+                        col.SetAsset(locale, key, cell.asset);
+                        col.SetTake(locale, key, cell.take);
+                        carried++;
+                    }
+                }
                 foreach (var key in col.Keys.Where(k => !desired.Contains(k)).ToList())
                     col.RemoveKey(key);
                 col.MarkDirty();
             }
+            return carried;
         }
+
+        private static bool HasAsset(ITableCollection col, string key)
+            => col != null && col.HasKey(key) &&
+               (!string.IsNullOrEmpty(col.GetNote(key)) || col.Locales.Any(l => col.GetAsset(l, key) != null));
 
         // ── Entries ──────────────────────────────────────────────────────────────
 
@@ -358,7 +450,7 @@ namespace Faolline.GraphLocalization.Editor
         // Resolution order: the explicit code from LocalizationSettingsAsset.UnitySourceLocale, then the
         // Project Locale, then the first configured locale — the last one WITH a warning, because it is an
         // accident: authored French text would silently be filed as the 'en' source column.
-        private static string SourceLocale(ITableStore store, string libName, string sourceLocaleCode, bool warn)
+        internal static string SourceLocale(ITableStore store, string libName, string sourceLocaleCode, bool warn)
         {
             var locales = store.LocaleCodes;
             if (!string.IsNullOrEmpty(sourceLocaleCode))

@@ -41,6 +41,13 @@ namespace Faolline.GraphLocalization
             }
         }
 
+        /// <summary>
+        /// The language of the voices, when it is not the one of the texts (<see cref="CurrentLocale"/>): for example
+        /// "en" to hear English voices under French texts. Null or empty, the default: the same language as the texts.
+        /// Read for every line, so a change applies from the next one. The game saves the player's choice itself.
+        /// </summary>
+        public string VoiceLocale { get; set; }
+
         private System.Collections.Generic.HashSet<string> _auditedMissing;
 
         /// <summary>

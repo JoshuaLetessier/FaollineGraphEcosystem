@@ -375,3 +375,15 @@ graphgameflow's) next to the looping-shell guidance; no code change needed.
 **Origin:** doc review session, 2026-08-17 — user wants a dedicated pass to get re-familiarized with how
 the three engines (`BaseRunner`/Linear in graphcore, `ReactiveEvaluator`/Reactive and `FlowRunner`/Flow in
 graphstandard) relate, likely folding in the two items directly above.
+
+### Voices: what 065 left out
+
+**Status:** noted 2026-12-16 (user), not started.
+**Origin:** spec 065 (texts and voices in the dialogue editor), which covers lines only.
+
+- **Voices on player choices**: each option could have its own voice, played when it is picked. The keys already exist
+  (`choice_{id}`); the editor section, the playback step and the "voiced" mark (per option, not per node) don't.
+- Batch import of audio files named after their line, once it is decided how recordings arrive.
+- A project-wide list (the *Voices* list is per dialogue) and a recording script to export for an actor.
+- Memory: measure a real project with many voices on *Direct References*, then settle the recommendation to use
+  Addressables for the `X_Audio` tables.

@@ -1,6 +1,6 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.12.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.13.0 — **Unity**: 6000.x — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
@@ -123,7 +123,8 @@ language.
 
 Good to know:
 
-- Texts and their voices stay in separate tables (`X_Text`, `X_Audio`): they share the same key.
+- Texts and their voices stay in separate tables (`X_Text`, `X_Audio`): they share the same key, and the game can load
+  voices in another language than the texts. The dialogue editor shows and edits them together.
 - Content sources: Direct References, Resources and Addressables work. *Data Files (JSON)* only loads
   asynchronously, while graph texts are read at once: the build warns about it.
 - New tables use the same content source as the lib's other tables, else the one selected in Unity's settings.
@@ -191,6 +192,31 @@ string text = TableScopedLookup.Resolve(provider, LocalizationTableNames.ForGrap
   tables by flag type, so each asset kind has its own build/resolution pipeline.
 - **Per-node `LocalizedAssetFlags` filtering**: nodes declare which asset flags they use; the build and
   runtime resolve only the relevant asset tables for each node, avoiding unnecessary lookups.
+- **The settings must build them**: set *Unity Table Mode* to **Both**. With *Text*, the build warns when nodes ask for
+  assets.
+- **An assigned asset is never dropped for a ticked-off box**: the build keeps it and says so. It goes away with its
+  node, or when you empty the cell. Renaming a graph carries its assets into the new table, like its texts.
+
+### Voices in another language than the texts
+
+```csharp
+LocalizationContext.Current.CurrentLocale = "fr";   // French texts
+LocalizationContext.Current.VoiceLocale   = "en";   // English voices; null (default): the language of the texts
+```
+
+Read for every line, so a change applies from the next one. A line without a voice in that language follows the
+fallback languages set in Unity's localization settings, else it stays silent. Your options menu saves the player's
+choice. A custom asset provider supports it by implementing `ILocaleScopedLocalizedAssetProvider`.
+
+**Memory**: with the *Direct References* content source, a table keeps every one of its sounds referenced. On a project
+with many voices, prefer Addressables for the `X_Audio` tables.
+
+### Texts and voices in a graph lib's editor
+
+`LocalizedLineTable` (editor) reads and writes the text, voice, take and note of a graph's nodes in their two tables as
+one, with Undo. The dialogue inspector and its *Voices* list are built on it. With Unity 6.7's built-in localization it
+also stores, per voice, its state (*Provisional*, *Final*, *To redo*) and the text it was recorded from, and one note per
+line (Unity's own *Comment*). The `com.unity.localization` package tables hold texts and voices only.
 
 ### Provider API
 

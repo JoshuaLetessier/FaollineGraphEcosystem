@@ -86,6 +86,34 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         }
 
         [Test]
+        public void TheGame_PlaysVoices_InAnotherLanguageThanTheTexts()
+        {
+            const int audio = 1 << 1;
+            var name = "Voiced" + Lib;
+            var built = Build(Graph(name, ("line", "Hi", audio), ("onlyEnglish", "Hm", audio)));
+            var voices = Store.Find(TableKind.Asset, built.AssetCollections[0]);
+            AudioClip Clip(string clipName)
+            {
+                var clip = AudioClip.Create(clipName, 8, 1, 8000, false);
+                AssetDatabase.CreateAsset(clip, $"{Root}/{clipName}.asset");
+                return clip;
+            }
+            var english = Clip("english");
+            var french = Clip("french");
+            voices.SetAsset("en", "line", english);
+            voices.SetAsset("fr", "line", french);
+            voices.SetAsset("en", "onlyEnglish", english);
+
+            var game = new BuiltInLocalizedAssetProvider(built.AssetCollections, built.TextCollections);
+            Game(built.TextCollections.ToArray()).SetLocale("fr");
+
+            Assert.AreSame(english, TableScopedLookup.ResolveAsset<AudioClip>(game, name, "line", "en"));
+            Assert.AreSame(english, TableScopedLookup.ResolveAsset<AudioClip>(game, null, "line", "en"));
+            Assert.AreSame(french, TableScopedLookup.ResolveAsset<AudioClip>(game, name, "line", null), "no voice language: the texts' one");
+            Assert.IsNull(TableScopedLookup.ResolveAsset<AudioClip>(game, name, "onlyEnglish", "fr"), "no fallback set in Unity: silence");
+        }
+
+        [Test]
         public void ConversionCheck_ListsWhatTheBuiltInTablesLack()
         {
             var package = TableStores.Find(UnityLocalizationBackend.Package);
