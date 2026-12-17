@@ -1,6 +1,6 @@
 # com.faolline.graphcore
 
-**Version**: 0.48.2 — **Unity**: 6000.x — **C#**: 9 / Roslyn
+**Version**: 0.49.0 — **Unity**: 6000.x — **C#**: 9 / Roslyn
 
 Shared foundation library for graph-based systems in the Faolline ecosystem. Provides the
 **data layer** (graph structure, nodes, edges) and the **execution runtime** (headless state
@@ -699,7 +699,8 @@ The dialogue, quest, game flow and starter / graphTest editors run their graph *
 
 For a lib: set `BaseRunner.ShowInEditor = true` before `Start` to show an editor run on the canvas (call
 `DetachEditorProbe()` when the run is discarded), and feed `GraphEditorPanel.RunPanel` (`ShowStep`, `SetHistory`,
-`SetNavigation`; its events are the buttons). `BaseRunner.HistoryNodes` / `CanGoBack` / `CanGoBackToCheckpoint`
+`SetNavigation`; its events are the buttons). The area below the canvas is resizable and holds other panels too:
+`GraphEditorPanel.ShowInDock(element, title)` / `HideFromDock(element)`, with tabs from two panels. `BaseRunner.HistoryNodes` / `CanGoBack` / `CanGoBackToCheckpoint`
 give the history rows and the navigation state.
 
 ## Node look

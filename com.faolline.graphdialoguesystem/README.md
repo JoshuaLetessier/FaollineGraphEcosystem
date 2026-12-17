@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.27.2 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.28.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -274,14 +274,44 @@ resolves every line/choice/speaker through its `ILocalizationProvider`, returnin
   **Title** and a speaker **Display Name Fallback** seed the source-language cell of their table on its first build.
 - Build via **Faolline ▸ Localization ▸ Build All Tables**; review coverage in the dashboard.
 
+### Texts & voices in the editor
+
+With Unity's localization, a dialogue is written, translated and voiced without opening Unity's table window (it edits
+the same files, so both can be used).
+
+**In the inspector**, a selected line has a **Texts & Voices** section, one language at a time:
+
+- One button per language with what it lacks: ✓ complete, ✎ no text, ♪ no voice, ↻ voice to redo.
+- The text. In the source language it is also the line's title on the canvas, so the two never differ.
+- The voice: drop an audio file, ▶ to listen. This ticks **Voiced**, which marks the lines that need a voice.
+- The take: *Provisional*, *Final* or *To redo*, and a note for whoever records it. When the text changes after the
+  recording, the text it was recorded from is shown, with **The voice still fits** to accept it.
+
+**♪ Voices** (toolbar) lists the dialogue's lines below the graph, in the order it is told, to fill or check them in a
+row. Filter by language, speaker, or *Only what is missing or changed*. Selecting a line selects its node, and the other
+way round.
+
+**▶ Run** plays the voices. The menu next to the language of the texts picks the one of the voices: *same*, another, or
+*off*.
+
+Edits can be undone, and are saved with **Save**. Take states and notes need the localization built into Unity 6.7; with
+the `com.unity.localization` package the rest works the same. In CSV mode there are no voices.
+
+In game, `DialogueDriver` plays each line's voice. To let the player hear voices in another language than the texts:
+
+```csharp
+LocalizationContext.Current.VoiceLocale = "en";   // null: the language of the texts
+```
+
 ### The table is the reference
 
 The game shows the text of the **table**, never the node's. The build only fills **empty** cells: it copies a
 line's/choice's `Title` (or a speaker's `Display Name Fallback`) into the source-language cell the first time the key
 is built, and never overwrites a cell afterwards — so translators' and proofreaders' edits are never lost.
 
-So, once a text is in the table, **change it in the table** (CSV file or Unity table), not in the node. A
-change made in the node afterwards does not reach the game.
+So, once a text is in the table, **change it in the table**: the line's **Texts & Voices** section, Unity's table window
+or the CSV file. Renaming the node on the canvas does not reach the game; the section then shows both texts and lets you
+pick one.
 
 To keep the graph view readable, the build compares every node/choice/speaker text with its table's source cell and
 logs one warning per lib listing the ones that differ (the node is out of date, or was edited by mistake):

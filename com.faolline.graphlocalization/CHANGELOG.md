@@ -4,6 +4,25 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.13.0]
+
+### Added
+- **`LocalizationSettings.VoiceLocale`**: voices in another language than the texts (README, *Voices in another language
+  than the texts*). `ILocaleScopedLocalizedAssetProvider` and a `TableScopedLookup.ResolveAsset` overload with a locale;
+  both Unity providers support them, other providers answer in the active language as before.
+- **`LocalizedLineTable`** (editor): the texts and voices of a graph's nodes, read and written together with Undo. On
+  Unity 6.7's built-in localization also take states, the text a voice was recorded from (`VoiceTakeState`,
+  `VoiceTakeMetadata`) and recording notes.
+- `AudioPreview` (listen to a clip outside Play mode), `EditorVoiceProvider` (voices of an editor run),
+  `LocalizationInspectorExtension.HideFlags` (a lib whose inspector already edits some flags of a node).
+
+### Fixed
+- **Unticking an asset type (e.g. *Audio*) and building deleted the assigned assets.** They are kept and reported, until
+  the node is deleted or the cells emptied.
+- **Renaming a graph lost its voices and other localized assets**: they are carried into the new table, like the texts.
+- The build warns when nodes ask for localized assets while *Unity Table Mode* only builds the text tables. It said
+  nothing, and no voice table appeared.
+
 ## [0.12.0]
 
 ### Added — Unity 6.7's built-in localization
