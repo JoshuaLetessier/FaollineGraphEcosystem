@@ -12,7 +12,7 @@ installs (plus their declared dependencies) — the sample/verification packages
    https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.graphcore#master
    ```
    For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.3.0`.
+   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.6.0`.
 2. Open **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
 3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
    added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.

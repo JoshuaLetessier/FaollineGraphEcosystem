@@ -11,7 +11,8 @@ orchestration, save/restore, localization — all sharing the same three context
 ## Install
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.graphcore#master```
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.graphcore#master
+```
 
 Then open **Window ▸ Faolline ▸ Graph Ecosystem Modules** to add the other packages with one click. See
 [`INSTALL.md`](INSTALL.md) for the full guide (module selector, manual URLs, dependency graph, "which

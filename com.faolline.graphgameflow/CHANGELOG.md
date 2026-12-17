@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 ### Fixed
 - The PlayMode tests find their scenes when the package is installed from git: their path was this repository's.
+- Unity no longer logs "A meta data file (.meta) exists but its folder can't be found" when the package is imported.
 
 ## [0.24.1]
 

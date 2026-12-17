@@ -80,3 +80,4 @@ desktop.ini
 !Samples~/**
 # Generated on-demand by GameFlowSampleBuilder (Faolline > GraphGameFlow > Create Reference Scene-Flow Sample)
 com.faolline.graphgameflow/Samples/
+com.faolline.graphgameflow/Samples.meta

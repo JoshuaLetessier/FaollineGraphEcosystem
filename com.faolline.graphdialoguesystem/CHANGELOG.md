@@ -22,6 +22,7 @@ Requires graphcore ≥ 0.49.0 and graphlocalization ≥ 0.13.0.
 ### Fixed
 - `DialogueDriver` with *Auto Start* on no longer restarts a dialogue started from code in the frame it is created: its
   first line was shown, and its voice played, twice.
+- Unity no longer logs "A meta data file (.meta) exists but its folder can't be found" when the package is imported.
 
 ## [0.27.2]
 

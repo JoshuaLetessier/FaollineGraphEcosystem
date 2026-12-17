@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 ### Fixed
 - The toolbar's buttons no longer overlap in a narrow window: the status line gives way first.
 - `BaseNodeView.RefreshVisuals` also refreshes the node's title, edited outside the canvas or undone.
+- Unity no longer logs "A meta data file (.meta) exists but its folder can't be found" when the package is imported.
 
 ## [0.48.2]
 
