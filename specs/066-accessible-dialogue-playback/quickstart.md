@@ -2,7 +2,8 @@
 
 ## In a game
 
-1. Add `DialogueControls` next to `DialogueDriver` (or call `Bind` from your own presenter); keep an `EventSystem` in the scene.
+1. Add `DialogueControls` next to `DialogueDriver` (or call `Bind` from your own presenter). A Canvas view needs an
+   `EventSystem`; UI Toolkit does not.
 2. From the options screen, write to `DialogueReadingSettings.Current`.
 3. Save `Current.Capture()` with your save system; `Apply` it at start.
 4. Set `TimersSuspended` while the options or pause screen is open.

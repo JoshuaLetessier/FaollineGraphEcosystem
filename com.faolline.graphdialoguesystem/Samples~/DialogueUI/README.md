@@ -24,8 +24,8 @@ Prerequisites:
 3. Add **DialogueDriver** (any GameObject) and assign: `graph`, `view` = the CanvasDialogueView,
    `autoStart = true`. (No speaker list — the driver takes them from the graph.)
 4. Press **Play**: the line shows; **Space** advances; choice buttons appear; click or press
-   **1–9** to choose. For click, touch and gamepad, add **DialogueControls** next to the driver and keep an
-   `EventSystem` in the scene.
+   **1–9** to choose. For click, touch and gamepad, add **DialogueControls** next to the driver (a Canvas
+   view also needs its usual `EventSystem`; UI Toolkit does not).
 
 ---
 

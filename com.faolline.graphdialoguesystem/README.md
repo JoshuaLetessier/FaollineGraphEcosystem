@@ -250,8 +250,9 @@ Add **DialogueControls** next to `DialogueDriver` (nothing changes without it):
 - the first available choice gets the focus; the UI system's navigation moves and confirms;
 - keys 1–9 still pick a choice.
 
-The scene needs an `EventSystem` with its input module, for both Canvas and UI Toolkit: navigation and confirm are
-remapped there. Advance inputs are set on the component, or taken from your own `InputActionReference`
+Moving between choices and confirming is the UI system's own navigation, so it is remapped there, not on this
+component. A **Canvas** view needs an `EventSystem` with its input module in the scene, like any uGUI interface.
+A **UI Toolkit** view does not. Advance inputs are set on the component, or taken from your own `InputActionReference`
 (`AdvanceAction` is what a remapping screen overrides). A custom presenter calls `controls.Bind(controller, view)`.
 
 The highlight must be visible: Canvas buttons are tinted with *Focused Choice Color*; with UI Toolkit, style

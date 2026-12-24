@@ -33,10 +33,11 @@ is already covered because the clock is `Time.time`.
 advance input is released, and the highlight is made clearly visible.
 **Why**: moving focus ourselves would double every step with the engine's navigation. Navigation and submit are
 remapped in the project's UI input module, which satisfies FR-003.
-**Verified 2026-12-24** (6000.7.0f1, virtual gamepad and keyboard): with an `EventSystem` and
-`InputSystemUIInputModule`, both UI systems move between choices, skip the unavailable one and confirm. Without an
-`EventSystem`, UI Toolkit received no navigation event in that test; real devices were not tried. So an `EventSystem`
-is documented as required, and the design holds.
+**Verified 2026-12-24** (6000.7.0f1): both UI systems move between choices, skip the unavailable one and confirm.
+Canvas needs an `EventSystem` with `InputSystemUIInputModule`. UI Toolkit does not: checked in the Editor in a scene
+without any, with a virtual gamepad then by the user with a real one. An earlier batchmode run received no navigation
+event without an `EventSystem`, which led to the wrong claim that it was required; the likely cause is that batchmode
+has no focused window. The PlayMode tests keep an `EventSystem` for that reason. Not checked: 6000.3, a player build.
 
 ## R7. One press, one step
 **Decision**: `DialogueControls` ignores advance in the frame a step appeared, and while timers are suspended.

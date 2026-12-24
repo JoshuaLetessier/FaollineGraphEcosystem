@@ -104,7 +104,8 @@ namespace Faolline.GraphDialogue.UI.Tests
             driver.StartDialogue(Graph());
         }
 
-        // Both UI systems navigate through the scene's EventSystem.
+        // Canvas needs it. UI Toolkit does not in a game, but in batchmode (no focused window) it
+        // received no navigation event without it.
         private void EventSystemInScene()
         {
             var events = New("events", typeof(EventSystem), typeof(InputSystemUIInputModule));
