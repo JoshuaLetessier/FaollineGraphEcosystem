@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using Faolline.GraphDialogue;
@@ -12,7 +14,7 @@ namespace Faolline.GraphDialogue.UI
     /// fields and the choices onto a fixed set of <see cref="Button"/>s. Displays already-resolved
     /// strings; performs no localization. Choice clicks raise <see cref="IDialogueView.ChoiceSelected"/>.
     /// </summary>
-    public class CanvasDialogueView : DialogueViewBase
+    public class CanvasDialogueView : DialogueViewBase, IDialogueInteractiveView
     {
         [Header("Text")]
         [SerializeField] private TMP_Text lineText;
@@ -21,6 +23,22 @@ namespace Faolline.GraphDialogue.UI
         [Header("Choices")]
         [SerializeField] private GameObject choicesContainer;
         [SerializeField] private List<Button> choiceButtons = new List<Button>();
+
+        [Header("Controls (used by DialogueControls)")]
+        [SerializeField, Tooltip("Area a click or tap advances. Empty: the parent of the line text.")]
+        private RectTransform advanceArea;
+        [SerializeField, Tooltip("Tint of the focused choice button, for keyboard and gamepad.")]
+        private Color focusedChoiceColor = new Color(1f, 0.82f, 0.25f);
+
+        private Action _advanceRequested;
+        private DialoguePointerRelay _relay;
+
+        /// <inheritdoc/>
+        public event Action AdvanceRequested
+        {
+            add { _advanceRequested += value; EnsureRelay(); }
+            remove => _advanceRequested -= value;
+        }
 
         // ── Rendering ────────────────────────────────────────────────────────────────
 
@@ -76,10 +94,54 @@ namespace Faolline.GraphDialogue.UI
             ClearAvatarsOnHide();
         }
 
+        // ── Controls ─────────────────────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        public void FocusFirstChoice()
+        {
+            var events = EventSystem.current;
+            if (events == null) return;
+            var selected = events.currentSelectedGameObject;
+            if (selected != null && selected.activeInHierarchy) return;
+
+            Button first = null;
+            foreach (var button in choiceButtons)
+            {
+                if (button == null || !button.gameObject.activeInHierarchy || !button.interactable) continue;
+                var colors = button.colors;
+                colors.selectedColor = focusedChoiceColor;
+                button.colors = colors;
+                if (first == null) first = button;
+            }
+            if (first != null) events.SetSelectedGameObject(first.gameObject);
+        }
+
+        private void EnsureRelay()
+        {
+            if (_relay != null) return;
+            var area = advanceArea != null ? advanceArea.transform
+                : lineText == null ? null
+                : lineText.transform.parent != null ? lineText.transform.parent : lineText.transform;
+            if (area == null) return;
+            _relay = area.gameObject.AddComponent<DialoguePointerRelay>();
+            _relay.Clicked = () => _advanceRequested?.Invoke();
+        }
+
+        // A hidden button that stayed selected would be confirmed by the next press once shown again.
+        private void Deselect()
+        {
+            var events = EventSystem.current;
+            var selected = events != null ? events.currentSelectedGameObject : null;
+            if (selected == null) return;
+            foreach (var button in choiceButtons)
+                if (button != null && button.gameObject == selected) { events.SetSelectedGameObject(null); return; }
+        }
+
         // ── Helpers ──────────────────────────────────────────────────────────────────
 
         private void DeactivateAllChoices()
         {
+            Deselect();
             foreach (var b in choiceButtons)
             {
                 if (b == null) continue;

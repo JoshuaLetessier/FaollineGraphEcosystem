@@ -50,6 +50,7 @@ namespace Faolline.GraphTest.Tests
         private const string DialogueRuntime     = "com.faolline.graphdialoguesystem.Runtime";
         private const string DialogueEditor      = "com.faolline.graphdialoguesystem.Editor";
         private const string DialogueUI          = "com.faolline.graphdialoguesystem.UI";
+        private const string DialogueReading     = "com.faolline.graphdialoguesystem.Reading";
         private const string DialogueTests       = "com.faolline.graphdialoguesystem.Tests.EditMode";
         private const string DialogueTestsPlay   = "com.faolline.graphdialoguesystem.Tests.PlayMode";
         private const string DialogueUITests     = "com.faolline.graphdialoguesystem.UI.Tests.EditMode";
@@ -105,13 +106,14 @@ namespace Faolline.GraphTest.Tests
 
             // ── Tier 2 · Verticals (tiers 0–1 only, never another vertical) ─────
             [DialogueRuntime] = new[] { CoreRuntime, CoreRuntimeCore, LocRuntime, LogRuntime },
+            [DialogueReading] = new string[0], // no graph dependency: meant to move to its own package
             [QuestRuntime]    = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LocRuntime, LogRuntime },
             [FlowRuntime]     = new[] { CoreRuntime, CoreRuntimeCore, SaveRuntime, LogRuntime },
 
             // ── Tier 3 · Adapters (the only runtime assemblies with external refs) ──
             [LocUnity]          = new[] { LocRuntime, LogRuntime, UnityLoc, UnityResourceMgr },
             [LocBuiltIn]        = new[] { LocRuntime, LogRuntime }, // Unity 6.7's own module: no asmdef reference to declare
-            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem },
+            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem, DialogueReading },
             [SaveBridgeRuntime] = new[] { SaveRuntime, LogRuntime, SaveSystemCore },
             [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
 
@@ -160,8 +162,8 @@ namespace Faolline.GraphTest.Tests
             [AddrBridgeTestsPlay] = new[] { AddrBridgeRuntime, FlowRuntime, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner },
             [DialogueTests]       = new[] { DialogueRuntime, DialogueEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
             [DialogueTestsPlay]   = new[] { DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TestRunner, TestRunnerEditor },
-            [DialogueUITests]     = new[] { DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
-            [DialogueUITestsPlay] = new[] { DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [DialogueUITests]     = new[] { DialogueReading, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [DialogueUITestsPlay] = new[] { DialogueReading, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [QuestTests]          = new[] { QuestRuntime, QuestEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, StdRuntime, LocRuntime, LocEditor, SaveRuntime, TestRunner, TestRunnerEditor },
             [FlowTests]           = new[] { FlowRuntime, FlowEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, SaveRuntime, TestRunner, TestRunnerEditor },
             [FlowTestsPlay]       = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, TestRunner },

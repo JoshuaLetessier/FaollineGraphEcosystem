@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -11,7 +12,7 @@ namespace Faolline.GraphDialogue.UI
     /// choices either by creating one <see cref="Button"/> per option (Dynamic) or by reusing buttons
     /// predefined in the UXML (Slots). Displays already-resolved strings; no localization performed.
     /// </summary>
-    public class UIToolkitDialogueView : DialogueViewBase
+    public class UIToolkitDialogueView : DialogueViewBase, IDialogueInteractiveView
     {
         /// <summary>How choices are rendered.</summary>
         public enum ChoiceDisplayMode { Dynamic, Slots }
@@ -30,7 +31,16 @@ namespace Faolline.GraphDialogue.UI
         [SerializeField] private string choiceSlotPrefix = "choice-";
         [SerializeField] private int maxChoiceSlots = 9;
 
+        [Header("Controls (used by DialogueControls)")]
+        [SerializeField, Tooltip("Element a click or tap advances. Not found: the parent of the line label.")]
+        private string advanceElementName = "dialogue-root";
+
         private const string DisabledClass = "disabled";
+
+        private VisualElement _advanceElement;
+
+        /// <inheritdoc/>
+        public event Action AdvanceRequested;
 
         private VisualElement _root;
         private Label _lineLabel;
@@ -74,6 +84,60 @@ namespace Faolline.GraphDialogue.UI
             SetText(_speakerLabel, string.Empty);
             ClearChoices();
             ClearAvatarsOnHide();
+        }
+
+        // ── Controls ─────────────────────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        public void FocusFirstChoice()
+        {
+            EnsureBound();
+            var controller = _root?.panel?.focusController;
+            if (controller == null) return;
+            if (controller.focusedElement is VisualElement focused && IsShown(focused)) return;
+
+            foreach (var button in ChoiceButtons())
+                if (button.enabledSelf && IsShown(button)) { button.Focus(); return; }
+        }
+
+        private IEnumerable<Button> ChoiceButtons()
+        {
+            if (choiceMode == ChoiceDisplayMode.Dynamic)
+            {
+                if (_choicesContainer == null) yield break;
+                foreach (var button in _choicesContainer.Query<Button>().ToList()) yield return button;
+                yield break;
+            }
+            for (int i = 0; i < maxChoiceSlots; i++)
+            {
+                var slot = _root?.Q<Button>($"{choiceSlotPrefix}{i}");
+                if (slot != null) yield return slot;
+            }
+        }
+
+        private static bool IsShown(VisualElement element)
+        {
+            if (element.panel == null) return false;
+            for (var e = element; e != null; e = e.hierarchy.parent)
+                if (e.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        private void BindAdvanceElement()
+        {
+            _advanceElement?.UnregisterCallback<ClickEvent>(OnClick);
+            _advanceElement = _root.Q<VisualElement>(advanceElementName) ?? _lineLabel?.parent ?? _lineLabel;
+            _advanceElement?.RegisterCallback<ClickEvent>(OnClick);
+        }
+
+        private void OnClick(ClickEvent e) => HandleClick(e.target as VisualElement);
+
+        // A click on a choice button is a choice, not an advance.
+        internal void HandleClick(VisualElement target)
+        {
+            for (var e = target; e != null; e = e.hierarchy.parent)
+                if (e is Button) return;
+            AdvanceRequested?.Invoke();
         }
 
         // ── Choice rendering ─────────────────────────────────────────────────────────
@@ -145,6 +209,7 @@ namespace Faolline.GraphDialogue.UI
             _lineLabel = root.Q<Label>(lineElementName);
             _speakerLabel = root.Q<Label>(speakerElementName);
             _choicesContainer = root.Q<VisualElement>(choicesContainerName);
+            BindAdvanceElement();
             _bound = true;
         }
 
@@ -171,6 +236,7 @@ namespace Faolline.GraphDialogue.UI
             _speakerLabel = speaker;
             _choicesContainer = choicesContainer;
             choiceMode = mode;
+            BindAdvanceElement();
             _bound = true;
         }
     }

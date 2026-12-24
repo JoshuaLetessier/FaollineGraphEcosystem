@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphDialogue;
+using Faolline.GraphDialogue.Reading;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -212,7 +213,7 @@ namespace Faolline.GraphDialogue.UI
             _typeApply = apply;
             _typeFull = full ?? string.Empty;
 
-            if (!typewriter || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
+            if (!typewriter || DialogueReadingSettings.Current.InstantText || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
             {
                 apply?.Invoke(_typeFull);
                 IsTyping = false;
@@ -237,7 +238,9 @@ namespace Faolline.GraphDialogue.UI
             float shown = 0f;
             while (shown < _typeFull.Length)
             {
-                shown += Time.deltaTime * charactersPerSecond;
+                var settings = DialogueReadingSettings.Current;
+                if (settings.InstantText) break;
+                shown += Time.deltaTime * charactersPerSecond * settings.TextSpeed;
                 int count = Mathf.Clamp(Mathf.FloorToInt(shown), 0, _typeFull.Length);
                 _typeApply?.Invoke(_typeFull.Substring(0, count));
                 yield return null;

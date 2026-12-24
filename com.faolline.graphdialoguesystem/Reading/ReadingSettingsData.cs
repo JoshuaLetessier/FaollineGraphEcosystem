@@ -1,0 +1,20 @@
+using System;
+
+namespace Faolline.GraphDialogue.Reading
+{
+    /// <summary>
+    /// Serializable copy of the saved reading settings, for the game's own save system (works with
+    /// <c>JsonUtility</c>). Its defaults are the settings' defaults.
+    /// </summary>
+    [Serializable]
+    public sealed class ReadingSettingsData
+    {
+        public float textSpeed = 1f;
+        public bool instantText;
+        public AutoAdvanceMode autoAdvance = AutoAdvanceMode.Authored;
+        public float autoAdvanceDelay = -1f;
+        public float delayPerCharacter;
+        public float choiceTimeMultiplier = 1f;
+        public bool noChoiceTimeLimit;
+    }
+}

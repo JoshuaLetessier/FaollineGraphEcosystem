@@ -4,6 +4,18 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.29.0]
+
+### Added — accessibility
+- **DialogueControls**: advance by keyboard, gamepad, click or touch with replaceable inputs, and focus on the choices
+  for keyboard and gamepad. Nothing changes without the component.
+- **DialogueReadingSettings** (new assembly `com.faolline.graphdialoguesystem.Reading`): text speed or instant text,
+  auto-advance, delay with extra time per character, choice time limit lengthened or removed, timers suspended.
+- `IDialogueInteractiveView`, implemented by both views; a focus style in the UI Toolkit sample.
+
+### Fixed
+- Auto-advance no longer cuts a voice longer than its delay.
+
 ## [0.28.0]
 
 Requires graphcore ≥ 0.49.0 and graphlocalization ≥ 0.13.0.

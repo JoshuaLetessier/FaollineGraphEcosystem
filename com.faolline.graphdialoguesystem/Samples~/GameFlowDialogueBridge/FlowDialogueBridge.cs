@@ -84,6 +84,8 @@ namespace Faolline.GraphDialogue.Samples.GameFlowBridge
             _source = new GraphFlowDialogueSource(driver, presenter);
             _controller = new DialoguePlaybackController(
                 _source, () => View, autoAdvance, autoAdvanceDelay, choiceTimeout, voiceSource);
+            var controls = GetComponent<DialogueControls>();
+            if (controls != null) controls.Bind(_controller, View);
             _bound = true;
             return true;
         }
