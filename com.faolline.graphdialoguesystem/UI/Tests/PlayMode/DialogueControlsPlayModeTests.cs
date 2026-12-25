@@ -1,6 +1,8 @@
 #if ENABLE_INPUT_SYSTEM
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using Faolline.Accessibility;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -185,6 +187,28 @@ namespace Faolline.GraphDialogue.UI.Tests
             yield return Frames(3);
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return Frames(3);
+        }
+
+        [UnityTest]
+        public IEnumerator ChoiceKeys_CanBeReassigned()
+        {
+            var keyboard = Device<Keyboard>();
+            Start(CanvasView());
+            var controls = _objects.OfType<GameObject>().First(o => o.name == "driver").GetComponent<DialogueControls>();
+            using var input = new AccessibleInput(controls.ChoiceActions.ToArray());
+            Assert.AreEqual(9, controls.ChoiceActions.Count);
+            Assert.AreEqual(ReassignStatus.Conflict,
+                input.Assign(controls.ChoiceActions[2], 0, "<Keyboard>/1").Status);
+            input.Assign(controls.ChoiceActions[2], 0, "<Keyboard>/k");
+            yield return Frames(3);
+            yield return Press(keyboard, Key.Space);       // line → choices
+            CollectionAssert.AreEqual(new[] { "l" }, _lines);
+
+            yield return Press(keyboard, Key.Digit3);
+            CollectionAssert.AreEqual(new[] { "l" }, _lines, "3 no longer picks");
+            yield return Press(keyboard, Key.K);
+
+            CollectionAssert.AreEqual(new[] { "l", "lc" }, _lines);
         }
 
         private IEnumerator PlayWithGamepad(IDialogueView view)

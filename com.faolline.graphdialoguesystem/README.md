@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.31.0 — **Unity**: 6000.3+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.32.0 — **Unity**: 6000.3+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -248,7 +248,7 @@ Add **DialogueControls** next to `DialogueDriver` (nothing changes without it):
 
 - advance with Space, Enter, gamepad south, or a click or tap on the dialogue;
 - the first available choice gets the focus; the UI system's navigation moves and confirms;
-- keys 1–9 still pick a choice;
+- keys 1–9 still pick a choice (`ChoiceActions`, reassignable like the others);
 - R or gamepad north plays the current line's voice again (`ReplayAction`, or `ReplayVoice()` on the driver or
   controller).
 
@@ -272,7 +272,7 @@ settings.AutoAdvance = AutoAdvanceMode.On;       // Authored, On, Off
 settings.AutoAdvanceDelay = 2f;                  // -1 keeps yours
 settings.DelayPerCharacter = 0.05f;              // longer lines stay longer
 settings.NoTimeLimit = true;                     // or TimeLimitMultiplier = 2f
-settings.TextScale = 1.5f;                       // 0.75 to 2, times your authored sizes
+settings.TextScale = 1.5f;                       // times your authored sizes; 0.75 to 2 by default
 settings.BackgroundOpacity = 1f;                 // behind the text; -1 keeps yours
 settings.Suspended = true;                       // while your pause or options screen is open
 ```

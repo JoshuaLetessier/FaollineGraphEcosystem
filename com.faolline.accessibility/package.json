@@ -1,8 +1,8 @@
 {
   "name": "com.faolline.accessibility",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "displayName": "Faolline Accessibility",
-  "description": "Player reading comfort for any game: text size, background opacity, reading speed and time limits, applied to marked UI Toolkit and TextMeshPro elements. No dependencies.",
+  "description": "Player accessibility for any game: text size, background opacity, reading speed, time limits, safe input remapping, hold or toggle, stick sensitivity. No dependencies.",
   "unity": "6000.3",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.accessibility/README.md",
   "dependencies": {},

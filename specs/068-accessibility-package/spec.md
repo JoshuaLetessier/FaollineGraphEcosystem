@@ -114,5 +114,6 @@ default settings, lengthened limits and removed limits.
 - The package starts at 0.1.0 and the dialogue package goes to 0.31.0; the release is a later decision.
 - The typewriter stays in the dialogue views.
 - The package draws no options screen.
+- Added in 0.2.0: the game may widen or narrow the text size range (0.75–2 by default).
 - **Next version of the package** (planned, not in this one): descriptive captions, screen reader announcements
   (Unity 6.3+), input remapping. See [backlog.md](backlog.md).

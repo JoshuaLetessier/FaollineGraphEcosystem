@@ -1,0 +1,11 @@
+{
+    "name": "com.faolline.accessibility.Tests.InputSystem",
+    "rootNamespace": "Faolline.Accessibility.Tests",
+    "references": [ "com.faolline.accessibility.Runtime", "com.faolline.accessibility.InputSystem", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "includePlatforms": [ "Editor" ],
+    "overrideReferences": true,
+    "precompiledReferences": [ "nunit.framework.dll" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS", "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" ],
+    "versionDefines": [ { "name": "com.unity.inputsystem", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" } ]
+}

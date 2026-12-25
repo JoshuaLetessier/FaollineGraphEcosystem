@@ -4,6 +4,20 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0]
+
+### Added — input (assembly compiled with `com.unity.inputsystem`)
+Following Xbox Accessibility Guideline 107 and the Game Accessibility Guidelines:
+- `AccessibleInput`: reassignment with conflict detection and swap, essential commands, save and reset. `Rebind` is cancelled on the
+  device being reassigned (Start or Escape).
+- `HeldInput`: hold, toggle or single press, chosen by the player.
+- Sensitivity and inversion of analog commands.
+
+## [0.2.0]
+
+### Added
+- `MinTextScale` and `MaxTextScale`: the game chooses the text size range (still 0.75 to 2 by default).
+
 ## [0.1.0]
 
 First version, extracted from `com.faolline.graphdialoguesystem` 0.30.0.

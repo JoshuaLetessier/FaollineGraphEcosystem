@@ -1,0 +1,8 @@
+{
+    "name": "com.faolline.accessibility.InputSystem",
+    "rootNamespace": "Faolline.Accessibility",
+    "references": [ "com.faolline.accessibility.Runtime", "Unity.InputSystem" ],
+    "autoReferenced": true,
+    "defineConstraints": [ "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" ],
+    "versionDefines": [ { "name": "com.unity.inputsystem", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" } ]
+}
