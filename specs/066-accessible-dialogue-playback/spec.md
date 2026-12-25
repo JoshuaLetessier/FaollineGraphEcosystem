@@ -119,6 +119,7 @@ With auto-advance on, a voiced line stays until the voice has finished.
 - **FR-008**: The developer MUST be able to read all setting values and restore them, to save them with the game's own
   save system. The library does not store them.
 - **FR-009**: The developer MUST be able to suspend and resume the reading and choice timers.
+  While suspended, the line on screen MUST stop too (text reveal and voice), then go on from there.
 - **FR-010**: The settings MUST NOT depend on graphs or on dialogue content, so that they can later move to a library of
   their own.
 

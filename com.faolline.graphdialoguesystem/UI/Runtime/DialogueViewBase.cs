@@ -277,6 +277,7 @@ namespace Faolline.GraphDialogue.UI
             {
                 var settings = ReadingSettings.Current;
                 if (settings.InstantText) break;
+                if (settings.Suspended) { yield return null; continue; }
                 shown += Time.deltaTime * charactersPerSecond * settings.TextSpeed;
                 int count = Mathf.Clamp(Mathf.FloorToInt(shown), 0, _typeFull.Length);
                 _typeApply?.Invoke(_typeFull.Substring(0, count));

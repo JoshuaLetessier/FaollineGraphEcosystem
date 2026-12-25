@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.32.1]
+
+### Fixed
+- `ReadingSettings.Suspended` also stops the line on screen: its text no longer keeps revealing behind a pause
+  screen and its voice is paused, then both go on from where they were.
+
 ## [0.32.0]
 
 ### Added — accessibility
