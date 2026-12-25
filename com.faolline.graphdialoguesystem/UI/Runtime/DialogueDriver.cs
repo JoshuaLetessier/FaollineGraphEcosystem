@@ -14,8 +14,9 @@ namespace Faolline.GraphDialogue.UI
     /// <summary>
     /// Drop-in component that plays a <see cref="DialogueGraph"/> through an <see cref="IDialogueView"/>.
     /// Owns a headless <see cref="DialoguePlayer"/>, forwards its steps to the view, and feeds the view's
-    /// choice selection back to the player. Pointer interaction comes from the view's controls; keyboard
-    /// input is added by the keyboard story. The driver is null-view safe (runs logically + warns).
+    /// choice selection back to the player. Without a <see cref="DialogueControls"/> on the same GameObject,
+    /// Space advances and 1–9 pick a choice; with one, input is left to it. The driver is null-view safe
+    /// (runs logically + warns).
     /// </summary>
     [HelpURL("https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.graphdialoguesystem/README.md")]
     public class DialogueDriver : MonoBehaviour
@@ -52,6 +53,7 @@ namespace Faolline.GraphDialogue.UI
         private IReadOnlyList<Speaker> _speakersOverride;
         private DialoguePlayer _player;
         private DialoguePlaybackController _controller;
+        private DialogueControls _controls;
 
         /// <summary>
         /// When a localization key is missing, show the node/choice Title authored in the graph instead of the
@@ -123,9 +125,17 @@ namespace Faolline.GraphDialogue.UI
         {
             if (_player == null || _controller == null) return;
 
-            if (_controller.AwaitingChoice)
+            if (_controls != null && _controls.enabled)
             {
-                int k = ReadChoiceDigit();
+                // DialogueControls reads the input.
+            }
+            else if (Reading.DialogueReadingSettings.Current.TimersSuspended)
+            {
+                // Behind a pause or options screen, Space and 1–9 do nothing.
+            }
+            else if (_controller.AwaitingChoice)
+            {
+                int k = DialogueControls.ReadChoiceDigit();
                 if (k > 0) { ChooseByIndex(k); return; }
             }
             else if (ReadAdvance())
@@ -183,6 +193,8 @@ namespace Faolline.GraphDialogue.UI
                 _player, () => View, autoAdvance, autoAdvanceDelay, choiceTimeout, voiceSource);
             _controller.OnStuck += HandleStuck;
             _controller.OnLineShown += step => OnLineShown?.Invoke(step);
+            _controls = GetComponent<DialogueControls>();
+            if (_controls != null) _controls.Bind(_controller, View);
 
             _player.Start();
         }
@@ -198,6 +210,18 @@ namespace Faolline.GraphDialogue.UI
         /// (as a keyboard 1–9 press would). No-op when not at a choice, out of range, or unavailable.
         /// </summary>
         public void ChooseByIndex(int oneBasedIndex) => _controller?.ChooseByIndex(oneBasedIndex);
+
+        /// <summary>Plays the current line's voice again.</summary>
+        public void ReplayVoice() => _controller?.ReplayVoice();
+
+        /// <summary>True at a choice that will be picked for the player when its time runs out.</summary>
+        public bool HasChoiceTimeLimit => _controller != null && _controller.HasChoiceTimeLimit;
+
+        /// <summary>Seconds the current choice allows; 0 without a limit.</summary>
+        public float ChoiceTimeTotal => _controller?.ChoiceTimeTotal ?? 0f;
+
+        /// <summary>Seconds left at the current choice; 0 without a limit.</summary>
+        public float ChoiceTimeRemaining => _controller?.ChoiceTimeRemaining ?? 0f;
 
         /// <summary>Steps back one entry (player history).</summary>
         public void Back() => _player?.Back();
@@ -259,7 +283,7 @@ namespace Faolline.GraphDialogue.UI
             return null;
         }
 
-        // ── Input (pointer always works via the view's buttons; keyboard is a convenience) ──────────
+        // ── Input (without DialogueControls: Space and 1–9, plus the view's buttons) ──────────
 
 #if ENABLE_INPUT_SYSTEM
         private static bool ReadAdvance()
@@ -267,35 +291,13 @@ namespace Faolline.GraphDialogue.UI
             var kb = Keyboard.current;
             return kb != null && kb.spaceKey.wasPressedThisFrame;
         }
-
-        private static int ReadChoiceDigit()
-        {
-            var kb = Keyboard.current;
-            if (kb == null) return 0;
-            if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) return 1;
-            if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) return 2;
-            if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) return 3;
-            if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) return 4;
-            if (kb.digit5Key.wasPressedThisFrame || kb.numpad5Key.wasPressedThisFrame) return 5;
-            if (kb.digit6Key.wasPressedThisFrame || kb.numpad6Key.wasPressedThisFrame) return 6;
-            if (kb.digit7Key.wasPressedThisFrame || kb.numpad7Key.wasPressedThisFrame) return 7;
-            if (kb.digit8Key.wasPressedThisFrame || kb.numpad8Key.wasPressedThisFrame) return 8;
-            if (kb.digit9Key.wasPressedThisFrame || kb.numpad9Key.wasPressedThisFrame) return 9;
-            return 0;
-        }
 #else
         private static bool ReadAdvance() => Input.GetKeyDown(KeyCode.Space);
-
-        private static int ReadChoiceDigit()
-        {
-            for (int k = 1; k <= 9; k++)
-                if (Input.GetKeyDown(KeyCode.Alpha0 + k) || Input.GetKeyDown(KeyCode.Keypad0 + k)) return k;
-            return 0;
-        }
 #endif
 
         private void Teardown()
         {
+            if (_controls != null) _controls.Unbind();
             if (_controller != null)
             {
                 _controller.OnStuck -= HandleStuck;

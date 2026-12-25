@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphDialogue;
+using Faolline.GraphDialogue.Reading;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -32,6 +33,9 @@ namespace Faolline.GraphDialogue.UI
         private Action<string> _typeApply;
         private string _typeFull = string.Empty;
 
+        private DialogueReadingSettings _listened;
+        private bool _stepShown;
+
         /// <summary>True while a line is being revealed by the typewriter.</summary>
         public bool IsTyping { get; private set; }
 
@@ -53,11 +57,43 @@ namespace Faolline.GraphDialogue.UI
         /// <inheritdoc/>
         public event Action<string> ChoiceSelected;
 
-        /// <summary>Raises <see cref="ChoiceSelected"/> for the given routing id. Used by subclasses.</summary>
+        /// <summary>
+        /// Raises <see cref="ChoiceSelected"/> for the given routing id. Used by subclasses. Ignored while
+        /// <see cref="DialogueReadingSettings.TimersSuspended"/> is set: a choice behind a pause screen is inert.
+        /// </summary>
         protected void RaiseChoiceSelected(string choiceId)
         {
-            if (string.IsNullOrEmpty(choiceId)) return;
+            if (string.IsNullOrEmpty(choiceId) || DialogueReadingSettings.Current.TimersSuspended) return;
             ChoiceSelected?.Invoke(choiceId);
+        }
+
+        // ── Reading settings ─────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Call at the end of <see cref="ShowLine"/> and <see cref="ShowChoices"/>: applies the player's reading
+        /// settings, keeps applying them when they change, and keeps <see cref="Start"/> from clearing the step.
+        /// </summary>
+        protected void OnStepShown()
+        {
+            _stepShown = true;
+            var settings = DialogueReadingSettings.Current;
+            if (_listened != settings)
+            {
+                if (_listened != null) _listened.Changed -= OnReadingSettingsChanged;
+                _listened = settings;
+                _listened.Changed += OnReadingSettingsChanged;
+            }
+            ApplyReadingSettings(settings);
+        }
+
+        /// <summary>Applies the settings a view shows (text size, background, suspended choices).</summary>
+        protected virtual void ApplyReadingSettings(DialogueReadingSettings settings) { }
+
+        private void OnReadingSettingsChanged()
+        {
+            // Destroyed without OnDestroy having run (never awakened).
+            if (this == null) { _listened.Changed -= OnReadingSettingsChanged; return; }
+            ApplyReadingSettings(_listened);
         }
 
         // ── Speakers ─────────────────────────────────────────────────────────────────
@@ -193,6 +229,8 @@ namespace Faolline.GraphDialogue.UI
 
         protected virtual void OnDestroy()
         {
+            if (_listened != null) _listened.Changed -= OnReadingSettingsChanged;
+            _listened = null;
             StopTyping();
             if (_swapCo != null) { StopCoroutine(_swapCo); _swapCo = null; }
             DestroyAvatar(ref _currentAvatar);
@@ -212,7 +250,7 @@ namespace Faolline.GraphDialogue.UI
             _typeApply = apply;
             _typeFull = full ?? string.Empty;
 
-            if (!typewriter || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
+            if (!typewriter || DialogueReadingSettings.Current.InstantText || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
             {
                 apply?.Invoke(_typeFull);
                 IsTyping = false;
@@ -237,7 +275,9 @@ namespace Faolline.GraphDialogue.UI
             float shown = 0f;
             while (shown < _typeFull.Length)
             {
-                shown += Time.deltaTime * charactersPerSecond;
+                var settings = DialogueReadingSettings.Current;
+                if (settings.InstantText) break;
+                shown += Time.deltaTime * charactersPerSecond * settings.TextSpeed;
                 int count = Mathf.Clamp(Mathf.FloorToInt(shown), 0, _typeFull.Length);
                 _typeApply?.Invoke(_typeFull.Substring(0, count));
                 yield return null;
@@ -266,8 +306,12 @@ namespace Faolline.GraphDialogue.UI
         /// Clears the view on scene start so the authoring placeholders (the "Speaker" / "Line goes here."
         /// texts left in the UXML/prefab for layout work) are never visible before the first real line.
         /// Override if a subclass needs its own <c>Start</c>; call <c>base.Start()</c> to keep the clear.
+        /// Does nothing when a step was already shown (dialogue started in the frame the view appeared).
         /// </summary>
-        protected virtual void Start() => HideAll();
+        protected virtual void Start()
+        {
+            if (!_stepShown) HideAll();
+        }
 
         /// <inheritdoc/>
         public abstract void ShowLine(LineStep step);

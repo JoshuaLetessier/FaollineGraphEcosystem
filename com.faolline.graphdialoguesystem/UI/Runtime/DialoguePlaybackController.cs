@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using Faolline.GraphDialogue;
+using Faolline.GraphDialogue.Reading;
 using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
@@ -14,6 +16,10 @@ namespace Faolline.GraphDialogue.UI
     /// <see cref="DialogueDriver"/> — so both entry points get identical UI behaviour from one
     /// implementation. Not a <c>MonoBehaviour</c>: the host component calls <see cref="Tick"/> from its
     /// own <c>Update</c>.
+    /// <para>
+    /// The constructor values are what the game's author set; <see cref="DialogueReadingSettings.Current"/> is
+    /// what the player changed, read on every tick so that a change applies to the step on screen.
+    /// </para>
     /// </summary>
     public sealed class DialoguePlaybackController
     {
@@ -30,6 +36,10 @@ namespace Faolline.GraphDialogue.UI
         private bool _ended;
         private float _lineShownTime;
         private float _choiceShownTime;
+        private float _voiceStartTime;
+        private float _lastTickTime;
+
+        private static readonly Regex MarkupTag = new Regex("</?[a-zA-Z#][^<>]*>", RegexOptions.Compiled);
         private bool _autoAdvanceArmed;
 
         private readonly List<LineStep> _history = new List<LineStep>();
@@ -56,6 +66,12 @@ namespace Faolline.GraphDialogue.UI
         public ChoiceStep LastChoices => _lastChoices;
 
         private IDialogueView View => _viewProvider();
+
+        // Frame on which the latest step appeared: one press must not act on two steps.
+        internal int StepFrame { get; private set; } = -1;
+
+        // AudioSource.isPlaying is not reliable in EditMode.
+        internal Func<bool> VoicePlayingForTest { get; set; }
 
         /// <param name="source">The step source (a <see cref="DialoguePlayer"/> or a flow-embedded adapter).</param>
         /// <param name="viewProvider">Resolves the active view lazily (mirrors <see cref="DialogueDriver.View"/>'s
@@ -101,20 +117,77 @@ namespace Faolline.GraphDialogue.UI
         /// and keyboard-free advance polling normally done by the host's own input handling.</summary>
         public void Tick(float time)
         {
+            var settings = DialogueReadingSettings.Current;
+            float elapsed = Mathf.Max(0f, time - _lastTickTime);
+            _lastTickTime = time;
+            if (settings.TimersSuspended)
+            {
+                _lineShownTime += elapsed;
+                _choiceShownTime += elapsed;
+                _voiceStartTime += elapsed;
+                return;
+            }
+
             if (_awaitingChoice)
             {
-                if (_choiceTimeout > 0f && time - _choiceShownTime >= _choiceTimeout)
+                if (_choiceTimeout <= 0f) return;
+                // Without a limit the time keeps restarting, so turning the limit back on gives it in full.
+                if (settings.NoChoiceTimeLimit) _choiceShownTime = time;
+                else if (time - _choiceShownTime >= _choiceTimeout * settings.ChoiceTimeMultiplier)
                     SelectFirstAvailableChoice();
                 return;
             }
 
+            bool auto = settings.AutoAdvance == AutoAdvanceMode.Authored
+                ? _autoAdvance
+                : settings.AutoAdvance == AutoAdvanceMode.On;
             bool typing = View is DialogueViewBase vb && vb.IsTyping;
-            if (typing) _lineShownTime = time;
-            else if (_autoAdvanceArmed && _lastLine != null && time - _lineShownTime >= _autoAdvanceDelay)
-            {
-                _autoAdvanceArmed = false;
-                Advance();
-            }
+            // The reading time counts from the fully shown line, or from when auto-advance was turned on.
+            if (typing || !auto) { _lineShownTime = time; return; }
+
+            if (!_autoAdvanceArmed || _lastLine == null) return;
+            if (time - _lineShownTime < ReadingTime(settings, _lastLine.ResolvedText)) return;
+            if (VoiceHolds(time)) return;
+            _autoAdvanceArmed = false;
+            Advance();
+        }
+
+        private float ReadingTime(DialogueReadingSettings settings, string text)
+        {
+            float delay = settings.AutoAdvanceDelay >= 0f ? settings.AutoAdvanceDelay : _autoAdvanceDelay;
+            if (settings.DelayPerCharacter <= 0f) return delay;
+            return delay + settings.DelayPerCharacter * MarkupTag.Replace(text ?? string.Empty, string.Empty).Length;
+        }
+
+        // A looping clip never ends: it is waited for once.
+        private bool VoiceHolds(float time)
+        {
+            var clip = _lastLine.VoiceClip;
+            if (_voiceSource == null || clip == null) return false;
+            bool playing = VoicePlayingForTest != null ? VoicePlayingForTest() : _voiceSource.isPlaying;
+            if (!playing) return false;
+            if (!_voiceSource.loop) return true;
+            return time - _voiceStartTime < clip.length / Mathf.Max(0.01f, Mathf.Abs(_voiceSource.pitch));
+        }
+
+        /// <summary>True at a choice that will be picked for the player when its time runs out.</summary>
+        public bool HasChoiceTimeLimit =>
+            _awaitingChoice && _choiceTimeout > 0f && !DialogueReadingSettings.Current.NoChoiceTimeLimit;
+
+        /// <summary>Seconds the current choice allows, the player's multiplier included; 0 without a limit.</summary>
+        public float ChoiceTimeTotal =>
+            HasChoiceTimeLimit ? _choiceTimeout * DialogueReadingSettings.Current.ChoiceTimeMultiplier : 0f;
+
+        /// <summary>Seconds left at the current choice, as of the last tick; 0 without a limit.</summary>
+        public float ChoiceTimeRemaining =>
+            HasChoiceTimeLimit ? Mathf.Max(0f, ChoiceTimeTotal - (_lastTickTime - _choiceShownTime)) : 0f;
+
+        /// <summary>Plays the current line's voice again from the start. Auto-advance waits for it.</summary>
+        public void ReplayVoice()
+        {
+            if (_awaitingChoice || _lastLine == null || _lastLine.VoiceClip == null) return;
+            PlayVoice(_lastLine);
+            _voiceStartTime = Time.time;
         }
 
         /// <summary>Advances the current line. Ignored while awaiting a choice.</summary>
@@ -160,8 +233,9 @@ namespace Faolline.GraphDialogue.UI
             _lastChoices = null;
             _lastLine = step;
             _ended = false;
-            _lineShownTime = Time.time;
-            _autoAdvanceArmed = _autoAdvance;
+            _lineShownTime = _voiceStartTime = _lastTickTime = Time.time;
+            _autoAdvanceArmed = true;
+            StepFrame = Time.frameCount;
             if (step != null) { _history.Add(step); OnLineShown?.Invoke(step); }
             PlayVoice(step);
             View?.ShowLine(step);
@@ -190,7 +264,8 @@ namespace Faolline.GraphDialogue.UI
             _lastLine = null;
             _ended = false;
             _autoAdvanceArmed = false;
-            _choiceShownTime = Time.time;
+            _choiceShownTime = _lastTickTime = Time.time;
+            StepFrame = Time.frameCount;
             View?.ShowChoices(step);
         }
 

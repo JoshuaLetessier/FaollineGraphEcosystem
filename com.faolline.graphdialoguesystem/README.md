@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.28.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.30.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -211,7 +211,8 @@ must not depend on each other.
 The `com.faolline.graphdialoguesystem.UI` assembly renders the headless player on screen. The player
 resolves text upstream, so the views display resolved strings (no localization dependency in the UI).
 A `DialogueDriver` owns the player, routes its steps to an `IDialogueView`, and handles input
-(**Space**/click = advance, **1–9**/click = choose). Swap front-ends by changing only `DialogueDriver.View`.
+(**Space** = advance, **1–9**/click = choose; add `DialogueControls` for click, touch and gamepad, see
+[Accessibility](#accessibility)). Swap front-ends by changing only `DialogueDriver.View`.
 
 **Common setup**
 1. Generate a sample (`DialogueSampleBuilder.GenerateSample()` from an editor script) or author a `DialogueGraph`.
@@ -233,12 +234,67 @@ A `DialogueDriver` owns the player, routes its steps to an `IDialogueView`, and 
 
 **Options** (on the view/driver): typewriter (+ skip), auto-advance, choice timeout, per-speaker name
 color, `{key}` text variables, localized voice (Asset Tables + an `AudioSource`), backlog
-(`CanvasDialogueBacklog`).
+(`CanvasDialogueBacklog`, `UIToolkitDialogueBacklog`).
 
 > Full step-by-step + the UXML/USS: import the **Dialogue UI** sample
 > (Package Manager ▸ this package ▸ Samples ▸ Import) — see its `README.md`.
 
 ---
+
+## Accessibility
+
+### Controls without a precise keyboard
+Add **DialogueControls** next to `DialogueDriver` (nothing changes without it):
+
+- advance with Space, Enter, gamepad south, or a click or tap on the dialogue;
+- the first available choice gets the focus; the UI system's navigation moves and confirms;
+- keys 1–9 still pick a choice;
+- R or gamepad north plays the current line's voice again (`ReplayAction`, or `ReplayVoice()` on the driver or
+  controller).
+
+Moving between choices and confirming is the UI system's own navigation, so it is remapped there, not on this
+component. A **Canvas** view needs an `EventSystem` with its input module in the scene, like any uGUI interface.
+A **UI Toolkit** view does not. Advance inputs are set on the component, or taken from your own `InputActionReference`
+(`AdvanceAction` is what a remapping screen overrides). A custom presenter calls `controls.Bind(controller, view)`.
+
+The highlight must be visible: Canvas buttons are tinted with *Focused Choice Color*; with UI Toolkit, style
+`.dialogue-choice:focus` (the sample USS does).
+
+### Reading settings the player can change
+`DialogueReadingSettings.Current` (namespace `Faolline.GraphDialogue.Reading`) is shared by every dialogue and read
+while it plays, so a change applies to the line or choices on screen. Its defaults keep what you authored.
+
+```csharp
+var settings = DialogueReadingSettings.Current;
+settings.TextSpeed = 0.5f;                       // or InstantText = true
+settings.AutoAdvance = AutoAdvanceMode.On;       // Authored, On, Off
+settings.AutoAdvanceDelay = 2f;                  // -1 keeps yours
+settings.DelayPerCharacter = 0.05f;              // longer lines stay longer
+settings.NoChoiceTimeLimit = true;               // or ChoiceTimeMultiplier = 2f
+settings.TextScale = 1.5f;                       // 0.75 to 2, times your authored sizes
+settings.BackgroundOpacity = 1f;                 // behind the text; -1 keeps yours
+settings.TimersSuspended = true;                 // while your pause or options screen is open
+```
+
+The library ships no options screen and stores nothing: save `settings.Capture()` with your save system and
+`Apply` it at start (`ReadingSettingsData` works with `JsonUtility`). A view of your own that does not derive from
+`DialogueViewBase` reads the text speed, text size and opacity itself; one that does calls `OnStepShown()` after
+showing a step and overrides `ApplyReadingSettings`.
+
+While `TimersSuspended` is set, the dialogue's choices cannot be focused or chosen, so your screen keeps the
+focus. Nothing is changed about which options are available.
+
+The **background** is the Canvas view's *Background* graphic (or the visible graphic around the line) and the UI
+Toolkit element named `line-panel` (or the parent of the line label). Only its opacity changes.
+
+### Choice time and history
+`HasChoiceTimeLimit`, `ChoiceTimeTotal` and `ChoiceTimeRemaining` (driver or controller) let you draw a timer;
+the remaining time stands still while suspended.
+
+`CanvasDialogueBacklog` and `UIToolkitDialogueBacklog` list the lines shown, at the chosen text size. Bind one to
+a `DialogueDriver`, or call `Add(step)` from a flow-embedded dialogue (UI Toolkit).
+
+Auto-advance always waits for the line's voice to finish (one play for a looping source).
 
 ## Reactivity — inline only
 

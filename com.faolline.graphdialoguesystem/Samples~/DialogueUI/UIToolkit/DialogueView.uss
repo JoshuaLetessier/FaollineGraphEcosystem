@@ -39,3 +39,10 @@
 .dialogue-choice.disabled {
     opacity: 0.45;
 }
+
+.dialogue-choice:focus {
+    background-color: rgb(255, 210, 64);
+    color: rgb(20, 20, 20);
+    border-color: rgb(255, 255, 255);
+    border-width: 2px;
+}

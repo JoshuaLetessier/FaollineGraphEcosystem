@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Faolline.GraphDialogue;
+using Faolline.GraphDialogue.Reading;
 using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
@@ -11,7 +13,7 @@ namespace Faolline.GraphDialogue.UI
     /// choices either by creating one <see cref="Button"/> per option (Dynamic) or by reusing buttons
     /// predefined in the UXML (Slots). Displays already-resolved strings; no localization performed.
     /// </summary>
-    public class UIToolkitDialogueView : DialogueViewBase
+    public class UIToolkitDialogueView : DialogueViewBase, IDialogueInteractiveView
     {
         /// <summary>How choices are rendered.</summary>
         public enum ChoiceDisplayMode { Dynamic, Slots }
@@ -30,7 +32,27 @@ namespace Faolline.GraphDialogue.UI
         [SerializeField] private string choiceSlotPrefix = "choice-";
         [SerializeField] private int maxChoiceSlots = 9;
 
+        [Header("Controls (used by DialogueControls)")]
+        [SerializeField, Tooltip("Element a click or tap advances. Not found: the parent of the line label.")]
+        private string advanceElementName = "dialogue-root";
+
+        [Header("Reading settings")]
+        [SerializeField, Tooltip("Panel behind the text, for the player's background opacity. Not found: the parent " +
+            "of the line label, if it has a visible background.")]
+        private string backgroundElementName = "line-panel";
+
         private const string DisabledClass = "disabled";
+
+        private readonly UIToolkitTextScale _textScale = new UIToolkitTextScale();
+        private readonly Dictionary<Button, bool> _suspended = new Dictionary<Button, bool>();
+        private VisualElement _background;
+        private StyleColor _authoredBackground;
+        private Color _authoredColor;
+
+        private VisualElement _advanceElement;
+
+        /// <inheritdoc/>
+        public event Action AdvanceRequested;
 
         private VisualElement _root;
         private Label _lineLabel;
@@ -51,6 +73,7 @@ namespace Faolline.GraphDialogue.UI
             ShowText(s => SetText(_lineLabel, s), step?.ResolvedText);
 
             RequestAvatarSwap(step?.SpeakerId, step?.ExpressionKey);
+            OnStepShown();
         }
 
         public override void ShowChoices(ChoiceStep step)
@@ -65,6 +88,7 @@ namespace Faolline.GraphDialogue.UI
 
             if (choiceMode == ChoiceDisplayMode.Slots) RenderSlots(options);
             else RenderDynamic(options);
+            OnStepShown();
         }
 
         public override void HideAll()
@@ -74,6 +98,126 @@ namespace Faolline.GraphDialogue.UI
             SetText(_speakerLabel, string.Empty);
             ClearChoices();
             ClearAvatarsOnHide();
+        }
+
+        // ── Reading settings ─────────────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        protected override void ApplyReadingSettings(DialogueReadingSettings settings)
+        {
+            if (!_bound) return;
+            _textScale.Apply(_speakerLabel, settings.TextScale);
+            _textScale.Apply(_lineLabel, settings.TextScale);
+            foreach (var button in ChoiceButtons()) _textScale.Apply(button, settings.TextScale);
+            ApplyBackground(settings.BackgroundOpacity);
+            ApplySuspension(settings.TimersSuspended);
+        }
+
+        private void ApplyBackground(float opacity)
+        {
+            var panel = _background;
+            if (panel == null || panel.panel != _root?.panel)
+            {
+                if (opacity < 0f) return;
+                panel = _root?.Q<VisualElement>(backgroundElementName) ?? _lineLabel?.parent;
+                if (panel == null) return;
+                var inline = panel.style.backgroundColor;
+                Color color;
+                if (inline.keyword == StyleKeyword.Undefined) color = inline.value;
+                else if (panel.panel != null && !float.IsNaN(panel.layout.width)) color = panel.resolvedStyle.backgroundColor;
+                else
+                {
+                    panel.UnregisterCallback<GeometryChangedEvent>(OnBackgroundLaidOut);
+                    panel.RegisterCallback<GeometryChangedEvent>(OnBackgroundLaidOut);
+                    return;
+                }
+                if (color.a <= 0f) return;
+                _background = panel;
+                _authoredBackground = inline;
+                _authoredColor = color;
+            }
+
+            var tinted = _authoredColor;
+            tinted.a = opacity;
+            _background.style.backgroundColor = opacity < 0f ? _authoredBackground : new StyleColor(tinted);
+        }
+
+        private void OnBackgroundLaidOut(GeometryChangedEvent e)
+        {
+            ((VisualElement)e.currentTarget).UnregisterCallback<GeometryChangedEvent>(OnBackgroundLaidOut);
+            ApplyBackground(DialogueReadingSettings.Current.BackgroundOpacity);
+        }
+
+        // Focus and availability are different things: an option keeps the state the dialogue gave it.
+        private void ApplySuspension(bool suspended)
+        {
+            if (!suspended)
+            {
+                foreach (var pair in _suspended) pair.Key.focusable = pair.Value;
+                _suspended.Clear();
+                return;
+            }
+
+            foreach (var button in ChoiceButtons())
+            {
+                if (!_suspended.ContainsKey(button)) _suspended.Add(button, button.focusable);
+                button.Blur();
+                button.focusable = false;
+            }
+        }
+
+        // ── Controls ─────────────────────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        public void FocusFirstChoice()
+        {
+            EnsureBound();
+            var controller = _root?.panel?.focusController;
+            if (controller == null || DialogueReadingSettings.Current.TimersSuspended) return;
+            if (controller.focusedElement is VisualElement focused && IsShown(focused)) return;
+
+            foreach (var button in ChoiceButtons())
+                if (button.enabledSelf && IsShown(button)) { button.Focus(); return; }
+        }
+
+        private IEnumerable<Button> ChoiceButtons()
+        {
+            if (choiceMode == ChoiceDisplayMode.Dynamic)
+            {
+                if (_choicesContainer == null) yield break;
+                foreach (var button in _choicesContainer.Query<Button>().ToList()) yield return button;
+                yield break;
+            }
+            for (int i = 0; i < maxChoiceSlots; i++)
+            {
+                var slot = _root?.Q<Button>($"{choiceSlotPrefix}{i}");
+                if (slot != null) yield return slot;
+            }
+        }
+
+        private static bool IsShown(VisualElement element)
+        {
+            if (element.panel == null) return false;
+            for (var e = element; e != null; e = e.hierarchy.parent)
+                if (e.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        private void BindAdvanceElement()
+        {
+            _advanceElement?.UnregisterCallback<ClickEvent>(OnClick);
+            _advanceElement = _root.Q<VisualElement>(advanceElementName) ?? _lineLabel?.parent ?? _lineLabel;
+            _advanceElement?.RegisterCallback<ClickEvent>(OnClick);
+        }
+
+        private void OnClick(ClickEvent e) => HandleClick(e.target as VisualElement);
+
+        // A click on a choice button is a choice, not an advance.
+        internal void HandleClick(VisualElement target)
+        {
+            for (var e = target; e != null; e = e.hierarchy.parent)
+                if (e is Button) return;
+            AdvanceRequested?.Invoke();
         }
 
         // ── Choice rendering ─────────────────────────────────────────────────────────
@@ -124,7 +268,14 @@ namespace Faolline.GraphDialogue.UI
         private void ClearChoices()
         {
             if (choiceMode == ChoiceDisplayMode.Dynamic)
+            {
+                foreach (var button in ChoiceButtons())
+                {
+                    _textScale.Forget(button);
+                    _suspended.Remove(button);
+                }
                 _choicesContainer?.Clear();
+            }
             else if (_root != null)
                 for (int i = 0; i < maxChoiceSlots; i++)
                 {
@@ -145,6 +296,7 @@ namespace Faolline.GraphDialogue.UI
             _lineLabel = root.Q<Label>(lineElementName);
             _speakerLabel = root.Q<Label>(speakerElementName);
             _choicesContainer = root.Q<VisualElement>(choicesContainerName);
+            BindAdvanceElement();
             _bound = true;
         }
 
@@ -171,6 +323,7 @@ namespace Faolline.GraphDialogue.UI
             _speakerLabel = speaker;
             _choicesContainer = choicesContainer;
             choiceMode = mode;
+            BindAdvanceElement();
             _bound = true;
         }
     }
