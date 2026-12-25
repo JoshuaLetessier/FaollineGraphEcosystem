@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -24,8 +24,7 @@ namespace Faolline.GraphDialogue.UI
         private string entryFormat = "{0}: {1}";
 
         private readonly List<GameObject> _entries = new List<GameObject>();
-        private readonly CanvasTextScale _textScale = new CanvasTextScale();
-        private DialogueReadingSettings _listened;
+        private ReadingSettings _listened;
 
         /// <summary>Number of backlog entries currently listed.</summary>
         public int EntryCount => _entries.Count;
@@ -55,7 +54,6 @@ namespace Faolline.GraphDialogue.UI
         {
             foreach (var e in _entries) DestroyEntry(e);
             _entries.Clear();
-            _textScale.Clear();
         }
 
         public void Show() { if (panel != null) panel.SetActive(true); }
@@ -71,14 +69,14 @@ namespace Faolline.GraphDialogue.UI
             if (label != null) label.text = string.Format(entryFormat, step.ResolvedSpeakerName, step.ResolvedText);
             _entries.Add(go);
             Listen();
-            _textScale.Apply(label, DialogueReadingSettings.Current.TextScale);
+            CanvasTextScale.Apply(label, ReadingSettings.Current.TextScale);
         }
 
         private void Listen()
         {
-            if (_listened == DialogueReadingSettings.Current) return;
+            if (_listened == ReadingSettings.Current) return;
             if (_listened != null) _listened.Changed -= ApplyTextScale;
-            _listened = DialogueReadingSettings.Current;
+            _listened = ReadingSettings.Current;
             _listened.Changed += ApplyTextScale;
         }
 
@@ -87,7 +85,7 @@ namespace Faolline.GraphDialogue.UI
             // Destroyed without OnDestroy having run (never awakened).
             if (this == null) { _listened.Changed -= ApplyTextScale; return; }
             foreach (var entry in _entries)
-                if (entry != null) _textScale.Apply(entry.GetComponent<TMP_Text>(), _listened.TextScale);
+                if (entry != null) CanvasTextScale.Apply(entry.GetComponent<TMP_Text>(), _listened.TextScale);
         }
 
         private void OnDestroy()

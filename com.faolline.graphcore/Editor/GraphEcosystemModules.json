@@ -40,11 +40,18 @@
       "registry": true
     },
     {
+      "displayName": "Accessibility (reading comfort)",
+      "package": "com.faolline.accessibility",
+      "version": "0.1.0",
+      "required": false,
+      "dependsOn": []
+    },
+    {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.30.0",
+      "version": "0.31.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Save",

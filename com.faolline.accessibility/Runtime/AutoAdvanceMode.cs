@@ -1,4 +1,4 @@
-namespace Faolline.GraphDialogue.Reading
+namespace Faolline.Accessibility
 {
     /// <summary>The player's choice about lines advancing by themselves.</summary>
     public enum AutoAdvanceMode

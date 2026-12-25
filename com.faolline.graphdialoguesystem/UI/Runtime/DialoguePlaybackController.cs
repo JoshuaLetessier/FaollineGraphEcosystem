@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using UnityEngine;
 using Faolline.GraphDialogue;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
@@ -17,7 +16,7 @@ namespace Faolline.GraphDialogue.UI
     /// implementation. Not a <c>MonoBehaviour</c>: the host component calls <see cref="Tick"/> from its
     /// own <c>Update</c>.
     /// <para>
-    /// The constructor values are what the game's author set; <see cref="DialogueReadingSettings.Current"/> is
+    /// The constructor values are what the game's author set; <see cref="ReadingSettings.Current"/> is
     /// what the player changed, read on every tick so that a change applies to the step on screen.
     /// </para>
     /// </summary>
@@ -39,7 +38,6 @@ namespace Faolline.GraphDialogue.UI
         private float _voiceStartTime;
         private float _lastTickTime;
 
-        private static readonly Regex MarkupTag = new Regex("</?[a-zA-Z#][^<>]*>", RegexOptions.Compiled);
         private bool _autoAdvanceArmed;
 
         private readonly List<LineStep> _history = new List<LineStep>();
@@ -117,10 +115,10 @@ namespace Faolline.GraphDialogue.UI
         /// and keyboard-free advance polling normally done by the host's own input handling.</summary>
         public void Tick(float time)
         {
-            var settings = DialogueReadingSettings.Current;
+            var settings = ReadingSettings.Current;
             float elapsed = Mathf.Max(0f, time - _lastTickTime);
             _lastTickTime = time;
-            if (settings.TimersSuspended)
+            if (settings.Suspended)
             {
                 _lineShownTime += elapsed;
                 _choiceShownTime += elapsed;
@@ -132,9 +130,8 @@ namespace Faolline.GraphDialogue.UI
             {
                 if (_choiceTimeout <= 0f) return;
                 // Without a limit the time keeps restarting, so turning the limit back on gives it in full.
-                if (settings.NoChoiceTimeLimit) _choiceShownTime = time;
-                else if (time - _choiceShownTime >= _choiceTimeout * settings.ChoiceTimeMultiplier)
-                    SelectFirstAvailableChoice();
+                if (!settings.TryGetTimeLimit(_choiceTimeout, out var limit)) _choiceShownTime = time;
+                else if (time - _choiceShownTime >= limit) SelectFirstAvailableChoice();
                 return;
             }
 
@@ -146,17 +143,10 @@ namespace Faolline.GraphDialogue.UI
             if (typing || !auto) { _lineShownTime = time; return; }
 
             if (!_autoAdvanceArmed || _lastLine == null) return;
-            if (time - _lineShownTime < ReadingTime(settings, _lastLine.ResolvedText)) return;
+            if (time - _lineShownTime < settings.DisplayTime(_lastLine.ResolvedText, _autoAdvanceDelay)) return;
             if (VoiceHolds(time)) return;
             _autoAdvanceArmed = false;
             Advance();
-        }
-
-        private float ReadingTime(DialogueReadingSettings settings, string text)
-        {
-            float delay = settings.AutoAdvanceDelay >= 0f ? settings.AutoAdvanceDelay : _autoAdvanceDelay;
-            if (settings.DelayPerCharacter <= 0f) return delay;
-            return delay + settings.DelayPerCharacter * MarkupTag.Replace(text ?? string.Empty, string.Empty).Length;
         }
 
         // A looping clip never ends: it is waited for once.
@@ -172,11 +162,11 @@ namespace Faolline.GraphDialogue.UI
 
         /// <summary>True at a choice that will be picked for the player when its time runs out.</summary>
         public bool HasChoiceTimeLimit =>
-            _awaitingChoice && _choiceTimeout > 0f && !DialogueReadingSettings.Current.NoChoiceTimeLimit;
+            _awaitingChoice && ReadingSettings.Current.TryGetTimeLimit(_choiceTimeout, out _);
 
         /// <summary>Seconds the current choice allows, the player's multiplier included; 0 without a limit.</summary>
         public float ChoiceTimeTotal =>
-            HasChoiceTimeLimit ? _choiceTimeout * DialogueReadingSettings.Current.ChoiceTimeMultiplier : 0f;
+            _awaitingChoice && ReadingSettings.Current.TryGetTimeLimit(_choiceTimeout, out var limit) ? limit : 0f;
 
         /// <summary>Seconds left at the current choice, as of the last tick; 0 without a limit.</summary>
         public float ChoiceTimeRemaining =>

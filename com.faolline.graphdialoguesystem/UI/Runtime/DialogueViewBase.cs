@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphDialogue;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -33,7 +33,7 @@ namespace Faolline.GraphDialogue.UI
         private Action<string> _typeApply;
         private string _typeFull = string.Empty;
 
-        private DialogueReadingSettings _listened;
+        private ReadingSettings _listened;
         private bool _stepShown;
 
         /// <summary>True while a line is being revealed by the typewriter.</summary>
@@ -59,11 +59,11 @@ namespace Faolline.GraphDialogue.UI
 
         /// <summary>
         /// Raises <see cref="ChoiceSelected"/> for the given routing id. Used by subclasses. Ignored while
-        /// <see cref="DialogueReadingSettings.TimersSuspended"/> is set: a choice behind a pause screen is inert.
+        /// <see cref="ReadingSettings.Suspended"/> is set: a choice behind a pause screen is inert.
         /// </summary>
         protected void RaiseChoiceSelected(string choiceId)
         {
-            if (string.IsNullOrEmpty(choiceId) || DialogueReadingSettings.Current.TimersSuspended) return;
+            if (string.IsNullOrEmpty(choiceId) || ReadingSettings.Current.Suspended) return;
             ChoiceSelected?.Invoke(choiceId);
         }
 
@@ -76,7 +76,7 @@ namespace Faolline.GraphDialogue.UI
         protected void OnStepShown()
         {
             _stepShown = true;
-            var settings = DialogueReadingSettings.Current;
+            var settings = ReadingSettings.Current;
             if (_listened != settings)
             {
                 if (_listened != null) _listened.Changed -= OnReadingSettingsChanged;
@@ -87,7 +87,7 @@ namespace Faolline.GraphDialogue.UI
         }
 
         /// <summary>Applies the settings a view shows (text size, background, suspended choices).</summary>
-        protected virtual void ApplyReadingSettings(DialogueReadingSettings settings) { }
+        protected virtual void ApplyReadingSettings(ReadingSettings settings) { }
 
         private void OnReadingSettingsChanged()
         {
@@ -250,7 +250,7 @@ namespace Faolline.GraphDialogue.UI
             _typeApply = apply;
             _typeFull = full ?? string.Empty;
 
-            if (!typewriter || DialogueReadingSettings.Current.InstantText || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
+            if (!typewriter || ReadingSettings.Current.InstantText || !Application.isPlaying || charactersPerSecond <= 0f || _typeFull.Length == 0)
             {
                 apply?.Invoke(_typeFull);
                 IsTyping = false;
@@ -275,7 +275,7 @@ namespace Faolline.GraphDialogue.UI
             float shown = 0f;
             while (shown < _typeFull.Length)
             {
-                var settings = DialogueReadingSettings.Current;
+                var settings = ReadingSettings.Current;
                 if (settings.InstantText) break;
                 shown += Time.deltaTime * charactersPerSecond * settings.TextSpeed;
                 int count = Mathf.Clamp(Mathf.FloorToInt(shown), 0, _typeFull.Length);

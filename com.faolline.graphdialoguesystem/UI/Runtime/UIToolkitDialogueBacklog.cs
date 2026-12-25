@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,9 +22,8 @@ namespace Faolline.GraphDialogue.UI
         private string entryFormat = "{0}: {1}";
 
         private readonly List<Label> _entries = new List<Label>();
-        private readonly UIToolkitTextScale _textScale = new UIToolkitTextScale();
         private VisualElement _container;
-        private DialogueReadingSettings _listened;
+        private ReadingSettings _listened;
         private bool _boundToDriver;
 
         /// <summary>Number of history entries.</summary>
@@ -86,7 +85,7 @@ namespace Faolline.GraphDialogue.UI
             _entries.Add(entry);
             Container?.Add(entry);
             Listen();
-            _textScale.Apply(entry, DialogueReadingSettings.Current.TextScale);
+            ToolkitTextScale.Apply(entry, ReadingSettings.Current.TextScale);
         }
 
         /// <summary>Removes every entry.</summary>
@@ -94,7 +93,6 @@ namespace Faolline.GraphDialogue.UI
         {
             foreach (var entry in _entries)
             {
-                _textScale.Forget(entry);
                 entry.RemoveFromHierarchy();
             }
             _entries.Clear();
@@ -128,9 +126,9 @@ namespace Faolline.GraphDialogue.UI
 
         private void Listen()
         {
-            if (_listened == DialogueReadingSettings.Current) return;
+            if (_listened == ReadingSettings.Current) return;
             if (_listened != null) _listened.Changed -= ApplyTextScale;
-            _listened = DialogueReadingSettings.Current;
+            _listened = ReadingSettings.Current;
             _listened.Changed += ApplyTextScale;
         }
 
@@ -138,7 +136,7 @@ namespace Faolline.GraphDialogue.UI
         {
             // Destroyed without OnDestroy having run (never awakened).
             if (this == null) { _listened.Changed -= ApplyTextScale; return; }
-            foreach (var entry in _entries) _textScale.Apply(entry, _listened.TextScale);
+            foreach (var entry in _entries) ToolkitTextScale.Apply(entry, _listened.TextScale);
         }
 
         internal void ConfigureForTest(VisualElement container) => _container = container;

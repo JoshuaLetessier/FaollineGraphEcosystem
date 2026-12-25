@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {
@@ -16,7 +16,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             _source = new FakePlaybackSource();
             _go = new GameObject("voice");
             _audio = _go.AddComponent<AudioSource>();

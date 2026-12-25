@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.30.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.31.0 — **Unity**: 6000.3+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -261,19 +261,20 @@ The highlight must be visible: Canvas buttons are tinted with *Focused Choice Co
 `.dialogue-choice:focus` (the sample USS does).
 
 ### Reading settings the player can change
-`DialogueReadingSettings.Current` (namespace `Faolline.GraphDialogue.Reading`) is shared by every dialogue and read
-while it plays, so a change applies to the line or choices on screen. Its defaults keep what you authored.
+The settings come from [`com.faolline.accessibility`](../com.faolline.accessibility/README.md), which dialogue
+now requires. `ReadingSettings.Current` (namespace `Faolline.Accessibility`) is shared by every dialogue, and by the
+texts of your own that you mark; it is read while a dialogue plays, so a change applies to the line or choices on screen. Its defaults keep what you authored.
 
 ```csharp
-var settings = DialogueReadingSettings.Current;
+var settings = ReadingSettings.Current;
 settings.TextSpeed = 0.5f;                       // or InstantText = true
 settings.AutoAdvance = AutoAdvanceMode.On;       // Authored, On, Off
 settings.AutoAdvanceDelay = 2f;                  // -1 keeps yours
 settings.DelayPerCharacter = 0.05f;              // longer lines stay longer
-settings.NoChoiceTimeLimit = true;               // or ChoiceTimeMultiplier = 2f
+settings.NoTimeLimit = true;                     // or TimeLimitMultiplier = 2f
 settings.TextScale = 1.5f;                       // 0.75 to 2, times your authored sizes
 settings.BackgroundOpacity = 1f;                 // behind the text; -1 keeps yours
-settings.TimersSuspended = true;                 // while your pause or options screen is open
+settings.Suspended = true;                       // while your pause or options screen is open
 ```
 
 The library ships no options screen and stores nothing: save `settings.Capture()` with your save system and
@@ -281,7 +282,7 @@ The library ships no options screen and stores nothing: save `settings.Capture()
 `DialogueViewBase` reads the text speed, text size and opacity itself; one that does calls `OnStepShown()` after
 showing a step and overrides `ApplyReadingSettings`.
 
-While `TimersSuspended` is set, the dialogue's choices cannot be focused or chosen, so your screen keeps the
+While `Suspended` is set, the dialogue's choices cannot be focused or chosen, so your screen keeps the
 focus. Nothing is changed about which options are available.
 
 The **background** is the Canvas view's *Background* graphic (or the visible graphic around the line) and the UI

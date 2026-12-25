@@ -1,0 +1,10 @@
+{
+    "name": "com.faolline.accessibility.Tests.EditMode",
+    "rootNamespace": "Faolline.Accessibility.Tests",
+    "references": [ "com.faolline.accessibility.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "includePlatforms": [ "Editor" ],
+    "overrideReferences": true,
+    "precompiledReferences": [ "nunit.framework.dll" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS" ]
+}

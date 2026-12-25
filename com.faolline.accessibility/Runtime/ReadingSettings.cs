@@ -1,39 +1,41 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
-namespace Faolline.GraphDialogue.Reading
+namespace Faolline.Accessibility
 {
     /// <summary>
-    /// The player's reading preferences, shared by every dialogue of the running game. The defaults leave
+    /// The player's reading preferences, shared by everything on screen. The defaults leave
     /// what the game's author set untouched. The library does not save them: use <see cref="Capture"/> and
     /// <see cref="Apply"/> with the game's own save system.
     /// </summary>
-    public sealed class DialogueReadingSettings
+    public sealed class ReadingSettings
     {
         private const float MinTextSpeed = 0.1f;
         private const float MaxTextSpeed = 10f;
         private const float MinTextScale = 0.75f;
         private const float MaxTextScale = 2f;
+        private static readonly Regex MarkupTag = new Regex("</?[a-zA-Z#][^<>]*>", RegexOptions.Compiled);
 
         /// <summary>The settings in effect.</summary>
-        public static DialogueReadingSettings Current { get; private set; } = new DialogueReadingSettings();
+        public static ReadingSettings Current { get; private set; } = new ReadingSettings();
 
         private float _textSpeed = 1f;
         private bool _instantText;
         private AutoAdvanceMode _autoAdvance = AutoAdvanceMode.Authored;
         private float _autoAdvanceDelay = -1f;
         private float _delayPerCharacter;
-        private float _choiceTimeMultiplier = 1f;
-        private bool _noChoiceTimeLimit;
-        private bool _timersSuspended;
+        private float _timeLimitMultiplier = 1f;
+        private bool _noTimeLimit;
+        private bool _suspended;
         private float _textScale = 1f;
         private float _backgroundOpacity = -1f;
 
         /// <summary>Raised when a setting actually changes.</summary>
         public event Action Changed;
 
-        /// <summary>Multiplies the view's characters per second. Clamped to 0.1–10.</summary>
+        /// <summary>Multiplies the text reveal speed. Clamped to 0.1–10.</summary>
         public float TextSpeed
         {
             get => _textSpeed;
@@ -60,23 +62,23 @@ namespace Faolline.GraphDialogue.Reading
             set => Set(ref _delayPerCharacter, value > 0f ? value : 0f);
         }
 
-        /// <summary>Multiplies the authored choice time limit. At least 1.</summary>
-        public float ChoiceTimeMultiplier
+        /// <summary>Multiplies authored time limits (choices, puzzles). At least 1.</summary>
+        public float TimeLimitMultiplier
         {
-            get => _choiceTimeMultiplier;
-            set => Set(ref _choiceTimeMultiplier, value > 1f ? value : 1f);
+            get => _timeLimitMultiplier;
+            set => Set(ref _timeLimitMultiplier, value > 1f ? value : 1f);
         }
 
-        /// <summary>No option is ever picked for the player. Wins over <see cref="ChoiceTimeMultiplier"/>.</summary>
-        public bool NoChoiceTimeLimit { get => _noChoiceTimeLimit; set => Set(ref _noChoiceTimeLimit, value); }
+        /// <summary>No time limit applies. Wins over <see cref="TimeLimitMultiplier"/>.</summary>
+        public bool NoTimeLimit { get => _noTimeLimit; set => Set(ref _noTimeLimit, value); }
 
         /// <summary>
-        /// Freezes reading and choice timers, and the built-in dialogue controls: set it while a pause or
-        /// options screen is open. Not saved.
+        /// The game is behind a pause or options screen: timers stand still and dialogue ignores input. Set it
+        /// while such a screen is open. Not saved.
         /// </summary>
-        public bool TimersSuspended { get => _timersSuspended; set => Set(ref _timersSuspended, value); }
+        public bool Suspended { get => _suspended; set => Set(ref _suspended, value); }
 
-        /// <summary>Multiplies the authored text size of the dialogue views. Clamped to 0.75–2.</summary>
+        /// <summary>Multiplies the authored text size. Clamped to 0.75–2.</summary>
         public float TextScale
         {
             get => _textScale;
@@ -90,6 +92,29 @@ namespace Faolline.GraphDialogue.Reading
             set => Set(ref _backgroundOpacity, value >= 0f ? Mathf.Min(value, 1f) : -1f);
         }
 
+        /// <summary>
+        /// How long to leave <paramref name="text"/> on screen: <paramref name="baseSeconds"/> (or
+        /// <see cref="AutoAdvanceDelay"/> when the player set one), plus <see cref="DelayPerCharacter"/> for each
+        /// visible character. Formatting tags are not counted.
+        /// </summary>
+        public float DisplayTime(string text, float baseSeconds)
+        {
+            float delay = _autoAdvanceDelay >= 0f ? _autoAdvanceDelay : baseSeconds;
+            if (_delayPerCharacter <= 0f) return delay;
+            return delay + _delayPerCharacter * MarkupTag.Replace(text ?? string.Empty, string.Empty).Length;
+        }
+
+        /// <summary>
+        /// The time limit to enforce for an authored one, lengthened by <see cref="TimeLimitMultiplier"/>. False
+        /// when there is none: nothing was authored, or the player removed the limits.
+        /// </summary>
+        public bool TryGetTimeLimit(float authoredSeconds, out float seconds)
+        {
+            bool limited = authoredSeconds > 0f && !_noTimeLimit;
+            seconds = limited ? authoredSeconds * _timeLimitMultiplier : 0f;
+            return limited;
+        }
+
         /// <summary>A copy of the saved settings.</summary>
         public ReadingSettingsData Capture() => new ReadingSettingsData
         {
@@ -98,8 +123,8 @@ namespace Faolline.GraphDialogue.Reading
             autoAdvance = _autoAdvance,
             autoAdvanceDelay = _autoAdvanceDelay,
             delayPerCharacter = _delayPerCharacter,
-            choiceTimeMultiplier = _choiceTimeMultiplier,
-            noChoiceTimeLimit = _noChoiceTimeLimit,
+            choiceTimeMultiplier = _timeLimitMultiplier,
+            noChoiceTimeLimit = _noTimeLimit,
             textScale = _textScale,
             backgroundOpacity = _backgroundOpacity
         };
@@ -113,8 +138,8 @@ namespace Faolline.GraphDialogue.Reading
             AutoAdvance = data.autoAdvance;
             AutoAdvanceDelay = data.autoAdvanceDelay;
             DelayPerCharacter = data.delayPerCharacter;
-            ChoiceTimeMultiplier = data.choiceTimeMultiplier;
-            NoChoiceTimeLimit = data.noChoiceTimeLimit;
+            TimeLimitMultiplier = data.choiceTimeMultiplier;
+            NoTimeLimit = data.noChoiceTimeLimit;
             TextScale = data.textScale;
             BackgroundOpacity = data.backgroundOpacity;
         }
@@ -123,7 +148,7 @@ namespace Faolline.GraphDialogue.Reading
         public void ResetToDefaults()
         {
             Apply(new ReadingSettingsData());
-            TimersSuspended = false;
+            Suspended = false;
         }
 
         private void Set<T>(ref T field, T value)
@@ -135,6 +160,6 @@ namespace Faolline.GraphDialogue.Reading
 
         // Play without domain reload would otherwise keep the previous session's values and subscribers.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnPlay() => Current = new DialogueReadingSettings();
+        private static void ResetOnPlay() => Current = new ReadingSettings();
     }
 }
