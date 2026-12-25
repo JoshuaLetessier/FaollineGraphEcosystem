@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.31.0 — **Unity**: 6000.3+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.32.0 — **Unity**: 6000.3+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -248,7 +248,7 @@ Add **DialogueControls** next to `DialogueDriver` (nothing changes without it):
 
 - advance with Space, Enter, gamepad south, or a click or tap on the dialogue;
 - the first available choice gets the focus; the UI system's navigation moves and confirms;
-- keys 1–9 still pick a choice;
+- keys 1–9 still pick a choice (`ChoiceActions`, reassignable like the others);
 - R or gamepad north plays the current line's voice again (`ReplayAction`, or `ReplayVoice()` on the driver or
   controller).
 

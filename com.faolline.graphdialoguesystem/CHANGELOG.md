@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.32.0]
+
+### Added — accessibility
+- The keys that pick choices 1 to 9 are actions of `DialogueControls` (`ChoiceActions`), so that they can be
+  reassigned, with `AccessibleInput` of `com.faolline.accessibility` 0.3.0 or your own screen.
+
 ## [0.31.0]
 
 ### Changed — BREAKING

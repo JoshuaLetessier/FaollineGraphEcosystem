@@ -1,7 +1,7 @@
 # Faolline Accessibility
 
-**Version**: 0.2.0 — **Unity**: 6000.3+ — no dependencies. The uGUI / TextMeshPro part compiles only when
-`com.unity.ugui` is installed.
+**Version**: 0.3.0 — **Unity**: 6000.3+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+`com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits. It draws
 no options screen and stores nothing.
@@ -63,6 +63,38 @@ if (settings.Suspended) return;                                // freeze your ow
 To scale or tint an element yourself: `ToolkitTextScale`, `ToolkitPanelOpacity`, `CanvasTextScale`,
 `CanvasPanelOpacity`.
 
+## Input (needs the Input System)
+
+```csharp
+var input = new AccessibleInput(actionsAsset);     // or the actions one by one; Dispose it with your game
+input.MarkEssential(submit);                       // menus must stay usable
+input.ActiveTogether("Gameplay", "Always");        // maps active at once; one map's actions already are
+input.Apply(saved);                                // InputPreferencesData, saved with input.Capture()
+```
+
+**Reassigning.** `Rebind(action, index, done)` waits for the player's next key; `Assign` applies one you chose.
+The result says `Conflict` (show the commands in `Conflicts`, then `Swap(result)` or drop it) or
+`EssentialWouldBeLost`. `KeyName` is the text for your hints, `Changed` tells you to refresh them.
+
+**Hold, toggle, single press.** Read held commands through `Held`, and let the player choose:
+
+```csharp
+var run = input.Held(runAction);
+if (run.IsActive) Run();                       // held, or toggled on
+var open = input.Held(openAction);             // an action with a Hold interaction
+if (open.Confirmed) Open();                    // held long enough, or one press
+
+input.SetHoldMode(runAction, HoldMode.Toggle); // Hold (authored), Toggle, Press
+```
+
+Toggled commands switch off when `ReadingSettings.Current.Suspended` is set.
+
+**Sticks and analog controls.** `SetSensitivity(look, 1.5f)` (0.1 to 3) and `SetInverted(look, false, true)`; your
+code reads the action as before.
+
+The interactive rebinding is Unity's. The player cancels it with Start for a controller key and Escape otherwise:
+pass another `cancelPath` to let them assign that control. Games using the old input manager get none of this.
+
 ## Not there yet
 
-Descriptive captions, screen reader announcements and input remapping are planned for the next version.
+Descriptive captions, screen reader announcements, avoiding repeated presses and a delay between inputs.

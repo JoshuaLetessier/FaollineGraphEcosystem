@@ -24,6 +24,8 @@ namespace Faolline.GraphDialogue.UI
         private InputActionReference replayReference;
         [SerializeField, Tooltip("Inputs that play the current line's voice again.")]
         private InputAction replayVoice = CreateDefaultReplay();
+        [SerializeField, Tooltip("Inputs that pick the choices 1 to 9.")]
+        private InputAction[] choiceActions = CreateDefaultChoices();
 #else
         [SerializeField, Tooltip("Keys and buttons that advance a line.")]
         private KeyCode[] advanceKeys = { KeyCode.Space, KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton0 };
@@ -65,7 +67,7 @@ namespace Faolline.GraphDialogue.UI
         private void Update()
         {
             if (_controller == null) return;
-            ProcessInput(AdvancePressed(), AdvanceHeld(), numberKeys ? ReadChoiceDigit() : 0, ReplayPressed());
+            ProcessInput(AdvancePressed(), AdvanceHeld(), numberKeys ? PressedChoice() : 0, ReplayPressed());
         }
 
         internal void ProcessInput(bool advancePressed, bool advanceHeld, int digit, bool replayPressed = false)
@@ -125,6 +127,7 @@ namespace Faolline.GraphDialogue.UI
         {
             AdvanceAction?.Enable();
             ReplayAction?.Enable();
+            foreach (var action in choiceActions) action.Enable();
         }
 
         // A referenced action belongs to the game's asset: only ours are disabled.
@@ -132,9 +135,32 @@ namespace Faolline.GraphDialogue.UI
         {
             advance?.Disable();
             replayVoice?.Disable();
+            foreach (var action in choiceActions) action.Disable();
         }
 
         private bool ReplayPressed() => ReplayAction != null && ReplayAction.WasPressedThisFrame();
+
+        /// <summary>The actions that pick the choices 1 to 9, for a remapping screen.</summary>
+        public System.Collections.Generic.IReadOnlyList<InputAction> ChoiceActions => choiceActions;
+
+        private static InputAction[] CreateDefaultChoices()
+        {
+            var actions = new InputAction[9];
+            for (int i = 0; i < actions.Length; i++)
+            {
+                actions[i] = new InputAction("Choice " + (i + 1), InputActionType.Button);
+                actions[i].AddBinding("<Keyboard>/" + (i + 1));
+                actions[i].AddBinding("<Keyboard>/numpad" + (i + 1));
+            }
+            return actions;
+        }
+
+        private int PressedChoice()
+        {
+            for (int i = 0; i < choiceActions.Length; i++)
+                if (choiceActions[i].WasPressedThisFrame()) return i + 1;
+            return 0;
+        }
 
         private bool AdvancePressed() => AdvanceAction != null && AdvanceAction.WasPressedThisFrame();
 
@@ -176,6 +202,8 @@ namespace Faolline.GraphDialogue.UI
                 if (Input.GetKeyDown(key)) return true;
             return false;
         }
+
+        private int PressedChoice() => ReadChoiceDigit();
 
         internal static int ReadChoiceDigit()
         {

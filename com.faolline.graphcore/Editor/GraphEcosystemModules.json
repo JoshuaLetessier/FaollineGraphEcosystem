@@ -40,16 +40,16 @@
       "registry": true
     },
     {
-      "displayName": "Accessibility (reading comfort)",
+      "displayName": "Accessibility (reading and input)",
       "package": "com.faolline.accessibility",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "required": false,
       "dependsOn": []
     },
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.31.0",
+      "version": "0.32.0",
       "required": false,
       "dependsOn": [ "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
