@@ -282,7 +282,8 @@ The library ships no options screen and stores nothing: save `settings.Capture()
 `DialogueViewBase` reads the text speed, text size and opacity itself; one that does calls `OnStepShown()` after
 showing a step and overrides `ApplyReadingSettings`.
 
-While `Suspended` is set, the dialogue's choices cannot be focused or chosen, so your screen keeps the
+While `Suspended` is set, the line stops where it is (its text stops revealing and its voice is paused), then goes
+on from there. The dialogue's choices cannot be focused or chosen, so your screen keeps the
 focus. Nothing is changed about which options are available.
 
 The **background** is the Canvas view's *Background* graphic (or the visible graphic around the line) and the UI

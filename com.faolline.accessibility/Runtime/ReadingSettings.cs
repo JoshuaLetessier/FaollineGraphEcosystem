@@ -76,7 +76,7 @@ namespace Faolline.Accessibility
         public bool NoTimeLimit { get => _noTimeLimit; set => Set(ref _noTimeLimit, value); }
 
         /// <summary>
-        /// The game is behind a pause or options screen: timers stand still and dialogue ignores input. Set it
+        /// The game is behind a pause or options screen: timers, dialogue text and voice stand still, and dialogue ignores input. Set it
         /// while such a screen is open. Not saved.
         /// </summary>
         public bool Suspended { get => _suspended; set => Set(ref _suspended, value); }

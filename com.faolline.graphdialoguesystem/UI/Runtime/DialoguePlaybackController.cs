@@ -39,6 +39,7 @@ namespace Faolline.GraphDialogue.UI
         private float _lastTickTime;
 
         private bool _autoAdvanceArmed;
+        private bool _voicePaused;
 
         private readonly List<LineStep> _history = new List<LineStep>();
 
@@ -118,6 +119,7 @@ namespace Faolline.GraphDialogue.UI
             var settings = ReadingSettings.Current;
             float elapsed = Mathf.Max(0f, time - _lastTickTime);
             _lastTickTime = time;
+            PauseVoice(settings.Suspended);
             if (settings.Suspended)
             {
                 _lineShownTime += elapsed;
@@ -234,7 +236,9 @@ namespace Faolline.GraphDialogue.UI
         private void PlayVoice(LineStep step)
         {
             if (_voiceSource == null) return;
-            if (_voiceSource.isPlaying) _voiceSource.Stop();
+            // Also forgets a paused clip: isPlaying is false for it.
+            _voiceSource.Stop();
+            _voicePaused = false;
             if (step?.VoiceClip != null)
             {
                 _voiceSource.clip = step.VoiceClip;
@@ -244,7 +248,24 @@ namespace Faolline.GraphDialogue.UI
 
         private void StopVoice()
         {
-            if (_voiceSource != null && _voiceSource.isPlaying) _voiceSource.Stop();
+            if (_voiceSource != null) _voiceSource.Stop();
+            _voicePaused = false;
+        }
+
+        // Only resumes what it paused: a source the game stopped or paused itself stays so.
+        private void PauseVoice(bool pause)
+        {
+            if (_voiceSource == null) return;
+            if (pause && _voiceSource.isPlaying)
+            {
+                _voiceSource.Pause();
+                _voicePaused = true;
+            }
+            else if (!pause && _voicePaused)
+            {
+                _voiceSource.UnPause();
+                _voicePaused = false;
+            }
         }
 
         private void HandleChoices(ChoiceStep step)
