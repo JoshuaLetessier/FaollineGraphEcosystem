@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {
@@ -14,7 +14,7 @@ namespace Faolline.GraphDialogue.UI.Tests
     /// </summary>
     public class DialogueComfortPlayModeTests
     {
-        private static DialogueReadingSettings Settings => DialogueReadingSettings.Current;
+        private static ReadingSettings Settings => ReadingSettings.Current;
 
         private readonly List<Object> _objects = new List<Object>();
         private UIToolkitDialogueView _view;
@@ -92,7 +92,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             var focus = _root.panel.focusController;
             Assert.AreSame(button, focus.focusedElement);
 
-            Settings.TimersSuspended = true;
+            Settings.Suspended = true;
             yield return Frames(2);
             Assert.AreNotSame(button, focus.focusedElement);
             button.Focus();
@@ -100,7 +100,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             yield return Frames(2);
             Assert.AreNotSame(button, focus.focusedElement);
 
-            Settings.TimersSuspended = false;
+            Settings.Suspended = false;
             _view.FocusFirstChoice();
             yield return Frames(2);
             Assert.AreSame(button, focus.focusedElement);

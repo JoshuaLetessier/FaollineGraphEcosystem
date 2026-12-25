@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {
@@ -34,7 +34,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             _source = new FakePlaybackSource();
             _view = new InteractiveView();
             _controller = new DialoguePlaybackController(_source, () => _view, false, 0f, 0f, null);
@@ -48,7 +48,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [TearDown]
         public void TearDown()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             Object.DestroyImmediate(_go);
         }
 
@@ -80,7 +80,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         public void SuspendedTimers_IgnoreInput()
         {
             _source.Line();
-            DialogueReadingSettings.Current.TimersSuspended = true;
+            ReadingSettings.Current.Suspended = true;
 
             _view.Click();
             _controls.ProcessInput(true, true, 0);

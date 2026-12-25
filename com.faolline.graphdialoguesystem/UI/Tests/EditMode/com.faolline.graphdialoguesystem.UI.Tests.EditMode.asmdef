@@ -11,7 +11,7 @@
         "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "com.faolline.graphdialoguesystem.Reading",
+        "com.faolline.accessibility.Runtime", "com.faolline.accessibility.UGUI",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

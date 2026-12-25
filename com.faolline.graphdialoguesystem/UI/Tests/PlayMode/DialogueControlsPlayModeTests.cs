@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 using Faolline.GraphCore;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 using Faolline.GraphLocalization;
 using UguiButton = UnityEngine.UI.Button;
 
@@ -32,7 +32,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             _lines.Clear();
             _background = InputSystem.settings.backgroundBehavior;
             _editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;

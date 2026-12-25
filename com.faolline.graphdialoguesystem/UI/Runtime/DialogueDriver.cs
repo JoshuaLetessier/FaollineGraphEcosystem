@@ -129,7 +129,7 @@ namespace Faolline.GraphDialogue.UI
             {
                 // DialogueControls reads the input.
             }
-            else if (Reading.DialogueReadingSettings.Current.TimersSuspended)
+            else if (Faolline.Accessibility.ReadingSettings.Current.Suspended)
             {
                 // Behind a pause or options screen, Space and 1–9 do nothing.
             }

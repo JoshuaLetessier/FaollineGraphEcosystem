@@ -28,6 +28,9 @@ one of these tiers, and the whole matrix is locked by an automated test (see
         Dev tooling            graphTest · starterGraph        (never shipped to consumers)
 ```
 
+`accessibility` is a second zero-dependency leaf: player reading comfort, with no reference to the ecosystem so that
+any game can use it alone. Its uGUI assembly compiles only with `com.unity.ugui`. `graphdialoguesystem/UI` uses it.
+
 `graphlogging` is a zero-dependency T0 leaf, like `graphlocalization` — both `graphcore.Runtime` and
 `graphlocalization` depend on it for the shared, category-based `Logging.Info/Warning/Error` facade
 (any other package may adopt it too). It exists as a separate package specifically so `graphlocalization`

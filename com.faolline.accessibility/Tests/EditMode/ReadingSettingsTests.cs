@@ -1,12 +1,12 @@
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
-namespace Faolline.GraphDialogue.UI.Tests
+namespace Faolline.Accessibility.Tests
 {
     public class ReadingSettingsTests
     {
-        private static DialogueReadingSettings Settings => DialogueReadingSettings.Current;
+        private static ReadingSettings Settings => ReadingSettings.Current;
 
         [SetUp] public void SetUp() => Settings.ResetToDefaults();
         [TearDown] public void TearDown() => Settings.ResetToDefaults();
@@ -19,9 +19,9 @@ namespace Faolline.GraphDialogue.UI.Tests
             Assert.AreEqual(AutoAdvanceMode.Authored, Settings.AutoAdvance);
             Assert.AreEqual(-1f, Settings.AutoAdvanceDelay);
             Assert.AreEqual(0f, Settings.DelayPerCharacter);
-            Assert.AreEqual(1f, Settings.ChoiceTimeMultiplier);
-            Assert.IsFalse(Settings.NoChoiceTimeLimit);
-            Assert.IsFalse(Settings.TimersSuspended);
+            Assert.AreEqual(1f, Settings.TimeLimitMultiplier);
+            Assert.IsFalse(Settings.NoTimeLimit);
+            Assert.IsFalse(Settings.Suspended);
         }
 
         [Test]
@@ -30,12 +30,12 @@ namespace Faolline.GraphDialogue.UI.Tests
             Settings.TextSpeed = 0f;
             Settings.AutoAdvanceDelay = -5f;
             Settings.DelayPerCharacter = -1f;
-            Settings.ChoiceTimeMultiplier = 0.5f;
+            Settings.TimeLimitMultiplier = 0.5f;
 
             Assert.AreEqual(0.1f, Settings.TextSpeed);
             Assert.AreEqual(-1f, Settings.AutoAdvanceDelay);
             Assert.AreEqual(0f, Settings.DelayPerCharacter);
-            Assert.AreEqual(1f, Settings.ChoiceTimeMultiplier);
+            Assert.AreEqual(1f, Settings.TimeLimitMultiplier);
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             Settings.AutoAdvance = AutoAdvanceMode.On;
             Settings.AutoAdvanceDelay = 3f;
             Settings.DelayPerCharacter = 0.05f;
-            Settings.NoChoiceTimeLimit = true;
+            Settings.NoTimeLimit = true;
             var json = JsonUtility.ToJson(Settings.Capture());
             Settings.ResetToDefaults();
 
@@ -70,7 +70,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             Assert.AreEqual(AutoAdvanceMode.On, Settings.AutoAdvance);
             Assert.AreEqual(3f, Settings.AutoAdvanceDelay);
             Assert.AreEqual(0.05f, Settings.DelayPerCharacter);
-            Assert.IsTrue(Settings.NoChoiceTimeLimit);
+            Assert.IsTrue(Settings.NoTimeLimit);
         }
     }
 }

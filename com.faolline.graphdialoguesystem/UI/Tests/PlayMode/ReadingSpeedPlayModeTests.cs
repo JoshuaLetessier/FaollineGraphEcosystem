@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {
@@ -20,7 +20,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             _go = new GameObject("view");
             _view = _go.AddComponent<CanvasDialogueView>();
             var lineGo = new GameObject("line", typeof(RectTransform));
@@ -33,7 +33,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [TearDown]
         public void TearDown()
         {
-            DialogueReadingSettings.Current.ResetToDefaults();
+            ReadingSettings.Current.ResetToDefaults();
             Object.Destroy(_go);
         }
 
@@ -46,7 +46,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             yield return null;
             Assert.IsTrue(_view.IsTyping);
 
-            DialogueReadingSettings.Current.InstantText = true;
+            ReadingSettings.Current.InstantText = true;
             yield return null;
             yield return null;
 
@@ -57,7 +57,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [UnityTest]
         public IEnumerator InstantText_SetBefore_ShowsTheLineAtOnce()
         {
-            DialogueReadingSettings.Current.InstantText = true;
+            ReadingSettings.Current.InstantText = true;
             Show();
 
             Assert.IsFalse(_view.IsTyping);
@@ -72,7 +72,7 @@ namespace Faolline.GraphDialogue.UI.Tests
             yield return new WaitForSeconds(0.2f);
             int before = _line.text.Length;
 
-            DialogueReadingSettings.Current.TextSpeed = 10f; // 50 characters per second
+            ReadingSettings.Current.TextSpeed = 10f; // 50 characters per second
             yield return new WaitForSeconds(0.5f);
 
             Assert.Greater(_line.text.Length, before + 15, "At 5 per second only 2 or 3 more would show.");

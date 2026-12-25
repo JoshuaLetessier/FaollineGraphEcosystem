@@ -4,6 +4,23 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.31.0]
+
+### Changed — BREAKING
+The reading settings moved to the new package **`com.faolline.accessibility`** (≥ 0.1.0), which you now have to
+install. No alias is kept. Saved settings restore unchanged.
+
+| Removed | Replacement |
+|---|---|
+| assembly `com.faolline.graphdialoguesystem.Reading` | `com.faolline.accessibility.Runtime` |
+| namespace `Faolline.GraphDialogue.Reading` | `Faolline.Accessibility` |
+| `DialogueReadingSettings` | `ReadingSettings` |
+| `ChoiceTimeMultiplier` | `TimeLimitMultiplier` |
+| `NoChoiceTimeLimit` | `NoTimeLimit` |
+| `TimersSuspended` | `Suspended` |
+
+`ReadingSettingsData` and `AutoAdvanceMode` keep their names, in the new namespace.
+
 ## [0.30.0]
 
 ### Added — accessibility

@@ -10,7 +10,7 @@
         "UnityEngine.UI",
         "Unity.InputSystem",
         "com.faolline.graphlogging.Runtime",
-        "com.faolline.graphdialoguesystem.Reading"
+        "com.faolline.accessibility.Runtime", "com.faolline.accessibility.UGUI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

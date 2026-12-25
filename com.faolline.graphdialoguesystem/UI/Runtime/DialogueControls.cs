@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -11,7 +11,7 @@ namespace Faolline.GraphDialogue.UI
     /// Makes a dialogue playable without precise keyboard use: advance by keyboard, gamepad, click or touch with
     /// replaceable inputs, and focus on the choices so that the UI system's navigation can move and confirm.
     /// Put it next to a <see cref="DialogueDriver"/>, which then leaves input to it; a custom presenter calls
-    /// <see cref="Bind"/>. Ignores everything while <see cref="DialogueReadingSettings.TimersSuspended"/> is set.
+    /// <see cref="Bind"/>. Ignores everything while <see cref="ReadingSettings.Suspended"/> is set.
     /// </summary>
     public sealed class DialogueControls : MonoBehaviour
     {
@@ -70,7 +70,7 @@ namespace Faolline.GraphDialogue.UI
 
         internal void ProcessInput(bool advancePressed, bool advanceHeld, int digit, bool replayPressed = false)
         {
-            if (_controller == null || DialogueReadingSettings.Current.TimersSuspended) return;
+            if (_controller == null || ReadingSettings.Current.Suspended) return;
 
             if (replayPressed) _controller.ReplayVoice();
 
@@ -88,7 +88,7 @@ namespace Faolline.GraphDialogue.UI
         // One press, one step: a step that just appeared, or a second source in the same frame, is ignored.
         private void TryAdvance()
         {
-            if (_controller == null || !enabled || DialogueReadingSettings.Current.TimersSuspended) return;
+            if (_controller == null || !enabled || ReadingSettings.Current.Suspended) return;
             if (_controller.AwaitingChoice || _controller.Ended) return;
             int frame = Frame();
             if (frame == _controller.StepFrame || frame == _lastAdvanceFrame) return;

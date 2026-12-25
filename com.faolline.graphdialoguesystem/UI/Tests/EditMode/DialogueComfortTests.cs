@@ -7,13 +7,13 @@ using UnityEngine.UI;
 using UnityEngine.UIElements;
 using Button = UnityEngine.UI.Button;
 using Image = UnityEngine.UI.Image;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {
     public class DialogueComfortTests
     {
-        private static DialogueReadingSettings Settings => DialogueReadingSettings.Current;
+        private static ReadingSettings Settings => ReadingSettings.Current;
 
         private readonly List<Object> _objects = new List<Object>();
         private CanvasDialogueView _view;
@@ -99,6 +99,18 @@ namespace Faolline.GraphDialogue.UI.Tests
         }
 
         [Test]
+        public void ADialogueTextTheGameAlsoMarked_IsScaledOnce()
+        {
+            var readable = _line.gameObject.AddComponent<ReadableText>();
+            readable.runInEditMode = true;
+            _view.ShowLine(Line());
+            Settings.TextScale = 1.5f;
+
+            Assert.IsNotNull(readable);
+            Assert.AreEqual(30f, _line.fontSize);
+        }
+
+        [Test]
         public void BackgroundOpacity_AppliesAndRestores()
         {
             _view.ShowLine(Line());
@@ -112,14 +124,14 @@ namespace Faolline.GraphDialogue.UI.Tests
         [Test]
         public void Suspended_ChoicesCannotBeChosen()
         {
-            Settings.TimersSuspended = true;
+            Settings.Suspended = true;
             _view.ShowChoices(Choices());
 
             _buttons[0].onClick.Invoke();
             Assert.IsEmpty(_selected);
             Assert.IsFalse(_choices.GetComponent<CanvasGroup>().interactable);
 
-            Settings.TimersSuspended = false;
+            Settings.Suspended = false;
             Assert.IsTrue(_choices.GetComponent<CanvasGroup>().interactable);
             _buttons[0].onClick.Invoke();
             Assert.AreEqual(1, _selected.Count);
@@ -182,14 +194,14 @@ namespace Faolline.GraphDialogue.UI.Tests
         public void Toolkit_Suspended_ChoicesCannotTakeFocus()
         {
             var (view, _, choices) = Toolkit();
-            Settings.TimersSuspended = true;
+            Settings.Suspended = true;
             view.ShowChoices(Choices());
             var button = choices.Q<UnityEngine.UIElements.Button>();
 
             Assert.IsFalse(button.focusable);
             Assert.IsTrue(button.enabledSelf, "availability is not touched");
 
-            Settings.TimersSuspended = false;
+            Settings.Suspended = false;
             Assert.IsTrue(button.focusable);
         }
 
@@ -237,11 +249,11 @@ namespace Faolline.GraphDialogue.UI.Tests
             source.Line(voice: clip);
 
             audio.clip = null;
-            Settings.TimersSuspended = true;
+            Settings.Suspended = true;
             controls.ProcessInput(false, false, 0, true);
             Assert.IsNull(audio.clip);
 
-            Settings.TimersSuspended = false;
+            Settings.Suspended = false;
             controls.ProcessInput(false, false, 0, true);
             Assert.AreSame(clip, audio.clip);
         }
@@ -260,12 +272,12 @@ namespace Faolline.GraphDialogue.UI.Tests
             Assert.AreEqual(10f, controller.ChoiceTimeTotal);
             Assert.AreEqual(6f, controller.ChoiceTimeRemaining, 0.01f);
 
-            Settings.TimersSuspended = true;
+            Settings.Suspended = true;
             controller.Tick(start + 50f);
             Assert.AreEqual(6f, controller.ChoiceTimeRemaining, 0.01f);
 
-            Settings.TimersSuspended = false;
-            Settings.NoChoiceTimeLimit = true;
+            Settings.Suspended = false;
+            Settings.NoTimeLimit = true;
             Assert.IsFalse(controller.HasChoiceTimeLimit);
         }
     }

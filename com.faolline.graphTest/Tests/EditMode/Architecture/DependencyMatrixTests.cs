@@ -50,7 +50,6 @@ namespace Faolline.GraphTest.Tests
         private const string DialogueRuntime     = "com.faolline.graphdialoguesystem.Runtime";
         private const string DialogueEditor      = "com.faolline.graphdialoguesystem.Editor";
         private const string DialogueUI          = "com.faolline.graphdialoguesystem.UI";
-        private const string DialogueReading     = "com.faolline.graphdialoguesystem.Reading";
         private const string DialogueTests       = "com.faolline.graphdialoguesystem.Tests.EditMode";
         private const string DialogueTestsPlay   = "com.faolline.graphdialoguesystem.Tests.PlayMode";
         private const string DialogueUITests     = "com.faolline.graphdialoguesystem.UI.Tests.EditMode";
@@ -71,6 +70,12 @@ namespace Faolline.GraphTest.Tests
         private const string StarterRuntime      = "com.faolline.starterGraph.Runtime";
         private const string StarterEditor       = "com.faolline.starterGraph.Editor";
         private const string StarterTests        = "com.faolline.starterGraph.Tests.EditMode";
+
+        private const string A11yRuntime         = "com.faolline.accessibility.Runtime";
+        private const string A11yUGui            = "com.faolline.accessibility.UGUI";
+        private const string A11yTests           = "com.faolline.accessibility.Tests.EditMode";
+        private const string A11yUGuiTests       = "com.faolline.accessibility.Tests.UGUI";
+        private const string A11yTestsPlay       = "com.faolline.accessibility.Tests.PlayMode";
 
         // ── External assembly names (Unity + UnitySaveSystem) ───────────────────
         private const string TestRunner        = "UnityEngine.TestRunner";
@@ -99,6 +104,9 @@ namespace Faolline.GraphTest.Tests
             [CoreRuntimeCore] = new string[0],
             [LocRuntime]  = new[] { LogRuntime },
             [LogRuntime]  = new string[0],
+            // Usable outside the ecosystem: it references nothing of it.
+            [A11yRuntime] = new string[0],
+            [A11yUGui]    = new[] { A11yRuntime, TextMeshPro, UGui },
 
             // ── Tier 1 · Neutral capabilities (foundation only) ─────────────────
             [StdRuntime]  = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
@@ -106,14 +114,13 @@ namespace Faolline.GraphTest.Tests
 
             // ── Tier 2 · Verticals (tiers 0–1 only, never another vertical) ─────
             [DialogueRuntime] = new[] { CoreRuntime, CoreRuntimeCore, LocRuntime, LogRuntime },
-            [DialogueReading] = new string[0], // no graph dependency: meant to move to its own package
             [QuestRuntime]    = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LocRuntime, LogRuntime },
             [FlowRuntime]     = new[] { CoreRuntime, CoreRuntimeCore, SaveRuntime, LogRuntime },
 
             // ── Tier 3 · Adapters (the only runtime assemblies with external refs) ──
             [LocUnity]          = new[] { LocRuntime, LogRuntime, UnityLoc, UnityResourceMgr },
             [LocBuiltIn]        = new[] { LocRuntime, LogRuntime }, // Unity 6.7's own module: no asmdef reference to declare
-            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem, DialogueReading },
+            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem, A11yRuntime, A11yUGui },
             [SaveBridgeRuntime] = new[] { SaveRuntime, LogRuntime, SaveSystemCore },
             [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
 
@@ -150,6 +157,9 @@ namespace Faolline.GraphTest.Tests
             [StarterEditor]    = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime, LogRuntime },
 
             // ── Test assemblies ─────────────────────────────────────────────────
+            [A11yTests]           = new[] { A11yRuntime, TestRunner, TestRunnerEditor },
+            [A11yUGuiTests]       = new[] { A11yRuntime, A11yUGui, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [A11yTestsPlay]       = new[] { A11yRuntime, TestRunner },
             [CoreTests]           = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
             [LocTests]            = new[] { LocRuntime, LocEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, LogRuntime, TestRunner, TestRunnerEditor },
@@ -162,8 +172,8 @@ namespace Faolline.GraphTest.Tests
             [AddrBridgeTestsPlay] = new[] { AddrBridgeRuntime, FlowRuntime, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner },
             [DialogueTests]       = new[] { DialogueRuntime, DialogueEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
             [DialogueTestsPlay]   = new[] { DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TestRunner, TestRunnerEditor },
-            [DialogueUITests]     = new[] { DialogueReading, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
-            [DialogueUITestsPlay] = new[] { DialogueReading, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [DialogueUITests]     = new[] { A11yRuntime, A11yUGui, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [DialogueUITestsPlay] = new[] { A11yRuntime, A11yUGui, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [QuestTests]          = new[] { QuestRuntime, QuestEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, StdRuntime, LocRuntime, LocEditor, SaveRuntime, TestRunner, TestRunnerEditor },
             [FlowTests]           = new[] { FlowRuntime, FlowEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, SaveRuntime, TestRunner, TestRunnerEditor },
             [FlowTestsPlay]       = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, TestRunner },
@@ -188,7 +198,7 @@ namespace Faolline.GraphTest.Tests
 
         /// <summary>
         /// All ecosystem asmdefs found in the project, as name → resolved reference names. Ecosystem =
-        /// the com.faolline.graph* / com.faolline.starterGraph packages; the external
+        /// the com.faolline.graph* / com.faolline.starterGraph / com.faolline.accessibility packages; the external
         /// com.faolline.savesystem.* packages (UnitySaveSystem) are deliberately out of scope.
         /// </summary>
         private static Dictionary<string, string[]> FindEcosystemAssemblies()
@@ -197,7 +207,8 @@ namespace Faolline.GraphTest.Tests
             foreach (var path in AssetDatabase.GetAllAssetPaths())
             {
                 if (!path.EndsWith(".asmdef", StringComparison.Ordinal)) continue;
-                if (!path.Contains("com.faolline.graph") && !path.Contains("com.faolline.starterGraph")) continue;
+                if (!path.Contains("com.faolline.graph") && !path.Contains("com.faolline.starterGraph")
+                    && !path.Contains("com.faolline.accessibility")) continue;
 
                 var dto = ParseAsmdef(path);
                 found[dto.name] = (dto.references ?? new string[0]).Select(ResolveReferenceName).ToArray();

@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using Faolline.GraphDialogue;
-using Faolline.GraphDialogue.Reading;
+using Faolline.Accessibility;
 using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
@@ -36,10 +36,8 @@ namespace Faolline.GraphDialogue.UI
             "area or the parent of the line text, if it is visible.")]
         private Graphic background;
 
-        private readonly CanvasTextScale _textScale = new CanvasTextScale();
         private readonly Dictionary<CanvasGroup, (bool interactable, bool blocks)> _suspended =
             new Dictionary<CanvasGroup, (bool, bool)>();
-        private float _authoredAlpha = -1f;
 
         private Action _advanceRequested;
         private DialoguePointerRelay _relay;
@@ -110,34 +108,27 @@ namespace Faolline.GraphDialogue.UI
         // ── Reading settings ─────────────────────────────────────────────────────────
 
         /// <inheritdoc/>
-        protected override void ApplyReadingSettings(DialogueReadingSettings settings)
+        protected override void ApplyReadingSettings(ReadingSettings settings)
         {
-            _textScale.Apply(speakerText, settings.TextScale);
-            _textScale.Apply(lineText, settings.TextScale);
+            CanvasTextScale.Apply(speakerText, settings.TextScale);
+            CanvasTextScale.Apply(lineText, settings.TextScale);
             foreach (var button in choiceButtons)
-                if (button != null) _textScale.Apply(button.GetComponentInChildren<TMP_Text>(true), settings.TextScale);
+                if (button != null) CanvasTextScale.Apply(button.GetComponentInChildren<TMP_Text>(true), settings.TextScale);
             ApplyBackground(settings.BackgroundOpacity);
-            ApplySuspension(settings.TimersSuspended);
+            ApplySuspension(settings.Suspended);
         }
 
         private void ApplyBackground(float opacity)
         {
-            if (opacity < 0f && _authoredAlpha < 0f) return;
-            var panel = background != null ? background : FindBackground();
-            if (panel == null) return;
-            var color = panel.color;
-            if (_authoredAlpha < 0f) _authoredAlpha = color.a;
-            color.a = opacity < 0f ? _authoredAlpha : opacity;
-            panel.color = color;
-            background = panel;
+            if (background != null) CanvasPanelOpacity.Apply(background, opacity);
+            // An invisible graphic is a click catcher, not a panel: it is left alone.
+            else CanvasPanelOpacity.Apply(FindBackground(), opacity, skipInvisible: true);
         }
 
-        // An invisible graphic is a click catcher, not a panel: it is left alone.
         private Graphic FindBackground()
         {
             var area = advanceArea != null ? advanceArea.transform : lineText != null ? lineText.transform.parent : null;
-            var graphic = area != null ? area.GetComponent<Graphic>() : null;
-            return graphic != null && graphic.color.a > 0f ? graphic : null;
+            return area != null ? area.GetComponent<Graphic>() : null;
         }
 
         private void ApplySuspension(bool suspended)
@@ -175,7 +166,7 @@ namespace Faolline.GraphDialogue.UI
         public void FocusFirstChoice()
         {
             var events = EventSystem.current;
-            if (events == null || DialogueReadingSettings.Current.TimersSuspended) return;
+            if (events == null || ReadingSettings.Current.Suspended) return;
             var selected = events.currentSelectedGameObject;
             if (selected != null && selected.activeInHierarchy) return;
 

@@ -1,0 +1,6 @@
+{
+    "name": "com.faolline.accessibility.Runtime",
+    "rootNamespace": "Faolline.Accessibility",
+    "references": [],
+    "autoReferenced": true
+}

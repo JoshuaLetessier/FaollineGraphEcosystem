@@ -12,7 +12,7 @@ installs (plus their declared dependencies) — the sample/verification packages
    https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.graphcore#master
    ```
    For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.7.0`.
+   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.8.0`.
 2. Open **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
 3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
    added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.
@@ -40,11 +40,12 @@ Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 ## Package dependency graph
 
 ```
+com.faolline.accessibility         (no deps)               — player reading comfort, usable without graphs
 com.faolline.graphlogging          (no deps)               — shared category-based logging facade
 com.faolline.graphcore             → graphlogging           — nodes, edges, runner, context
 com.faolline.graphlocalization     → graphlogging           — locale tables, CSV/Unity provider
 com.faolline.graphstandard         → graphcore              — reactive/flow engines, collections
-com.faolline.graphdialoguesystem   → graphcore, graphlocalization — dialogue graph, speakers, UI
+com.faolline.graphdialoguesystem   → graphcore, graphlocalization, accessibility — dialogue graph, speakers, UI
 com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
 com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
 com.faolline.graphquest            → graphcore, graphstandard, graphlocalization — quest DAG, journal
@@ -66,7 +67,8 @@ com.faolline.graphTest             → starterGraph, graphcore, graphstandard, g
 |------------------------------------------------|----------------------------------------------|
 | Build and run any graph (nodes, edges, runner) | `graphcore`                                  |
 | Localize node text / speaker names             | `graphlocalization`                          |
-| Write dialogue trees with speakers & choices   | `graphdialoguesystem` (pulls graphcore + loc) |
+| Write dialogue trees with speakers & choices   | `graphdialoguesystem` (pulls graphcore + loc + accessibility) |
+| Let the player size any text of your game      | `accessibility`                              |
 | Drive a game flow from a scene (driver, triggers) | `graphgameflow`                           |
 | Load scenes by Addressable key instead of Build Settings | `graphgameflow.addressables` (needs `com.unity.addressables`) |
 | Use reactive (k-of-N) or flow (fork/join) engines | `graphstandard`                           |
