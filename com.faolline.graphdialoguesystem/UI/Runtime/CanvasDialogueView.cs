@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 using Faolline.GraphDialogue;
+using Faolline.GraphDialogue.Reading;
 using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
@@ -30,6 +31,16 @@ namespace Faolline.GraphDialogue.UI
         [SerializeField, Tooltip("Tint of the focused choice button, for keyboard and gamepad.")]
         private Color focusedChoiceColor = new Color(1f, 0.82f, 0.25f);
 
+        [Header("Reading settings")]
+        [SerializeField, Tooltip("Panel behind the text, for the player's background opacity. Empty: the advance " +
+            "area or the parent of the line text, if it is visible.")]
+        private Graphic background;
+
+        private readonly CanvasTextScale _textScale = new CanvasTextScale();
+        private readonly Dictionary<CanvasGroup, (bool interactable, bool blocks)> _suspended =
+            new Dictionary<CanvasGroup, (bool, bool)>();
+        private float _authoredAlpha = -1f;
+
         private Action _advanceRequested;
         private DialoguePointerRelay _relay;
 
@@ -52,6 +63,7 @@ namespace Faolline.GraphDialogue.UI
             ShowText(s => SetText(lineText, s), step?.ResolvedText);
 
             RequestAvatarSwap(step?.SpeakerId, step?.ExpressionKey);
+            OnStepShown();
         }
 
         public override void ShowChoices(ChoiceStep step)
@@ -83,6 +95,7 @@ namespace Faolline.GraphDialogue.UI
                 button.onClick.RemoveAllListeners();
                 button.onClick.AddListener(() => RaiseChoiceSelected(choiceId));
             }
+            OnStepShown();
         }
 
         public override void HideAll()
@@ -94,13 +107,75 @@ namespace Faolline.GraphDialogue.UI
             ClearAvatarsOnHide();
         }
 
+        // ── Reading settings ─────────────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        protected override void ApplyReadingSettings(DialogueReadingSettings settings)
+        {
+            _textScale.Apply(speakerText, settings.TextScale);
+            _textScale.Apply(lineText, settings.TextScale);
+            foreach (var button in choiceButtons)
+                if (button != null) _textScale.Apply(button.GetComponentInChildren<TMP_Text>(true), settings.TextScale);
+            ApplyBackground(settings.BackgroundOpacity);
+            ApplySuspension(settings.TimersSuspended);
+        }
+
+        private void ApplyBackground(float opacity)
+        {
+            if (opacity < 0f && _authoredAlpha < 0f) return;
+            var panel = background != null ? background : FindBackground();
+            if (panel == null) return;
+            var color = panel.color;
+            if (_authoredAlpha < 0f) _authoredAlpha = color.a;
+            color.a = opacity < 0f ? _authoredAlpha : opacity;
+            panel.color = color;
+            background = panel;
+        }
+
+        // An invisible graphic is a click catcher, not a panel: it is left alone.
+        private Graphic FindBackground()
+        {
+            var area = advanceArea != null ? advanceArea.transform : lineText != null ? lineText.transform.parent : null;
+            var graphic = area != null ? area.GetComponent<Graphic>() : null;
+            return graphic != null && graphic.color.a > 0f ? graphic : null;
+        }
+
+        private void ApplySuspension(bool suspended)
+        {
+            if (!suspended)
+            {
+                foreach (var pair in _suspended)
+                {
+                    if (pair.Key == null) continue;
+                    pair.Key.interactable = pair.Value.interactable;
+                    pair.Key.blocksRaycasts = pair.Value.blocks;
+                }
+                _suspended.Clear();
+                return;
+            }
+
+            Deselect();
+            if (choicesContainer != null) Suspend(choicesContainer);
+            else
+                foreach (var button in choiceButtons)
+                    if (button != null) Suspend(button.gameObject);
+        }
+
+        private void Suspend(GameObject target)
+        {
+            if (!target.TryGetComponent<CanvasGroup>(out var group)) group = target.AddComponent<CanvasGroup>();
+            if (!_suspended.ContainsKey(group)) _suspended.Add(group, (group.interactable, group.blocksRaycasts));
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
+
         // ── Controls ─────────────────────────────────────────────────────────────────
 
         /// <inheritdoc/>
         public void FocusFirstChoice()
         {
             var events = EventSystem.current;
-            if (events == null) return;
+            if (events == null || DialogueReadingSettings.Current.TimersSuspended) return;
             var selected = events.currentSelectedGameObject;
             if (selected != null && selected.activeInHierarchy) return;
 

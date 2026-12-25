@@ -20,9 +20,15 @@ namespace Faolline.GraphDialogue.UI
         private InputActionReference advanceReference;
         [SerializeField, Tooltip("Inputs that advance a line.")]
         private InputAction advance = CreateDefaultAdvance();
+        [SerializeField, Tooltip("Optional action of your own input asset. Replaces the bindings below.")]
+        private InputActionReference replayReference;
+        [SerializeField, Tooltip("Inputs that play the current line's voice again.")]
+        private InputAction replayVoice = CreateDefaultReplay();
 #else
         [SerializeField, Tooltip("Keys and buttons that advance a line.")]
         private KeyCode[] advanceKeys = { KeyCode.Space, KeyCode.Return, KeyCode.KeypadEnter, KeyCode.JoystickButton0 };
+        [SerializeField, Tooltip("Keys and buttons that play the current line's voice again.")]
+        private KeyCode[] replayKeys = { KeyCode.R, KeyCode.JoystickButton3 };
 #endif
         [SerializeField, Tooltip("A click or tap on the dialogue advances it.")]
         private bool pointerAdvance = true;
@@ -59,12 +65,14 @@ namespace Faolline.GraphDialogue.UI
         private void Update()
         {
             if (_controller == null) return;
-            ProcessInput(AdvancePressed(), AdvanceHeld(), numberKeys ? ReadChoiceDigit() : 0);
+            ProcessInput(AdvancePressed(), AdvanceHeld(), numberKeys ? ReadChoiceDigit() : 0, ReplayPressed());
         }
 
-        internal void ProcessInput(bool advancePressed, bool advanceHeld, int digit)
+        internal void ProcessInput(bool advancePressed, bool advanceHeld, int digit, bool replayPressed = false)
         {
             if (_controller == null || DialogueReadingSettings.Current.TimersSuspended) return;
+
+            if (replayPressed) _controller.ReplayVoice();
 
             if (_controller.AwaitingChoice)
             {
@@ -102,10 +110,31 @@ namespace Faolline.GraphDialogue.UI
             return action;
         }
 
-        private void OnEnable() => AdvanceAction?.Enable();
+        /// <summary>The action that replays the voice, for a remapping screen.</summary>
+        public InputAction ReplayAction => replayReference != null ? replayReference.action : replayVoice;
 
-        // A referenced action belongs to the game's asset: only ours is disabled.
-        private void OnDisable() => advance?.Disable();
+        private static InputAction CreateDefaultReplay()
+        {
+            var action = new InputAction("Replay voice", InputActionType.Button);
+            action.AddBinding("<Keyboard>/r");
+            action.AddBinding("<Gamepad>/buttonNorth");
+            return action;
+        }
+
+        private void OnEnable()
+        {
+            AdvanceAction?.Enable();
+            ReplayAction?.Enable();
+        }
+
+        // A referenced action belongs to the game's asset: only ours are disabled.
+        private void OnDisable()
+        {
+            advance?.Disable();
+            replayVoice?.Disable();
+        }
+
+        private bool ReplayPressed() => ReplayAction != null && ReplayAction.WasPressedThisFrame();
 
         private bool AdvancePressed() => AdvanceAction != null && AdvanceAction.WasPressedThisFrame();
 
@@ -138,6 +167,13 @@ namespace Faolline.GraphDialogue.UI
         {
             foreach (var key in advanceKeys)
                 if (Input.GetKey(key)) return true;
+            return false;
+        }
+
+        private bool ReplayPressed()
+        {
+            foreach (var key in replayKeys)
+                if (Input.GetKeyDown(key)) return true;
             return false;
         }
 

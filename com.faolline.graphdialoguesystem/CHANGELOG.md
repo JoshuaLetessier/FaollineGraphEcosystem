@@ -4,6 +4,23 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.30.0]
+
+### Added — accessibility
+- Reading settings `TextScale` (0.75–2) and `BackgroundOpacity`, applied by both views and backlogs; a view of your
+  own overrides `ApplyReadingSettings` and calls `OnStepShown`.
+- **Replay** of the current line's voice: `ReplayVoice()` on the driver and controller, `R` / gamepad north on
+  `DialogueControls`.
+- **UIToolkitDialogueBacklog**, the line history for UI Toolkit.
+- `HasChoiceTimeLimit`, `ChoiceTimeTotal`, `ChoiceTimeRemaining`, for a timer drawn by the game.
+
+### Changed
+- While `TimersSuspended` is set, choices can no longer be focused or selected, and the driver ignores Space and 1–9.
+  Games no longer need to disable the dialogue themselves.
+
+### Fixed
+- A line shown in the frame its view appeared is no longer erased by the view's `Start`.
+
 ## [0.29.0]
 
 ### Added — accessibility

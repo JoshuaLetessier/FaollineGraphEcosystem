@@ -129,6 +129,10 @@ namespace Faolline.GraphDialogue.UI
             {
                 // DialogueControls reads the input.
             }
+            else if (Reading.DialogueReadingSettings.Current.TimersSuspended)
+            {
+                // Behind a pause or options screen, Space and 1–9 do nothing.
+            }
             else if (_controller.AwaitingChoice)
             {
                 int k = DialogueControls.ReadChoiceDigit();
@@ -206,6 +210,18 @@ namespace Faolline.GraphDialogue.UI
         /// (as a keyboard 1–9 press would). No-op when not at a choice, out of range, or unavailable.
         /// </summary>
         public void ChooseByIndex(int oneBasedIndex) => _controller?.ChooseByIndex(oneBasedIndex);
+
+        /// <summary>Plays the current line's voice again.</summary>
+        public void ReplayVoice() => _controller?.ReplayVoice();
+
+        /// <summary>True at a choice that will be picked for the player when its time runs out.</summary>
+        public bool HasChoiceTimeLimit => _controller != null && _controller.HasChoiceTimeLimit;
+
+        /// <summary>Seconds the current choice allows; 0 without a limit.</summary>
+        public float ChoiceTimeTotal => _controller?.ChoiceTimeTotal ?? 0f;
+
+        /// <summary>Seconds left at the current choice; 0 without a limit.</summary>
+        public float ChoiceTimeRemaining => _controller?.ChoiceTimeRemaining ?? 0f;
 
         /// <summary>Steps back one entry (player history).</summary>
         public void Back() => _player?.Back();

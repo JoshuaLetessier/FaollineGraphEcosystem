@@ -16,5 +16,7 @@ namespace Faolline.GraphDialogue.Reading
         public float delayPerCharacter;
         public float choiceTimeMultiplier = 1f;
         public bool noChoiceTimeLimit;
+        public float textScale = 1f;
+        public float backgroundOpacity = -1f;
     }
 }

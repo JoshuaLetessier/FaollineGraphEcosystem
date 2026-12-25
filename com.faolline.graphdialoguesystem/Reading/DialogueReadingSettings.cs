@@ -13,6 +13,8 @@ namespace Faolline.GraphDialogue.Reading
     {
         private const float MinTextSpeed = 0.1f;
         private const float MaxTextSpeed = 10f;
+        private const float MinTextScale = 0.75f;
+        private const float MaxTextScale = 2f;
 
         /// <summary>The settings in effect.</summary>
         public static DialogueReadingSettings Current { get; private set; } = new DialogueReadingSettings();
@@ -25,6 +27,8 @@ namespace Faolline.GraphDialogue.Reading
         private float _choiceTimeMultiplier = 1f;
         private bool _noChoiceTimeLimit;
         private bool _timersSuspended;
+        private float _textScale = 1f;
+        private float _backgroundOpacity = -1f;
 
         /// <summary>Raised when a setting actually changes.</summary>
         public event Action Changed;
@@ -72,6 +76,20 @@ namespace Faolline.GraphDialogue.Reading
         /// </summary>
         public bool TimersSuspended { get => _timersSuspended; set => Set(ref _timersSuspended, value); }
 
+        /// <summary>Multiplies the authored text size of the dialogue views. Clamped to 0.75–2.</summary>
+        public float TextScale
+        {
+            get => _textScale;
+            set => Set(ref _textScale, float.IsNaN(value) ? 1f : Mathf.Clamp(value, MinTextScale, MaxTextScale));
+        }
+
+        /// <summary>Opacity of the background behind the text, 0 to 1; -1 keeps the authored one.</summary>
+        public float BackgroundOpacity
+        {
+            get => _backgroundOpacity;
+            set => Set(ref _backgroundOpacity, value >= 0f ? Mathf.Min(value, 1f) : -1f);
+        }
+
         /// <summary>A copy of the saved settings.</summary>
         public ReadingSettingsData Capture() => new ReadingSettingsData
         {
@@ -81,7 +99,9 @@ namespace Faolline.GraphDialogue.Reading
             autoAdvanceDelay = _autoAdvanceDelay,
             delayPerCharacter = _delayPerCharacter,
             choiceTimeMultiplier = _choiceTimeMultiplier,
-            noChoiceTimeLimit = _noChoiceTimeLimit
+            noChoiceTimeLimit = _noChoiceTimeLimit,
+            textScale = _textScale,
+            backgroundOpacity = _backgroundOpacity
         };
 
         /// <summary>Restores settings captured earlier. Does nothing when <paramref name="data"/> is null.</summary>
@@ -95,6 +115,8 @@ namespace Faolline.GraphDialogue.Reading
             DelayPerCharacter = data.delayPerCharacter;
             ChoiceTimeMultiplier = data.choiceTimeMultiplier;
             NoChoiceTimeLimit = data.noChoiceTimeLimit;
+            TextScale = data.textScale;
+            BackgroundOpacity = data.backgroundOpacity;
         }
 
         /// <summary>Back to the defaults, timers running.</summary>

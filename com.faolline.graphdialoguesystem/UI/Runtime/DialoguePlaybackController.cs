@@ -170,6 +170,26 @@ namespace Faolline.GraphDialogue.UI
             return time - _voiceStartTime < clip.length / Mathf.Max(0.01f, Mathf.Abs(_voiceSource.pitch));
         }
 
+        /// <summary>True at a choice that will be picked for the player when its time runs out.</summary>
+        public bool HasChoiceTimeLimit =>
+            _awaitingChoice && _choiceTimeout > 0f && !DialogueReadingSettings.Current.NoChoiceTimeLimit;
+
+        /// <summary>Seconds the current choice allows, the player's multiplier included; 0 without a limit.</summary>
+        public float ChoiceTimeTotal =>
+            HasChoiceTimeLimit ? _choiceTimeout * DialogueReadingSettings.Current.ChoiceTimeMultiplier : 0f;
+
+        /// <summary>Seconds left at the current choice, as of the last tick; 0 without a limit.</summary>
+        public float ChoiceTimeRemaining =>
+            HasChoiceTimeLimit ? Mathf.Max(0f, ChoiceTimeTotal - (_lastTickTime - _choiceShownTime)) : 0f;
+
+        /// <summary>Plays the current line's voice again from the start. Auto-advance waits for it.</summary>
+        public void ReplayVoice()
+        {
+            if (_awaitingChoice || _lastLine == null || _lastLine.VoiceClip == null) return;
+            PlayVoice(_lastLine);
+            _voiceStartTime = Time.time;
+        }
+
         /// <summary>Advances the current line. Ignored while awaiting a choice.</summary>
         public void Advance()
         {

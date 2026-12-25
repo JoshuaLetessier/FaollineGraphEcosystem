@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.29.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.30.0 — **Unity**: 6000.3+ — depends on `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -234,7 +234,7 @@ A `DialogueDriver` owns the player, routes its steps to an `IDialogueView`, and 
 
 **Options** (on the view/driver): typewriter (+ skip), auto-advance, choice timeout, per-speaker name
 color, `{key}` text variables, localized voice (Asset Tables + an `AudioSource`), backlog
-(`CanvasDialogueBacklog`).
+(`CanvasDialogueBacklog`, `UIToolkitDialogueBacklog`).
 
 > Full step-by-step + the UXML/USS: import the **Dialogue UI** sample
 > (Package Manager ▸ this package ▸ Samples ▸ Import) — see its `README.md`.
@@ -248,7 +248,9 @@ Add **DialogueControls** next to `DialogueDriver` (nothing changes without it):
 
 - advance with Space, Enter, gamepad south, or a click or tap on the dialogue;
 - the first available choice gets the focus; the UI system's navigation moves and confirms;
-- keys 1–9 still pick a choice.
+- keys 1–9 still pick a choice;
+- R or gamepad north plays the current line's voice again (`ReplayAction`, or `ReplayVoice()` on the driver or
+  controller).
 
 Moving between choices and confirming is the UI system's own navigation, so it is remapped there, not on this
 component. A **Canvas** view needs an `EventSystem` with its input module in the scene, like any uGUI interface.
@@ -269,16 +271,28 @@ settings.AutoAdvance = AutoAdvanceMode.On;       // Authored, On, Off
 settings.AutoAdvanceDelay = 2f;                  // -1 keeps yours
 settings.DelayPerCharacter = 0.05f;              // longer lines stay longer
 settings.NoChoiceTimeLimit = true;               // or ChoiceTimeMultiplier = 2f
+settings.TextScale = 1.5f;                       // 0.75 to 2, times your authored sizes
+settings.BackgroundOpacity = 1f;                 // behind the text; -1 keeps yours
 settings.TimersSuspended = true;                 // while your pause or options screen is open
 ```
 
 The library ships no options screen and stores nothing: save `settings.Capture()` with your save system and
 `Apply` it at start (`ReadingSettingsData` works with `JsonUtility`). A view of your own that does not derive from
-`DialogueViewBase` reads the text speed itself.
+`DialogueViewBase` reads the text speed, text size and opacity itself; one that does calls `OnStepShown()` after
+showing a step and overrides `ApplyReadingSettings`.
 
-`TimersSuspended` does not stop the UI system's own navigation: while your screen is open, make the dialogue
-non-interactable (a `CanvasGroup`, or `SetEnabled(false)` on the UI Toolkit root), or focus can move from your
-screen to the choices behind it.
+While `TimersSuspended` is set, the dialogue's choices cannot be focused or chosen, so your screen keeps the
+focus. Nothing is changed about which options are available.
+
+The **background** is the Canvas view's *Background* graphic (or the visible graphic around the line) and the UI
+Toolkit element named `line-panel` (or the parent of the line label). Only its opacity changes.
+
+### Choice time and history
+`HasChoiceTimeLimit`, `ChoiceTimeTotal` and `ChoiceTimeRemaining` (driver or controller) let you draw a timer;
+the remaining time stands still while suspended.
+
+`CanvasDialogueBacklog` and `UIToolkitDialogueBacklog` list the lines shown, at the chosen text size. Bind one to
+a `DialogueDriver`, or call `Add(step)` from a flow-embedded dialogue (UI Toolkit).
 
 Auto-advance always waits for the line's voice to finish (one play for a looping source).
 
