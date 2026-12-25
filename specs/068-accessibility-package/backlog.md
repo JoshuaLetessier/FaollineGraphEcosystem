@@ -1,6 +1,6 @@
 # Backlog: accessibility package
 
-## Planned for the version after 0.1.0
+## Planned for the next feature version (not in 0.2.0, text size bounds only)
 
 - Descriptive captions for sounds.
 - Screen reader announcements (Unity 6.3+).

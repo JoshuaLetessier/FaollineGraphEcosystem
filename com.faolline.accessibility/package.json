@@ -1,6 +1,6 @@
 {
   "name": "com.faolline.accessibility",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Faolline Accessibility",
   "description": "Player reading comfort for any game: text size, background opacity, reading speed and time limits, applied to marked UI Toolkit and TextMeshPro elements. No dependencies.",
   "unity": "6000.3",

@@ -42,7 +42,7 @@
     {
       "displayName": "Accessibility (reading comfort)",
       "package": "com.faolline.accessibility",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "required": false,
       "dependsOn": []
     },

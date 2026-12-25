@@ -1,6 +1,6 @@
 # Faolline Accessibility
 
-**Version**: 0.1.0 — **Unity**: 6000.3+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.2.0 — **Unity**: 6000.3+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits. It draws
@@ -35,7 +35,8 @@ dialogue view and your marker both handle it. Leave room in your layouts: at 200
 using Faolline.Accessibility;
 
 var settings = ReadingSettings.Current;
-settings.TextScale = 1.5f;                  // 0.75 to 2
+settings.TextScale = 1.5f;                  // any value between the bounds
+settings.MaxTextScale = 3f;                 // your bounds: 0.75 and 2 by default
 settings.BackgroundOpacity = 1f;            // -1 keeps the authored one
 settings.TextSpeed = 0.5f;                  // or InstantText = true
 settings.AutoAdvance = AutoAdvanceMode.On;  // Authored, On, Off
@@ -44,6 +45,9 @@ settings.DelayPerCharacter = 0.05f;
 settings.TimeLimitMultiplier = 2f;          // or NoTimeLimit = true
 settings.Suspended = true;                  // while your pause or options screen is open
 ```
+
+Any value works, not only round steps. `MinTextScale` (0.1 to 1) and `MaxTextScale` (1 or more) are your choice, not
+the player's: set them at startup. They are not saved, and a saved size beyond them applies once you widen them.
 
 `Changed` is raised on each real change. Save `settings.Capture()` with your save system and `Apply` it at start
 (`ReadingSettingsData` works with `JsonUtility`).

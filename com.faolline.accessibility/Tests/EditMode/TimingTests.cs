@@ -6,8 +6,16 @@ namespace Faolline.Accessibility.Tests
     {
         private static ReadingSettings Settings => ReadingSettings.Current;
 
-        [SetUp] public void SetUp() => Settings.ResetToDefaults();
-        [TearDown] public void TearDown() => Settings.ResetToDefaults();
+        [SetUp] public void SetUp() => Restore();
+        [TearDown] public void TearDown() => Restore();
+
+        // The bounds are the game's, so a reset of the player's settings leaves them.
+        private static void Restore()
+        {
+            Settings.MinTextScale = 0.75f;
+            Settings.MaxTextScale = 2f;
+            Settings.ResetToDefaults();
+        }
 
         [Test]
         public void DisplayTime_GrowsWithTheVisibleLength()
@@ -20,6 +28,42 @@ namespace Faolline.Accessibility.Tests
 
             Settings.AutoAdvanceDelay = 4f;
             Assert.AreEqual(4.5f, Settings.DisplayTime("hello", 2f), 0.001f);
+        }
+
+        [Test]
+        public void TextScaleBounds_AreTheGamesToChoose()
+        {
+            Assert.AreEqual(0.75f, Settings.MinTextScale);
+            Assert.AreEqual(2f, Settings.MaxTextScale);
+
+            Settings.MaxTextScale = 3f;
+            Settings.MinTextScale = 0.5f;
+            Settings.TextScale = 2.5f;
+            Assert.AreEqual(2.5f, Settings.TextScale);
+            Settings.TextScale = 0.1f;
+            Assert.AreEqual(0.5f, Settings.TextScale);
+
+            Settings.MinTextScale = 4f;
+            Settings.MaxTextScale = 0f;
+            Assert.AreEqual(1f, Settings.MinTextScale, "the authored size stays reachable");
+            Assert.AreEqual(1f, Settings.MaxTextScale);
+        }
+
+        [Test]
+        public void ASavedSizeAboveTheBound_IsKeptUntilTheGameRaisesIt()
+        {
+            int changes = 0;
+            void Count() => changes++;
+            Settings.Apply(new ReadingSettingsData { textScale = 2.5f });
+            Assert.AreEqual(2f, Settings.TextScale);
+            Assert.AreEqual(2.5f, Settings.Capture().textScale);
+
+            Settings.Changed += Count;
+            try { Settings.MaxTextScale = 3f; }
+            finally { Settings.Changed -= Count; }
+
+            Assert.AreEqual(2.5f, Settings.TextScale);
+            Assert.AreEqual(1, changes);
         }
 
         [Test]

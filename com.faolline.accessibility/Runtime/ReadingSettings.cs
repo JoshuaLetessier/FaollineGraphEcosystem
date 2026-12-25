@@ -14,8 +14,9 @@ namespace Faolline.Accessibility
     {
         private const float MinTextSpeed = 0.1f;
         private const float MaxTextSpeed = 10f;
-        private const float MinTextScale = 0.75f;
-        private const float MaxTextScale = 2f;
+        private const float DefaultMinTextScale = 0.75f;
+        private const float DefaultMaxTextScale = 2f;
+        private const float SmallestTextScale = 0.1f;
         private static readonly Regex MarkupTag = new Regex("</?[a-zA-Z#][^<>]*>", RegexOptions.Compiled);
 
         /// <summary>The settings in effect.</summary>
@@ -30,6 +31,8 @@ namespace Faolline.Accessibility
         private bool _noTimeLimit;
         private bool _suspended;
         private float _textScale = 1f;
+        private float _minTextScale = DefaultMinTextScale;
+        private float _maxTextScale = DefaultMaxTextScale;
         private float _backgroundOpacity = -1f;
 
         /// <summary>Raised when a setting actually changes.</summary>
@@ -78,11 +81,41 @@ namespace Faolline.Accessibility
         /// </summary>
         public bool Suspended { get => _suspended; set => Set(ref _suspended, value); }
 
-        /// <summary>Multiplies the authored text size. Clamped to 0.75–2.</summary>
+        /// <summary>
+        /// Multiplies the authored text size, between <see cref="MinTextScale"/> and <see cref="MaxTextScale"/>.
+        /// A value beyond them is remembered and applies if the game widens them.
+        /// </summary>
         public float TextScale
         {
-            get => _textScale;
-            set => Set(ref _textScale, float.IsNaN(value) ? 1f : Mathf.Clamp(value, MinTextScale, MaxTextScale));
+            get => Mathf.Clamp(_textScale, _minTextScale, _maxTextScale);
+            set
+            {
+                float before = TextScale;
+                _textScale = float.IsNaN(value) || float.IsInfinity(value) ? 1f : Mathf.Max(SmallestTextScale, value);
+                if (TextScale != before) Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Smallest text size the game offers, 0.75 by default, from 0.1 to 1. The game's choice, not the player's:
+        /// set it at startup; it is neither saved nor reset.
+        /// </summary>
+        public float MinTextScale
+        {
+            get => _minTextScale;
+            set => SetBound(ref _minTextScale, float.IsNaN(value) ? DefaultMinTextScale
+                : Mathf.Clamp(value, SmallestTextScale, 1f));
+        }
+
+        /// <summary>
+        /// Largest text size the game offers, 2 by default, at least 1. Set it at startup, with layouts that leave
+        /// the room.
+        /// </summary>
+        public float MaxTextScale
+        {
+            get => _maxTextScale;
+            set => SetBound(ref _maxTextScale, float.IsNaN(value) || float.IsInfinity(value) ? DefaultMaxTextScale
+                : Mathf.Max(1f, value));
         }
 
         /// <summary>Opacity of the background behind the text, 0 to 1; -1 keeps the authored one.</summary>
@@ -125,7 +158,7 @@ namespace Faolline.Accessibility
             delayPerCharacter = _delayPerCharacter,
             choiceTimeMultiplier = _timeLimitMultiplier,
             noChoiceTimeLimit = _noTimeLimit,
-            textScale = _textScale,
+            textScale = _textScale, // the player's choice, even beyond the current bounds
             backgroundOpacity = _backgroundOpacity
         };
 
@@ -149,6 +182,13 @@ namespace Faolline.Accessibility
         {
             Apply(new ReadingSettingsData());
             Suspended = false;
+        }
+
+        private void SetBound(ref float bound, float value)
+        {
+            float before = TextScale;
+            bound = value;
+            if (TextScale != before) Changed?.Invoke();
         }
 
         private void Set<T>(ref T field, T value)

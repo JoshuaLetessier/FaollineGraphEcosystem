@@ -272,7 +272,7 @@ settings.AutoAdvance = AutoAdvanceMode.On;       // Authored, On, Off
 settings.AutoAdvanceDelay = 2f;                  // -1 keeps yours
 settings.DelayPerCharacter = 0.05f;              // longer lines stay longer
 settings.NoTimeLimit = true;                     // or TimeLimitMultiplier = 2f
-settings.TextScale = 1.5f;                       // 0.75 to 2, times your authored sizes
+settings.TextScale = 1.5f;                       // times your authored sizes; 0.75 to 2 by default
 settings.BackgroundOpacity = 1f;                 // behind the text; -1 keeps yours
 settings.Suspended = true;                       // while your pause or options screen is open
 ```
