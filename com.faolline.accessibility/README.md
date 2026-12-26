@@ -1,6 +1,6 @@
 # Faolline Accessibility
 
-**Version**: 0.3.0 — **Unity**: 6000.3+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.4.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits. It draws

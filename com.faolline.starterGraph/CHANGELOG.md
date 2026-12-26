@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.11.0]
+
+### Changed — BREAKING
+- The minimum Unity version is now 6000.7 (Unity 6.7). Earlier versions are no longer tested.
+
 ## [0.10.0]
 
 ### Added — Run panel
