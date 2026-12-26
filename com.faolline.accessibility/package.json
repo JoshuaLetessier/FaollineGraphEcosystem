@@ -1,9 +1,9 @@
 {
   "name": "com.faolline.accessibility",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "displayName": "Faolline Accessibility",
   "description": "Player accessibility for any game: text size, background opacity, reading speed, time limits, safe input remapping, hold or toggle, stick sensitivity. No dependencies.",
-  "unity": "6000.3",
+  "unity": "6000.7",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.accessibility/README.md",
   "dependencies": {},
   "keywords": [ "accessibility", "text size", "subtitles", "faolline" ],

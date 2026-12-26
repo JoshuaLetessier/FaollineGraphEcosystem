@@ -1,9 +1,9 @@
 {
     "name": "com.faolline.graphdialoguesystem",
-    "version": "0.32.1",
+    "version": "0.33.0",
     "displayName": "Faolline GraphDialogue System",
     "description": "Graph-based dialogue library built on com.faolline.graphcore. Spoken lines, speakers, localized text, branching choices, inline conditions/effects, and a headless playback engine.",
-    "unity": "6000.3",
+    "unity": "6000.7",
     "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/com.faolline.graphdialoguesystem/README.md",
     "dependencies": {
         "com.faolline.accessibility": "0.1.0",

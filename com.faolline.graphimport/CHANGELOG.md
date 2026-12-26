@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 Reconstructed retroactively from git history (this file did not exist before 0.5.0) — entries before 0.5.0
 describe what actually shipped in each tagged version, including the quest/flow pipeline later removed.
 
+## [0.8.0]
+
+### Changed — BREAKING
+- The minimum Unity version is now 6000.7 (Unity 6.7). Earlier versions are no longer tested.
+
 ## [0.7.1]
 
 ### Changed — logs (requires graphlogging ≥ 0.3.0)

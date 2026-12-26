@@ -1,6 +1,6 @@
 # Faolline GraphLogging
 
-**Version**: 0.3.0 — **Unity**: 6000.x — **Depends on**: nothing
+**Version**: 0.4.0 — **Unity**: 6000.7+ — **Depends on**: nothing
 
 Shared, category-based logging control for the Faolline graph ecosystem. Any package routes its
 `Debug.Log`/`Debug.LogWarning` through `Logging` instead of calling Unity's console API directly, and the

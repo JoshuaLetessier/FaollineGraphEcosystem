@@ -4,6 +4,11 @@ All notable changes to **com.faolline.graphgameflow** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.25.0]
+
+### Changed — BREAKING
+- The minimum Unity version is now 6000.7 (Unity 6.7). Earlier versions are no longer tested.
+
 ## [0.24.2]
 
 ### Fixed

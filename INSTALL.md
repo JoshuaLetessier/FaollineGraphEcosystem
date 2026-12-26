@@ -5,6 +5,8 @@ installs (plus their declared dependencies) — the sample/verification packages
 (`com.faolline.starterGraph`, `com.faolline.graphTest`) and the dev folders (`specs/`, `.specify/`,
 `memory/`, `.claude/`) are never pulled into a consumer project.
 
+Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
+
 ## Recommended: the module selector
 
 1. Install the base package once — **Package Manager ▸ + ▸ Add package from git URL**:
