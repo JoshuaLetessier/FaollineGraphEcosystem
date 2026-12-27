@@ -34,6 +34,7 @@ namespace Faolline.Accessibility
         private float _minTextScale = DefaultMinTextScale;
         private float _maxTextScale = DefaultMaxTextScale;
         private float _backgroundOpacity = -1f;
+        private readonly bool[] _captioned = new bool[3];
 
         /// <summary>Raised when a setting actually changes.</summary>
         public event Action Changed;
@@ -125,6 +126,13 @@ namespace Faolline.Accessibility
             set => Set(ref _backgroundOpacity, value >= 0f ? Mathf.Min(value, 1f) : -1f);
         }
 
+        /// <summary>Whether the sounds of <paramref name="category"/> are captioned. Off by default.</summary>
+        public bool IsCaptioned(CaptionCategory category) => _captioned[(int)category];
+
+        /// <summary>Turns the captions of <paramref name="category"/> on or off.</summary>
+        public void SetCaptioned(CaptionCategory category, bool captioned)
+            => Set(ref _captioned[(int)category], captioned);
+
         /// <summary>
         /// How long to leave <paramref name="text"/> on screen: <paramref name="baseSeconds"/> (or
         /// <see cref="AutoAdvanceDelay"/> when the player set one), plus <see cref="DelayPerCharacter"/> for each
@@ -159,7 +167,10 @@ namespace Faolline.Accessibility
             choiceTimeMultiplier = _timeLimitMultiplier,
             noChoiceTimeLimit = _noTimeLimit,
             textScale = _textScale, // the player's choice, even beyond the current bounds
-            backgroundOpacity = _backgroundOpacity
+            backgroundOpacity = _backgroundOpacity,
+            captionSounds = _captioned[(int)CaptionCategory.Sound],
+            captionAmbience = _captioned[(int)CaptionCategory.Ambience],
+            captionMusic = _captioned[(int)CaptionCategory.Music]
         };
 
         /// <summary>Restores settings captured earlier. Does nothing when <paramref name="data"/> is null.</summary>
@@ -175,6 +186,9 @@ namespace Faolline.Accessibility
             NoTimeLimit = data.noChoiceTimeLimit;
             TextScale = data.textScale;
             BackgroundOpacity = data.backgroundOpacity;
+            SetCaptioned(CaptionCategory.Sound, data.captionSounds);
+            SetCaptioned(CaptionCategory.Ambience, data.captionAmbience);
+            SetCaptioned(CaptionCategory.Music, data.captionMusic);
         }
 
         /// <summary>Back to the defaults, timers running.</summary>

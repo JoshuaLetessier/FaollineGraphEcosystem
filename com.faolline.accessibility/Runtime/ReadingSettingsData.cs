@@ -18,5 +18,8 @@ namespace Faolline.Accessibility
         public bool noChoiceTimeLimit;
         public float textScale = 1f;
         public float backgroundOpacity = -1f;
+        public bool captionSounds;
+        public bool captionAmbience;
+        public bool captionMusic;
     }
 }
