@@ -1,10 +1,10 @@
 # Faolline Accessibility
 
-**Version**: 0.4.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.5.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
-The player's reading comfort, for any game: text size, background opacity, reading speed and time limits. It draws
-no options screen and stores nothing.
+The player's reading comfort, for any game: text size, background opacity, reading speed and time limits, and
+captions for the sounds that are not speech. It draws no options screen and stores nothing.
 
 ## Installation
 
@@ -51,6 +51,44 @@ the player's: set them at startup. They are not saved, and a saved size beyond t
 
 `Changed` is raised on each real change. Save `settings.Capture()` with your save system and `Apply` it at start
 (`ReadingSettingsData` works with `JsonUtility`).
+
+## Sound captions
+
+For a player who cannot hear them: "[A door slams]", and from which side. Describe the sounds that carry information
+the picture does not show; speech keeps its own subtitles.
+
+1. **Create > Faolline > Accessibility > Caption Catalogue**, one entry per sound: its audio files, the text, the
+   category (sound, ambience, music) and its importance.
+2. Add **CaptionView** to a `UIDocument` that has panel settings.
+3. Add **CaptionSource** next to each `AudioSource` to caption, with the catalogue. Or signal sounds yourself, whatever
+   plays them:
+
+```csharp
+Captions.Current.Play(catalogue, clip, position);                      // position: null for music
+Captions.Current.Play(entry, position, looping: true, source: this);   // another audio engine
+Captions.Current.Stop(entry, this);                                    // ... when the loop ends
+Captions.Current.Translate = key => myTranslations.Get(key);           // entries with a text key
+```
+
+4. **Turn the categories on**: all are off until you or the player do. Put them in your options screen, and turn them
+   on by default or ask before the first sound.
+
+```csharp
+ReadingSettings.Current.SetCaptioned(CaptionCategory.Sound, true);     // saved with the other settings
+```
+
+| A looping sound | Its caption |
+|---|---|
+| **Once** (default) | shown when it starts, then gone |
+| **Repeat** | comes back every *Repeat Seconds* while it plays |
+| **Stay** | stays until it stops |
+
+A caption stays as long as the longest of: its sound (loops excepted), the time to read it, its *Minimum Seconds*.
+Two show at once (`MaxShown`, up to 3), the most important then the newest, in lines of 40 characters. A sound out of
+the camera's view shows left, right or behind (`Listener` to hear from elsewhere). Text size, background opacity and
+`Suspended` apply. `PlayOneShot` cannot be seen on an `AudioSource`: signal those yourself.
+
+Your own display reads `Captions.Current.Shown` each frame: text, entry, direction, seconds left.
 
 ## For what only your game knows
 

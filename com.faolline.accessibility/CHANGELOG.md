@@ -4,6 +4,14 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0]
+
+### Added — sound captions
+Following Xbox Accessibility Guidelines 103 and 104 and the Game Accessibility Guidelines:
+- `CaptionCatalogue`: each sound described once; `Captions`: signal sounds, read the captions to show.
+- `CaptionSource` (captions an `AudioSource` without code) and `CaptionView` (ready-made display).
+- Three categories the player turns on or off, off by default, in `ReadingSettings`.
+
 ## [0.4.0]
 
 ### Changed — BREAKING
