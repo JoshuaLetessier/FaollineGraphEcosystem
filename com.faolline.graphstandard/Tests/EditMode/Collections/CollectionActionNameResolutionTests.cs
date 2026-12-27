@@ -31,22 +31,13 @@ namespace ConsumerCompile.Tests
             }
         }
 
-        [Test]
-        public void LegacySubclasses_StillExist_ForOldAssets_AndAreObsolete()
+        [TestCase("AddToCollectionAction")]
+        [TestCase("ClearCollectionAction")]
+        [TestCase("RemoveFromCollectionAction")]
+        public void GraphStandard_NoLongerDuplicatesTheAction(string name)
         {
-#pragma warning disable CS0618 // the point is to reach the obsolete back-compat types
-            var legacy = new[]
-            {
-                (typeof(Faolline.GraphStandard.Legacy.AddToCollectionAction), typeof(Faolline.GraphCore.AddToCollectionAction)),
-                (typeof(Faolline.GraphStandard.Legacy.ClearCollectionAction), typeof(Faolline.GraphCore.ClearCollectionAction)),
-                (typeof(Faolline.GraphStandard.Legacy.RemoveFromCollectionAction), typeof(Faolline.GraphCore.RemoveFromCollectionAction)),
-            };
-#pragma warning restore CS0618
-            foreach (var (old, canonical) in legacy)
-            {
-                Assert.IsTrue(canonical.IsAssignableFrom(old), $"{old.Name} still behaves as the GraphCore action");
-                Assert.IsTrue(old.IsDefined(typeof(System.ObsoleteAttribute), false), $"{old.FullName} is [Obsolete]");
-            }
+            var standard = typeof(Faolline.GraphStandard.CollectionContainsCondition).Assembly;
+            Assert.IsNull(standard.GetType("Faolline.GraphStandard.Legacy." + name));
         }
     }
 }

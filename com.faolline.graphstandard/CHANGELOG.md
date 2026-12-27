@@ -4,6 +4,21 @@ All notable changes to **com.faolline.graphstandard** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.22.0]
+
+### Removed — BREAKING
+- The obsolete `Faolline.GraphStandard.Legacy` collection actions. Use those of `Faolline.GraphCore`, which have the
+  same fields.
+
+An asset still made with a removed class shows *Missing script*. Close Unity and replace, in the `.asset` file, the
+`guid` of its `m_Script` line; its values are kept:
+
+| Action | Old guid | New guid |
+|---|---|---|
+| `AddToCollectionAction` | `7978f4f2fbf251d46ad1941756469c5d` | `6c2c5e984338aff4bb73181e1c0c0b62` |
+| `RemoveFromCollectionAction` | `4cacd7ed1b3420b478905f4878a0a1b2` | `8dc0002e5e41b5c4da94f4455c466510` |
+| `ClearCollectionAction` | `63613dc2194b73249b824e4614061b49` | `f9a129cc166e5cf40891879a4f021161` |
+
 ## [0.21.0]
 
 ### Changed — BREAKING
