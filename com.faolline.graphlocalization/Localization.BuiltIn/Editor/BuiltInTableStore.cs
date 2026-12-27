@@ -55,6 +55,18 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
             return collection != null && collection.SharedData != null ? new Collection(collection, kind) : null;
         }
 
+        public IReadOnlyList<UnityEngine.AudioClip> DirectlyReferencedSounds()
+            => Settings == null
+                ? new List<UnityEngine.AudioClip>()
+                : LocalizationEditorSettings.GetCollections()
+                    .Where(c => c.SharedData != null)
+                    .SelectMany(c => c.Tables)
+                    .SelectMany(t => t.Entries)
+                    .Select(e => (e as AssetEntry)?.DirectAsset as UnityEngine.AudioClip)
+                    .Where(clip => clip != null)
+                    .Distinct()
+                    .ToList();
+
         private static TableKind KindOf(ResourceTableCollection collection)
         {
             var name = collection.TableCollectionName;

@@ -46,6 +46,22 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
         private BuiltInLocalizationProvider Game(params string[] collections) => new BuiltInLocalizationProvider(collections);
 
         [Test]
+        public void ADirectlyReferencedSound_IsListedOnce()
+        {
+            const int audio = 1 << 1;
+            var name = "Listed" + Lib;
+            var built = Build(Graph(name, ("line", "Hi", audio), ("other", "Hm", audio)));
+            var clip = AudioClip.Create("listed", 8, 1, 8000, false);
+            AssetDatabase.CreateAsset(clip, Root + "/listed.asset");
+            var table = Native(built.AssetCollections[0]).GetTable(new LocaleIdentifier("fr"));
+            ((AssetEntry)table.GetEntry("line")).DirectAsset = clip;
+            ((AssetEntry)table.GetEntry("other")).DirectAsset = clip;
+
+            // The project may hold other sounds.
+            Assert.AreEqual(1, new BuiltInTableStore().DirectlyReferencedSounds().Count(s => s == clip));
+        }
+
+        [Test]
         public void TheGame_ReadsTheBuiltTexts_InTheSelectedLocale()
         {
             Build(Globals(("a", "Hello {name}", "One"), ("untranslated", "Source", "One"), ("empty", "", "One")));

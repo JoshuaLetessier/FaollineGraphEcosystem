@@ -61,6 +61,9 @@ namespace Faolline.GraphLocalization.Unity.Editor
                 ? LocalizationEditorSettings.GetStringTableCollection(name)
                 : (LocalizationTableCollection)LocalizationEditorSettings.GetAssetTableCollection(name));
 
+        /// <summary>None: this system loads its assets through Addressables.</summary>
+        public IReadOnlyList<UnityEngine.AudioClip> DirectlyReferencedSounds() => new List<UnityEngine.AudioClip>();
+
         public ITableCollection Create(TableKind kind, string name, string parentFolder, ITableCollection sibling)
             => Wrap(kind == TableKind.Text
                 ? LocalizationEditorSettings.CreateStringTableCollection(name, $"{parentFolder}/{name}")

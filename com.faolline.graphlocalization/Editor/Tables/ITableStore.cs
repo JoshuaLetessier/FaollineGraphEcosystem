@@ -40,6 +40,12 @@ namespace Faolline.GraphLocalization.Editor
         /// <paramref name="sibling"/> when the system lets the project choose (null: the project's default).
         /// </summary>
         ITableCollection Create(TableKind kind, string name, string parentFolder, ITableCollection sibling);
+
+        /// <summary>
+        /// The sounds the tables reference directly, each once: those Unity loads along with the tables when their import
+        /// preloads them.
+        /// </summary>
+        IReadOnlyList<UnityEngine.AudioClip> DirectlyReferencedSounds();
     }
 
     /// <summary>A recording, in one language: where it stands and the text it was recorded from.</summary>

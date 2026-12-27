@@ -19,6 +19,9 @@ namespace Faolline.GraphDialogue.Tests
         public IReadOnlyList<ITableCollection> Collections(TableKind kind) => Tables.Where(t => t.Kind == kind).ToList<ITableCollection>();
         public ITableCollection Find(TableKind kind, string name) => Tables.FirstOrDefault(t => t.Kind == kind && t.Name == name);
 
+        /// <summary>None: this system loads its assets through Addressables.</summary>
+        public IReadOnlyList<UnityEngine.AudioClip> DirectlyReferencedSounds() => new List<UnityEngine.AudioClip>();
+
         public ITableCollection Create(TableKind kind, string name, string parentFolder, ITableCollection sibling)
         {
             var table = new FakeCollection(kind, name, LocaleCodes);
