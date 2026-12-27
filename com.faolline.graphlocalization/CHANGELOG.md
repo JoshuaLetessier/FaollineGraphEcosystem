@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.15.0]
+
+### Added
+- A warning, logged before a build and returned by `LocalizedSoundLoading.Warning()`, when localized sounds are
+  referenced directly and preloaded, and so all loaded at launch.
+
 ## [0.14.0]
 
 ### Changed — BREAKING

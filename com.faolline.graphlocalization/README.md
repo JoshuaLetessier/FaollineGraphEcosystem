@@ -1,6 +1,6 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.14.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.15.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphlogging` ≥ 0.3.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
@@ -208,8 +208,26 @@ Read for every line, so a change applies from the next one. A line without a voi
 fallback languages set in Unity's localization settings, else it stays silent. Your options menu saves the player's
 choice. A custom asset provider supports it by implementing `ILocaleScopedLocalizedAssetProvider`.
 
-**Memory**: with the *Direct References* content source, a table keeps every one of its sounds referenced. On a project
-with many voices, prefer Addressables for the `X_Audio` tables.
+### Voices and memory
+
+With Unity's default settings (*Direct References*, sounds imported with **Preload Audio Data**), every voice of every
+language is loaded at launch. Measured on a phone, 2 200 voices of 3.8 s (mono, 44.1 kHz), audio memory:
+
+| Setup | At launch | After 120 lines |
+|---|---|---|
+| Direct References, default import | 675 MB | 675 MB |
+| Direct References, Preload Audio Data off | 1 MB | 12 MB |
+| Addressables, default import | 1 MB | 51 MB |
+
+- **By default, keep Direct References and untick Preload Audio Data** on the voice files. A voice is then loaded when
+  its line plays it. On the same phone that took 18 ms for a 3.8 s voice (27 ms at most, over 30 voices), on the main
+  thread; longer voices were not measured.
+- **Use Addressables** to download languages separately, to update voices without republishing the game, or when the
+  project already uses it. It does not need the import change to stay light at launch.
+
+The editor's *Voices* list and the build warn when sounds are loaded at launch. `com.faolline.graphdialoguesystem`
+unloads the voices of a dialogue once it is over; if you play voices yourself, `AudioClip.UnloadAudioData` frees them
+(`Resources.UnloadUnusedAssets` does not).
 
 ### Texts and voices in a graph lib's editor
 

@@ -41,6 +41,8 @@ namespace Faolline.GraphDialogue.UI
         private bool _autoAdvanceArmed;
         private bool _voicePaused;
 
+        private readonly HashSet<AudioClip> _heldVoices = new HashSet<AudioClip>();
+
         private readonly List<LineStep> _history = new List<LineStep>();
 
         /// <summary>Raised when the dialogue gets stuck (no valid branch from the current node).</summary>
@@ -63,6 +65,12 @@ namespace Faolline.GraphDialogue.UI
 
         /// <summary>The most recently shown choices, or null when not currently on a choice.</summary>
         public ChoiceStep LastChoices => _lastChoices;
+
+        /// <summary>
+        /// Unload the audio of the voices played once the dialogue is over (default on). A released voice is loaded
+        /// again when it is played again. Off, voices stay in memory as long as Unity keeps them.
+        /// </summary>
+        public bool ReleaseVoices { get; set; } = true;
 
         private IDialogueView View => _viewProvider();
 
@@ -110,6 +118,9 @@ namespace Faolline.GraphDialogue.UI
             _source.OnStuck -= HandleStuck;
             var view = View;
             if (view != null) view.ChoiceSelected -= Choose;
+            if (!ReleaseVoices) return;
+            StopVoice();
+            ReleaseHeldVoices();
         }
 
         /// <summary>Call once per frame with elapsed time — drives the auto-advance timer, choice timeout,
@@ -241,6 +252,8 @@ namespace Faolline.GraphDialogue.UI
             _voicePaused = false;
             if (step?.VoiceClip != null)
             {
+                if (_heldVoices.Add(step.VoiceClip)) VoiceUsage.Hold(step.VoiceClip);
+                if (step.VoiceClip.loadState == AudioDataLoadState.Unloaded) step.VoiceClip.LoadAudioData();
                 _voiceSource.clip = step.VoiceClip;
                 _voiceSource.Play();
             }
@@ -250,6 +263,14 @@ namespace Faolline.GraphDialogue.UI
         {
             if (_voiceSource != null) _voiceSource.Stop();
             _voicePaused = false;
+        }
+
+        // After StopVoice: a voice still being heard is never unloaded.
+        private void ReleaseHeldVoices()
+        {
+            if (!ReleaseVoices) return;
+            foreach (var clip in _heldVoices) VoiceUsage.Release(clip);
+            _heldVoices.Clear();
         }
 
         // Only resumes what it paused: a source the game stopped or paused itself stays so.
@@ -288,6 +309,7 @@ namespace Faolline.GraphDialogue.UI
             _ended = true;
             _autoAdvanceArmed = false;
             StopVoice();
+            ReleaseHeldVoices();
             View?.HideAll();
         }
 
@@ -298,6 +320,7 @@ namespace Faolline.GraphDialogue.UI
             _lastLine = null;
             _autoAdvanceArmed = false;
             StopVoice();
+            ReleaseHeldVoices();
             OnStuck?.Invoke();
         }
     }

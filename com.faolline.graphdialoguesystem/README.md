@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.33.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.13.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.34.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.1.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.3.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -355,7 +355,12 @@ way round.
 Edits can be undone, and are saved with **Save**. Take states and notes need the localization built into Unity 6.7; with
 the `com.unity.localization` package the rest works the same. In CSV mode there are no voices.
 
-In game, `DialogueDriver` plays each line's voice. To let the player hear voices in another language than the texts:
+In game, `DialogueDriver` plays each line's voice, and unloads the audio of the voices it played once the dialogue is
+over (ended, stuck or destroyed). A voice another running dialogue uses stays loaded, and a released one is loaded again
+when played again. Untick **Release Voices At End** on the driver (`ReleaseVoices` on the controller) to keep them. How
+to keep voices out of memory at launch: see *Voices and memory* in `com.faolline.graphlocalization`.
+
+To let the player hear voices in another language than the texts:
 
 ```csharp
 LocalizationContext.Current.VoiceLocale = "en";   // null: the language of the texts

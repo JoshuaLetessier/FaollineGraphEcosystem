@@ -40,6 +40,8 @@ namespace Faolline.GraphDialogue.UI
         [Header("Audio")]
         [SerializeField, Tooltip("Optional AudioSource used to play each line's Voice Clip.")]
         private AudioSource voiceSource;
+        [SerializeField, Tooltip("Unload the voices played once the dialogue is over. They are loaded again when played again.")]
+        private bool releaseVoicesAtEnd = true;
 
         [Header("Debug")]
         [SerializeField, Tooltip("Draws an on-screen OnGUI overlay (state, current node, line/choices) for dev.")]
@@ -190,7 +192,8 @@ namespace Faolline.GraphDialogue.UI
 
             _player = new DialoguePlayer(graph, new DialogueContext(), provider, FindSpeaker, strict, assets, titleFallback);
             _controller = new DialoguePlaybackController(
-                _player, () => View, autoAdvance, autoAdvanceDelay, choiceTimeout, voiceSource);
+                _player, () => View, autoAdvance, autoAdvanceDelay, choiceTimeout, voiceSource)
+                { ReleaseVoices = releaseVoicesAtEnd };
             _controller.OnStuck += HandleStuck;
             _controller.OnLineShown += step => OnLineShown?.Invoke(step);
             _controls = GetComponent<DialogueControls>();
