@@ -1,6 +1,6 @@
 # com.faolline.graphstandard
 
-**Version**: 0.21.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.22.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlogging` ≥ 0.3.0
 
 Buffer library **above** `com.faolline.graphcore`. graphcore is the universal **data substrate** (graph,
 nodes, edges, conditions, actions, context) plus the **Linear** reference runner (`BaseRunner`, single
@@ -187,9 +187,6 @@ Authorable standard nodes/edges over graphcore's string-set collections — atta
 
 | Primitive | Kind | Effect |
 |-----------|------|--------|
-| `Legacy.AddToCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.AddToCollectionAction`, which is now the canonical implementation; existing assets keep working, new graphs should reference the GraphCore type directly |
-| `Legacy.RemoveFromCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.RemoveFromCollectionAction`; new graphs should reference the GraphCore type directly |
-| `Legacy.ClearCollectionAction` | action (on-enter/on-exit) | **Deprecated shim** (`[Obsolete]`, namespace `Faolline.GraphStandard.Legacy`) — back-compat subclass of `Faolline.GraphCore.ClearCollectionAction`; new graphs should reference the GraphCore type directly |
 | `CollectionContainsCondition` | condition | satisfied when the collection contains a configured value (absent key ⇒ false) |
 | `CollectionCountAtLeastCondition` | condition | satisfied when the collection's **distinct entry count** ≥ a threshold (threshold 0 ⇒ always true; absent key ⇒ 0) |
 | `CollectionItemCountAtLeastCondition` | condition | satisfied when a **specific entry's stacked quantity** ≥ a threshold — the stacking counterpart of `CollectionCountAtLeastCondition` (threshold 0 ⇒ always true; absent entry ⇒ 0) |

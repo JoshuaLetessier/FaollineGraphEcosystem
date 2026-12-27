@@ -14,7 +14,7 @@ Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
    https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=com.faolline.graphcore#master
    ```
    For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.8.2`.
+   trying it), use a tag instead of `#master` — e.g. `...?path=com.faolline.graphcore#v1.9.0`.
 2. Open **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
 3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
    added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.

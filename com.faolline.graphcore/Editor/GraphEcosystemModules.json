@@ -20,7 +20,7 @@
     {
       "displayName": "Graph Standard (buffer)",
       "package": "com.faolline.graphstandard",
-      "version": "0.21.0",
+      "version": "0.22.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },
