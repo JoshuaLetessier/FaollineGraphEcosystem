@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.34.0]
+
+### Added
+- The audio of the voices a dialogue played is unloaded once it is over, unless another running dialogue uses them.
+  On by default: `releaseVoicesAtEnd` on `DialogueDriver`, `ReleaseVoices` on `DialoguePlaybackController`.
+- The *Voices* list warns when localized sounds are loaded at launch (`com.faolline.graphlocalization` 0.15.0).
+
 ## [0.33.0]
 
 ### Changed — BREAKING

@@ -24,6 +24,7 @@ namespace Faolline.GraphDialogue.Editor
         private readonly DialogueGraph _graph;
 
         private readonly HelpBox _problem = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "voices-problem" };
+        private readonly HelpBox _loading = new HelpBox(string.Empty, HelpBoxMessageType.Warning) { name = "voices-loading" };
         private readonly Button _build;
         private readonly Button _enableVoices;
         private readonly VisualElement _tools = new VisualElement();
@@ -35,6 +36,7 @@ namespace Faolline.GraphDialogue.Editor
 
         private readonly List<DialogueLineNodeData> _rows = new List<DialogueLineNodeData>();
         private int _signature;
+        private IVisualElementScheduledItem _check;
         private bool _selecting;
 
         /// <summary>A line was selected here: its node id.</summary>
@@ -55,6 +57,8 @@ namespace Faolline.GraphDialogue.Editor
             style.paddingTop = 4f;
 
             Add(_problem);
+            _loading.style.flexShrink = 0f;
+            Add(_loading);
             _build = new Button(_lines.Build) { name = "voices-build", text = "Build tables" };
             _build.style.alignSelf = Align.FlexStart;
             Add(_build);
@@ -103,13 +107,18 @@ namespace Faolline.GraphDialogue.Editor
             {
                 LocalizedLineTable.Changed += OnLinesChanged;
                 LineLanguage.Changed += Refresh;
+                LocalizedSoundLoading.Changed += CheckLoadingSoon;
                 _lines.Reload();
                 Refresh();
+                // Later too: a window restored with the Editor attaches before the tables are readable.
+                CheckLoading();
+                CheckLoadingSoon();
             });
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
                 LocalizedLineTable.Changed -= OnLinesChanged;
                 LineLanguage.Changed -= Refresh;
+                LocalizedSoundLoading.Changed -= CheckLoadingSoon;
             });
             // Lines are added, removed and given a speaker on the canvas and in the inspector, which don't say so.
             schedule.Execute(() => { if (Signature() != _signature) Refresh(); }).Every(500);
@@ -122,7 +131,26 @@ namespace Faolline.GraphDialogue.Editor
         private void OnLinesChanged(BaseGraph graph)
         {
             if (graph == null) _lines.Reload();
-            if (graph == null || graph == _graph) Refresh();
+            if (graph == null || graph == _graph)
+            {
+                Refresh();
+                CheckLoading();
+            }
+        }
+
+        // Once the import that raised it is over, and once for a whole batch of them.
+        private void CheckLoadingSoon()
+        {
+            _check ??= schedule.Execute(CheckLoading);
+            _check.ExecuteLater(200);
+        }
+
+        // Reads every localized sound's import settings: not on each refresh.
+        private void CheckLoading()
+        {
+            var warning = LocalizedSoundLoading.Warning();
+            _loading.text = warning ?? string.Empty;
+            _loading.style.display = warning == null ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         // ── Lines ────────────────────────────────────────────────────────────────
