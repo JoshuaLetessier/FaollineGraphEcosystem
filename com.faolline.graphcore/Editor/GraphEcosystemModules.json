@@ -27,7 +27,7 @@
     {
       "displayName": "Graph Localization",
       "package": "com.faolline.graphlocalization",
-      "version": "0.15.0",
+      "version": "0.16.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -42,14 +42,14 @@
     {
       "displayName": "Accessibility (reading and input)",
       "package": "com.faolline.accessibility",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "required": false,
       "dependsOn": []
     },
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.34.0",
+      "version": "0.35.0",
       "required": false,
       "dependsOn": [ "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },

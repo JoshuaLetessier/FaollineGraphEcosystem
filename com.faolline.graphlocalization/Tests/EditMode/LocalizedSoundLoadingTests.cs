@@ -75,6 +75,15 @@ namespace Faolline.GraphLocalization.Tests
         }
 
         [Test]
+        public void ThePreloadedSounds_AreNamed()
+        {
+            var loaded = Sound("a", true, AudioClipLoadType.DecompressOnLoad);
+            var paths = LocalizedSoundLoading.PreloadedPaths(new[]
+                { loaded, Sound("b", false, AudioClipLoadType.DecompressOnLoad) });
+            CollectionAssert.AreEqual(new[] { AssetDatabase.GetAssetPath(loaded) }, paths);
+        }
+
+        [Test]
         public void SoundsKeptCompressed_AreCountedApart()
         {
             var message = LocalizedSoundLoading.Message(new[] { Sound("a", true, AudioClipLoadType.CompressedInMemory) });

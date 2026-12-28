@@ -9,6 +9,11 @@
         "com.faolline.graphcore.Editor",
         "com.faolline.graphlocalization.Runtime",
         "com.faolline.graphlocalization.Editor",
+        "com.faolline.accessibility.Runtime",
+        "com.faolline.accessibility.Editor",
+        "com.faolline.graphdialoguesystem.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,6 +1,6 @@
 # Faolline Accessibility
 
-**Version**: 0.5.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.6.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits, and
@@ -89,6 +89,33 @@ the camera's view shows left, right or behind (`Listener` to hear from elsewhere
 `Suspended` apply. `PlayOneShot` cannot be seen on an `AudioSource`: signal those yourself.
 
 Your own display reads `Captions.Current.Shown` each frame: text, entry, direction, seconds left.
+
+## Audit your project
+
+**Faolline > Accessibility > Audit**, then *Run audit*. It looks at what goes into the build (enabled scenes,
+resources, preloaded and addressable assets) and never changes it. Each finding says what is missing, who it hinders,
+which recommendation asks for it and what to do; *Show* selects the object.
+
+| Check | Looks for |
+|---|---|
+| Sounds without a caption | sounds in no caption catalogue and not declared as carrying no information |
+| Caption catalogues | a sound in two entries, a caption longer than two lines |
+| Canvas texts | TextMeshPro and legacy texts without `ReadableText` |
+| Interface documents | a `UIDocument` without `ToolkitReadingApplier`, texts without `a11y-text` (elements made by code are not seen) |
+| Held commands | input actions with a *Hold* interaction, to check |
+
+`graphlocalization` adds the voices loaded at launch, `graphdialoguesystem` the voiced lines without text.
+
+- **Set aside** one finding or a whole group that is not a problem, with the reason; restore it any time.
+- **No information**: a sound that tells nothing. For a whole folder: right-click it,
+  *Faolline > Accessibility: sounds carry no information*.
+- **To check by hand**: what no tool can tell, with a note each.
+
+All of it is saved in `ProjectSettings/AccessibilityAudit.json`: commit it. An audit without findings does not mean
+the game is accessible.
+
+**Add your own check**: a class implementing `IAccessibilityCheck` in an editor assembly is found and run.
+`ICaptionExclusion` (sounds told otherwise) and `ITextSizer` (texts a component sizes itself) work the same way.
 
 ## For what only your game knows
 

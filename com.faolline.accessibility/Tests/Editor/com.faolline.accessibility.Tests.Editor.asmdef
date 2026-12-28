@@ -1,0 +1,14 @@
+{
+    "name": "com.faolline.accessibility.Tests.Editor",
+    "rootNamespace": "Faolline.Accessibility.Tests",
+    "references": [ "com.faolline.accessibility.Runtime", "com.faolline.accessibility.Editor", "com.faolline.accessibility.UGUI", "com.faolline.accessibility.Editor.UGUI", "com.faolline.accessibility.Editor.InputSystem", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "includePlatforms": [ "Editor" ],
+    "overrideReferences": true,
+    "precompiledReferences": [ "nunit.framework.dll" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS", "FAOLLINE_ACCESSIBILITY_UGUI", "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" ],
+    "versionDefines": [
+        { "name": "com.unity.ugui", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_UGUI" },
+        { "name": "com.unity.inputsystem", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" }
+    ]
+}

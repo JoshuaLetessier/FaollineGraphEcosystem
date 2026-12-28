@@ -1,0 +1,9 @@
+{
+    "name": "com.faolline.accessibility.Editor.UGUI",
+    "rootNamespace": "Faolline.Accessibility.Editor",
+    "references": [ "com.faolline.accessibility.Runtime", "com.faolline.accessibility.Editor", "com.faolline.accessibility.UGUI", "Unity.TextMeshPro", "UnityEngine.UI" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true,
+    "defineConstraints": [ "FAOLLINE_ACCESSIBILITY_UGUI" ],
+    "versionDefines": [ { "name": "com.unity.ugui", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_UGUI" } ]
+}

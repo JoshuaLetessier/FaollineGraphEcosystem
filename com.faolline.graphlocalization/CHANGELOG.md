@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.16.0]
+
+### Added
+- With `com.faolline.accessibility` 0.6.0 installed, its audit lists the voices loaded at launch.
+- `LocalizedSoundLoading.PreloadedPaths()`.
+
 ## [0.15.0]
 
 ### Added

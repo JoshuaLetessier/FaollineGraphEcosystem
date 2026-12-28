@@ -80,6 +80,12 @@ namespace Faolline.GraphTest.Tests
         private const string A11yInputTests      = "com.faolline.accessibility.Tests.InputSystem";
         private const string A11yInputTestsPlay  = "com.faolline.accessibility.Tests.InputSystemPlayMode";
 
+        private const string A11yEditor          = "com.faolline.accessibility.Editor";
+        private const string A11yEditorUGui      = "com.faolline.accessibility.Editor.UGUI";
+        private const string A11yEditorInput     = "com.faolline.accessibility.Editor.InputSystem";
+        private const string A11yEditorTests     = "com.faolline.accessibility.Tests.Editor";
+        private const string LocA11yEditor       = "com.faolline.graphlocalization.Editor.Accessibility";
+
         // ── External assembly names (Unity + UnitySaveSystem) ───────────────────
         private const string TestRunner        = "UnityEngine.TestRunner";
         private const string TestRunnerEditor  = "UnityEditor.TestRunner";
@@ -111,6 +117,11 @@ namespace Faolline.GraphTest.Tests
             [A11yRuntime] = new string[0],
             [A11yUGui]    = new[] { A11yRuntime, TextMeshPro, UGui },
             [A11yInput]   = new[] { A11yRuntime, InputSystem },
+            [A11yEditor]      = new[] { A11yRuntime },
+            [A11yEditorUGui]  = new[] { A11yRuntime, A11yEditor, A11yUGui, TextMeshPro, UGui },
+            [A11yEditorInput] = new[] { A11yEditor, InputSystem },
+            // Compiled only when accessibility is there: localization does not depend on it.
+            [LocA11yEditor]   = new[] { LocEditor, A11yEditor },
 
             // ── Tier 1 · Neutral capabilities (foundation only) ─────────────────
             [StdRuntime]  = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
@@ -135,7 +146,7 @@ namespace Faolline.GraphTest.Tests
             [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn, LogRuntime },
             [LogEditor]      = new[] { LogRuntime },
             [StdEditor]      = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
-            [DialogueEditor] = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime },
+            [DialogueEditor] = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime, A11yRuntime, A11yEditor, DialogueUI },
             [QuestEditor]    = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, LocEditor, LogRuntime },
             [FlowEditor]     = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, FlowRuntime, LogRuntime },
             [AddrBridgeEditor] = new[] { CoreRuntime, CoreRuntimeCore, FlowEditor, LogRuntime, UnityAddrEditor },
@@ -161,6 +172,7 @@ namespace Faolline.GraphTest.Tests
             [StarterEditor]    = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime, LogRuntime },
 
             // ── Test assemblies ─────────────────────────────────────────────────
+            [A11yEditorTests]     = new[] { A11yRuntime, A11yEditor, A11yUGui, A11yEditorUGui, A11yEditorInput, InputSystem, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [A11yTests]           = new[] { A11yRuntime, TestRunner, TestRunnerEditor },
             [A11yUGuiTests]       = new[] { A11yRuntime, A11yUGui, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [A11yTestsPlay]       = new[] { A11yRuntime, TestRunner },
@@ -176,7 +188,7 @@ namespace Faolline.GraphTest.Tests
             [SaveBridgeTests]     = new[] { SaveBridgeRuntime, SaveRuntime, CoreRuntime, CoreRuntimeCore, SaveSystemCore, SaveSystemJson, TestRunner, TestRunnerEditor },
             [AddrBridgeTests]     = new[] { AddrBridgeRuntime, AddrBridgeEditor, FlowRuntime, FlowEditor, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [AddrBridgeTestsPlay] = new[] { AddrBridgeRuntime, FlowRuntime, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner },
-            [DialogueTests]       = new[] { DialogueRuntime, DialogueEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, TestRunner, TestRunnerEditor },
+            [DialogueTests]       = new[] { DialogueRuntime, DialogueEditor, DialogueUI, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, A11yRuntime, A11yEditor, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [DialogueTestsPlay]   = new[] { DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TestRunner, TestRunnerEditor },
             [DialogueUITests]     = new[] { A11yRuntime, A11yUGui, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [DialogueUITestsPlay] = new[] { A11yRuntime, A11yUGui, A11yInput, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
