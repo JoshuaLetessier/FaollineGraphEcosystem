@@ -1,0 +1,9 @@
+{
+    "name": "com.faolline.accessibility.Editor.InputSystem",
+    "rootNamespace": "Faolline.Accessibility.Editor",
+    "references": [ "com.faolline.accessibility.Editor", "Unity.InputSystem" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true,
+    "defineConstraints": [ "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" ],
+    "versionDefines": [ { "name": "com.unity.inputsystem", "expression": "", "define": "FAOLLINE_ACCESSIBILITY_INPUTSYSTEM" } ]
+}

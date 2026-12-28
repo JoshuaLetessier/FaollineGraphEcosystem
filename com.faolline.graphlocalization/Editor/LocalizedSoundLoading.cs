@@ -23,15 +23,36 @@ namespace Faolline.GraphLocalization.Editor
             return store == null ? null : Message(store.DirectlyReferencedSounds());
         }
 
+        /// <summary>The sounds loaded at launch.</summary>
+        public static IReadOnlyList<string> PreloadedPaths()
+        {
+            var store = TableStores.Active;
+            return store == null ? new List<string>() : PreloadedPaths(store.DirectlyReferencedSounds());
+        }
+
+        internal static List<string> PreloadedPaths(IEnumerable<AudioClip> sounds)
+        {
+            var paths = new List<string>();
+            foreach (var clip in sounds)
+                if (LoadedAtLaunch(clip, out _)) paths.Add(AssetDatabase.GetAssetPath(clip));
+            return paths;
+        }
+
+        private static bool LoadedAtLaunch(AudioClip clip, out AudioImporterSampleSettings settings)
+        {
+            settings = default;
+            if (!(AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip)) is AudioImporter importer)) return false;
+            settings = Settings(importer);
+            return settings.preloadAudioData && settings.loadType != AudioClipLoadType.Streaming;
+        }
+
         internal static string Message(IEnumerable<AudioClip> sounds)
         {
             int count = 0, compressed = 0;
             long bytes = 0;
             foreach (var clip in sounds)
             {
-                if (!(AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip)) is AudioImporter importer)) continue;
-                var settings = Settings(importer);
-                if (!settings.preloadAudioData || settings.loadType == AudioClipLoadType.Streaming) continue;
+                if (!LoadedAtLaunch(clip, out var settings)) continue;
                 count++;
                 if (settings.loadType == AudioClipLoadType.CompressedInMemory) compressed++;
                 else bytes += (long)clip.samples * clip.channels * sizeof(short);

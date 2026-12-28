@@ -1,0 +1,7 @@
+{
+    "name": "com.faolline.accessibility.Editor",
+    "rootNamespace": "Faolline.Accessibility.Editor",
+    "references": [ "com.faolline.accessibility.Runtime" ],
+    "includePlatforms": [ "Editor" ],
+    "autoReferenced": true
+}

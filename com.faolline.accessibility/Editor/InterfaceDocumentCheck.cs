@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Faolline.Accessibility.Editor
+{
+    /// <summary>
+    /// UI Toolkit: documents that do not apply the reading settings, and texts that do not follow the text size.
+    /// Elements created by code during play are not seen.
+    /// </summary>
+    public sealed class InterfaceDocumentCheck : IAccessibilityCheck
+    {
+        public string Title => "Interface documents (UI Toolkit; elements created by code are not seen)";
+        public string Guideline => "Xbox Accessibility Guideline 101 (text resizable up to 200 %)";
+        public string Hinders => "players with low vision";
+
+        public void Run(AuditContext context, List<AuditFinding> findings)
+        {
+            var sizers = Auditor.Found<ITextSizer>().ToList();
+            var owners = context.Components<MonoBehaviour>().Where(c => c.component != null).ToList();
+
+            foreach (var (path, document) in context.Components<UIDocument>())
+            {
+                // The caption view sizes its own lines.
+                if (document.visualTreeAsset == null || document.GetComponent<CaptionView>() != null) continue;
+                var place = AuditContext.PlaceOf(document.transform);
+                if (document.GetComponent<ToolkitReadingApplier>() == null)
+                {
+                    findings.Add(new AuditFinding(path, $"'{place}' does not apply the player's reading settings.",
+                        "Add ToolkitReadingApplier next to its UIDocument, then mark texts with the class a11y-text.",
+                        place));
+                    continue;
+                }
+
+                var root = document.visualTreeAsset.CloneTree();
+                foreach (var element in root.Query<TextElement>().ToList())
+                {
+                    bool internalPart = element.GetClasses().Any(c => c.StartsWith("unity-"));
+                    if (string.IsNullOrEmpty(element.text) && internalPart) continue;
+                    if (Marked(element) || owners.Any(o => sizers.Any(s => s.Sizes(o.component, document, element))))
+                        continue;
+                    var name = !string.IsNullOrEmpty(element.name) ? element.name
+                        : !string.IsNullOrEmpty(element.text) ? element.text : element.GetType().Name;
+                    findings.Add(new AuditFinding(path, $"The text '{name}' of '{place}' does not follow the text size.",
+                        "Give it, or a parent, the class a11y-text.", $"{place}/{ElementPlace(element)}"));
+                }
+            }
+        }
+
+        private static bool Marked(VisualElement element)
+        {
+            for (var e = element; e != null; e = e.parent)
+                if (e.ClassListContains(ToolkitReadingApplier.TextClass)) return true;
+            return false;
+        }
+
+        private static string ElementPlace(VisualElement element)
+        {
+            var parts = new List<string>();
+            for (var e = element; e.parent != null; e = e.parent)
+                parts.Add(string.IsNullOrEmpty(e.name) ? $"{e.GetType().Name}{e.parent.IndexOf(e)}" : e.name);
+            parts.Reverse();
+            return string.Join("/", parts);
+        }
+    }
+}
