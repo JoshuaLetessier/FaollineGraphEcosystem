@@ -10,4 +10,4 @@
 - [x] T008 README, CHANGELOG, version 0.38.0
 - [x] T009 All EditMode and PlayMode tests pass
 - [x] T010 Review by the `relecteur` agent
-- [ ] T011 Hand test (user): the spreadsheet on a French system, a printed script
+- [x] T011 Hand test (user): the spreadsheet on a French system, a printed script
