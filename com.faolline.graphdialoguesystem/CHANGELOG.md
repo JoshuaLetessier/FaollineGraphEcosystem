@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.0]
+
+### Added
+- **Recording script for voice actors** (`Faolline > Dialogue > Recording Script`, or **Export…** in the *Voices* list):
+  a spreadsheet of the lines of one dialogue or of the whole project, in one language, and a printable script per
+  character, optionally limited to what is left to record. Each line comes with the file name expected for its
+  recording.
+
 ## [0.37.0]
 
 ### Added
