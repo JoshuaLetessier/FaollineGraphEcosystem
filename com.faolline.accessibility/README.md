@@ -1,6 +1,6 @@
 # Faolline Accessibility
 
-**Version**: 0.7.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.8.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits, and
@@ -101,6 +101,7 @@ which recommendation asks for it and what to do; *Show* selects the object.
 | Sounds without a caption | sounds in no caption catalogue and not declared as carrying no information |
 | Caption catalogues | a sound in two entries, a caption longer than two lines |
 | Canvas texts | TextMeshPro and legacy texts without `ReadableText` |
+| Canvas texts too small | texts under the minimum of XAG 101 on the screen chosen in the window (console 26 px at 1080p, PC and VR 18 px, mobile 18 px per 100 DPI). UI Toolkit, sizes set by code and world texts are not measured |
 | Interface documents | a `UIDocument` without `ToolkitReadingApplier`, texts without `a11y-text` (elements made by code are not seen) |
 | Held commands | input actions with a *Hold* interaction, to check |
 

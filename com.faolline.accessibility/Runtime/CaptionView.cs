@@ -16,7 +16,7 @@ namespace Faolline.Accessibility
 
         [SerializeField, Min(0f), Tooltip("Distance from the bottom, so that captions stay above dialogue subtitles.")]
         private float bottom = 240f;
-        [SerializeField, Min(8f)] private float fontSize = 24f;
+        [SerializeField, Min(8f)] private float fontSize = 26f;
 
         private readonly List<Label> _lines = new List<Label>();
         private VisualElement _box;
