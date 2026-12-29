@@ -17,6 +17,7 @@ namespace Faolline.Accessibility
         public float choiceTimeMultiplier = 1f;
         public bool noChoiceTimeLimit;
         public float textScale = 1f;
+        public float pressDelay;
         public float backgroundOpacity = -1f;
         public bool captionSounds;
         public bool captionAmbience;

@@ -38,6 +38,15 @@ namespace Faolline.Accessibility
             public bool invertY;
         }
 
+        /// <summary>A mode other than the authored one for a mashed command.</summary>
+        [Serializable]
+        public sealed class Repeat
+        {
+            public string command;
+            public RepeatMode mode;
+        }
+
+        public List<Repeat> repeats = new List<Repeat>();
         public List<Key> keys = new List<Key>();
         public List<Mode> modes = new List<Mode>();
         public List<Analog> analogs = new List<Analog>();

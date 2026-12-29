@@ -1,6 +1,6 @@
 # Faolline Accessibility
 
-**Version**: 0.8.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.9.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
 The player's reading comfort, for any game: text size, background opacity, reading speed and time limits, and
@@ -154,6 +154,30 @@ input.SetHoldMode(runAction, HoldMode.Toggle); // Hold (authored), Toggle, Press
 ```
 
 Toggled commands switch off when `ReadingSettings.Current.Suspended` is set.
+
+**Repeated presses.** For a command the player must mash (forcing a door, a quick time event), read it through
+`Repeated` and give them the choice (XAG 107):
+
+```csharp
+var push = input.Repeated(forceAction, heldPerSecond: 5f);
+input.SetRepeatMode(forceAction, RepeatMode.Hold);   // or Press, or Authored (mash, the default)
+
+// in Update
+if (push.Completed) Open();                          // Press: one press does it all
+else if (push.Pressed) Push();                       // one counted press, mashed or held
+```
+
+**Delay between presses.** `ReadingSettings.Current.PressDelay = 0.5f;` makes a command ignore a second press for
+that long, for hands that press twice without meaning to. It is off by default, goes up to 1 s, and is saved with the
+reading settings. Read single presses through `Pressed` so that they honour it:
+
+```csharp
+var use = input.Pressed(useAction);
+if (use.WasPressed) Use();
+```
+
+Held commands and `graphdialoguesystem`'s dialogue controls honour it too. Not concerned: actions your game reads
+directly, menus driven by Unity's UI input module, movement and sticks, and mashing the player chose to keep.
 
 **Sticks and analog controls.** `SetSensitivity(look, 1.5f)` (0.1 to 3) and `SetInverted(look, false, true)`; your
 code reads the action as before.

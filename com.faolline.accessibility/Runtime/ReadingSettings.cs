@@ -31,6 +31,7 @@ namespace Faolline.Accessibility
         private bool _noTimeLimit;
         private bool _suspended;
         private float _textScale = 1f;
+        private float _pressDelay;
         private float _minTextScale = DefaultMinTextScale;
         private float _maxTextScale = DefaultMaxTextScale;
         private float _backgroundOpacity = -1f;
@@ -156,6 +157,16 @@ namespace Faolline.Accessibility
             return limited;
         }
 
+        /// <summary>
+        /// Seconds during which a command ignores a new press after one was accepted, for hands that press twice
+        /// without meaning to. From 0 (off, the default) to 1; 0.5 is the value to offer.
+        /// </summary>
+        public float PressDelay
+        {
+            get => _pressDelay;
+            set => Set(ref _pressDelay, float.IsNaN(value) ? 0f : Mathf.Clamp01(value));
+        }
+
         /// <summary>A copy of the saved settings.</summary>
         public ReadingSettingsData Capture() => new ReadingSettingsData
         {
@@ -166,6 +177,7 @@ namespace Faolline.Accessibility
             delayPerCharacter = _delayPerCharacter,
             choiceTimeMultiplier = _timeLimitMultiplier,
             noChoiceTimeLimit = _noTimeLimit,
+            pressDelay = _pressDelay,
             textScale = _textScale, // the player's choice, even beyond the current bounds
             backgroundOpacity = _backgroundOpacity,
             captionSounds = _captioned[(int)CaptionCategory.Sound],
@@ -184,6 +196,7 @@ namespace Faolline.Accessibility
             DelayPerCharacter = data.delayPerCharacter;
             TimeLimitMultiplier = data.choiceTimeMultiplier;
             NoTimeLimit = data.noChoiceTimeLimit;
+            PressDelay = data.pressDelay;
             TextScale = data.textScale;
             BackgroundOpacity = data.backgroundOpacity;
             SetCaptioned(CaptionCategory.Sound, data.captionSounds);

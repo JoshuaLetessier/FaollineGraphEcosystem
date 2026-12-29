@@ -77,6 +77,26 @@ namespace Faolline.GraphDialogue.UI.Tests
         }
 
         [Test]
+        public void WithADelay_ADoublePressAdvancesOnce()
+        {
+            double now = 10;
+            _controls.Now = () => now;
+            ReadingSettings.Current.PressDelay = 0.5f;
+            _source.Line();
+
+            _controls.ProcessInput(true, true, 0);
+            _frame++;
+            now += 0.2;
+            _controls.ProcessInput(true, true, 0);
+            Assert.AreEqual(1, _source.AdvanceCount);
+
+            _frame++;
+            now += 0.4;
+            _controls.ProcessInput(true, true, 0);
+            Assert.AreEqual(2, _source.AdvanceCount);
+        }
+
+        [Test]
         public void SuspendedTimers_IgnoreInput()
         {
             _source.Line();

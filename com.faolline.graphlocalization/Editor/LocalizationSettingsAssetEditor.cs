@@ -12,7 +12,7 @@ namespace Faolline.GraphLocalization.Editor
         private SerializedProperty _localeValidation;
         private SerializedProperty _playerStrictMode;
 
-        private static readonly string[] _validationHelp =
+        private static string[] _validationHelp => new[]
         {
             Tr.T("Permissive — Gaps accepted silently. Use during early development when translations are not ready."),
             Tr.T("Warn — Log a warning for each untranslated locale. Default: catches problems without blocking iteration."),
@@ -20,7 +20,7 @@ namespace Faolline.GraphLocalization.Editor
         };
         private static readonly MessageType[] _validationMsgType = { MessageType.None, MessageType.Warning, MessageType.Error };
 
-        private static readonly string[] _strictModeHelp =
+        private static string[] _strictModeHelp => new[]
         {
             Tr.T("Permissive — Missing keys fall back to #key silently. Safe for production builds."),
             Tr.T("Audit — Fall back to #key, log a warning, and record missing keys in MissingKeys. Default."),

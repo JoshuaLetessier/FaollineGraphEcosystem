@@ -82,6 +82,24 @@ namespace Faolline.GraphTest.Tests
             Assert.Greater(checkedCount, 400, $"Only {checkedCount} texts were found under {root}.");
         }
 
+        // Unity forbids reading the preference from the constructor of a window or an inspector.
+        private static readonly Regex InInitializer = new Regex(
+            @"^[ \t]*(?:(?:private|public|internal|protected|static|readonly)\s+)+[\w<>\[\],.?]+\s+\w+\s*=\s*[^>;\s][^;]*?\bTr\.[TFP]\(",
+            RegexOptions.Multiline);
+
+        [Test]
+        public void NoText_IsTranslatedInAFieldInitializer()
+        {
+            var root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(
+                AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("FrenchTextsTests t:MonoScript")[0]))))));
+            var found = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
+                .Select(f => f.Replace('\\', '/'))
+                .Where(f => f.Contains("/Editor") && !f.Contains("/Tests/"))
+                .SelectMany(f => InInitializer.Matches(File.ReadAllText(f)).Cast<Match>().Select(m => $"{f}: {m.Value.Trim()}"))
+                .ToList();
+            Assert.IsEmpty(found, string.Join("\n", found));
+        }
+
         private static Dictionary<string, string> French(IEnumerable<string> files)
         {
             var french = new Dictionary<string, string>();

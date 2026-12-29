@@ -68,6 +68,66 @@ namespace Faolline.Accessibility.Tests
             yield return Keys();
         }
 
+        // Counts what the game would see, frame by frame, while the keys are in that state.
+        private IEnumerator Watch(float seconds, System.Action each, params Key[] keys)
+        {
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(keys));
+            var end = Time.realtimeSinceStartup + seconds;
+            int frames = 0;
+            while (Time.realtimeSinceStartup < end || frames++ < 3)
+            {
+                yield return null;
+                each();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MashedCommand_CountsEachPress_AHeldKey_OrOnePressForAll()
+        {
+            var mash = _input.Repeated(_run, 10f);
+            int pressed = 0, completed = 0;
+            void Count() { if (mash.Pressed) pressed++; if (mash.Completed) completed++; }
+
+            yield return Watch(0f, Count, Key.LeftShift);
+            yield return Watch(0f, Count);
+            Assert.AreEqual(1, pressed);
+
+            _input.SetRepeatMode(_run, RepeatMode.Hold);
+            pressed = 0;
+            yield return Watch(0.55f, Count, Key.LeftShift);
+            Assert.That(pressed, Is.InRange(4, 8), "about ten a second");
+            yield return Watch(0f, Count);
+            pressed = 0;
+            yield return Watch(0.3f, Count);
+            Assert.AreEqual(0, pressed);
+
+            _input.SetRepeatMode(_run, RepeatMode.Press);
+            yield return Watch(0f, Count, Key.LeftShift);
+            yield return Watch(0f, Count);
+            Assert.AreEqual(1, completed);
+            Assert.AreEqual(0, pressed);
+        }
+
+        [UnityTest]
+        public IEnumerator WithADelay_ADoublePressCountsOnce_AlsoWhenToggling()
+        {
+            ReadingSettings.Current.PressDelay = 1f;
+            var press = _input.Pressed(_run);
+            _input.SetHoldMode(_confirm, HoldMode.Toggle);
+            var held = _input.Held(_confirm);
+            int pressed = 0;
+            void Count() { if (press.WasPressed) pressed++; }
+
+            for (int i = 0; i < 2; i++)
+            {
+                yield return Watch(0f, Count, Key.LeftShift, Key.C);
+                yield return Watch(0f, Count);
+            }
+
+            Assert.AreEqual(1, pressed);
+            Assert.IsTrue(held.IsActive, "the second press did not switch it back off");
+        }
+
         [UnityTest]
         public IEnumerator HeldCommand_FollowsTheKey_OrIsToggled()
         {

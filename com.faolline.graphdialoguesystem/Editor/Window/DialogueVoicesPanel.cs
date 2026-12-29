@@ -31,7 +31,7 @@ namespace Faolline.GraphDialogue.Editor
         private readonly VisualElement _tools = new VisualElement();
         private readonly PopupField<string> _language = new PopupField<string> { name = "voices-language" };
         private readonly PopupField<string> _speaker = new PopupField<string> { name = "voices-speaker" };
-        private readonly Toggle _onlyToDo = new Toggle { name = "voices-todo", text = Tr.T("Only what is missing or changed") };
+        private readonly Toggle _onlyToDo = new Toggle { name = "voices-todo" };
         private readonly Label _count = new Label { name = "voices-count" };
         private readonly MultiColumnListView _list;
 
@@ -51,6 +51,7 @@ namespace Faolline.GraphDialogue.Editor
         public DialogueVoicesPanel(LocalizedLineTable lines, DialogueGraph graph)
         {
             _lines = lines;
+            _onlyToDo.text = Tr.T("Only what is missing or changed");
             _graph = graph;
             name = "dialogue-voices-panel";
             style.paddingLeft = 8f;
@@ -414,7 +415,7 @@ namespace Faolline.GraphDialogue.Editor
             private readonly PopupField<VoiceTakeState> _state = new PopupField<VoiceTakeState>(
                 new List<VoiceTakeState> { VoiceTakeState.None, VoiceTakeState.Provisional, VoiceTakeState.Final, VoiceTakeState.ToRedo },
                 0, LineStatusStyle.Describe, LineStatusStyle.Describe);
-            private readonly Label _changed = new Label(Tr.T("↻ text changed"));
+            private readonly Label _changed = new Label();
             private DialogueLineNodeData _line;
 
             public TakeCell(DialogueVoicesPanel owner)
@@ -424,6 +425,7 @@ namespace Faolline.GraphDialogue.Editor
                 style.flexGrow = 1f;
                 _state.RegisterValueChangedCallback(e => { if (_line != null) _owner._lines.SetTakeState(_owner.Locale, _line, e.newValue); });
                 Add(_state);
+                _changed.text = Tr.T("↻ text changed");
                 _changed.style.fontSize = 10f;
                 _changed.style.marginLeft = 3f;
                 _changed.style.color = LineStatusStyle.Color(LocalizedLineStatus.VoiceToRedo);

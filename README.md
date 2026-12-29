@@ -27,10 +27,10 @@ package do I need").
 |---|---|---|
 | [`com.faolline.graphcore`](com.faolline.graphcore/) | 0.51.0 | Base package — nodes, edges, runner, and the three context primitives (Variables / Signals / Collections) |
 | [`com.faolline.graphlocalization`](com.faolline.graphlocalization/) | 0.17.0 | Locale tables: CSV, Unity 6.7's built-in localization or `com.unity.localization` |
-| [`com.faolline.accessibility`](com.faolline.accessibility/) | 0.8.0 | Player accessibility for any game (text size, opacity, time limits, sound captions, remapping, hold/toggle) — zero dependencies |
+| [`com.faolline.accessibility`](com.faolline.accessibility/) | 0.9.0 | Player accessibility for any game (text size, opacity, time limits, sound captions, remapping, hold/toggle) — zero dependencies |
 | [`com.faolline.graphlogging`](com.faolline.graphlogging/) | 0.5.0 | Shared, category-based `Logging.Info/Report/Warning/Error` facade — zero dependencies, adoptable by any package |
 | [`com.faolline.graphstandard`](com.faolline.graphstandard/) | 0.22.0 | Reactive (k-of-N) and Flow (fork/join) execution engines, domain-neutral standard nodes |
-| [`com.faolline.graphdialoguesystem`](com.faolline.graphdialoguesystem/) | 0.36.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
+| [`com.faolline.graphdialoguesystem`](com.faolline.graphdialoguesystem/) | 0.37.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
 | [`com.faolline.graphgameflow`](com.faolline.graphgameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
 | [`com.faolline.graphgameflow.addressables`](com.faolline.graphgameflow.addressables/) | 0.8.0 | Bridges graphgameflow's scene loader to `com.unity.addressables` |
 | [`com.faolline.graphquest`](com.faolline.graphquest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
