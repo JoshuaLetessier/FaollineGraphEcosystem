@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 
 Internal verification package — not for distribution; history starts being tracked from 0.4.0.
 
+## [0.12.0]
+
+### Added
+- The editor windows and inspectors in French (Preferences > Faolline). Needs `com.faolline.graphlogging` 0.5.0.
+
 ## [0.11.0]
 
 ### Changed — BREAKING

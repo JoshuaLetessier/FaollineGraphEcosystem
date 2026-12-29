@@ -2,6 +2,7 @@
     "name": "com.faolline.starterGraph.Editor",
     "rootNamespace": "Faolline.StarterGraph.Editor",
     "references": [
+        "com.faolline.graphlogging.Editor",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",
         "com.faolline.graphcore.Editor",

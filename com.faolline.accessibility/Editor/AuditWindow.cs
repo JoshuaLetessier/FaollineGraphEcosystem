@@ -10,6 +10,8 @@ namespace Faolline.Accessibility.Editor
     /// <summary>The audit: findings by check, what was set aside, and the manual checks.</summary>
     public sealed class AuditWindow : EditorWindow
     {
+        private void OnEnable() => titleContent = new GUIContent(Tr.T("Accessibility audit"));
+
         private const string SetAsideKey = "set-aside";
 
         private readonly HashSet<AuditFinding> _selected = new HashSet<AuditFinding>();
@@ -25,13 +27,13 @@ namespace Faolline.Accessibility.Editor
 
         [MenuItem("Faolline/Accessibility/Audit")]
         public static void Open()
-            => GetWindow<AuditWindow>("Accessibility audit").minSize = new Vector2(420f, 240f);
+            => GetWindow<AuditWindow>(Tr.T("Accessibility audit")).minSize = new Vector2(420f, 240f);
 
         private void CreateGUI()
         {
             _record = AuditRecord.Project();
             var bar = new Toolbar();
-            bar.Add(new ToolbarButton(Audit) { text = "Run audit" });
+            bar.Add(new ToolbarButton(Audit) { text = Tr.T("Run audit") });
             rootVisualElement.Add(bar);
             _scroll = new ScrollView();
             _scroll.style.flexGrow = 1f;
@@ -46,7 +48,7 @@ namespace Faolline.Accessibility.Editor
                 using var context = new AuditContext(AuditContext.BuildRoots());
                 _scanned = context.AssetPaths.Count;
                 _groups = Auditor.Run(context, _record, Auditor.Checks(),
-                    (title, progress) => EditorUtility.DisplayCancelableProgressBar("Accessibility audit", title, progress));
+                    (title, progress) => EditorUtility.DisplayCancelableProgressBar(Tr.T("Accessibility audit"), title, progress));
             }
             finally
             {
@@ -62,11 +64,10 @@ namespace Faolline.Accessibility.Editor
             if (_scroll == null) return;
             _scroll.Clear();
             if (_groups == null)
-                Text("Run the audit to look at what goes into the build: enabled scenes, resources, preloaded and addressable assets.");
+                Text(Tr.T("Run the audit to look at what goes into the build: enabled scenes, resources, preloaded and addressable assets."));
             else
             {
-                Text($"{_groups.Sum(g => g.Findings.Count)} findings · {_record.ManualLeft} manual checks left · " +
-                     $"{_scanned} assets of the build looked at", true);
+                Text(Tr.F("{0} findings · {1} manual checks left · {2} assets of the build looked at", _groups.Sum(g => g.Findings.Count), _record.ManualLeft, _scanned), true);
                 SetAsideBar();
                 foreach (var group in _groups) Group(group);
                 SetAsideList();
@@ -117,18 +118,18 @@ namespace Faolline.Accessibility.Editor
         private void SetAsideBar()
         {
             var row = Row(_scroll);
-            var reason = new TextField("Reason") { value = _reason };
+            var reason = new TextField(Tr.T("Reason")) { value = _reason };
             reason.style.flexGrow = 1f;
             reason.RegisterValueChangedCallback(e => _reason = e.newValue);
             row.Add(reason);
-            row.Add(new Button(() => SetAside(_selected.ToList())) { text = "Set aside the ticked ones" });
+            row.Add(new Button(() => SetAside(_selected.ToList())) { text = Tr.T("Set aside the ticked ones") });
         }
 
         private void SetAside(List<AuditFinding> findings)
         {
             if (string.IsNullOrWhiteSpace(_reason))
             {
-                ShowNotification(new GUIContent("Write the reason first."));
+                ShowNotification(new GUIContent(Tr.T("Write the reason first.")));
                 return;
             }
             _record.SetAside(findings, _reason.Trim());
@@ -146,15 +147,15 @@ namespace Faolline.Accessibility.Editor
         {
             if (shown >= total) return;
             parent.Add(new Button(() => { _shown[key] = shown + PageSize; Redraw(); })
-                { text = $"Show more ({total - shown} left)" });
+                { text = Tr.F("Show more ({0} left)", total - shown) });
         }
 
         private void Group(AuditGroup group)
         {
             var check = group.Check;
-            var count = group.Error != null ? "not checked" : group.Findings.Count == 0 ? "nothing found" : group.Findings.Count.ToString();
+            var count = group.Error != null ? Tr.T("not checked") : group.Findings.Count == 0 ? Tr.T("nothing found") : group.Findings.Count.ToString();
             var fold = Fold(check.GetType().FullName, $"{check.Title} — {count}");
-            Text($"{check.Guideline}. Hinders {check.Hinders}.", parent: fold).style.opacity = 0.7f;
+            Text(Tr.F("{0}. Hinders {1}.", check.Guideline, check.Hinders), parent: fold).style.opacity = 0.7f;
             if (group.Error != null) fold.Add(new HelpBox(group.Error, HelpBoxMessageType.Error));
             if (group.Findings.Count > 1)
             {
@@ -164,7 +165,7 @@ namespace Faolline.Accessibility.Editor
                     if (all) _selected.ExceptWith(group.Findings);
                     else _selected.UnionWith(group.Findings);
                     Redraw();
-                }) { text = all ? "Untick all" : $"Tick all {group.Findings.Count}" });
+                }) { text = all ? Tr.T("Untick all") : Tr.F("Tick all {0}", group.Findings.Count) });
             }
             var key = check.GetType().FullName;
             var shown = Shown(key, group.Findings.Count);
@@ -179,9 +180,9 @@ namespace Faolline.Accessibility.Editor
                 });
                 row.Add(tick);
                 Fill(Text($"{finding.Message}\n{finding.Advice}", parent: row));
-                row.Add(new Button(() => Select(finding)) { text = "Show" });
+                row.Add(new Button(() => Select(finding)) { text = Tr.T("Show") });
                 if (check is CaptionlessSoundCheck)
-                    row.Add(new Button(() => Silence(group, finding)) { text = "No information" });
+                    row.Add(new Button(() => Silence(group, finding)) { text = Tr.T("No information") });
             }
             More(fold, key, shown, group.Findings.Count);
         }
@@ -212,26 +213,26 @@ namespace Faolline.Accessibility.Editor
         private void SetAsideList()
         {
             var silent = _record.SilentPaths.ToList();
-            var fold = Fold(SetAsideKey, $"Set aside — {_record.SetAsideFindings.Count} findings, {silent.Count} silent sounds or folders");
+            var fold = Fold(SetAsideKey, Tr.F("Set aside — {0} findings, {1} silent sounds or folders", _record.SetAsideFindings.Count, silent.Count));
             var shown = Shown(SetAsideKey, _record.SetAsideFindings.Count);
             foreach (var aside in _record.SetAsideFindings.Take(shown).ToList())
                 Restorable(fold, $"{aside.label}  —  {aside.reason}", () => _record.Restore(aside.key));
             More(fold, SetAsideKey, shown, _record.SetAsideFindings.Count);
             foreach (var path in silent)
-                Restorable(fold, $"No information: {path}", () => _record.SetSilent(path, false));
+                Restorable(fold, Tr.F("No information: {0}", path), () => _record.SetSilent(path, false));
         }
 
         private void Restorable(VisualElement parent, string label, System.Action restore)
         {
             var row = Row(parent);
             Fill(Text(label, parent: row));
-            row.Add(new Button(() => { restore(); Redraw(); }) { text = "Restore (then run again)" });
+            row.Add(new Button(() => { restore(); Redraw(); }) { text = Tr.T("Restore (then run again)") });
         }
 
         private void Manual()
         {
-            var fold = Fold("manual", $"To check by hand — {_record.ManualLeft} left");
-            Text("No tool can tell these. An audit without findings does not mean the game is accessible.", parent: fold)
+            var fold = Fold("manual", Tr.F("To check by hand — {0} left", _record.ManualLeft));
+            Text(Tr.T("No tool can tell these. An audit without findings does not mean the game is accessible."), parent: fold)
                 .style.opacity = 0.7f;
             foreach (var check in ManualChecks.All)
             {

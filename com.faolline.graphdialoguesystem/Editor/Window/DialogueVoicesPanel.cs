@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,8 +18,8 @@ namespace Faolline.GraphDialogue.Editor
     /// </summary>
     internal sealed class DialogueVoicesPanel : VisualElement
     {
-        internal const string AllSpeakers = "All speakers";
-        internal const string NoSpeaker = "(no speaker)";
+        internal static string AllSpeakers => Tr.T("All speakers");
+        internal static string NoSpeaker => Tr.T("(no speaker)");
 
         private readonly LocalizedLineTable _lines;
         private readonly DialogueGraph _graph;
@@ -30,7 +31,7 @@ namespace Faolline.GraphDialogue.Editor
         private readonly VisualElement _tools = new VisualElement();
         private readonly PopupField<string> _language = new PopupField<string> { name = "voices-language" };
         private readonly PopupField<string> _speaker = new PopupField<string> { name = "voices-speaker" };
-        private readonly Toggle _onlyToDo = new Toggle { name = "voices-todo", text = "Only what is missing or changed" };
+        private readonly Toggle _onlyToDo = new Toggle { name = "voices-todo", text = Tr.T("Only what is missing or changed") };
         private readonly Label _count = new Label { name = "voices-count" };
         private readonly MultiColumnListView _list;
 
@@ -59,7 +60,7 @@ namespace Faolline.GraphDialogue.Editor
             Add(_problem);
             _loading.style.flexShrink = 0f;
             Add(_loading);
-            _build = new Button(_lines.Build) { name = "voices-build", text = "Build tables" };
+            _build = new Button(_lines.Build) { name = "voices-build", text = Tr.T("Build tables") };
             _build.style.alignSelf = Align.FlexStart;
             Add(_build);
 
@@ -68,7 +69,7 @@ namespace Faolline.GraphDialogue.Editor
             _tools.style.flexShrink = 0f;
             _tools.style.marginBottom = 4f;
             Add(_tools);
-            _language.tooltip = "The language of the texts and voices listed. The inspector shows the same one.";
+            _language.tooltip = Tr.T("The language of the texts and voices listed. The inspector shows the same one.");
             _language.RegisterValueChangedCallback(e => { if (e.target == _language) LineLanguage.Current = e.newValue; });
             _tools.Add(_language);
             _speaker.RegisterValueChangedCallback(e => { if (e.target == _speaker) Refresh(); });
@@ -81,12 +82,12 @@ namespace Faolline.GraphDialogue.Editor
             _tools.Add(spacer);
             _enableVoices = new Button(_lines.EnableVoices)
             {
-                name = "voices-enable", text = "Build voice tables",
-                tooltip = "This project only builds the text tables. Voices need their own."
+                name = "voices-enable", text = Tr.T("Build voice tables"),
+                tooltip = Tr.T("This project only builds the text tables. Voices need their own.")
             };
             _tools.Add(_enableVoices);
             _count.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _count.tooltip = "Voices that are there and suit their text, out of the lines marked as voiced.";
+            _count.tooltip = Tr.T("Voices that are there and suit their text, out of the lines marked as voiced.");
             _tools.Add(_count);
 
             _list = new MultiColumnListView
@@ -226,7 +227,7 @@ namespace Faolline.GraphDialogue.Editor
             int voiced = listed.Count(_lines.IsVoiced);
             int recorded = listed.Count(l => _lines.IsVoiced(l) && _lines.GetVoice(locale, l) != null
                                              && _lines.GetStatus(locale, l) != LocalizedLineStatus.VoiceToRedo);
-            _count.text = voiced == 0 ? "No voiced line" : $"{recorded} / {voiced} voices";
+            _count.text = voiced == 0 ? Tr.T("No voiced line") : Tr.F("{0} / {1} voices", recorded, voiced);
             Show(_enableVoices, !_lines.VoicesEnabled);
 
             var selected = SelectedLineId;
@@ -234,8 +235,8 @@ namespace Faolline.GraphDialogue.Editor
             _rows.AddRange(listed.Where(l => !_onlyToDo.value || _lines.GetStatus(locale, l) != LocalizedLineStatus.Complete));
 
             _list.columns["source"].visible = locale != _lines.SourceLocale;
-            _list.columns["text"].title = $"Text ({locale})";
-            _list.columns["voice"].title = $"Voice ({locale})";
+            _list.columns["text"].title = Tr.F("Text ({0})", locale);
+            _list.columns["voice"].title = Tr.F("Voice ({0})", locale);
             _list.columns["voice"].visible = _lines.VoicesEnabled;
             _list.columns["take"].visible = _list.columns["note"].visible = _lines.VoicesEnabled && _lines.SupportsTakes;
             _list.RefreshItems();
@@ -268,14 +269,14 @@ namespace Faolline.GraphDialogue.Editor
 
         private void AddColumns()
         {
-            AddColumn("speaker", "Speaker", 130f, () => new SpeakerCell(), (cell, line) => cell.Bind(line, _lines.GetStatus(Locale, line)));
-            AddColumn("source", "Source", 240f, MakeSourceCell,
+            AddColumn("speaker", Tr.T("Speaker"), 130f, () => new SpeakerCell(), (cell, line) => cell.Bind(line, _lines.GetStatus(Locale, line)));
+            AddColumn("source", Tr.T("Source"), 240f, MakeSourceCell,
                 (label, line) => label.text = label.tooltip = _lines.GetText(_lines.SourceLocale, line), stretch: true);
-            AddColumn("text", "Text", 280f, () => new TextCell((line, text) => _lines.SetText(Locale, line, text)),
+            AddColumn("text", Tr.T("Text"), 280f, () => new TextCell((line, text) => _lines.SetText(Locale, line, text)),
                 (cell, line) => cell.Bind(line, _lines.GetText(Locale, line)), stretch: true);
-            AddColumn("voice", "Voice", 210f, () => new VoiceCell(this), (cell, line) => cell.Bind(line));
-            AddColumn("take", "Take", 110f, () => new TakeCell(this), (cell, line) => cell.Bind(line));
-            AddColumn("note", "Note", 180f, () => new TextCell((line, note) => _lines.SetNote(line, note)),
+            AddColumn("voice", Tr.T("Voice"), 210f, () => new VoiceCell(this), (cell, line) => cell.Bind(line));
+            AddColumn("take", Tr.T("Take"), 110f, () => new TakeCell(this), (cell, line) => cell.Bind(line));
+            AddColumn("note", Tr.T("Note"), 180f, () => new TextCell((line, note) => _lines.SetNote(line, note)),
                 (cell, line) => cell.Bind(line, _lines.GetNote(line)), stretch: true);
         }
 
@@ -388,7 +389,7 @@ namespace Faolline.GraphDialogue.Editor
                 _clip.RegisterValueChangedCallback(e =>
                 {
                     if (_line == null || _owner._lines.SetVoice(_owner.Locale, _line, e.newValue as AudioClip)) return;
-                    EditorFeedback.Notify(this, "This voice cannot be assigned: choose an audio file of the project.");
+                    EditorFeedback.Notify(this, Tr.T("This voice cannot be assigned: choose an audio file of the project."));
                     Bind(_line);
                 });
                 Add(_clip);
@@ -402,7 +403,7 @@ namespace Faolline.GraphDialogue.Editor
                 bool voiced = _owner._lines.IsVoiced(line);
                 _clip.SetValueWithoutNotify(_owner._lines.GetVoice(_owner.Locale, line));
                 style.opacity = voiced ? 1f : 0.5f;
-                tooltip = voiced ? string.Empty : "Not marked as voiced. Assigning a voice marks it.";
+                tooltip = voiced ? string.Empty : Tr.T("Not marked as voiced. Assigning a voice marks it.");
                 _play.Refresh();
             }
         }
@@ -413,7 +414,7 @@ namespace Faolline.GraphDialogue.Editor
             private readonly PopupField<VoiceTakeState> _state = new PopupField<VoiceTakeState>(
                 new List<VoiceTakeState> { VoiceTakeState.None, VoiceTakeState.Provisional, VoiceTakeState.Final, VoiceTakeState.ToRedo },
                 0, LineStatusStyle.Describe, LineStatusStyle.Describe);
-            private readonly Label _changed = new Label("↻ text changed");
+            private readonly Label _changed = new Label(Tr.T("↻ text changed"));
             private DialogueLineNodeData _line;
 
             public TakeCell(DialogueVoicesPanel owner)
@@ -436,7 +437,7 @@ namespace Faolline.GraphDialogue.Editor
                 Show(_state, _owner._lines.GetVoice(_owner.Locale, line) != null);
                 _state.SetValueWithoutNotify(_owner._lines.GetTakeState(_owner.Locale, line));
                 Show(_changed, recorded != null);
-                _changed.tooltip = recorded != null ? $"Recorded from: “{recorded}”" : string.Empty;
+                _changed.tooltip = recorded != null ? Tr.F("Recorded from: “{0}”", recorded) : string.Empty;
             }
         }
     }

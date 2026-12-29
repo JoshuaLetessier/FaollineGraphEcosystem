@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -34,7 +35,7 @@ namespace Faolline.GraphCore.Editor
             style.height = EditorPrefs.GetFloat(HeightPrefKey, DefaultHeight);
             style.backgroundColor = new Color(0.16f, 0.16f, 0.16f);
 
-            _handle.tooltip = "Drag to resize";
+            _handle.tooltip = Tr.T("Drag to resize");
             _handle.style.height = 6f;
             _handle.style.flexShrink = 0f;
             _handle.style.borderTopWidth = 1f;

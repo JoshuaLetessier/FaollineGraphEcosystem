@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -80,8 +81,8 @@ namespace Faolline.StarterGraph.Editor
         {
             toolbar.Add(new ToolbarButton(RunGraph)
             {
-                text = "▶ Run",
-                tooltip = "Run this graph here, without Play: the Run panel opens below the canvas and the canvas follows the run."
+                text = Tr.T("▶ Run"),
+                tooltip = Tr.T("Run this graph here, without Play: the Run panel opens below the canvas and the canvas follows the run.")
             });
         }
 
@@ -208,7 +209,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                SetStatus("No session: click Run first.");
+                SetStatus(Tr.T("No session: click Run first."));
                 return;
             }
 
@@ -221,14 +222,14 @@ namespace Faolline.StarterGraph.Editor
 
             if (!_activeRunner.CanGoBack)
             {
-                SetStatus("← Nothing to go back to.");
+                SetStatus(Tr.T("← Nothing to go back to."));
                 return;
             }
             _restoring = true;
             _activeRunner.GoBack();
             _restoring = false;
             var node = _activeRunner.CurrentNode;
-            SetStatus($"← Back at {Describe(node)}.");
+            SetStatus(Tr.F("← Back at {0}.", Describe(node)));
             ShowCurrentAfterRewind();
         }
 
@@ -250,7 +251,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                SetStatus("No session: click Run first.");
+                SetStatus(Tr.T("No session: click Run first."));
                 return;
             }
 
@@ -263,14 +264,14 @@ namespace Faolline.StarterGraph.Editor
 
             if (!_activeRunner.CanGoBackToCheckpoint)
             {
-                SetStatus("⏮ No checkpoint in the history.");
+                SetStatus(Tr.T("⏮ No checkpoint in the history."));
                 return;
             }
             _restoring = true;
             _activeRunner.GoBackToCheckpoint();
             _restoring = false;
             var node = _activeRunner.CurrentNode;
-            SetStatus($"⏮ Back at checkpoint {Describe(node)}.");
+            SetStatus(Tr.F("⏮ Back at checkpoint {0}.", Describe(node)));
             ShowCurrentAfterRewind();
         }
 
@@ -289,14 +290,14 @@ namespace Faolline.StarterGraph.Editor
         {
             if (graph == null)
             {
-                SetStatus("No graph loaded.", warning: true);
+                SetStatus(Tr.T("No graph loaded."), warning: true);
                 return;
             }
 
             if (string.IsNullOrEmpty(graph.EntryNodeId))
             {
-                SetStatus("No Start node: add one and save before running.", warning: true);
-                Notify("Add a Start node and save before running.");
+                SetStatus(Tr.T("No Start node: add one and save before running."), warning: true);
+                Notify(Tr.T("Add a Start node and save before running."));
                 return;
             }
 
@@ -348,7 +349,7 @@ namespace Faolline.StarterGraph.Editor
             }
 
             DrainLoop();
-            if (startValues != null) SetStatus($"{StatusText}   (start values: {startValues})");
+            if (startValues != null) SetStatus(Tr.F("{0}   (start values: {1})", StatusText, startValues));
         }
 
         private BaseGraph _runGraph;
@@ -361,7 +362,7 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_waitingForChoice)
             {
-                SetStatus(_hasActiveSession ? "Not at a choice." : "No session: click Run first.");
+                SetStatus(_hasActiveSession ? Tr.T("Not at a choice.") : Tr.T("No session: click Run first."));
                 return;
             }
 
@@ -381,12 +382,12 @@ namespace Faolline.StarterGraph.Editor
         {
             if (!_hasActiveSession)
             {
-                SetStatus("No session: click Run first.");
+                SetStatus(Tr.T("No session: click Run first."));
                 return;
             }
             if (_waitingForChoice)
             {
-                SetStatus("⏸ Paused at a choice: use Choose.");
+                SetStatus(Tr.T("⏸ Paused at a choice: use Choose."));
                 return;
             }
             if (_activeRunner.State == RunnerState.WaitingForTime)
@@ -397,7 +398,7 @@ namespace Faolline.StarterGraph.Editor
             }
             if (_activeRunner.State != RunnerState.NodeReady)
             {
-                SetStatus("Nothing to continue: the run has ended. Use GoBack first.");
+                SetStatus(Tr.T("Nothing to continue: the run has ended. Use GoBack first."));
                 return;
             }
 
@@ -418,17 +419,17 @@ namespace Faolline.StarterGraph.Editor
                     var available = GetAvailableChoices(choiceNode);
                     if (available.Count == 0)
                     {
-                        SetStatus("⚠ Stuck at a choice: no choice passes its condition (or none defined).", warning: true);
+                        SetStatus(Tr.T("⚠ Stuck at a choice: no choice passes its condition (or none defined)."), warning: true);
                         Logging.Warning("StarterGraph.Editor", "Run stuck at a choice: no choice passed its condition, or no choices defined.");
                         _waitingChoiceNode = choiceNode;
-                        UpdateRunPanel(RunStepKind.Stuck, "Stuck at a choice: no choice passes its condition.");
+                        UpdateRunPanel(RunStepKind.Stuck, Tr.T("Stuck at a choice: no choice passes its condition."));
                         _waitingChoiceNode = null;
                         return;
                     }
 
                     _waitingForChoice = true;
                     _waitingChoiceNode = choiceNode;
-                    SetStatus($"⏸ Choice: {available.Count} option(s), pick one with Choose.");
+                    SetStatus(Tr.F("⏸ Choice: {0} option(s), pick one with Choose.", available.Count));
                     UpdateRunPanel(RunStepKind.Choice, StepText(choiceNode));
                     return;
                 }
@@ -441,26 +442,26 @@ namespace Faolline.StarterGraph.Editor
             {
                 var waiting = _activeRunner.CurrentNode;
                 var reason = BaseNodeView.WaitReason(waiting);
-                SetStatus($"⏸ Waiting: {reason}.");
+                SetStatus(Tr.F("⏸ Waiting: {0}.", reason));
                 UpdateRunPanel(RunStepKind.Waiting, StepText(waiting));
                 return;
             }
             if (_stuck)
             {
-                SetStatus("⚠ Stuck: no valid outgoing edge, or an entry condition failed.", warning: true);
+                SetStatus(Tr.T("⚠ Stuck: no valid outgoing edge, or an entry condition failed."), warning: true);
                 Logging.Warning("StarterGraph.Editor", "Run stuck: no valid outgoing edge, or an entry condition failed. Make sure all nodes are connected.");
-                UpdateRunPanel(RunStepKind.Stuck, "Stuck: no valid outgoing edge, or an entry condition failed.");
+                UpdateRunPanel(RunStepKind.Stuck, Tr.T("Stuck: no valid outgoing edge, or an entry condition failed."));
             }
             else if (_steps >= MaxSteps)
             {
-                SetStatus($"⚠ Aborted after {MaxSteps} steps: possible infinite loop.", warning: true);
+                SetStatus(Tr.F("⚠ Aborted after {0} steps: possible infinite loop.", MaxSteps), warning: true);
                 Logging.Error("StarterGraph.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
-                UpdateRunPanel(RunStepKind.Stuck, $"Aborted after {MaxSteps} steps: possible infinite loop.");
+                UpdateRunPanel(RunStepKind.Stuck, Tr.F("Aborted after {0} steps: possible infinite loop.", MaxSteps));
             }
             else
             {
-                SetStatus($"■ Ended: {_endReason}.");
-                UpdateRunPanel(RunStepKind.Ended, $"Ended: {_endReason}");
+                SetStatus(Tr.F("■ Ended: {0}.", _endReason));
+                UpdateRunPanel(RunStepKind.Ended, Tr.F("Ended: {0}", _endReason));
             }
         }
 

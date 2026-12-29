@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -20,7 +21,7 @@ namespace Faolline.GraphDialogue.Editor
         public DialogueLineNodeView(DialogueLineNodeData data)
         {
             _data = data;
-            title = "Line";
+            title = Tr.T("Line");
             AddToClassList("gd-node-line");
             Initialize(data);
         }
@@ -48,7 +49,7 @@ namespace Faolline.GraphDialogue.Editor
             badge.AddToClassList("fg-speaker-badge");
             badge.style.backgroundColor = SpeakerColor(speakerKey);
             row.Add(badge);
-            var speakerLabel = new Label(string.IsNullOrEmpty(speakerKey) ? "(no speaker)" : speakerKey) { pickingMode = PickingMode.Ignore };
+            var speakerLabel = new Label(string.IsNullOrEmpty(speakerKey) ? Tr.T("(no speaker)") : speakerKey) { pickingMode = PickingMode.Ignore };
             speakerLabel.AddToClassList("fg-row-value");
             speakerLabel.AddToClassList("gd-node-speaker");
             row.Add(speakerLabel);
@@ -59,7 +60,7 @@ namespace Faolline.GraphDialogue.Editor
 
             var expression = _data?.ExpressionKey;
             if (!string.IsNullOrEmpty(expression) && expression != "neutral")
-                AddChip(expression, ChipGrey, "Expression");
+                AddChip(expression, ChipGrey, Tr.T("Expression"));
 
             AddDefaultContent();
         }

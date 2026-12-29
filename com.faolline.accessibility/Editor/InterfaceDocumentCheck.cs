@@ -11,9 +11,9 @@ namespace Faolline.Accessibility.Editor
     /// </summary>
     public sealed class InterfaceDocumentCheck : IAccessibilityCheck
     {
-        public string Title => "Interface documents (UI Toolkit; elements created by code are not seen)";
-        public string Guideline => "Xbox Accessibility Guideline 101 (text resizable up to 200 %)";
-        public string Hinders => "players with low vision";
+        public string Title => Tr.T("Interface documents (UI Toolkit; elements created by code are not seen)");
+        public string Guideline => Tr.T("Xbox Accessibility Guideline 101 (text resizable up to 200 %)");
+        public string Hinders => Tr.T("players with low vision");
 
         public void Run(AuditContext context, List<AuditFinding> findings)
         {
@@ -27,8 +27,8 @@ namespace Faolline.Accessibility.Editor
                 var place = AuditContext.PlaceOf(document.transform);
                 if (document.GetComponent<ToolkitReadingApplier>() == null)
                 {
-                    findings.Add(new AuditFinding(path, $"'{place}' does not apply the player's reading settings.",
-                        "Add ToolkitReadingApplier next to its UIDocument, then mark texts with the class a11y-text.",
+                    findings.Add(new AuditFinding(path, Tr.P("'{0}' does not apply the player's reading settings.", place),
+                        Tr.T("Add ToolkitReadingApplier next to its UIDocument, then mark texts with the class a11y-text."),
                         place));
                     continue;
                 }
@@ -42,8 +42,8 @@ namespace Faolline.Accessibility.Editor
                         continue;
                     var name = !string.IsNullOrEmpty(element.name) ? element.name
                         : !string.IsNullOrEmpty(element.text) ? element.text : element.GetType().Name;
-                    findings.Add(new AuditFinding(path, $"The text '{name}' of '{place}' does not follow the text size.",
-                        "Give it, or a parent, the class a11y-text.", $"{place}/{ElementPlace(element)}"));
+                    findings.Add(new AuditFinding(path, Tr.P("The text '{0}' of '{1}' does not follow the text size.", name, place),
+                        Tr.T("Give it, or a parent, the class a11y-text."), $"{place}/{ElementPlace(element)}"));
                 }
             }
         }

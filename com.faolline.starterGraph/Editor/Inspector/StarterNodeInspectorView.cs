@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -89,7 +90,7 @@ namespace Faolline.StarterGraph.Editor
 
         private void BuildChoiceSection(ChoiceNodeData node)
         {
-            var foldout = new Foldout { text = "Choices", value = true };
+            var foldout = new Foldout { text = Tr.T("Choices"), value = true };
 
             foreach (var baseChoice in node.Choices)
             {
@@ -123,7 +124,7 @@ namespace Faolline.StarterGraph.Editor
                 foldout.Add(row);
             }
 
-            foldout.Add(new Button(() => AddChoice(node)) { text = "Add Choice" });
+            foldout.Add(new Button(() => AddChoice(node)) { text = Tr.T("Add Choice") });
             Add(foldout);
         }
 
@@ -131,13 +132,13 @@ namespace Faolline.StarterGraph.Editor
         private VisualElement BuildBoundLabelField(SerializedProperty nodeElement)
         {
             var labelProp = nodeElement.FindPropertyRelative("_label");
-            if (labelProp == null) return new Label("(no _label property found)");
-            var field = new PropertyField(labelProp, "Label");
+            if (labelProp == null) return new Label(Tr.T("(no _label property found)"));
+            var field = new PropertyField(labelProp, Tr.T("Label"));
             field.Bind(SerializedGraph);
             return field;
         }
 
         private static VisualElement BuildUnboundLabelField(StarterStatementNodeData node)
-            => new Label($"Label: {node.Label}");
+            => new Label(Tr.F("Label: {0}", node.Label));
     }
 }

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -48,7 +49,7 @@ namespace Faolline.GraphCore.Editor
             public readonly List<List<GraphEditorPanel>> Panels = new List<List<GraphEditorPanel>>();
         }
 
-        private const string Title = "Graph Editor";
+        private static string Title => Tr.T("Graph Editor");
 
         [SerializeField] private List<GroupState> _groups = new List<GroupState> { new GroupState() };
         [SerializeField] private int _focused;
@@ -210,7 +211,7 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         public void NavigateInto(BaseGraph target)
         {
-            if (target == null) { EditorFeedback.Notify(rootVisualElement, "The linked graph is missing."); return; }
+            if (target == null) { EditorFeedback.Notify(rootVisualElement, Tr.T("The linked graph is missing.")); return; }
             if (G.Active < 0) { OpenGraph(target); return; }
             if (!GraphEditorWindowRegistry.HasPanel(target.GetType())) { GraphEditorWindowRegistry.Open(target); return; }
             if (target == ActiveGraph) return;
@@ -283,7 +284,7 @@ namespace Faolline.GraphCore.Editor
             if (index < 0 || index >= G.Tabs.Count) return;
             if (_groups.Count == 1 && G.Tabs.Count < 2)
             {
-                EditorFeedback.Notify(rootVisualElement, "Open a second graph to split the window.");
+                EditorFeedback.Notify(rootVisualElement, Tr.T("Open a second graph to split the window."));
                 return;
             }
             _vertical = vertical;
@@ -336,11 +337,11 @@ namespace Faolline.GraphCore.Editor
 
         public void AddItemsToMenu(GenericMenu menu)
         {
-            menu.AddItem(new GUIContent("New Graph Editor Window"), false, () => NewWindow());
+            menu.AddItem(new GUIContent(Tr.T("New Graph Editor Window")), false, () => NewWindow());
             bool canSplit = G.Active >= 0 && (_groups.Count == 2 || G.Tabs.Count > 1);
-            AddMenuItem(menu, "Split Right", canSplit, () => SplitTab(G.Active, false));
-            AddMenuItem(menu, "Split Down", canSplit, () => SplitTab(G.Active, true));
-            AddMenuItem(menu, "Unsplit", _groups.Count == 2, Unsplit);
+            AddMenuItem(menu, Tr.T("Split Right"), canSplit, () => SplitTab(G.Active, false));
+            AddMenuItem(menu, Tr.T("Split Down"), canSplit, () => SplitTab(G.Active, true));
+            AddMenuItem(menu, Tr.T("Unsplit"), _groups.Count == 2, Unsplit);
         }
 
         private static void AddMenuItem(GenericMenu menu, string label, bool enabled, GenericMenu.MenuFunction action)
@@ -620,20 +621,20 @@ namespace Faolline.GraphCore.Editor
             empty.style.alignItems = Align.Center;
             empty.style.justifyContent = Justify.Center;
 
-            var title = new Label("No graph open");
+            var title = new Label(Tr.T("No graph open"));
             title.style.fontSize = 16f;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             title.style.marginBottom = 10f;
             empty.Add(title);
 
-            var open = new Button { text = "Open graph…", name = "open-graph" };
+            var open = new Button { text = Tr.T("Open graph…"), name = "open-graph" };
             open.style.minWidth = 180f;
             open.style.height = 30f;
             open.style.fontSize = 13f;
             open.clicked += () => ShowPicker(open, ui);
             empty.Add(open);
 
-            var hint = new Label("…or double-click a graph asset in the Project window.");
+            var hint = new Label(Tr.T("…or double-click a graph asset in the Project window."));
             hint.style.opacity = 0.6f;
             hint.style.marginTop = 6f;
             empty.Add(hint);
@@ -727,7 +728,7 @@ namespace Faolline.GraphCore.Editor
             ui.Recent.Clear();
             var recent = GraphBrowser.RecentGraphs(8);
             if (recent.Count == 0) return;
-            var header = new Label("Recent");
+            var header = new Label(Tr.T("Recent"));
             header.style.opacity = 0.7f;
             header.style.marginBottom = 4f;
             ui.Recent.Add(header);
@@ -778,7 +779,7 @@ namespace Faolline.GraphCore.Editor
                 label.style.unityFontStyleAndWeight = active ? FontStyle.Bold : FontStyle.Normal;
                 tab.Add(label);
 
-                var close = new Button(() => { _focused = group; CloseTab(index); }) { text = "×", tooltip = "Close (saves the graph)" };
+                var close = new Button(() => { _focused = group; CloseTab(index); }) { text = "×", tooltip = Tr.T("Close (saves the graph)") };
                 close.style.marginLeft = 4f;
                 close.style.width = 18f;
                 close.style.height = 18f;
@@ -800,7 +801,7 @@ namespace Faolline.GraphCore.Editor
                 ui.TabBar.Add(tab);
             }
 
-            var add = new Button { text = "+", tooltip = "Open a graph in a new tab" };
+            var add = new Button { text = "+", tooltip = Tr.T("Open a graph in a new tab") };
             add.style.width = 24f;
             add.clicked += () => ShowPicker(add, ui);
             ui.TabBar.Add(add);
@@ -813,16 +814,16 @@ namespace Faolline.GraphCore.Editor
             DropdownMenuAction.Status On(bool ok) => ok ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled;
             Action<DropdownMenuAction> In(Action a) => _ => { _focused = group; a(); };
 
-            evt.menu.AppendAction("Close", In(() => CloseTab(index)));
-            evt.menu.AppendAction("Close Others", In(() => CloseOtherTabs(index)), On(count > 1));
-            evt.menu.AppendAction("Close All", In(CloseAllTabs));
+            evt.menu.AppendAction(Tr.T("Close"), In(() => CloseTab(index)));
+            evt.menu.AppendAction(Tr.T("Close Others"), In(() => CloseOtherTabs(index)), On(count > 1));
+            evt.menu.AppendAction(Tr.T("Close All"), In(CloseAllTabs));
             evt.menu.AppendSeparator();
-            evt.menu.AppendAction("Split Right", In(() => SplitTab(index, false)), On(split || count > 1));
-            evt.menu.AppendAction("Split Down", In(() => SplitTab(index, true)), On(split || count > 1));
-            evt.menu.AppendAction("Move to Other Side", In(() => MoveTabToOtherGroup(index)), On(split));
-            evt.menu.AppendAction("Unsplit", _ => Unsplit(), On(split));
+            evt.menu.AppendAction(Tr.T("Split Right"), In(() => SplitTab(index, false)), On(split || count > 1));
+            evt.menu.AppendAction(Tr.T("Split Down"), In(() => SplitTab(index, true)), On(split || count > 1));
+            evt.menu.AppendAction(Tr.T("Move to Other Side"), In(() => MoveTabToOtherGroup(index)), On(split));
+            evt.menu.AppendAction(Tr.T("Unsplit"), _ => Unsplit(), On(split));
             evt.menu.AppendSeparator();
-            evt.menu.AppendAction("Move to New Window", In(() => MoveTabToNewWindow(index)));
+            evt.menu.AppendAction(Tr.T("Move to New Window"), In(() => MoveTabToNewWindow(index)));
             evt.StopPropagation();
         }
 
@@ -857,7 +858,7 @@ namespace Faolline.GraphCore.Editor
                 }
                 else
                 {
-                    var crumb = new Button(() => { _focused = group; NavigateTo(level); }) { text = name, tooltip = "Back to this graph" };
+                    var crumb = new Button(() => { _focused = group; NavigateTo(level); }) { text = name, tooltip = Tr.T("Back to this graph") };
                     crumb.style.backgroundColor = Color.clear;
                     crumb.style.borderLeftWidth = crumb.style.borderRightWidth = 0f;
                     crumb.style.borderTopWidth = crumb.style.borderBottomWidth = 0f;

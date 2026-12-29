@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -43,10 +44,10 @@ namespace Faolline.GraphCore.Editor
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.style.flexGrow = 1f;
             Add(scroll);
-            _scenarioRow = Section(scroll, "START VALUES");
-            _variables = Section(scroll, "VARIABLES");
-            _collections = Section(scroll, "COLLECTIONS");
-            _signals = Section(scroll, "SIGNALS");
+            _scenarioRow = Section(scroll, Tr.T("START VALUES"));
+            _variables = Section(scroll, Tr.T("VARIABLES"));
+            _collections = Section(scroll, Tr.T("COLLECTIONS"));
+            _signals = Section(scroll, Tr.T("SIGNALS"));
         }
 
         private static VisualElement Section(VisualElement parent, string title)
@@ -119,22 +120,22 @@ namespace Faolline.GraphCore.Editor
             if (_graph == null) return;
             var row = Row(_scenarioRow);
             var names = RunScenarios.Names(_graph);
-            var choices = new List<string> { "(graph defaults)" };
+            var choices = new List<string> { Tr.T("(graph defaults)") };
             choices.AddRange(names);
             var selected = RunScenarios.Selected(_graph) ?? choices[0];
             var popup = new PopupField<string>(choices, selected)
             {
-                tooltip = "Values written into the context at each Run / Restart (saved on this machine only)."
+                tooltip = Tr.T("Values written into the context at each Run / Restart (saved on this machine only).")
             };
             popup.style.flexGrow = 1f;
             popup.RegisterValueChangedCallback(e => RunScenarios.Select(_graph, e.newValue == choices[0] ? null : e.newValue));
             row.Add(popup);
             if (selected != choices[0])
                 row.Add(new Button(() => { RunScenarios.Delete(_graph, selected); BuildScenarioRow(); })
-                    { text = "✕", tooltip = "Delete these start values." });
+                    { text = "✕", tooltip = Tr.T("Delete these start values.") });
 
             var saveRow = Row(_scenarioRow);
-            var nameField = new TextField { value = string.Empty, tooltip = "Name of the start values to save." };
+            var nameField = new TextField { value = string.Empty, tooltip = Tr.T("Name of the start values to save.") };
             nameField.style.flexGrow = 1f;
             saveRow.Add(nameField);
             saveRow.Add(new Button(() =>
@@ -142,7 +143,7 @@ namespace Faolline.GraphCore.Editor
                 if (string.IsNullOrWhiteSpace(nameField.value) || _context == null) return;
                 RunScenarios.SaveFrom(_graph, nameField.value, _context);
                 BuildScenarioRow();
-            }) { text = "Save current", tooltip = "Save the values below as start values (applied from the next Run / Restart)." });
+            }) { text = Tr.T("Save current"), tooltip = Tr.T("Save the values below as start values (applied from the next Run / Restart).") });
         }
 
         // ── Variables ────────────────────────────────────────────────────────
@@ -155,7 +156,7 @@ namespace Faolline.GraphCore.Editor
             var keys = new List<string>(values.Keys);
             foreach (var key in _declared.Keys) if (!values.ContainsKey(key)) keys.Add(key);
             keys.Sort((a, b) => string.Compare(NameOf(a), NameOf(b), StringComparison.OrdinalIgnoreCase));
-            if (keys.Count == 0) { _variables.Add(Hint("No variables.")); return; }
+            if (keys.Count == 0) { _variables.Add(Hint(Tr.T("No variables."))); return; }
             foreach (var key in keys)
             {
                 values.TryGetValue(key, out var value);
@@ -234,7 +235,7 @@ namespace Faolline.GraphCore.Editor
             _collections.Clear();
             if (_context == null) return;
             var all = _context.GetAllCollections();
-            if (all.Count == 0) _collections.Add(Hint("No collections."));
+            if (all.Count == 0) _collections.Add(Hint(Tr.T("No collections.")));
             foreach (var kv in all)
             {
                 var key = kv.Key;
@@ -249,14 +250,14 @@ namespace Faolline.GraphCore.Editor
                     it.style.flexGrow = 1f;
                     row.Add(it);
                     var captured = item;
-                    row.Add(new Button(() => RemoveItem(key, captured)) { text = "−", tooltip = "Remove one." });
+                    row.Add(new Button(() => RemoveItem(key, captured)) { text = "−", tooltip = Tr.T("Remove one.") });
                 }
                 var addRow = Row(_collections);
-                var field = new TextField { tooltip = "Item to add." };
+                var field = new TextField { tooltip = Tr.T("Item to add.") };
                 field.style.flexGrow = 1f;
                 addRow.Add(field);
                 addRow.Add(new Button(() => { if (!string.IsNullOrWhiteSpace(field.value)) AddItem(key, field.value.Trim()); })
-                    { text = "+", tooltip = "Add this item." });
+                    { text = "+", tooltip = Tr.T("Add this item.") });
             }
         }
 
@@ -290,14 +291,14 @@ namespace Faolline.GraphCore.Editor
                 l.style.flexGrow = 1f;
                 row.Add(l);
                 var captured = signal;
-                row.Add(new Button(() => SignalRaiseRequested?.Invoke(captured)) { text = "Raise", tooltip = "Raise it now: the run resumes." });
+                row.Add(new Button(() => SignalRaiseRequested?.Invoke(captured)) { text = Tr.T("Raise"), tooltip = Tr.T("Raise it now: the run resumes.") });
             }
             var anyRow = Row(_signals);
-            var field = new TextField { tooltip = "Any signal name to raise." };
+            var field = new TextField { tooltip = Tr.T("Any signal name to raise.") };
             field.style.flexGrow = 1f;
             anyRow.Add(field);
             anyRow.Add(new Button(() => { if (!string.IsNullOrWhiteSpace(field.value)) SignalRaiseRequested?.Invoke(field.value.Trim()); })
-                { text = "Raise", tooltip = "Raise this signal." });
+                { text = Tr.T("Raise"), tooltip = Tr.T("Raise this signal.") });
 
             var raised = _context.GetAllRaisedSignals();
             if (raised.Count > 0)

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -94,7 +95,7 @@ namespace Faolline.GraphCore.Editor
         protected virtual string LogContext => "GraphCore";
 
         /// <summary>The foldout title for a sub-graph node (override to e.g. "SubDialogue").</summary>
-        protected virtual string SubGraphSectionTitle => "SubGraph";
+        protected virtual string SubGraphSectionTitle => Tr.T("SubGraph");
 
         /// <summary>
         /// Appends the sections for the universal graphcore node types (End reason, SubGraph target + inherit).
@@ -120,12 +121,12 @@ namespace Faolline.GraphCore.Editor
 
         private void BuildEndReasonSection(EndNodeData node)
         {
-            var foldout = new Foldout { text = "End", value = true };
-            var field = new EnumField("End Reason", node.EndReason);
+            var foldout = new Foldout { text = Tr.T("End"), value = true };
+            var field = new EnumField(Tr.T("End Reason"), node.EndReason);
             field.RegisterValueChangedCallback(e => { node.EndReason = (EndReason)e.newValue; MarkGraphDirty(); });
             foldout.Add(field);
 
-            var outcomeField = new TextField("Outcome Label") { value = node.OutcomeLabel ?? string.Empty, tooltip = "Semantic label to distinguish End nodes sharing the same End Reason (e.g. \"persuaded\", \"rejected\"). Surfaced in EndStep so the consumer can branch on the outcome." };
+            var outcomeField = new TextField(Tr.T("Outcome Label")) { value = node.OutcomeLabel ?? string.Empty, tooltip = Tr.T("Semantic label to distinguish End nodes sharing the same End Reason (e.g. \"persuaded\", \"rejected\"). Surfaced in EndStep so the consumer can branch on the outcome.") };
             outcomeField.RegisterValueChangedCallback(e => { node.OutcomeLabel = e.newValue; MarkGraphDirty(); });
             foldout.Add(outcomeField);
 
@@ -146,13 +147,13 @@ namespace Faolline.GraphCore.Editor
         {
             if (node == null) return;
 
-            var foldout = new Foldout { text = "GraphLink (reference)", value = true };
-            foldout.Add(new Label("Documentary reference — not executed at runtime.")
+            var foldout = new Foldout { text = Tr.T("GraphLink (reference)"), value = true };
+            foldout.Add(new Label(Tr.T("Documentary reference — not executed at runtime."))
             {
                 style = { whiteSpace = WhiteSpace.Normal, opacity = 0.7f, marginBottom = 4 }
             });
 
-            var targetField = new ObjectField("Target Graph")
+            var targetField = new ObjectField(Tr.T("Target Graph"))
             {
                 objectType = typeof(BaseGraph), allowSceneObjects = false, value = node.TargetGraph
             };
@@ -164,7 +165,7 @@ namespace Faolline.GraphCore.Editor
             });
             foldout.Add(targetField);
 
-            var noteField = new TextField("Note") { value = node.Note ?? string.Empty };
+            var noteField = new TextField(Tr.T("Note")) { value = node.Note ?? string.Empty };
             noteField.RegisterValueChangedCallback(e => { node.Note = e.newValue; markDirty?.Invoke(); });
             foldout.Add(noteField);
 
@@ -181,7 +182,7 @@ namespace Faolline.GraphCore.Editor
                 if (result.HasCycle)
                 {
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
+                    EditorFeedback.Notify(this, Tr.F("Cycle refused: {0}", path));
                     return false;
                 }
             }
@@ -207,11 +208,11 @@ namespace Faolline.GraphCore.Editor
             if (node.TargetGraph == null)
             {
                 foldout.Add(new HelpBox(
-                    "No target graph assigned. This sub-graph node will be skipped at runtime with a warning.",
+                    Tr.T("No target graph assigned. This sub-graph node will be skipped at runtime with a warning."),
                     HelpBoxMessageType.Warning));
             }
 
-            var targetField = new ObjectField("Target Graph")
+            var targetField = new ObjectField(Tr.T("Target Graph"))
             {
                 objectType = typeof(BaseGraph), allowSceneObjects = false, value = node.TargetGraph
             };
@@ -222,7 +223,7 @@ namespace Faolline.GraphCore.Editor
                 {
                     var result = CycleDetector.Check(Graph, proposed);
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
+                    EditorFeedback.Notify(this, Tr.F("Cycle refused: {0}", path));
                     targetField.SetValueWithoutNotify(node.TargetGraph);
                     return;
                 }
@@ -231,7 +232,7 @@ namespace Faolline.GraphCore.Editor
             });
             foldout.Add(targetField);
 
-            var inheritToggle = new Toggle("Inherit Parent Context") { value = node.InheritParentContext };
+            var inheritToggle = new Toggle(Tr.T("Inherit Parent Context")) { value = node.InheritParentContext };
             inheritToggle.RegisterValueChangedCallback(e => { node.InheritParentContext = e.newValue; MarkGraphDirty(); });
             foldout.Add(inheritToggle);
 
@@ -286,7 +287,7 @@ namespace Faolline.GraphCore.Editor
         {
             if (nodeElement == null || so == null) return;
 
-            var foldout = new Foldout { text = "Node Properties", value = true };
+            var foldout = new Foldout { text = Tr.T("Node Properties"), value = true };
 
             AddField(foldout, nodeElement, "_title");
             AddField(foldout, nodeElement, "_isRouter");   // Choice nodes only (absent elsewhere: skipped)

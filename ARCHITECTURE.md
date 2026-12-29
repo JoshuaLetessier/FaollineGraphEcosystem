@@ -29,7 +29,8 @@ one of these tiers, and the whole matrix is locked by an automated test (see
 ```
 
 `accessibility` is a second zero-dependency leaf: player reading comfort, with no reference to the ecosystem so that
-any game can use it alone. Its uGUI assembly compiles only with `com.unity.ugui`. Its editor assemblies hold the accessibility audit, which other
+any game can use it alone. Its uGUI assembly compiles only with `com.unity.ugui`. The editor language (`Tr`, one `French.cs` per package) lives in `graphlogging`, which every package requires;
+`accessibility` has its own copy. Its editor assemblies hold the accessibility audit, which other
 packages extend: `graphlocalization` through an assembly compiled only when accessibility is there, so that it does not
 depend on it. `graphdialoguesystem/UI` uses it.
 

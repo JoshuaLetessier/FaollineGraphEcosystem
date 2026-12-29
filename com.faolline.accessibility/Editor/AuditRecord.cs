@@ -48,7 +48,7 @@ namespace Faolline.Accessibility.Editor
             var known = new HashSet<string>(_data.setAside.Select(f => f.key));
             foreach (var finding in findings)
                 if (finding?.Key != null && known.Add(finding.Key))
-                    _data.setAside.Add(new SetAsideFinding { key = finding.Key, label = finding.Message, reason = reason });
+                    _data.setAside.Add(new SetAsideFinding { key = finding.Key, label = finding.Label, reason = reason });
             Save();
         }
 

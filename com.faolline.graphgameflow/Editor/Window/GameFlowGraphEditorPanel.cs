@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -42,18 +43,17 @@ namespace Faolline.GraphGameFlow.Editor
         {
             toolbar.Add(new ToolbarButton(RunFlow)
             {
-                text = "▶ Run",
-                tooltip = "Run this flow here, without Play (\"à sec\"): scene loads are simulated, the Run panel shows " +
-                          "each step and the canvas follows the run."
+                text = Tr.T("▶ Run"),
+                tooltip = Tr.T("Run this flow here, without Play (\"à sec\"): scene loads are simulated, the Run panel shows each step and the canvas follows the run.")
             });
-            toolbar.Add(new ToolbarButton(ValidateGraph) { text = "Validate" });
+            toolbar.Add(new ToolbarButton(ValidateGraph) { text = Tr.T("Validate") });
         }
 
         private void ValidateGraph()
         {
             if (LoadedGraph == null)
             {
-                SetStatus("No graph loaded.", warning: true);
+                SetStatus(Tr.T("No graph loaded."), warning: true);
                 return;
             }
 
@@ -67,7 +67,7 @@ namespace Faolline.GraphGameFlow.Editor
             foreach (var issue in report.Issues)
             {
                 var msg = $"{issue.Severity}: {issue.Message}" +
-                          (string.IsNullOrEmpty(issue.NodeId) ? "" : $" (node {issue.NodeId})");
+                          (string.IsNullOrEmpty(issue.NodeId) ? "" : Tr.F(" (node {0})", issue.NodeId));
                 if (issue.Severity == GraphIssueSeverity.Error) Logging.Error("GraphGameFlow.Editor", msg);
                 else if (issue.Severity == GraphIssueSeverity.Warning) Logging.Warning("GraphGameFlow.Editor", msg);
                 else Logging.Report("GraphGameFlow.Editor", msg);
@@ -102,11 +102,11 @@ namespace Faolline.GraphGameFlow.Editor
         public void RunFlow()
         {
             var graph = LoadedGraph;
-            if (graph == null) { SetStatus("No graph loaded.", warning: true); return; }
+            if (graph == null) { SetStatus(Tr.T("No graph loaded."), warning: true); return; }
             if (string.IsNullOrEmpty(graph.EntryNodeId))
             {
-                SetStatus("No Start node: add one and save before running.", warning: true);
-                Notify("Add a Start node and save before running.");
+                SetStatus(Tr.T("No Start node: add one and save before running."), warning: true);
+                Notify(Tr.T("Add a Start node and save before running."));
                 return;
             }
 
@@ -133,11 +133,11 @@ namespace Faolline.GraphGameFlow.Editor
             catch (GraphCycleException ex)
             {
                 Logging.Error("GraphGameFlow.Editor", $"Cycle detected in graph: {ex.CyclicGraphId}. Run aborted.");
-                Show(RunStepKind.Stuck, "Cycle detected: the run cannot start.");
+                Show(RunStepKind.Stuck, Tr.T("Cycle detected: the run cannot start."));
                 return;
             }
             Drain();
-            if (startValues != null) SetStatus($"{StatusText}   (start values: {startValues})");
+            if (startValues != null) SetStatus(Tr.F("{0}   (start values: {1})", StatusText, startValues));
         }
 
         /// <summary>Ends the Run session: the panel closes and the canvas forgets the run.</summary>
@@ -227,7 +227,7 @@ namespace Faolline.GraphGameFlow.Editor
             if (steps >= MaxSteps)
             {
                 Logging.Error("GraphGameFlow.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
-                Show(RunStepKind.Stuck, $"Aborted after {MaxSteps} steps: possible infinite loop.");
+                Show(RunStepKind.Stuck, Tr.F("Aborted after {0} steps: possible infinite loop.", MaxSteps));
                 return;
             }
             ShowCurrent(paused: false);
@@ -237,11 +237,11 @@ namespace Faolline.GraphGameFlow.Editor
         {
             if (_runner == null) return;
             var node = _runner.CurrentNode;
-            if (_stuck) { Show(RunStepKind.Stuck, "Stuck: no valid branch from this node, or an entry condition failed."); return; }
+            if (_stuck) { Show(RunStepKind.Stuck, Tr.T("Stuck: no valid branch from this node, or an entry condition failed.")); return; }
             switch (_runner.State)
             {
                 case RunnerState.Ended:
-                    Show(RunStepKind.Ended, $"Ended: {_endReason}");
+                    Show(RunStepKind.Ended, Tr.F("Ended: {0}", _endReason));
                     return;
                 case RunnerState.WaitingForSignal:
                 case RunnerState.WaitingForTime:
@@ -249,7 +249,7 @@ namespace Faolline.GraphGameFlow.Editor
                     return;
             }
             if (node is ChoiceNodeData choice && !choice.IsRouter) { Show(RunStepKind.Choice, StepText(node)); return; }
-            Show(RunStepKind.Node, StepText(node), paused ? "Continue to run on." : null);
+            Show(RunStepKind.Node, StepText(node), paused ? Tr.T("Continue to run on.") : null);
         }
 
         private void Show(RunStepKind kind, string text, string caption = null)
@@ -257,7 +257,7 @@ namespace Faolline.GraphGameFlow.Editor
             SetStatus(StatusLine(kind, text), warning: kind == RunStepKind.Stuck);
             if (!_runPanelWired) return;
             var node = _runner?.CurrentNode;
-            var scenes = _context != null && _context.LoadedScenes.Count > 0 ? "Scenes: " + string.Join(", ", _context.LoadedScenes) : "No scene loaded";
+            var scenes = _context != null && _context.LoadedScenes.Count > 0 ? Tr.T("Scenes: ") + string.Join(", ", _context.LoadedScenes) : Tr.T("No scene loaded");
             var step = new RunStepInfo
             {
                 Kind = kind,
@@ -290,8 +290,8 @@ namespace Faolline.GraphGameFlow.Editor
         {
             switch (kind)
             {
-                case RunStepKind.Choice: return $"⏸ Choice: {text}";
-                case RunStepKind.Waiting: return $"⏸ Waiting: {text}";
+                case RunStepKind.Choice: return Tr.F("⏸ Choice: {0}", text);
+                case RunStepKind.Waiting: return Tr.F("⏸ Waiting: {0}", text);
                 case RunStepKind.Ended: return $"■ {text}";
                 case RunStepKind.Stuck: return $"⚠ {text}";
                 default: return $"▶ {text}";

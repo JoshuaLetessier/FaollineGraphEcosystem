@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
@@ -40,9 +41,9 @@ namespace Faolline.GraphCore.Editor
             this.AddManipulator(new ContextualMenuManipulator(evt =>
             {
                 evt.menu.InsertAction(0,
-                    GroupData.IsCollapsed ? "Expand" : "Collapse",
+                    GroupData.IsCollapsed ? Tr.T("Expand") : Tr.T("Collapse"),
                     _ => ToggleCollapse());
-                evt.menu.InsertAction(1, "Remove Selected From Group",
+                evt.menu.InsertAction(1, Tr.T("Remove Selected From Group"),
                     _ => RemoveSelectedNodes(),
                     HasSelectedContainedNodes() ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
                 evt.menu.InsertSeparator("/", 2);
@@ -50,7 +51,7 @@ namespace Faolline.GraphCore.Editor
                 foreach (var (name, color) in GroupPalette.Colors)
                 {
                     var captured = color;
-                    evt.menu.InsertAction(at++, "Color/" + name, _ => SetColor(captured),
+                    evt.menu.InsertAction(at++, Tr.T("Color/") + name, _ => SetColor(captured),
                         GroupPalette.Same(GroupData.Color, captured) ? DropdownMenuAction.Status.Normal | DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
                 }
                 evt.menu.InsertSeparator("/", at);

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using UnityEditor;
 using UnityEngine;
@@ -201,7 +202,7 @@ namespace Faolline.GraphCore.Editor
         /// <summary>Shows (in front) or hides the Run panel.</summary>
         protected void ShowRunPanel(bool show)
         {
-            if (show) ShowInDock(RunPanel, "Run");
+            if (show) ShowInDock(RunPanel, Tr.T("Run"));
             else if (_runPanel != null) HideFromDock(_runPanel);
         }
 
@@ -274,18 +275,16 @@ namespace Faolline.GraphCore.Editor
         {
             var toolbar = new UnityEditor.UIElements.Toolbar();
 
-            toolbar.Add(new UnityEditor.UIElements.ToolbarButton(SaveAndRefresh) { text = "Save" });
+            toolbar.Add(new UnityEditor.UIElements.ToolbarButton(SaveAndRefresh) { text = Tr.T("Save") });
             toolbar.Add(new UnityEditor.UIElements.ToolbarButton(() => _graphView?.ArrangeGraph())
             {
-                text = "Arrange",
-                tooltip = "Auto-arrange the graph into a tidy left-to-right layered layout (clears manual edge bends)."
+                text = Tr.T("Arrange"),
+                tooltip = Tr.T("Auto-arrange the graph into a tidy left-to-right layered layout (clears manual edge bends).")
             });
             toolbar.Add(new UnityEditor.UIElements.ToolbarButton(Refresh)
             {
-                text = "↻ Refresh",
-                tooltip = "Rebuild the canvas (re-render nodes + re-route edges) and reload window data that is "
-                        + "read once when the window opens (e.g. the language list from your localization "
-                        + "settings), without closing the window. Also runs on Save."
+                text = Tr.T("↻ Refresh"),
+                tooltip = Tr.T("Rebuild the canvas (re-render nodes + re-route edges) and reload window data that is read once when the window opens (e.g. the language list from your localization settings), without closing the window. Also runs on Save.")
             });
 
             // Divider: the shared document tools (above) form their own group; a lib's buttons follow as the next.
@@ -313,10 +312,9 @@ namespace Faolline.GraphCore.Editor
             BaseEdgeView.ColorByEndpoints = EditorPrefs.GetBool(ColorEdgesPrefKey, false);
             var colorEdgesToggle = new UnityEditor.UIElements.ToolbarToggle
             {
-                text = "🎨 edge colors",
+                text = Tr.T("🎨 edge colors"),
                 value = BaseEdgeView.ColorByEndpoints,
-                tooltip = "Colour each edge from its source node's colour to its target node's colour, so you can "
-                        + "tell at a glance which nodes an edge links in a dense graph. Off by default."
+                tooltip = Tr.T("Colour each edge from its source node's colour to its target node's colour, so you can tell at a glance which nodes an edge links in a dense graph. Off by default.")
             };
             colorEdgesToggle.RegisterValueChangedCallback(evt =>
             {
@@ -330,9 +328,9 @@ namespace Faolline.GraphCore.Editor
             // coloured top line. Open canvases repaint through GraphEditorPrefs.NodeHeaderStyleChanged.
             var bandHeadersToggle = new UnityEditor.UIElements.ToolbarToggle
             {
-                text = "▀ band headers",
+                text = Tr.T("▀ band headers"),
                 value = GraphEditorPrefs.NodeHeaderStyle == NodeHeaderStyle.Band,
-                tooltip = "Node headers filled with their type's colour. Off: grey headers with a coloured top line."
+                tooltip = Tr.T("Node headers filled with their type's colour. Off: grey headers with a coloured top line.")
             };
             bandHeadersToggle.RegisterValueChangedCallback(evt =>
                 GraphEditorPrefs.NodeHeaderStyle = evt.newValue ? NodeHeaderStyle.Band : NodeHeaderStyle.Line);
@@ -340,18 +338,16 @@ namespace Faolline.GraphCore.Editor
 
             var miniMapToggle = new UnityEditor.UIElements.ToolbarToggle
             {
-                text = "▣ minimap",
+                text = Tr.T("▣ minimap"),
                 value = GraphEditorPrefs.ShowMiniMap,
-                tooltip = "Overview of the whole graph in the canvas corner. Space or Ctrl+F: find a node."
+                tooltip = Tr.T("Overview of the whole graph in the canvas corner. Space or Ctrl+F: find a node.")
             };
             miniMapToggle.RegisterValueChangedCallback(evt => GraphEditorPrefs.ShowMiniMap = evt.newValue);
             toolbar.Add(miniMapToggle);
 
-            var edgeHint = new Label("ⓘ edges")
+            var edgeHint = new Label(Tr.T("ⓘ edges"))
             {
-                tooltip = "Malleable edges — double-click an edge to add a bend point, drag the dots to shape it, "
-                        + "right-click a dot to remove it. Live preview can lag; the routing fully refreshes on "
-                        + "Save (Ctrl+S) or ↻ Refresh."
+                tooltip = Tr.T("Malleable edges — double-click an edge to add a bend point, drag the dots to shape it, right-click a dot to remove it. Live preview can lag; the routing fully refreshes on Save (Ctrl+S) or ↻ Refresh.")
             };
             edgeHint.style.unityTextAlign = TextAnchor.MiddleRight;
             edgeHint.style.opacity = 0.6f;

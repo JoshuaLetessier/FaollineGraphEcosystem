@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -18,19 +19,19 @@ namespace Faolline.GraphCore.Editor
                 foreach (var item in selection)
                     if (item is BaseNodeView) { hasNodeSelection = true; break; }
 
-                var label = hasNodeSelection ? "Group Selection" : "Add Group";
+                var label = hasNodeSelection ? Tr.T("Group Selection") : Tr.T("Add Group");
                 evt.menu.AppendAction(label, _ => GroupSelection(contentViewContainer.WorldToLocal(evt.mousePosition)));
 
                 var notePos = contentViewContainer.WorldToLocal(evt.mousePosition);
-                evt.menu.AppendAction("Add Note", _ => AddNote(notePos));
+                evt.menu.AppendAction(Tr.T("Add Note"), _ => AddNote(notePos));
 
                 var graphLinkPos = contentViewContainer.WorldToLocal(evt.mousePosition);
-                evt.menu.AppendAction("Add GraphLink (reference)", _ =>
+                evt.menu.AppendAction(Tr.T("Add GraphLink (reference)"), _ =>
                     AddNodeToCanvas(new GraphLinkNodeData { NodeType = GraphLinkNodeData.NodeTypeId }, graphLinkPos));
 
                 if (hasNodeSelection)
                 {
-                    evt.menu.AppendAction("Save Selection as Template", _ => SaveSelectionAsTemplate());
+                    evt.menu.AppendAction(Tr.T("Save Selection as Template"), _ => SaveSelectionAsTemplate());
                 }
 
                 var insertPos = contentViewContainer.WorldToLocal(evt.mousePosition);
@@ -40,7 +41,7 @@ namespace Faolline.GraphCore.Editor
                     foreach (var tpl in templates)
                     {
                         var captured = tpl;
-                        evt.menu.AppendAction($"Templates/{captured.name}", _ => InsertTemplate(captured, insertPos));
+                        evt.menu.AppendAction(Tr.F("Templates/{0}", captured.name), _ => InsertTemplate(captured, insertPos));
                     }
                 }
             }

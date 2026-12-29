@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using Faolline.GraphLogging;
@@ -65,11 +66,9 @@ namespace Faolline.GraphLocalization.Editor
             var unfiled = Unfiled(places, store, conversionFolder, store.CollectionsRoot);
             if (unfiled.Count == 0) return;
 
-            if (!EditorUtility.DisplayDialog("Graph Localization",
-                    $"Unity's conversion put your {unfiled.Count} graph table(s) together in {conversionFolder}.\n\n" +
-                    $"File them in the same folders as before, under {store.CollectionsRoot}?\n\n" +
-                    "Only the folders change. Build All Tables also does it, for the tables your graphs use.",
-                    "File Tables", "Leave Them"))
+            if (!EditorUtility.DisplayDialog(Tr.T("Graph Localization"),
+                    Tr.F("Unity's conversion put your {0} graph table(s) together in {1}.\n\nFile them in the same folders as before, under {2}?\n\nOnly the folders change. Build All Tables also does it, for the tables your graphs use.", unfiled.Count, conversionFolder, store.CollectionsRoot),
+                    Tr.T("File Tables"), Tr.T("Leave Them")))
                 return;
 
             foreach (var (table, folder) in unfiled) TableBuild.MoveIfNeeded(table, folder);

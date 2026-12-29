@@ -1,6 +1,6 @@
 # Faolline GraphLogging
 
-**Version**: 0.4.0 — **Unity**: 6000.7+ — **Depends on**: nothing
+**Version**: 0.5.0 — **Unity**: 6000.7+ — **Depends on**: nothing
 
 Shared, category-based logging control for the Faolline graph ecosystem. Any package routes its
 `Debug.Log`/`Debug.LogWarning` through `Logging` instead of calling Unity's console API directly, and the
@@ -94,3 +94,11 @@ A T0 foundation leaf with **zero dependencies** — see [`../ARCHITECTURE.md`](.
 is itself a near-zero-dependency T0 package and could not otherwise share a logging facility with `graphcore`
 without breaking that invariant. Any other package, at any tier, can adopt it the same way without pulling in
 `graphcore`.
+
+## French editor windows
+
+**Preferences > Faolline** chooses English or French for the windows and inspectors of the Faolline packages; the choice
+is yours alone, not the project's. Console messages, menus and field names Unity makes from code stay in English.
+
+In your own editor code, `Tr.T("Save")` and `Tr.F("{0} graphs", count)` show the French given by a class implementing
+`IFrenchTexts`, and the English when there is none.

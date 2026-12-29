@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,7 +20,7 @@ namespace Faolline.GraphCore.Editor
 
             if (nodeData != null && nodeData.NodeType == StartNodeData.NodeTypeId && HasStartNode())
             {
-                EditorFeedback.Notify(this, "This graph already has a Start node: only one is allowed.");
+                EditorFeedback.Notify(this, Tr.T("This graph already has a Start node: only one is allowed."));
                 return;
             }
 
@@ -58,7 +59,7 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         protected void AppendAddStartAction(ContextualMenuPopulateEvent evt, Vector2 mousePos)
         {
-            evt.menu.AppendAction("Add Start Node",
+            evt.menu.AppendAction(Tr.T("Add Start Node"),
                 _ => AddNodeToCanvas(new StartNodeData { NodeType = StartNodeData.NodeTypeId }, mousePos),
                 _ => HasStartNode() ? DropdownMenuAction.Status.Disabled : DropdownMenuAction.Status.Normal);
         }

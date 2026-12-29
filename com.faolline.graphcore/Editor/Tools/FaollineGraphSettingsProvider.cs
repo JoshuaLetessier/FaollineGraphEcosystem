@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -24,21 +25,18 @@ namespace Faolline.GraphCore.Editor
                     var settings = FaollineGraphSettings.instance;
 
                     EditorGUILayout.HelpBox(
-                        "Folder SignalConstantsGenerator/VariableConstantsGenerator write GraphSignals.cs/" +
-                        "GraphVariables.cs into. Leave empty to keep each generator's default " +
-                        "(Assets/Generated/ — no asmdef, compiles into Assembly-CSharp).",
+                        Tr.T("Folder SignalConstantsGenerator/VariableConstantsGenerator write GraphSignals.cs/GraphVariables.cs into. Leave empty to keep each generator's default (Assets/Generated/ — no asmdef, compiles into Assembly-CSharp)."),
                         MessageType.None);
 
                     EditorGUI.BeginChangeCheck();
-                    var folder = EditorGUILayout.TextField("Generated Constants Folder", settings.GeneratedConstantsFolder);
+                    var folder = EditorGUILayout.TextField(Tr.T("Generated Constants Folder"), settings.GeneratedConstantsFolder);
                     if (EditorGUI.EndChangeCheck())
                         settings.GeneratedConstantsFolder = folder;
 
                     if (!string.IsNullOrEmpty(folder) && !HasAncestorAsmdef(folder))
                     {
                         EditorGUILayout.HelpBox(
-                            $"No .asmdef found in or above '{folder}' — constants generated here will " +
-                            "compile into Assembly-CSharp and be unreachable from any asmdef-defined assembly.",
+                            Tr.F("No .asmdef found in or above '{0}' — constants generated here will compile into Assembly-CSharp and be unreachable from any asmdef-defined assembly.", folder),
                             MessageType.Warning);
                     }
                 }

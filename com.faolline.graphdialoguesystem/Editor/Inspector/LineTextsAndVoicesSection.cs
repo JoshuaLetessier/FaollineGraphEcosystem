@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,13 +52,13 @@ namespace Faolline.GraphDialogue.Editor
             _graph = graph;
             _node = node;
             name = "line-texts-and-voices";
-            text = "Texts & Voices";
+            text = Tr.T("Texts & Voices");
             style.marginBottom = 8f;
             value = EditorPrefs.GetBool(FoldoutPrefKey, true);
             this.RegisterValueChangedCallback(e => { if (e.target == this) EditorPrefs.SetBool(FoldoutPrefKey, e.newValue); });
 
             Add(_problem);
-            _build = new Button(_lines.Build) { name = "line-build", text = "Build tables" };
+            _build = new Button(_lines.Build) { name = "line-build", text = Tr.T("Build tables") };
             Add(_build);
             Add(_content);
 
@@ -66,13 +67,13 @@ namespace Faolline.GraphDialogue.Editor
             _chips.style.marginBottom = 4f;
             _content.Add(_chips);
 
-            _notLocalized = Message("This line is left out of the localization tables.", out _,
-                ("Add it", () => _lines.Localize(_node)));
+            _notLocalized = Message(Tr.T("This line is left out of the localization tables."), out _,
+                (Tr.T("Add it"), () => _lines.Localize(_node)));
             _content.Add(_notLocalized);
 
             _differs = Message(string.Empty, out _differsText,
-                ("Use the node's title", () => _lines.SetText(_lines.SourceLocale, _node, _node.Title)),
-                ("Use the table's text", () => _lines.SetText(_lines.SourceLocale, _node, _lines.GetText(_lines.SourceLocale, _node))));
+                (Tr.T("Use the node's title"), () => _lines.SetText(_lines.SourceLocale, _node, _node.Title)),
+                (Tr.T("Use the table's text"), () => _lines.SetText(_lines.SourceLocale, _node, _lines.GetText(_lines.SourceLocale, _node))));
             _differs.name = "line-differs";
             _content.Add(_differs);
 
@@ -86,11 +87,11 @@ namespace Faolline.GraphDialogue.Editor
             _text = MultilineField("line-text", e => _lines.SetText(Locale, _node, e));
             _content.Add(_text);
 
-            _voiced = new Toggle("Voiced") { name = "line-voiced" };
+            _voiced = new Toggle(Tr.T("Voiced")) { name = "line-voiced" };
             _voiced.RegisterValueChangedCallback(e => { _lines.SetVoiced(_node, e.newValue); Refresh(); });
             _content.Add(_voiced);
 
-            _enableVoices = Message("This project does not build voice tables yet.", out _, ("Build them", _lines.EnableVoices));
+            _enableVoices = Message(Tr.T("This project does not build voice tables yet."), out _, (Tr.T("Build them"), _lines.EnableVoices));
             _enableVoices.name = "line-enable-voices";
             _content.Add(_enableVoices);
 
@@ -105,19 +106,19 @@ namespace Faolline.GraphDialogue.Editor
             _voiceRow.Add(_play);
             _content.Add(_voiceRow);
 
-            _outdated = Message(string.Empty, out _outdatedText, ("The voice still fits", () => _lines.AcceptTextChange(Locale, _node)));
+            _outdated = Message(string.Empty, out _outdatedText, (Tr.T("The voice still fits"), () => _lines.AcceptTextChange(Locale, _node)));
             _outdated.name = "line-outdated";
             _content.Add(_outdated);
 
-            _state = new PopupField<VoiceTakeState>("Take",
+            _state = new PopupField<VoiceTakeState>(Tr.T("Take"),
                 new List<VoiceTakeState> { VoiceTakeState.None, VoiceTakeState.Provisional, VoiceTakeState.Final, VoiceTakeState.ToRedo },
                 0, LineStatusStyle.Describe, LineStatusStyle.Describe) { name = "line-take" };
             _state.RegisterValueChangedCallback(e => _lines.SetTakeState(Locale, _node, e.newValue));
             _content.Add(_state);
 
             _note = MultilineField("line-note", e => { if (!_lines.SetNote(_node, e)) Refresh(); });
-            _note.label = "Note";
-            _note.tooltip = "For whoever records the line (tone, situation). The same in every language.";
+            _note.label = Tr.T("Note");
+            _note.tooltip = Tr.T("For whoever records the line (tone, situation). The same in every language.");
             _content.Add(_note);
 
             RegisterCallback<AttachToPanelEvent>(_ =>
@@ -146,7 +147,7 @@ namespace Faolline.GraphDialogue.Editor
         private void AssignVoice(AudioClip clip)
         {
             if (!_lines.SetVoice(Locale, _node, clip))
-                EditorFeedback.Notify(this, "This voice cannot be assigned: choose an audio file of the project.");
+                EditorFeedback.Notify(this, Tr.T("This voice cannot be assigned: choose an audio file of the project."));
             Refresh();
         }
 
@@ -171,24 +172,23 @@ namespace Faolline.GraphDialogue.Editor
             bool differs = _lines.SourceTextDiffers(_node);
             Show(_differs, differs);
             if (differs)
-                _differsText.text = $"The game shows the table's text: “{_lines.GetText(_lines.SourceLocale, _node)}”. " +
-                                    $"The node's title is: “{_node.Title}”.";
+                _differsText.text = Tr.F("The game shows the table's text: “{0}”. The node's title is: “{1}”.", _lines.GetText(_lines.SourceLocale, _node), _node.Title);
 
             Show(_source, !isSource);
             _source.text = $"{_lines.SourceLocale}: {_lines.GetText(_lines.SourceLocale, _node)}";
-            _text.label = $"Text ({locale})";
+            _text.label = Tr.F("Text ({0})", locale);
             SetUnlessEdited(_text, _lines.GetText(locale, _node));
 
             bool hasRecordings = _lines.HasRecordings(_node);
             _voiced.SetValueWithoutNotify(voiced);
             _voiced.SetEnabled(!voiced || !hasRecordings);
             _voiced.tooltip = voiced && hasRecordings
-                ? "This line has a voice or a note. Remove them, in every language, to untick."
-                : "This line needs a voice. Assigning one ticks this by itself.";
+                ? Tr.T("This line has a voice or a note. Remove them, in every language, to untick.")
+                : Tr.T("This line needs a voice. Assigning one ticks this by itself.");
 
             Show(_enableVoices, voiced && !voices);
             Show(_voiceRow, voices);
-            _voice.label = $"Voice ({locale})";
+            _voice.label = Tr.F("Voice ({0})", locale);
             _voice.SetValueWithoutNotify(clip);
             _play.Refresh();
 
@@ -197,7 +197,7 @@ namespace Faolline.GraphDialogue.Editor
             _state.SetValueWithoutNotify(_lines.GetTakeState(locale, _node));
             var recorded = _lines.OutdatedRecordedText(locale, _node);
             Show(_outdated, recorded != null);
-            _outdatedText.text = $"The text changed since this recording: “{recorded}”";
+            _outdatedText.text = Tr.F("The text changed since this recording: “{0}”", recorded);
             Show(_note, takes && voiced);
             SetUnlessEdited(_note, _lines.GetNote(_node));
         }
@@ -222,7 +222,7 @@ namespace Faolline.GraphDialogue.Editor
                 var status = _lines.GetStatus(code, _node);
                 bool current = code == Locale;
                 chip.text = $"{code} {LineStatusStyle.Sign(status)}";
-                chip.tooltip = $"{code}: {LineStatusStyle.Describe(status)}" + (code == _lines.SourceLocale ? " (source language)" : string.Empty);
+                chip.tooltip = $"{code}: {LineStatusStyle.Describe(status)}" + (code == _lines.SourceLocale ? Tr.T(" (source language)") : string.Empty);
                 chip.style.color = LineStatusStyle.Color(status);
                 chip.style.unityFontStyleAndWeight = current ? FontStyle.Bold : FontStyle.Normal;
                 chip.style.borderBottomWidth = 2f;

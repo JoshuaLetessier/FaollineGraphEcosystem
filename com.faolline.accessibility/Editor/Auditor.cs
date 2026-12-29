@@ -35,7 +35,7 @@ namespace Faolline.Accessibility.Editor
                 var group = new AuditGroup(checks[i]);
                 var found = new List<AuditFinding>();
                 try { checks[i].Run(context, found); }
-                catch (Exception e) { group.Error = $"This check stopped: {e.Message}"; }
+                catch (Exception e) { group.Error = Tr.F("This check stopped: {0}", e.Message); }
                 foreach (var finding in found)
                 {
                     finding.Key = finding.KeyFor(checks[i]);

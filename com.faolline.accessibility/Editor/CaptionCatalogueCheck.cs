@@ -7,9 +7,9 @@ namespace Faolline.Accessibility.Editor
     /// <summary>Sounds listed twice and captions too long for two lines.</summary>
     public sealed class CaptionCatalogueCheck : IAccessibilityCheck
     {
-        public string Title => "Caption catalogues";
-        public string Guideline => "Xbox Accessibility Guideline 104 (two lines, 40 characters)";
-        public string Hinders => "players who read the captions";
+        public string Title => Tr.T("Caption catalogues");
+        public string Guideline => Tr.T("Xbox Accessibility Guideline 104 (two lines, 40 characters)");
+        public string Hinders => Tr.T("players who read the captions");
 
         public void Run(AuditContext context, List<AuditFinding> findings)
         {
@@ -25,11 +25,11 @@ namespace Faolline.Accessibility.Editor
                     if (entry == null) continue;
                     foreach (var sound in entry.sounds)
                         if (sound != null && !seen.Add(sound))
-                            findings.Add(new AuditFinding(path, $"'{sound.name}' is in two entries of '{catalogue.name}'.",
-                                "Keep it in one: only the first is used.", $"entry {i} {sound.name}"));
+                            findings.Add(new AuditFinding(path, Tr.P("'{0}' is in two entries of '{1}'.", sound.name, catalogue.name),
+                                Tr.T("Keep it in one: only the first is used."), $"entry {i} {sound.name}"));
                     if (Captions.LineCount(entry.text) > 2)
-                        findings.Add(new AuditFinding(path, $"\"{entry.text}\" needs more than two lines.",
-                            "Shorten it to 80 characters or so.", $"entry {i} text"));
+                        findings.Add(new AuditFinding(path, Tr.P("\"{0}\" needs more than two lines.", entry.text),
+                            Tr.T("Shorten it to 80 characters or so."), $"entry {i} text"));
                 }
             }
         }

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,7 +18,7 @@ namespace Faolline.GraphLocalization.Editor
         [MenuItem("Faolline/Localization/Dashboard")]
         public static void Open()
         {
-            var w = GetWindow<LocalizationDashboardWindow>("Localization Dashboard");
+            var w = GetWindow<LocalizationDashboardWindow>(Tr.T("Localization Dashboard"));
             w.minSize = new Vector2(420, 300);
             w.Refresh();
         }
@@ -58,7 +59,11 @@ namespace Faolline.GraphLocalization.Editor
 
         // ── Lifecycle ────────────────────────────────────────────────────────────
 
-        private void OnEnable() => Refresh();
+        private void OnEnable()
+        {
+            titleContent = new GUIContent(Tr.T("Localization Dashboard"));
+            Refresh();
+        }
 
         private void OnFocus() => Refresh();
 
@@ -69,7 +74,7 @@ namespace Faolline.GraphLocalization.Editor
 
             if (adapters.Count == 0)
             {
-                _reports.Add(new LibReport { LibName = "(no adapters found)" });
+                _reports.Add(new LibReport { LibName = Tr.T("(no adapters found)") });
                 return;
             }
 
@@ -94,7 +99,7 @@ namespace Faolline.GraphLocalization.Editor
                     Database = db,
                     LastBuild = mEntry != null && !string.IsNullOrEmpty(mEntry.LastBuildTime)
                         ? mEntry.LastBuildTime
-                        : "Never built",
+                        : Tr.T("Never built"),
                     TotalGraphs = db.TotalGraphsScanned,
                     TotalKeys = db.TotalKeysFound,
                 };
@@ -115,7 +120,7 @@ namespace Faolline.GraphLocalization.Editor
 
             if (_reports.Count == 0)
             {
-                EditorGUILayout.HelpBox("No adapters registered. Make sure your graph lib assemblies are loaded.", MessageType.Warning);
+                EditorGUILayout.HelpBox(Tr.T("No adapters registered. Make sure your graph lib assemblies are loaded."), MessageType.Warning);
                 return;
             }
 
@@ -129,13 +134,13 @@ namespace Faolline.GraphLocalization.Editor
         {
             EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
 
-            if (GUILayout.Button("Build All Tables", EditorStyles.toolbarButton, GUILayout.Width(120)))
+            if (GUILayout.Button(Tr.T("Build All Tables"), EditorStyles.toolbarButton, GUILayout.MinWidth(120), GUILayout.ExpandWidth(false)))
             {
                 LocalizationBuilderCore.BuildAll();
                 Refresh();
             }
 
-            if (GUILayout.Button("Refresh", EditorStyles.toolbarButton, GUILayout.Width(70)))
+            if (GUILayout.Button(Tr.T("Refresh"), EditorStyles.toolbarButton, GUILayout.MinWidth(70), GUILayout.ExpandWidth(false)))
                 Refresh();
 
             GUILayout.FlexibleSpace();
@@ -144,16 +149,16 @@ namespace Faolline.GraphLocalization.Editor
             if (settingsAsset != null)
             {
                 var tables = settingsAsset.Mode == LocalizationMode.UnityLocalization ? $" ({TableStores.ActiveLabel})" : "";
-                GUILayout.Label($"Mode: {settingsAsset.Mode}{tables}  |  Validation: {settingsAsset.LocaleValidation}",
+                GUILayout.Label(Tr.F("Mode: {0}{1}  |  Validation: {2}", settingsAsset.Mode, tables, settingsAsset.LocaleValidation),
                     _dimStyle ?? EditorStyles.miniLabel);
 
-                if (GUILayout.Button("Settings", EditorStyles.toolbarButton, GUILayout.Width(60)))
+                if (GUILayout.Button(Tr.T("Settings"), EditorStyles.toolbarButton, GUILayout.MinWidth(60), GUILayout.ExpandWidth(false)))
                     Selection.activeObject = settingsAsset;
             }
             else
             {
-                GUILayout.Label("No settings asset", _dimStyle ?? EditorStyles.miniLabel);
-                if (GUILayout.Button("Create Settings", EditorStyles.toolbarButton, GUILayout.Width(100)))
+                GUILayout.Label(Tr.T("No settings asset"), _dimStyle ?? EditorStyles.miniLabel);
+                if (GUILayout.Button(Tr.T("Create Settings"), EditorStyles.toolbarButton, GUILayout.MinWidth(100), GUILayout.ExpandWidth(false)))
                     CreateOrSelectSettings();
             }
 
@@ -181,24 +186,24 @@ namespace Faolline.GraphLocalization.Editor
         private void DrawLibReport(LibReport report)
         {
             var db = report.Database;
-            var headerLabel = $"{report.LibName}  —  {report.TotalGraphs} graphs  •  {report.TotalKeys} keys";
+            var headerLabel = Tr.F("{0}  —  {1} graphs  •  {2} keys", report.LibName, report.TotalGraphs, report.TotalKeys);
 
             report.IsExpanded = EditorGUILayout.BeginFoldoutHeaderGroup(report.IsExpanded, headerLabel);
 
             if (report.IsExpanded)
             {
                 EditorGUI.indentLevel++;
-                EditorGUILayout.LabelField("Last build", report.LastBuild, _dimStyle ?? EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(Tr.T("Last build"), report.LastBuild, _dimStyle ?? EditorStyles.miniLabel);
 
                 EditorGUILayout.Space(4);
 
                 if (db == null || db.Graphs.Count == 0)
                 {
-                    EditorGUILayout.LabelField("No graphs indexed.", _dimStyle ?? EditorStyles.miniLabel);
+                    EditorGUILayout.LabelField(Tr.T("No graphs indexed."), _dimStyle ?? EditorStyles.miniLabel);
                 }
                 else
                 {
-                    EditorGUILayout.LabelField("Graphs", _subheaderStyle ?? EditorStyles.boldLabel);
+                    EditorGUILayout.LabelField(Tr.T("Graphs"), _subheaderStyle ?? EditorStyles.boldLabel);
                     foreach (var graph in db.Graphs)
                         DrawGraphEntry(graph);
                 }
@@ -207,7 +212,7 @@ namespace Faolline.GraphLocalization.Editor
                 {
                     EditorGUILayout.Space(2);
                     report.GlobalExpanded = EditorGUILayout.Foldout(report.GlobalExpanded,
-                        $"Global keys  ({db.GlobalKeys.Count})", true);
+                        Tr.F("Global keys  ({0})", db.GlobalKeys.Count), true);
                     if (report.GlobalExpanded)
                     {
                         EditorGUI.indentLevel++;
@@ -236,7 +241,7 @@ namespace Faolline.GraphLocalization.Editor
                 else if (k.Type == LocalizationKeyType.ObjectiveName || k.Type == LocalizationKeyType.ObjectiveDescription) objective++;
             }
 
-            var summary = $"{graph.GraphName}  —  {graph.Keys.Count} keys";
+            var summary = Tr.F("{0}  —  {1} keys", graph.GraphName, graph.Keys.Count);
             var parts = new System.Collections.Generic.List<string>();
             if (text > 0) parts.Add($"text:{text}");
             if (choice > 0) parts.Add($"choice:{choice}");

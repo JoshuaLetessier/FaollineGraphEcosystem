@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,18 +59,19 @@ namespace Faolline.GraphCore.Editor
         private readonly Dictionary<string, bool> _desired = new Dictionary<string, bool>();
         private ListRequest _listRequest;
         private AddAndRemoveRequest _modifyRequest;
-        private string _status = "Loading…";
+        private string _status = Tr.T("Loading…");
         private int _updatesAvailable;
 
         [MenuItem("Window/Faolline/Graph Ecosystem Modules")]
         public static void ShowWindow()
         {
-            var win = GetWindow<GraphEcosystemModuleSelector>("Graph Ecosystem");
+            var win = GetWindow<GraphEcosystemModuleSelector>(Tr.T("Graph Ecosystem"));
             win.minSize = new Vector2(420, 240);
         }
 
         private void OnEnable()
         {
+            titleContent = new GUIContent(Tr.T("Graph Ecosystem"));
             LoadConfig();
             RefreshInstalled();
         }
@@ -89,7 +91,7 @@ namespace Faolline.GraphCore.Editor
 
             if (string.IsNullOrEmpty(json))
             {
-                _status = "GraphEcosystemModules.json not found.";
+                _status = Tr.T("GraphEcosystemModules.json not found.");
                 return;
             }
 
@@ -102,7 +104,7 @@ namespace Faolline.GraphCore.Editor
 
         private void RefreshInstalled()
         {
-            _status = "Checking installed packages…";
+            _status = Tr.T("Checking installed packages…");
             _listRequest = Client.List(offlineMode: true, includeIndirectDependencies: false);
         }
 
@@ -135,12 +137,12 @@ namespace Faolline.GraphCore.Editor
                     }
 
                     _status = _updatesAvailable > 0
-                        ? $"Ready — {_updatesAvailable} update(s) available."
-                        : "Ready — all packages up to date.";
+                        ? Tr.F("Ready — {0} update(s) available.", _updatesAvailable)
+                        : Tr.T("Ready — all packages up to date.");
                 }
                 else
                 {
-                    _status = "Failed to list packages: " + _listRequest.Error?.message;
+                    _status = Tr.T("Failed to list packages: ") + _listRequest.Error?.message;
                 }
                 _listRequest = null;
                 Repaint();
@@ -149,7 +151,7 @@ namespace Faolline.GraphCore.Editor
             if (_modifyRequest != null && _modifyRequest.IsCompleted)
             {
                 bool ok = _modifyRequest.Status == StatusCode.Success;
-                _status = ok ? "Applied." : "Apply failed: " + _modifyRequest.Error?.message;
+                _status = ok ? Tr.T("Applied.") : Tr.T("Apply failed: ") + _modifyRequest.Error?.message;
                 _modifyRequest = null;
                 if (ok) RefreshInstalled();
                 Repaint();
@@ -161,10 +163,9 @@ namespace Faolline.GraphCore.Editor
         private void OnGUI()
         {
             EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField("Faolline Graph Ecosystem — Modules", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(Tr.T("Faolline Graph Ecosystem — Modules"), EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Tick the packages to install. Dependencies are added automatically. Only the packages " +
-                "listed here are offered — samples and verification packages are never pulled in.",
+                Tr.T("Tick the packages to install. Dependencies are added automatically. Only the packages listed here are offered — samples and verification packages are never pulled in."),
                 MessageType.None);
 
             if (_config != null)
@@ -172,11 +173,11 @@ namespace Faolline.GraphCore.Editor
                 var gitRef = ResolveRef();
                 var pinnedToCore = _installedPackageIds.ContainsKey("com.faolline.graphcore") &&
                                    !string.IsNullOrEmpty(gitRef) && gitRef != _config.branch;
-                var refLabel = string.IsNullOrEmpty(gitRef) ? "(no ref)" : gitRef;
+                var refLabel = string.IsNullOrEmpty(gitRef) ? Tr.T("(no ref)") : gitRef;
                 EditorGUILayout.LabelField(
                     pinnedToCore
-                        ? $"New/updated packages will be pinned to '{refLabel}' — matching the installed Graph Core."
-                        : $"New/updated packages will be pulled from '{refLabel}' (this repo's configured default).",
+                        ? Tr.F("New/updated packages will be pinned to '{0}' — matching the installed Graph Core.", refLabel)
+                        : Tr.F("New/updated packages will be pulled from '{0}' (this repo's configured default).", refLabel),
                     EditorStyles.miniLabel);
             }
 
@@ -234,14 +235,14 @@ namespace Faolline.GraphCore.Editor
             using (new EditorGUI.DisabledScope(busy))
             {
                 EditorGUILayout.BeginHorizontal();
-                if (GUILayout.Button("Apply", GUILayout.Height(28)))
+                if (GUILayout.Button(Tr.T("Apply"), GUILayout.Height(28)))
                     Apply();
                 using (new EditorGUI.DisabledScope(_updatesAvailable == 0))
                 {
-                    if (GUILayout.Button($"Update All ({_updatesAvailable})", GUILayout.Height(28), GUILayout.Width(140)))
+                    if (GUILayout.Button(Tr.F("Update All ({0})", _updatesAvailable), GUILayout.Height(28), GUILayout.MinWidth(140), GUILayout.ExpandWidth(false)))
                         UpdateAll();
                 }
-                if (GUILayout.Button("Force Update All", GUILayout.Height(28), GUILayout.Width(140)))
+                if (GUILayout.Button(Tr.T("Force Update All"), GUILayout.Height(28), GUILayout.MinWidth(140), GUILayout.ExpandWidth(false)))
                         ForceUpdateAll();
                 EditorGUILayout.EndHorizontal();
             }
@@ -291,8 +292,8 @@ namespace Faolline.GraphCore.Editor
                 if (IsUpdateAvailable(m))
                     toAdd.Add(BuildIdentifier(m));
 
-            if (toAdd.Count == 0) { _status = "Nothing to update."; return; }
-            _status = $"Updating {toAdd.Count} package(s)…";
+            if (toAdd.Count == 0) { _status = Tr.T("Nothing to update."); return; }
+            _status = Tr.F("Updating {0} package(s)…", toAdd.Count);
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
         }
 
@@ -304,7 +305,7 @@ namespace Faolline.GraphCore.Editor
             var modules = WithDependencies(_config.modules, _installed.Keys);
             var toAdd = _config.modules.Where(m => modules.Contains(m.package)).Select(BuildIdentifier).ToList();
 
-            _status = $"Force-updating {toAdd.Count} package(s)…";
+            _status = Tr.F("Force-updating {0} package(s)…", toAdd.Count);
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
         }
 
@@ -328,11 +329,11 @@ namespace Faolline.GraphCore.Editor
 
             if (toAdd.Count == 0 && toRemove.Count == 0)
             {
-                _status = "Nothing to change.";
+                _status = Tr.T("Nothing to change.");
                 return;
             }
 
-            _status = $"Applying  (+{toAdd.Count} / -{toRemove.Count})…";
+            _status = Tr.F("Applying  (+{0} / -{1})…", toAdd.Count, toRemove.Count);
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), toRemove.ToArray());
         }
 

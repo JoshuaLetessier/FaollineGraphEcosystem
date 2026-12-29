@@ -4,6 +4,12 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0]
+
+### Added
+- The audit window and its checks in French. Without `graphlogging`, this package draws the Preferences page itself.
+- `Tr`, `IFrenchTexts` and a `Phrase` finding (shown translated, saved in English) for your own checks.
+
 ## [0.6.0]
 
 ### Added — accessibility audit (editor)

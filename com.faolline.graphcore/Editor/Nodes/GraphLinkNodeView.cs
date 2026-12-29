@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -44,7 +45,7 @@ namespace Faolline.GraphCore.Editor
         private static string Describe(GraphLinkNodeData data)
         {
             var g = data?.TargetGraph;
-            return g == null ? "📎 (missing target)" : $"📎 {KindOf(g)}: {NameOf(g)}";
+            return g == null ? Tr.T("📎 (missing target)") : $"📎 {KindOf(g)}: {NameOf(g)}";
         }
 
         private static string KindOf(BaseGraph g)
