@@ -4,6 +4,15 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.40.0]
+
+### Added
+- The accessibility audit measures the choices and history entries the UI Toolkit views create during play.
+  Needs `com.faolline.accessibility` 0.11.0.
+
+### Changed
+- The UI Toolkit sample's texts are at least 26 px at 1080p. Copies already imported keep their sizes.
+
 ## [0.39.0]
 
 ### Added

@@ -1,5 +1,5 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/081-motion-flashes-volumes/plan.md
+at specs/082-uitk-text-size/plan.md
 <!-- SPECKIT END -->

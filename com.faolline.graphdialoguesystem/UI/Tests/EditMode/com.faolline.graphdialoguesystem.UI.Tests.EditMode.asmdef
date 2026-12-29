@@ -12,6 +12,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "com.faolline.accessibility.Runtime", "com.faolline.accessibility.UGUI",
+        "com.faolline.accessibility.Editor", "com.faolline.graphdialoguesystem.Editor",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

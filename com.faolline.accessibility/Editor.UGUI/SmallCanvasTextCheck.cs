@@ -13,7 +13,7 @@ namespace Faolline.Accessibility.Editor
         private const float Width = 1920f;
         private const float Height = 1080f;
 
-        public string Title => Tr.T("Canvas texts too small (UI Toolkit, code and world texts are not measured)");
+        public string Title => Tr.T("Canvas texts too small (code and world texts are not measured)");
         public string Guideline => Tr.T("Xbox Accessibility Guideline 101 (minimum text size)");
         public string Hinders => Tr.T("players with low vision");
 
