@@ -56,7 +56,7 @@
     {
       "displayName": "Graph Save",
       "package": "com.faolline.graphsave",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },

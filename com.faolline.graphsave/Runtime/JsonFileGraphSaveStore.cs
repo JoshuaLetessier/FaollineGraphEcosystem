@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 using Faolline.GraphLogging;
 
@@ -42,7 +43,7 @@ namespace Faolline.GraphSave
         public void Save(string slot, GraphRunSnapshot snapshot)
         {
             if (string.IsNullOrEmpty(slot) || snapshot == null) return;
-            if (!TryGetSlotPath(slot, out var path))
+            if (slot.IndexOfAny(ReservedOnSomePlatform) >= 0 || !TryGetSlotPath(slot, out var path))
             {
                 Logging.Error("GraphSave.Runtime", $"Slot '{slot}' is not a valid save name (must contain no path separators or filesystem-reserved characters); the snapshot was NOT persisted.");
                 return;
@@ -113,6 +114,11 @@ namespace Faolline.GraphSave
         private const int WindowsMaxPath = 259; // MAX_PATH (260) minus 1 for the null terminator.
         private const int HashSuffixLength = 9; // "_" + 8 hex chars, reserved out of the budget below.
         private const int MinSlotBudget = 16; // Always leave room for a truncated name + suffix, even if RootPath alone is very long.
+        private const int MaxFileNameBytes = 255; // Linux and macOS count a file name in UTF-8 bytes.
+
+        // Windows refuses these; Linux and macOS accept them. Refused on writing everywhere, so that a name a game
+        // can save on one platform it can save on all. Reading keeps the platform's own rule: older saves stay readable.
+        private static readonly char[] ReservedOnSomePlatform = { '<', '>', ':', '"', '/', '\\', '|', '?', '*' };
 
         // Rejects (rather than mangles) a slot that isn't a single, filename-safe path segment — mirrors
         // com.faolline.savesystem.core's JsonSaveSystem, whose own fix for the exact same path-traversal risk
@@ -143,12 +149,16 @@ namespace Faolline.GraphSave
             var budget = WindowsMaxPath - RootPath.Length - 1 - Extension.Length;
             if (budget < MinSlotBudget) budget = MinSlotBudget;
 
-            if (slot.Length <= budget) return slot;
+            var bytes = Path.DirectorySeparatorChar == '\\'
+                ? int.MaxValue // NTFS counts characters, and existing long names must keep their file.
+                : MaxFileNameBytes - Extension.Length;
+            if (slot.Length <= budget && Encoding.UTF8.GetByteCount(slot) <= bytes) return slot;
 
             // Reserve room for the "_" + hash suffix itself, so the truncated name PLUS suffix still fits
             // the budget (not just the truncated name alone).
-            var cut = budget - HashSuffixLength;
+            var cut = Math.Min(budget - HashSuffixLength, slot.Length);
             if (cut < 0) cut = 0;
+            while (cut > 0 && Encoding.UTF8.GetByteCount(slot.Substring(0, cut)) > bytes - HashSuffixLength) cut--;
             if (cut > 0 && char.IsHighSurrogate(slot[cut - 1])) cut--;
             // Deterministic (unlike string.GetHashCode(), which .NET may randomize per process) so a later
             // Load() for the same over-length slot still resolves to the same file after a restart.

@@ -4,6 +4,14 @@ All notable changes to **com.faolline.graphsave** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.1]
+
+### Fixed — `JsonFileGraphSaveStore` on Linux and macOS
+- A long slot name in a non-Latin script was not saved: the name is now also shortened to what the file system
+  accepts in bytes.
+- A slot holding a character that Windows refuses (`< > : " | ? *`) is now refused on every platform when saving.
+  A save already written under such a name can still be read and deleted.
+
 ## [0.12.0]
 
 ### Changed — BREAKING

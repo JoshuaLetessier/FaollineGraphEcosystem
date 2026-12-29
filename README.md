@@ -34,7 +34,7 @@ package do I need").
 | [`com.faolline.graphgameflow`](com.faolline.graphgameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
 | [`com.faolline.graphgameflow.addressables`](com.faolline.graphgameflow.addressables/) | 0.8.0 | Bridges graphgameflow's scene loader to `com.unity.addressables` |
 | [`com.faolline.graphquest`](com.faolline.graphquest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
-| [`com.faolline.graphsave`](com.faolline.graphsave/) | 0.12.0 | Neutral run-snapshot model + a pluggable save-store contract |
+| [`com.faolline.graphsave`](com.faolline.graphsave/) | 0.12.1 | Neutral run-snapshot model + a pluggable save-store contract |
 | [`com.faolline.graphsave.savesystem`](com.faolline.graphsave.savesystem/) | 0.3.0 | Bridges graphsave to `com.faolline.savesystem.core` (UnitySaveSystem) |
 | [`com.faolline.graphimport`](com.faolline.graphimport/) | 0.9.0 | Editor-only: generates `graphdialoguesystem` dialogue/speaker assets from a dedicated interchange format |
 
