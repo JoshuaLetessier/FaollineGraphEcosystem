@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95a9fef19471440f931f2723e181d70b, type: 3}
+  m_Name: DefaultVolumes
+  m_EditorClassIdentifier: 
+  categories:
+  - {fileID: 11400000, guid: a18bad4cbbe74906a43819b6277c6237, type: 2}
+  - {fileID: 11400000, guid: e91d77d8bd464bd0a48a318a8a8a0726, type: 2}
+  - {fileID: 11400000, guid: afb4ae79748c445f86dd2a019ce7ceb7, type: 2}
+  - {fileID: 11400000, guid: ba34a85d955c48719e3a436fe0562019, type: 2}

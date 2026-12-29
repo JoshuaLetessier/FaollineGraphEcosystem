@@ -4,6 +4,18 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.0]
+
+### Added — volumes, flashes and movement
+Following XAG 105, 117 and 118:
+- Volume categories the game can add to (`VolumeCategory`, `VolumeCategoryList`), seven of them ready-made, a master
+  volume, and `VolumedSource` to give a sound source its volume without code.
+- `ReadingSettings.Flashes`, `CameraEffects` and `BackgroundMovement`, saved with the reading settings.
+- `VolumeMixer` and `VolumeMixerMap`: the volumes carried by mixer groups, leaving `AudioSource.volume` to the game.
+  A mixer and its map for the ready-made categories are shipped.
+- The audit reports the sound sources that follow no volume (`IVolumeExclusion` sets some apart), and asks about
+  motion, flashes and volumes by hand.
+
 ## [0.9.0]
 
 ### Added — repeated presses and delay between presses

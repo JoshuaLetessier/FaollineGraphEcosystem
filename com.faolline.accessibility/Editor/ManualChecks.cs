@@ -10,11 +10,12 @@ namespace Faolline.Accessibility.Editor
         {
             new ManualCheck("repeats", Tr.T("No moment asks for repeated presses without another way, or without being passed."), "XAG 107"),
             new ManualCheck("color", Tr.T("No information is given by colour alone."), "XAG 103"),
-            new ManualCheck("flashes", Tr.T("No flashing that could trigger a seizure, or it can be turned off."), "Game Accessibility Guidelines, Basic"),
+            new ManualCheck("flashes-118", Tr.T("Nothing flashes more than three times a second over a large part of the screen (red flashes and stripes included), and other flashes can be turned off."), "XAG 118"),
+            new ManualCheck("motion", Tr.T("Camera shake, bobbing, blur and moving backgrounds can be reduced or turned off."), "XAG 117"),
             new ManualCheck("contrast", Tr.T("Texts stay readable on every background they appear on."), "Game Accessibility Guidelines, Basic"),
             new ManualCheck("options", Tr.T("An options screen offers the accessibility settings."), "XAG 104"),
             new ManualCheck("captions-first", Tr.T("Captions and subtitles are on by default, or offered before the first sound."), "XAG 104"),
-            new ManualCheck("volumes", Tr.T("Effects, speech and music have separate volumes."), "Game Accessibility Guidelines, Basic")
+            new ManualCheck("volumes-105", Tr.T("Music, effects, ambience and speech have separate volumes, offered to the player."), "XAG 105")
         };
     }
 }

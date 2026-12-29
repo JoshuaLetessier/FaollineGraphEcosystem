@@ -30,6 +30,20 @@ namespace Faolline.GraphDialogue.Tests
         }
 
         [Test]
+        public void TheVoiceSourceOfADriver_IsNotASoundWithoutVolume()
+        {
+            var go = new GameObject("driver");
+            var driver = go.AddComponent<DialogueDriver>();
+            var audio = go.AddComponent<AudioSource>();
+            var serialized = new UnityEditor.SerializedObject(driver);
+            serialized.FindProperty("voiceSource").objectReferenceValue = audio;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            CollectionAssert.AreEqual(new[] { audio }, DialogueVolumeExclusion.VoiceSources(driver).ToList());
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
         public void TheTextsOfADialogueView_AreSizedByIt()
         {
             var root = new GameObject("view");
