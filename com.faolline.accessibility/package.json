@@ -1,6 +1,6 @@
 {
   "name": "com.faolline.accessibility",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "displayName": "Faolline Accessibility",
   "description": "Player accessibility for any game: text size, background opacity, reading speed, time limits, safe input remapping, hold or toggle, stick sensitivity. No dependencies.",
   "unity": "6000.7",

@@ -44,6 +44,12 @@ namespace Faolline.GraphDialogue.UI
         private int _lastAdvanceFrame = -1;
 
         internal Func<int> Frame = () => Time.frameCount;
+        internal Func<double> Now = () => Time.unscaledTimeAsDouble;
+
+        // The player's delay between two presses, per command.
+        private PressCooldown _advancing, _replaying, _choosing;
+
+        private bool Accept(ref PressCooldown cooldown) => (cooldown ??= new PressCooldown(() => Now())).Accept();
 
         /// <summary>Drives <paramref name="controller"/>, shown by <paramref name="view"/>. Replaces a previous binding.</summary>
         public void Bind(DialoguePlaybackController controller, IDialogueView view)
@@ -74,11 +80,11 @@ namespace Faolline.GraphDialogue.UI
         {
             if (_controller == null || ReadingSettings.Current.Suspended) return;
 
-            if (replayPressed) _controller.ReplayVoice();
+            if (replayPressed && Accept(ref _replaying)) _controller.ReplayVoice();
 
             if (_controller.AwaitingChoice)
             {
-                if (digit > 0) _controller.ChooseByIndex(digit);
+                if (digit > 0) { if (Accept(ref _choosing)) _controller.ChooseByIndex(digit); }
                 // Not while the advance input is down: the press that brought the choices would confirm one.
                 else if (focusChoices && !advanceHeld && Frame() != _controller.StepFrame) _view?.FocusFirstChoice();
                 return;
@@ -95,7 +101,7 @@ namespace Faolline.GraphDialogue.UI
             int frame = Frame();
             if (frame == _controller.StepFrame || frame == _lastAdvanceFrame) return;
             _lastAdvanceFrame = frame;
-            _controller.Advance();
+            if (Accept(ref _advancing)) _controller.Advance();
         }
 
 #if ENABLE_INPUT_SYSTEM

@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.36.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.7.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.37.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.7.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,

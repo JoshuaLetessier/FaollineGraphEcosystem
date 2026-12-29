@@ -23,6 +23,9 @@ namespace Faolline.Accessibility
             public string[] AuthoredPaths;
             public HeldInput Held;
             public HoldMode Mode;
+            public PressedInput Pressed;
+            public RepeatedInput Repeated;
+            public RepeatMode Repeat;
             public float Sensitivity = 1f;
             public bool InvertX;
             public bool InvertY;
@@ -238,9 +241,46 @@ namespace Faolline.Accessibility
             return command.Held;
         }
 
+        // ── Presses ──────────────────────────────────────────────────────────────────
+
+        /// <summary>A command pressed once, with the player's delay between presses. Always the same object.</summary>
+        public PressedInput Pressed(InputAction action)
+        {
+            var command = Get(action);
+            return command.Pressed ??= new PressedInput(action);
+        }
+
+        /// <summary>
+        /// A command the game has pressed many times. <paramref name="heldPerSecond"/> is how many presses a second
+        /// it counts when the player keeps the button down instead. Always the same object.
+        /// </summary>
+        public RepeatedInput Repeated(InputAction action, float heldPerSecond = 5f)
+        {
+            var command = Get(action);
+            return command.Repeated ??= new RepeatedInput(action, heldPerSecond) { Mode = command.Repeat };
+        }
+
+        /// <summary>Sets the player's mode for a mashed command.</summary>
+        public void SetRepeatMode(InputAction action, RepeatMode mode)
+        {
+            var command = Get(action);
+            if (command.Repeat == mode) return;
+            command.Repeat = mode;
+            if (command.Repeated != null) command.Repeated.Mode = mode;
+            Changed?.Invoke();
+        }
+
+        /// <summary>The player's mode for a mashed command.</summary>
+        public RepeatMode GetRepeatMode(InputAction action) => Get(action).Repeat;
+
         private void Observe()
         {
-            foreach (var command in _commands) command.Held?.Observe();
+            foreach (var command in _commands)
+            {
+                command.Held?.Observe();
+                command.Pressed?.Observe();
+                command.Repeated?.Observe();
+            }
         }
 
         private void OnSettingsChanged()
@@ -320,6 +360,8 @@ namespace Faolline.Accessibility
                         data.keys.Add(new InputPreferencesData.Key
                             { command = name, index = i, authored = command.AuthoredPaths[i], path = path });
                 }
+                if (command.Repeat != RepeatMode.Authored)
+                    data.repeats.Add(new InputPreferencesData.Repeat { command = name, mode = command.Repeat });
                 if (command.Mode != HoldMode.Hold)
                     data.modes.Add(new InputPreferencesData.Mode { command = name, mode = command.Mode });
                 if (!Mathf.Approximately(command.Sensitivity, 1f) || command.InvertX || command.InvertY)
@@ -353,6 +395,11 @@ namespace Faolline.Accessibility
                 var command = Find(mode.command);
                 if (command != null) SetHoldMode(command.Action, mode.mode);
             }
+            foreach (var repeat in data.repeats)
+            {
+                var command = Find(repeat.command);
+                if (command != null) SetRepeatMode(command.Action, repeat.mode);
+            }
             foreach (var analog in data.analogs)
             {
                 var command = Find(analog.command);
@@ -373,6 +420,8 @@ namespace Faolline.Accessibility
                 command.InvertX = command.InvertY = false;
                 command.Mode = HoldMode.Hold;
                 command.Held?.SetMode(HoldMode.Hold);
+                command.Repeat = RepeatMode.Authored;
+                if (command.Repeated != null) command.Repeated.Mode = RepeatMode.Authored;
             }
             Changed?.Invoke();
         }

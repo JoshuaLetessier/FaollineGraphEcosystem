@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.37.0]
+
+### Added
+- `DialogueControls` honours the player's delay between presses: a double press advances one line. Needs
+  `com.faolline.accessibility` 0.9.0.
+
 ## [0.36.0]
 
 ### Added

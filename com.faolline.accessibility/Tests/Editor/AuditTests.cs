@@ -146,7 +146,8 @@ namespace Faolline.Accessibility.Tests
             AssetDatabase.CreateAsset(catalogue, Folder + "/captions.asset");
 
             var group = Run(new CaptionCatalogueCheck(), new AuditRecord(_recordPath), Folder);
-            Assert.AreEqual(2, group.Findings.Count);
+            // Catalogues are read over the whole project, which may have its own.
+            Assert.AreEqual(2, group.Findings.FindAll(f => f.AssetPath.StartsWith(Folder)).Count);
         }
 
         [Test]

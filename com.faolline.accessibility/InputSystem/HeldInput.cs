@@ -12,7 +12,8 @@ namespace Faolline.Accessibility
         private readonly InputAction _action;
         private HoldMode _mode;
         private bool _toggled;
-        private int _toggleFrame = -1;
+        private int _pressFrame = -1;
+        private readonly PressCooldown _cooldown = new PressCooldown();
 
         internal HeldInput(InputAction action) => _action = action;
 
@@ -34,9 +35,8 @@ namespace Faolline.Accessibility
         }
 
         /// <summary>For "hold to confirm": true on the frame it is confirmed.</summary>
-        public bool Confirmed => _mode == HoldMode.Hold
-            ? _action.WasPerformedThisFrame()
-            : !ReadingSettings.Current.Suspended && _action.WasPressedThisFrame();
+        public bool Confirmed => _pressFrame == Time.frameCount
+            && (_mode == HoldMode.Hold || !ReadingSettings.Current.Suspended);
 
         /// <summary>Switches a toggled command off.</summary>
         public void Release() => _toggled = false;
@@ -50,11 +50,13 @@ namespace Faolline.Accessibility
         // Called after each input update, so that a press is seen even when the game does not ask that frame.
         internal void Observe()
         {
-            if (_mode != HoldMode.Toggle) return;
-            if (!_action.enabled || ReadingSettings.Current.Suspended) { _toggled = false; return; }
-            if (!_action.WasPressedThisFrame() || Time.frameCount == _toggleFrame) return;
-            _toggleFrame = Time.frameCount;
-            _toggled = !_toggled;
+            bool hold = _mode == HoldMode.Hold;
+            if (!hold && (!_action.enabled || ReadingSettings.Current.Suspended)) { _toggled = false; return; }
+            bool done = hold ? _action.WasPerformedThisFrame() : _action.WasPressedThisFrame();
+            // Once per frame, and not again within the player's delay.
+            if (!done || Time.frameCount == _pressFrame || !_cooldown.Accept()) return;
+            _pressFrame = Time.frameCount;
+            if (_mode == HoldMode.Toggle) _toggled = !_toggled;
         }
     }
 }

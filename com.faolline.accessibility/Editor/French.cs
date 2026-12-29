@@ -72,6 +72,7 @@ namespace Faolline.Accessibility.Editor
             ["PC / VR"] = "PC / VR",
             ["Mobile"] = "Mobile",
             ["The screen text sizes are judged for."] = "L’écran pour lequel la taille des textes est jugée.",
+            ["No moment asks for repeated presses without another way, or without being passed."] = "Aucun moment n’exige de marteler un bouton sans autre moyen, ou sans pouvoir le passer.",
         };
     }
 }

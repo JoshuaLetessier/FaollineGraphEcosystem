@@ -66,6 +66,20 @@ namespace Faolline.Accessibility.Tests
         }
 
         [Test]
+        public void TheRepeatMode_IsSavedAndRestored()
+        {
+            _input.SetRepeatMode(_jump, RepeatMode.Press);
+            var json = JsonUtility.ToJson(_input.Capture());
+
+            _input.Reset();
+            Assert.AreEqual(RepeatMode.Authored, _input.GetRepeatMode(_jump));
+            _input.Apply(JsonUtility.FromJson<InputPreferencesData>(json));
+
+            Assert.AreEqual(RepeatMode.Press, _input.GetRepeatMode(_jump));
+            Assert.AreEqual(RepeatMode.Press, _input.Repeated(_jump).Mode);
+        }
+
+        [Test]
         public void MapsDeclaredActiveTogether_Conflict()
         {
             _input.ActiveTogether("game", "ui");

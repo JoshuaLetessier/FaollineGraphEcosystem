@@ -4,6 +4,16 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.0]
+
+### Added — repeated presses and delay between presses
+Following XAG 107 and the Game Accessibility Guidelines:
+- `AccessibleInput.Repeated` for a mashed command: the player keeps the button down instead, or presses once
+  (`SetRepeatMode`), saved with the input preferences.
+- `ReadingSettings.PressDelay` (0 to 1 s, off by default) ignores a second press too soon after the first.
+  `AccessibleInput.Pressed`, held commands and the library's dialogue controls honour it.
+- A manual check for repeated presses in the audit.
+
 ## [0.8.0]
 
 ### Added
