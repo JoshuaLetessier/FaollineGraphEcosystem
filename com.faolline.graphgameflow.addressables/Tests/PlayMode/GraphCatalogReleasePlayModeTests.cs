@@ -23,6 +23,9 @@ namespace Faolline.GraphGameFlow.Addressables.Tests.PlayMode
     /// observed with a probe handle on the same cached operation, as in <see cref="FailedLoadReleasePlayModeTests"/>:
     /// releasing the probe destroys the operation only if the catalog released all of its own references.
     /// </summary>
+#if UNITY_EDITOR
+    [PrebuildSetup(typeof(AddressablesProjectSetup))]
+#endif
     public sealed class GraphCatalogReleasePlayModeTests
     {
         private const string GraphKey = "GraphCatalogReleaseTest.Graph";

@@ -29,6 +29,9 @@ namespace Faolline.GraphGameFlow.Addressables.Tests.PlayMode
     /// then turns invalid (the operation was destroyed). If the class leaked its reference, the probe stays valid.
     /// </para>
     /// </summary>
+#if UNITY_EDITOR
+    [PrebuildSetup(typeof(AddressablesProjectSetup))]
+#endif
     public sealed class FailedLoadReleasePlayModeTests
     {
         private const string GraphKey = "FailedLoadReleaseTest.Graph";

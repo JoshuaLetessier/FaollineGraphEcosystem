@@ -32,32 +32,39 @@ jobs:
 
           mkdir -p unity-project/ProjectSettings
           cat > unity-project/ProjectSettings/ProjectVersion.txt << 'EOF'
-          m_EditorVersion: 6000.0.78f1
-          m_EditorVersionWithRevision: 6000.0.78f1 (0f21b61eafab)
+          m_EditorVersion: 6000.7.0f1
+          m_EditorVersionWithRevision: 6000.7.0f1 (ea2b73bb28cf)
           EOF
 
           mkdir -p unity-project/Packages
           cat > unity-project/Packages/manifest.json << 'MANIFEST'
           {
             "dependencies": {
-              "com.faolline.savesystem.core": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.core",
-              "com.faolline.savesystem.json": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.json",
-              "com.unity.localization": "1.5.11",
-              "com.unity.test-framework": "1.6.0",
-              "com.unity.ugui": "2.0.0",
-              "com.unity.inputsystem": "1.19.0",
-              "com.unity.timeline": "1.8.12",
+              "com.faolline.savesystem.core": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.core#51a609a1a00b95b1c43fe5d7449342ddfcf3dc86",
+              "com.faolline.savesystem.json": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.json#51a609a1a00b95b1c43fe5d7449342ddfcf3dc86",
+              "com.unity.addressables": "4.2.0",
+              "com.unity.inputsystem": "6.7.0",
+              "com.unity.localization": "2.0.0",
+              "com.unity.test-framework": "1.9.0",
+              "com.unity.timeline": "6.7.0",
+              "com.unity.ugui": "2.7.0",
               "com.unity.modules.accessibility": "1.0.0",
               "com.unity.modules.animation": "1.0.0",
+              "com.unity.modules.audio": "1.0.0",
+              "com.unity.modules.imageconversion": "1.0.0",
               "com.unity.modules.imgui": "1.0.0",
               "com.unity.modules.jsonserialize": "1.0.0",
-              "com.unity.modules.uielements": "1.0.0",
+              "com.unity.modules.localizationruntime": "1.0.0",
+              "com.unity.modules.physics": "1.0.0",
+              "com.unity.modules.smartstrings": "1.0.0",
               "com.unity.modules.ui": "1.0.0",
-              "com.unity.modules.imageconversion": "1.0.0",
-              "com.unity.modules.physics": "1.0.0"
+              "com.unity.modules.uielements": "1.0.0"
             }
           }
           MANIFEST
+
+          # The localization tests need a project with two locales.
+          cp -r "$GITHUB_WORKSPACE/packages/.github/ci-project/." unity-project/
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -76,7 +83,9 @@ jobs:
         with:
           projectPath: unity-project
           testMode: ${{ matrix.testMode }}
-          unityVersion: 6000.0.78f1
+          unityVersion: 6000.7.0f1
+          # The action's default image generation has no 6000.7 editor.
+          customImage: unityci/editor:ubuntu-6000.7.0f1-base-4
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: "${{ matrix.testMode }} test results"
 

@@ -36,6 +36,9 @@ namespace Faolline.GraphGameFlow.Addressables.Tests.PlayMode
     /// Addressables configuration half-broken rather than just absent.
     /// </para>
     /// </summary>
+#if UNITY_EDITOR
+    [PrebuildSetup(typeof(AddressablesProjectSetup))]
+#endif
     public sealed class AddressablesSceneLoaderPlayModeTests
     {
         // Dedicated scenes, private to this package's own tests — not the graphgameflow core package's
