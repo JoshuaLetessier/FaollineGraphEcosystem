@@ -1,10 +1,11 @@
 # Faolline Accessibility
 
-**Version**: 0.9.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
+**Version**: 0.10.0 — **Unity**: 6000.7+ — no dependencies. The uGUI / TextMeshPro part compiles only when
 `com.unity.ugui` is installed, the input part only with `com.unity.inputsystem`.
 
-The player's reading comfort, for any game: text size, background opacity, reading speed and time limits, and
-captions for the sounds that are not speech. It draws no options screen and stores nothing.
+The player's comfort, for any game: text size, background opacity, reading speed and time limits, captions for the
+sounds that are not speech, separate volumes, and less flashing and movement. It draws no options screen and stores
+nothing.
 
 ## Installation
 
@@ -51,6 +52,65 @@ the player's: set them at startup. They are not saved, and a saved size beyond t
 
 `Changed` is raised on each real change. Save `settings.Capture()` with your save system and `Apply` it at start
 (`ReadingSettingsData` works with `JsonUtility`).
+
+## Volumes
+
+Each kind of sound has a **category**, and the player sets the volume of each, under one master volume.
+
+1. Put **Volumed Source** next to each `AudioSource` and choose its category. No code.
+2. In your options screen, list the categories of a **Volume Category List** and call
+   `ReadingSettings.Current.SetVolume(category, value)` (`MasterVolume` for everything).
+
+Ready-made categories are in `Volumes/`: music, effects, ambience, speech, interface, narration and voice chat, with a
+list offering the first four. Copy the list to offer others. For your own kind of sound, `Create > Faolline >
+Accessibility > Volume Category`. Show `category.DisplayName`, translated by your game.
+
+### With an audio mixer (recommended if your game fades sounds)
+
+Put **Volume Mixer** in your first scene with `Volumes/DefaultMixerMap`. The sounds of each ready-made category then go
+to a group of `Volumes/PlayerVolumes.mixer`, which carries the player's volume: `AudioSource.volume` stays yours, and
+any fade works. Nothing else changes.
+
+With your own mixer: one group per category, expose each group's volume (right-click *Volume*), and list category,
+group and name in a `Create > Faolline > Accessibility > Volume Mixer Map`. Give these groups names no other group of
+the mixer has. Then:
+
+- Never set the volume of a player's group yourself; fade or duck a group under it.
+- A source you route to your own group keeps it when that group is under the player's one, or in a mixer of yours
+  whose output goes there. Otherwise the player's volume is written into the source, as below. A player's group belongs
+  to its category: a source of another category put there is moved to its own.
+- A snapshot no longer drives a volume once the player's value was set on it. On the Web, only group volumes work: no
+  mixer effects.
+- A category left out of the map, or whose parameter is not exposed, works as below.
+
+The shipped mixer cannot be edited inside the package: you cannot add a group to it or connect its output to your own
+mixer, so your snapshots and ducking do not reach the sounds routed to it. To combine them, or to carry a category of
+your own, use your own mixer as above.
+
+### Without a mixer
+
+The source plays at your level times the player's volume, and `AudioSource.volume` then holds that product. You may
+**set** it to a value of your own: it becomes your level. A fade that **reads** it (from the current volume, towards
+another, or by steps) must use `VolumedSource.Volume` instead, or the player's volume would apply again. For an `AudioMixer`, FMOD or a voice chat, read `ReadingSettings.Current.VolumeOf(category)`
+(master included) and listen to `Changed`. Dialogue voices of `graphdialoguesystem` follow speech by themselves. A voice source the audit still reports (one
+your own code plays through) needs the component with the *Speech* category.
+
+## Flashes and movement
+
+The library holds the choices; your game honours them where it starts an effect.
+
+| `ReadingSettings.Current` | Default | Your game |
+|---|---|---|
+| `Flashes` | true | does not flash when false |
+| `CameraEffects` | 1 | multiplies shake, bobbing and blur by it |
+| `BackgroundMovement` | true | stops moving backgrounds and decorations when false |
+
+`Changed` says when to stop an effect already running. Dialogue views skip their avatar transitions when background
+movement is off. Turning flashes off does not make flashing content safe: remove flashes of more than three a second
+over a large part of the screen ([XAG 118](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/118))
+rather than leaving them to a setting.
+
+All of these are part of `Capture()` and `Apply()`.
 
 ## Sound captions
 
@@ -104,6 +164,7 @@ which recommendation asks for it and what to do; *Show* selects the object.
 | Canvas texts too small | texts under the minimum of XAG 101 on the screen chosen in the window (console 26 px at 1080p, PC and VR 18 px, mobile 18 px per 100 DPI). UI Toolkit, sizes set by code and world texts are not measured |
 | Interface documents | a `UIDocument` without `ToolkitReadingApplier`, texts without `a11y-text` (elements made by code are not seen) |
 | Held commands | input actions with a *Hold* interaction, to check |
+| Sounds that follow no volume | `AudioSource`s without a `VolumedSource` and a category |
 
 `graphlocalization` adds the voices loaded at launch, `graphdialoguesystem` the voiced lines without text.
 
@@ -116,7 +177,7 @@ All of it is saved in `ProjectSettings/AccessibilityAudit.json`: commit it. An a
 the game is accessible.
 
 **Add your own check**: a class implementing `IAccessibilityCheck` in an editor assembly is found and run.
-`ICaptionExclusion` (sounds told otherwise) and `ITextSizer` (texts a component sizes itself) work the same way.
+`ICaptionExclusion` (sounds told otherwise), `IVolumeExclusion` (sources given their volume otherwise) and `ITextSizer` (texts a component sizes itself) work the same way.
 
 ## For what only your game knows
 
@@ -187,4 +248,4 @@ pass another `cancelPath` to let them assign that control. Games using the old i
 
 ## Not there yet
 
-Descriptive captions, screen reader announcements, avoiding repeated presses and a delay between inputs.
+Screen reader announcements, mono audio and contrast.

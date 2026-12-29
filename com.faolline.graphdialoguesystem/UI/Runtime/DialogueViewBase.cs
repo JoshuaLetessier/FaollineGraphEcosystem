@@ -133,13 +133,15 @@ namespace Faolline.GraphDialogue.UI
             if (_currentAvatar != null && _currentSpeakerId == speakerId && _currentExpressionKey == expressionKey)
                 return; // already showing it
 
-            if (transition != null && Application.isPlaying && isActiveAndEnabled)
+            if (transition != null && Application.isPlaying && isActiveAndEnabled
+                && ReadingSettings.Current.BackgroundMovement)
             {
                 if (_swapCo != null) StopCoroutine(_swapCo);
                 _swapCo = StartCoroutine(SwapAnimated(prefab, speakerId, expressionKey));
             }
             else
             {
+                if (_swapCo != null) { StopCoroutine(_swapCo); _swapCo = null; }
                 SwapInstant(prefab, speakerId, expressionKey);
             }
         }
@@ -331,6 +333,8 @@ namespace Faolline.GraphDialogue.UI
             previousAvatarRoot = previous;
             destroyAvatarOnHide = destroyOnHide;
         }
+
+        internal void ConfigureTransitionForTest(AvatarTransition value) => transition = value;
 
         internal void TestRequestAvatarSwap(string speakerId, string expressionKey)
             => RequestAvatarSwap(speakerId, expressionKey);

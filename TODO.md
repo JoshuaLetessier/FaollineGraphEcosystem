@@ -387,3 +387,15 @@ graphstandard) relate, likely folding in the two items directly above.
 - A project-wide list (the *Voices* list is per dialogue) and a recording script to export for an actor.
 - Memory: measure a real project with many voices on *Direct References*, then settle the recommendation to use
   Addressables for the `X_Audio` tables.
+
+---
+
+## Player volumes and fades that read `AudioSource.volume`
+
+**Status:** solved for games that use the mixer link (`VolumeMixer`, spec 081). Open for games without a mixer.
+**Origin:** spec 081, review.
+
+Without a mixer, `VolumedSource` writes the authored level times the player's volume into `AudioSource.volume`: a fade
+that reads it applies the player's volume again and must use `VolumedSource.Volume`. Not taken: multiplying the samples
+in `OnAudioFilterRead` (nothing on Web). Still to look at: an audit check that finds reads of `volume`, and a test of
+the mixer link in a real Web build.

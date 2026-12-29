@@ -66,6 +66,21 @@ namespace Faolline.GraphDialogue.UI
         /// <summary>The most recently shown choices, or null when not currently on a choice.</summary>
         public ChoiceStep LastChoices => _lastChoices;
 
+        // The voices follow the player's speech volume, unless the game gave their source a category of its own.
+        private static void FollowSpeechVolume(AudioSource source)
+        {
+            if (source == null) return;
+            VolumedSource volumed = null;
+            foreach (var existing in source.GetComponents<VolumedSource>())
+                if (existing.Source == source) volumed = existing;
+            if (volumed == null)
+            {
+                volumed = source.gameObject.AddComponent<VolumedSource>();
+                volumed.Source = source;
+            }
+            if (string.IsNullOrEmpty(volumed.CategoryId)) volumed.CategoryId = VolumeCategory.SpeechId;
+        }
+
         /// <summary>
         /// Unload the audio of the voices played once the dialogue is over (default on). A released voice is loaded
         /// again when it is played again. Off, voices stay in memory as long as Unity keeps them.
@@ -97,6 +112,7 @@ namespace Faolline.GraphDialogue.UI
             _autoAdvanceDelay = autoAdvanceDelay;
             _choiceTimeout = choiceTimeout;
             _voiceSource = voiceSource;
+            FollowSpeechVolume(voiceSource);
 
             _source.OnLine += HandleLine;
             _source.OnChoices += HandleChoices;

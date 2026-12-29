@@ -22,5 +22,10 @@ namespace Faolline.Accessibility
         public bool captionSounds;
         public bool captionAmbience;
         public bool captionMusic;
+        public float masterVolume = 1f;
+        public System.Collections.Generic.List<VolumeSetting> volumes = new System.Collections.Generic.List<VolumeSetting>();
+        public bool flashes = true;
+        public float cameraEffects = 1f;
+        public bool backgroundMovement = true;
     }
 }

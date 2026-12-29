@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1de066ffce8ab8d4cbe5bb545284566e, type: 3}
+  m_Name: DefaultMixerMap
+  m_EditorClassIdentifier: com.faolline.accessibility.Runtime::Faolline.Accessibility.VolumeMixerMap
+  channels:
+  - category: {fileID: 11400000, guid: a18bad4cbbe74906a43819b6277c6237, type: 2}
+    group: {fileID: -7090271164647436270, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: MusicVolume
+  - category: {fileID: 11400000, guid: e91d77d8bd464bd0a48a318a8a8a0726, type: 2}
+    group: {fileID: -2330709092987336454, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: EffectsVolume
+  - category: {fileID: 11400000, guid: afb4ae79748c445f86dd2a019ce7ceb7, type: 2}
+    group: {fileID: -8834882420729112467, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: AmbienceVolume
+  - category: {fileID: 11400000, guid: ba34a85d955c48719e3a436fe0562019, type: 2}
+    group: {fileID: -4678912664765433726, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: SpeechVolume
+  - category: {fileID: 11400000, guid: 84fb213bcd7b4a4b832a7bde594dbc3d, type: 2}
+    group: {fileID: 3430135001756338917, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: InterfaceVolume
+  - category: {fileID: 11400000, guid: 97d6f1ad7e9842a9a4ba8cb22c644b73, type: 2}
+    group: {fileID: 7180379621094834383, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: NarrationVolume
+  - category: {fileID: 11400000, guid: 42c5f09073cc4ba693a95c5f8a0d38f5, type: 2}
+    group: {fileID: -5844634181474110280, guid: 7c9d5e302efcc3f4a9cc67a4c6b7d489, type: 2}
+    parameter: VoiceChatVolume

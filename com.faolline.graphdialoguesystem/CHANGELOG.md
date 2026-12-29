@@ -4,6 +4,13 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.39.0]
+
+### Added
+- Dialogue voices follow the player's speech volume (a `VolumedSource` is added to the voice source unless it has
+  one). Views skip avatar transitions when the player turned background movement off. Needs
+  `com.faolline.accessibility` 0.10.0.
+
 ## [0.38.0]
 
 ### Added

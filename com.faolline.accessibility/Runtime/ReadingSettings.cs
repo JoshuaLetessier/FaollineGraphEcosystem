@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace Faolline.Accessibility
 {
     /// <summary>
-    /// The player's reading preferences, shared by everything on screen. The defaults leave
+    /// The player's reading, sound and motion preferences, shared by everything in the game. The defaults leave
     /// what the game's author set untouched. The library does not save them: use <see cref="Capture"/> and
     /// <see cref="Apply"/> with the game's own save system.
     /// </summary>
@@ -36,6 +37,12 @@ namespace Faolline.Accessibility
         private float _maxTextScale = DefaultMaxTextScale;
         private float _backgroundOpacity = -1f;
         private readonly bool[] _captioned = new bool[3];
+
+        private float _masterVolume = 1f;
+        private readonly Dictionary<string, float> _volumes = new Dictionary<string, float>();
+        private bool _flashes = true;
+        private float _cameraEffects = 1f;
+        private bool _backgroundMovement = true;
 
         /// <summary>Raised when a setting actually changes.</summary>
         public event Action Changed;
@@ -167,6 +174,59 @@ namespace Faolline.Accessibility
             set => Set(ref _pressDelay, float.IsNaN(value) ? 0f : Mathf.Clamp01(value));
         }
 
+        /// <summary>Volume of everything, 0 to 1.</summary>
+        public float MasterVolume
+        {
+            get => _masterVolume;
+            set => Set(ref _masterVolume, float.IsNaN(value) ? 1f : Mathf.Clamp01(value));
+        }
+
+        /// <summary>The volume chosen for a category, 0 to 1, without the master. 1 when nothing was chosen.</summary>
+        public float GetVolume(string categoryId)
+            => !string.IsNullOrEmpty(categoryId) && _volumes.TryGetValue(categoryId, out var volume) ? volume : 1f;
+
+        /// <inheritdoc cref="GetVolume(string)"/>
+        public float GetVolume(VolumeCategory category) => GetVolume(category != null ? category.Id : null);
+
+        /// <summary>Sets the volume of a category, 0 to 1.</summary>
+        public void SetVolume(string categoryId, float volume)
+        {
+            if (string.IsNullOrEmpty(categoryId)) return;
+            volume = float.IsNaN(volume) ? 1f : Mathf.Clamp01(volume);
+            if (GetVolume(categoryId) == volume) return;
+            if (volume == 1f) _volumes.Remove(categoryId);
+            else _volumes[categoryId] = volume;
+            Changed?.Invoke();
+        }
+
+        /// <inheritdoc cref="SetVolume(string, float)"/>
+        public void SetVolume(VolumeCategory category, float volume) => SetVolume(category != null ? category.Id : null, volume);
+
+        /// <summary>
+        /// What a sound of the category is multiplied by: master and category. What an audio mixer or another audio
+        /// engine reads.
+        /// </summary>
+        public float VolumeOf(string categoryId) => _masterVolume * GetVolume(categoryId);
+
+        /// <inheritdoc cref="VolumeOf(string)"/>
+        public float VolumeOf(VolumeCategory category) => _masterVolume * GetVolume(category);
+
+        /// <summary>
+        /// Whether the screen may flash. The game reads it before each flash. Turning them off does not make flashing
+        /// content safe: flashes above the published thresholds should be removed.
+        /// </summary>
+        public bool Flashes { get => _flashes; set => Set(ref _flashes, value); }
+
+        /// <summary>How much camera shake, bobbing and blur the game may apply, 0 to 1.</summary>
+        public float CameraEffects
+        {
+            get => _cameraEffects;
+            set => Set(ref _cameraEffects, float.IsNaN(value) ? 1f : Mathf.Clamp01(value));
+        }
+
+        /// <summary>Whether backgrounds and decorations may move.</summary>
+        public bool BackgroundMovement { get => _backgroundMovement; set => Set(ref _backgroundMovement, value); }
+
         /// <summary>A copy of the saved settings.</summary>
         public ReadingSettingsData Capture() => new ReadingSettingsData
         {
@@ -182,7 +242,12 @@ namespace Faolline.Accessibility
             backgroundOpacity = _backgroundOpacity,
             captionSounds = _captioned[(int)CaptionCategory.Sound],
             captionAmbience = _captioned[(int)CaptionCategory.Ambience],
-            captionMusic = _captioned[(int)CaptionCategory.Music]
+            captionMusic = _captioned[(int)CaptionCategory.Music],
+            masterVolume = _masterVolume,
+            volumes = _volumes.Select(v => new VolumeSetting { id = v.Key, volume = v.Value }).ToList(),
+            flashes = _flashes,
+            cameraEffects = _cameraEffects,
+            backgroundMovement = _backgroundMovement
         };
 
         /// <summary>Restores settings captured earlier. Does nothing when <paramref name="data"/> is null.</summary>
@@ -202,6 +267,13 @@ namespace Faolline.Accessibility
             SetCaptioned(CaptionCategory.Sound, data.captionSounds);
             SetCaptioned(CaptionCategory.Ambience, data.captionAmbience);
             SetCaptioned(CaptionCategory.Music, data.captionMusic);
+            MasterVolume = data.masterVolume;
+            var saved = data.volumes ?? new List<VolumeSetting>();
+            foreach (var id in _volumes.Keys.Except(saved.Select(v => v.id)).ToList()) SetVolume(id, 1f);
+            foreach (var setting in saved) SetVolume(setting.id, setting.volume);
+            Flashes = data.flashes;
+            CameraEffects = data.cameraEffects;
+            BackgroundMovement = data.backgroundMovement;
         }
 
         /// <summary>Back to the defaults, timers running.</summary>
