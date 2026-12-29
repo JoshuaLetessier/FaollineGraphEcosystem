@@ -36,8 +36,7 @@ namespace Faolline.Accessibility.Editor
                 var root = document.visualTreeAsset.CloneTree();
                 foreach (var element in root.Query<TextElement>().ToList())
                 {
-                    bool internalPart = element.GetClasses().Any(c => c.StartsWith("unity-"));
-                    if (string.IsNullOrEmpty(element.text) && internalPart) continue;
+                    if (string.IsNullOrEmpty(element.text) && IsControlPart(element)) continue;
                     if (Marked(element) || owners.Any(o => sizers.Any(s => s.Sizes(o.component, document, element))))
                         continue;
                     var name = !string.IsNullOrEmpty(element.name) ? element.name
@@ -55,11 +54,26 @@ namespace Faolline.Accessibility.Editor
             return false;
         }
 
-        private static string ElementPlace(VisualElement element)
+        // The empty text inside one of Unity's controls, as opposed to a label or button of the game.
+        internal static bool IsControlPart(VisualElement element)
+            => element.GetClasses().Any(c => c.StartsWith("unity-") && (c.Contains("__") || c.Contains("--inner-")));
+
+        internal static string ElementPlace(VisualElement element, VisualElement root = null)
         {
             var parts = new List<string>();
-            for (var e = element; e.parent != null; e = e.parent)
-                parts.Add(string.IsNullOrEmpty(e.name) ? $"{e.GetType().Name}{e.parent.IndexOf(e)}" : e.name);
+            for (var e = element; e != root && e.parent != null; e = e.parent)
+            {
+                if (string.IsNullOrEmpty(e.name))
+                {
+                    parts.Add($"{e.GetType().Name}{e.parent.IndexOf(e)}");
+                    continue;
+                }
+                // Twins are told apart, so that setting one aside keeps the other.
+                int twin = 0;
+                for (int i = 0; i < e.parent.IndexOf(e); i++)
+                    if (e.parent[i].name == e.name) twin++;
+                parts.Add(twin > 0 ? $"{e.name}#{twin}" : e.name);
+            }
             parts.Reverse();
             return string.Join("/", parts);
         }

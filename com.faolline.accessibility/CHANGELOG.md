@@ -4,6 +4,16 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.0]
+
+### Added
+- The audit reports the texts of interface documents (UI Toolkit) that are too small on the screen judged, including
+  the lines of the ready-made caption view. `ITextCreator` tells it which texts a component creates during play.
+
+### Fixed
+- The audit no longer takes an empty label or button of the game for an inner part of a Unity control: it is now
+  reported when it does not follow the text size.
+
 ## [0.10.0]
 
 ### Added — volumes, flashes and movement
