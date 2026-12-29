@@ -59,7 +59,7 @@ namespace Faolline.GraphCore.Editor
         private readonly Dictionary<string, bool> _desired = new Dictionary<string, bool>();
         private ListRequest _listRequest;
         private AddAndRemoveRequest _modifyRequest;
-        private string _status = Tr.T("Loading…");
+        private string _status;
         private int _updatesAvailable;
 
         [MenuItem("Window/Faolline/Graph Ecosystem Modules")]
@@ -72,6 +72,7 @@ namespace Faolline.GraphCore.Editor
         private void OnEnable()
         {
             titleContent = new GUIContent(Tr.T("Graph Ecosystem"));
+            _status = Tr.T("Loading…");
             LoadConfig();
             RefreshInstalled();
         }
