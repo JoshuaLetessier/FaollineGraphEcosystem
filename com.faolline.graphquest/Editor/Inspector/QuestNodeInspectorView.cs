@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -49,18 +50,18 @@ namespace Faolline.GraphQuest.Editor
 
         private void BuildObjectiveSection(SerializedProperty element)
         {
-            var foldout = new Foldout { text = "Objective", value = true };
-            AddRelative(foldout, element, "_title", "Display Name");
-            AddRelative(foldout, element, "_description", "Description");
-            AddRelative(foldout, element, "_required", "Required");
-            AddRelative(foldout, element, "_requiredPrerequisiteCount", "Required Prereqs (-1 = all)");
-            AddRelative(foldout, element, "_timeLimitSeconds", "Time Limit (s, 0 = none)");
-            AddRelative(foldout, element, "_completionCondition", "Completion Condition");
-            AddRelative(foldout, element, "_failCondition", "Fail Condition");
-            AddRelative(foldout, element, "_reward", "Reward");
-            AddRelative(foldout, element, "_progressCollection", "Progress Collection");
-            AddRelative(foldout, element, "_progressTarget", "Progress Target");
-            AddRelative(foldout, element, "_isHideObjective", "Hide from Player");
+            var foldout = new Foldout { text = Tr.T("Objective"), value = true };
+            AddRelative(foldout, element, "_title", Tr.T("Display Name"));
+            AddRelative(foldout, element, "_description", Tr.T("Description"));
+            AddRelative(foldout, element, "_required", Tr.T("Required"));
+            AddRelative(foldout, element, "_requiredPrerequisiteCount", Tr.T("Required Prereqs (-1 = all)"));
+            AddRelative(foldout, element, "_timeLimitSeconds", Tr.T("Time Limit (s, 0 = none)"));
+            AddRelative(foldout, element, "_completionCondition", Tr.T("Completion Condition"));
+            AddRelative(foldout, element, "_failCondition", Tr.T("Fail Condition"));
+            AddRelative(foldout, element, "_reward", Tr.T("Reward"));
+            AddRelative(foldout, element, "_progressCollection", Tr.T("Progress Collection"));
+            AddRelative(foldout, element, "_progressTarget", Tr.T("Progress Target"));
+            AddRelative(foldout, element, "_isHideObjective", Tr.T("Hide from Player"));
             foldout.Bind(SerializedGraph);
             foldout.RegisterCallback<SerializedPropertyChangeEvent>(_ => MarkGraphDirty());
             Add(foldout);
@@ -72,19 +73,19 @@ namespace Faolline.GraphQuest.Editor
             RefreshSerializedGraph();
             if (SerializedGraph == null) return;
 
-            var foldout = new Foldout { text = "Quest", value = true };
-            AddGraph(foldout, "_questId", "Quest Id (stable; referenced by UnlockAfter / QuestCompletedCondition)");
-            AddGraph(foldout, "_displayName", "Display Name");
-            AddGraph(foldout, "_description", "Description");
-            AddGraph(foldout, "_unlockCondition", "Unlock Condition");
-            AddGraph(foldout, "_completionReward", "Completion Reward");
-            AddGraph(foldout, "_completionRule", "Completion Rule");
+            var foldout = new Foldout { text = Tr.T("Quest"), value = true };
+            AddGraph(foldout, "_questId", Tr.T("Quest Id (stable; referenced by UnlockAfter / QuestCompletedCondition)"));
+            AddGraph(foldout, "_displayName", Tr.T("Display Name"));
+            AddGraph(foldout, "_description", Tr.T("Description"));
+            AddGraph(foldout, "_unlockCondition", Tr.T("Unlock Condition"));
+            AddGraph(foldout, "_completionReward", Tr.T("Completion Reward"));
+            AddGraph(foldout, "_completionRule", Tr.T("Completion Rule"));
 
             var thresholdProp = SerializedGraph.FindProperty("_completionThreshold");
             var ruleProp = SerializedGraph.FindProperty("_completionRule");
             if (thresholdProp != null)
             {
-                var thresholdField = new PropertyField(thresholdProp, "Completion Threshold");
+                var thresholdField = new PropertyField(thresholdProp, Tr.T("Completion Threshold"));
                 thresholdField.style.display = ruleProp != null && ruleProp.enumValueIndex == (int)QuestCompletionRule.Threshold
                     ? DisplayStyle.Flex : DisplayStyle.None;
                 foldout.Add(thresholdField);

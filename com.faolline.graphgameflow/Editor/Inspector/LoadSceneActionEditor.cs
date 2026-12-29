@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -29,20 +30,20 @@ namespace Faolline.GraphGameFlow.Editor
             SceneNameFieldDrawer.Draw(sceneNameProp, ref _sourceMode, showBuildSettingsCheck: true);
             DrawModeWithHint(modeProp);
             if ((LoadSceneMode)modeProp.enumValueIndex == LoadSceneMode.Additive)
-                EditorGUILayout.PropertyField(setActiveProp, new GUIContent("Set Active On Load",
-                    "Make this scene the ACTIVE scene once it finishes loading (its lighting/fog settings apply; new objects parent into it)."));
+                EditorGUILayout.PropertyField(setActiveProp, new GUIContent(Tr.T("Set Active On Load"),
+                    Tr.T("Make this scene the ACTIVE scene once it finishes loading (its lighting/fog settings apply; new objects parent into it).")));
 
             serializedObject.ApplyModifiedProperties();
         }
 
         private static void DrawModeWithHint(SerializedProperty modeProp)
         {
-            EditorGUILayout.PropertyField(modeProp, new GUIContent("Mode"));
+            EditorGUILayout.PropertyField(modeProp, new GUIContent(Tr.T("Mode")));
             var mode = (LoadSceneMode)modeProp.enumValueIndex;
             EditorGUILayout.HelpBox(
                 mode == LoadSceneMode.Single
-                    ? "Single — replaces the current scene(s) with this one."
-                    : "Additive — loads this scene on top of the current one(s); nothing is unloaded.",
+                    ? Tr.T("Single — replaces the current scene(s) with this one.")
+                    : Tr.T("Additive — loads this scene on top of the current one(s); nothing is unloaded."),
                 MessageType.None);
         }
     }

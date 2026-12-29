@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -75,8 +76,8 @@ namespace Faolline.GraphGameFlow.Editor
             var paths = ProjectScenePaths();
             if (paths.Count == 0)
             {
-                EditorGUILayout.HelpBox("No scenes in the project yet — create a scene, then pick it here.", MessageType.Info);
-                EditorGUILayout.PropertyField(sceneNameProp, new GUIContent("Scene Name"));
+                EditorGUILayout.HelpBox(Tr.T("No scenes in the project yet — create a scene, then pick it here."), MessageType.Info);
+                EditorGUILayout.PropertyField(sceneNameProp, new GUIContent(Tr.T("Scene Name")));
                 return;
             }
 
@@ -98,13 +99,13 @@ namespace Faolline.GraphGameFlow.Editor
             int current    = names.FindIndex(n => n == sceneNameProp.stringValue);
             int popupIndex = current < 0 ? 0 : current + 1;
 
-            int newIndex = EditorGUILayout.Popup(new GUIContent("Scene"), popupIndex, labels.ToArray());
+            int newIndex = EditorGUILayout.Popup(new GUIContent(Tr.T("Scene")), popupIndex, labels.ToArray());
             if (newIndex != popupIndex)
                 sceneNameProp.stringValue = newIndex == 0 ? string.Empty : names[newIndex - 1];
 
             // If the stored name was typed by hand and matches no project scene, surface it so it is not lost.
             if (current < 0 && !string.IsNullOrEmpty(sceneNameProp.stringValue))
-                EditorGUILayout.HelpBox($"Current value \"{sceneNameProp.stringValue}\" matches no project scene.", MessageType.None);
+                EditorGUILayout.HelpBox(Tr.F("Current value \"{0}\" matches no project scene.", sceneNameProp.stringValue), MessageType.None);
         }
 
         private static void DrawBuildSettingsCheck(string sceneName)
@@ -116,10 +117,9 @@ namespace Faolline.GraphGameFlow.Editor
             if (inBuild) return;
 
             EditorGUILayout.HelpBox(
-                $"Scene '{sceneName}' is not in Build Settings — at runtime the loader will log an error and " +
-                "skip it (the flow continues). Add it to actually load the scene.", MessageType.Warning);
+                Tr.F("Scene '{0}' is not in Build Settings — at runtime the loader will log an error and skip it (the flow continues). Add it to actually load the scene.", sceneName), MessageType.Warning);
 
-            if (GUILayout.Button("Add to Build Settings"))
+            if (GUILayout.Button(Tr.T("Add to Build Settings")))
                 AddToBuildSettings(sceneName);
         }
 
@@ -148,13 +148,13 @@ namespace Faolline.GraphGameFlow.Editor
             int current    = keys.FindIndex(k => k == sceneNameProp.stringValue);
             int popupIndex = current < 0 ? 0 : current + 1;
 
-            int newIndex = EditorGUILayout.Popup(new GUIContent(provider.SourceLabel + " Key"), popupIndex, labels.ToArray());
+            int newIndex = EditorGUILayout.Popup(new GUIContent(Tr.F("{0} Key", provider.SourceLabel)), popupIndex, labels.ToArray());
             if (newIndex != popupIndex)
                 sceneNameProp.stringValue = newIndex == 0 ? string.Empty : keys[newIndex - 1];
 
             if (current < 0 && !string.IsNullOrEmpty(sceneNameProp.stringValue))
                 EditorGUILayout.HelpBox(
-                    $"Current value \"{sceneNameProp.stringValue}\" matches no registered {provider.SourceLabel} entry.",
+                    Tr.F("Current value \"{0}\" matches no registered {1} entry.", sceneNameProp.stringValue, provider.SourceLabel),
                     MessageType.None);
 
             DrawPromoteRow(sceneNameProp.stringValue, keys, provider);
@@ -169,8 +169,8 @@ namespace Faolline.GraphGameFlow.Editor
             var path = ProjectScenePaths().FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == sceneName);
             if (string.IsNullOrEmpty(path) || !provider.CanPromote(path, sceneName)) return;
 
-            EditorGUILayout.HelpBox($"'{sceneName}' is a project scene but not yet a {provider.SourceLabel} entry.", MessageType.Warning);
-            if (GUILayout.Button($"Mark as {provider.SourceLabel}"))
+            EditorGUILayout.HelpBox(Tr.F("'{0}' is a project scene but not yet a {1} entry.", sceneName, provider.SourceLabel), MessageType.Warning);
+            if (GUILayout.Button(Tr.F("Mark as {0}", provider.SourceLabel)))
                 provider.Promote(path, sceneName);
         }
     }

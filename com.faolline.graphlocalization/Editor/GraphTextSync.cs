@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -218,9 +219,8 @@ namespace Faolline.GraphLocalization.Editor
                 Logging.Report(LogCategory, "GraphTextSync: Every graph text already matches its localization table.");
                 return;
             }
-            if (!EditorUtility.DisplayDialog("Update Graph Texts From Tables",
-                    $"{drifts.Count} graph text(s) differ from their localization table. Replace each with the table " +
-                    "text (the table is the reference)? This can be undone.", "Update", "Cancel"))
+            if (!EditorUtility.DisplayDialog(Tr.T("Update Graph Texts From Tables"),
+                    Tr.F("{0} graph text(s) differ from their localization table. Replace each with the table text (the table is the reference)? This can be undone.", drifts.Count), Tr.T("Update"), Tr.T("Cancel")))
                 return;
 
             int applied = ApplyAll(drifts);

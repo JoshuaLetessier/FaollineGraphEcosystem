@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using Faolline.GraphGameFlow;
 
@@ -22,8 +23,7 @@ namespace Faolline.GraphGameFlow.Editor
             SceneNameFieldDrawer.Draw(sceneNameProp, ref _sourceMode, showBuildSettingsCheck: false);
 
             EditorGUILayout.HelpBox(
-                "Unloads an ADDITIVELY loaded scene. Unity cannot unload the last remaining scene — at " +
-                "runtime the loader logs an error and skips it (the flow continues).", MessageType.None);
+                Tr.T("Unloads an ADDITIVELY loaded scene. Unity cannot unload the last remaining scene — at runtime the loader logs an error and skips it (the flow continues)."), MessageType.None);
 
             serializedObject.ApplyModifiedProperties();
         }

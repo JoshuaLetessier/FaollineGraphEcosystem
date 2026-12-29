@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphlogging** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0]
+
+### Added
+- **Preferences > Faolline**: the language of the editor windows, English or French, per developer.
+- `Tr` and `IFrenchTexts` (editor): translate your own windows the same way.
+
 ## [0.4.0]
 
 ### Changed — BREAKING

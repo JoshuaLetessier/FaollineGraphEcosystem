@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -155,7 +156,7 @@ namespace Faolline.GraphCore.Editor
             if (_role == EdgeRole.Default)
             {
                 chipText = "else";
-                chipTooltip = "The router's default branch: taken when none of its conditional branches passes.";
+                chipTooltip = Tr.T("The router's default branch: taken when none of its conditional branches passes.");
             }
             SetChip(chipText, chipColor, chipTooltip);
             if (edgeControl != null) ApplyEdgeColor();

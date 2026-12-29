@@ -6,14 +6,14 @@
     {
       "displayName": "Graph Logging (shared diagnostics)",
       "package": "com.faolline.graphlogging",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "required": true,
       "dependsOn": []
     },
     {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graphcore",
-      "version": "0.50.0",
+      "version": "0.51.0",
       "required": true,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -27,7 +27,7 @@
     {
       "displayName": "Graph Localization",
       "package": "com.faolline.graphlocalization",
-      "version": "0.16.0",
+      "version": "0.17.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphlogging" ]
     },
@@ -42,14 +42,14 @@
     {
       "displayName": "Accessibility (reading and input)",
       "package": "com.faolline.accessibility",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "required": false,
       "dependsOn": []
     },
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graphdialoguesystem",
-      "version": "0.35.0",
+      "version": "0.36.0",
       "required": false,
       "dependsOn": [ "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
@@ -78,7 +78,7 @@
     {
       "displayName": "Graph GameFlow",
       "package": "com.faolline.graphgameflow",
-      "version": "0.25.0",
+      "version": "0.26.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
     },
@@ -100,14 +100,14 @@
     {
       "displayName": "Graph Quest",
       "package": "com.faolline.graphquest",
-      "version": "0.19.0",
+      "version": "0.20.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",
       "package": "com.faolline.graphimport",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "required": false,
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem", "com.faolline.graphlogging" ]
     }

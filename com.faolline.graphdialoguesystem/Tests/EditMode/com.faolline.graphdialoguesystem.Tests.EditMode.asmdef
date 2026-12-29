@@ -2,6 +2,7 @@
     "name": "com.faolline.graphdialoguesystem.Tests.EditMode",
     "rootNamespace": "Faolline.GraphDialogue.Tests",
     "references": [
+        "com.faolline.graphlogging.Editor",
         "com.faolline.graphdialoguesystem.Runtime",
         "com.faolline.graphdialoguesystem.Editor",
         "com.faolline.graphcore.Runtime",

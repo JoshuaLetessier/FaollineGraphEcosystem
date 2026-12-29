@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -43,7 +44,7 @@ namespace Faolline.GraphDialogue.Editor
 
         protected override void OnNodeVisualsChanged() => _graphView?.RefreshNodeColors();
         protected override string LogContext => "GraphDialogue";
-        protected override string SubGraphSectionTitle => "SubDialogue";
+        protected override string SubGraphSectionTitle => Tr.T("SubDialogue");
 
         // ── Node binding ──────────────────────────────────────────────────────
         public override void BindNode(BaseNodeData node)
@@ -91,7 +92,7 @@ namespace Faolline.GraphDialogue.Editor
         // ── Line section ──────────────────────────────────────────────────────
         private void BuildLineSection(SerializedProperty nodeElement, DialogueLineNodeData node)
         {
-            var foldout = new Foldout { text = "Line", value = true };
+            var foldout = new Foldout { text = Tr.T("Line"), value = true };
             foldout.Add(BuildSpeakerField(node));
             foldout.Add(BuildExpressionField(node));
             Add(foldout);
@@ -115,16 +116,16 @@ namespace Faolline.GraphDialogue.Editor
 
             if (keys.Count == 0)
             {
-                var empty = new DropdownField("Expression", new List<string> { "(define on speaker)" }, 0);
+                var empty = new DropdownField(Tr.T("Expression"), new List<string> { Tr.T("(define on speaker)") }, 0);
                 empty.SetEnabled(false);
                 empty.tooltip = speaker == null
-                    ? "Select a Speaker first, then add expressions on that Speaker asset."
-                    : $"Speaker '{speaker.SpeakerId}' has no expressions — add some on the Speaker asset.";
+                    ? Tr.T("Select a Speaker first, then add expressions on that Speaker asset.")
+                    : Tr.F("Speaker '{0}' has no expressions — add some on the Speaker asset.", speaker.SpeakerId);
                 return empty;
             }
 
             var current = string.IsNullOrEmpty(node.ExpressionKey) ? keys[0] : node.ExpressionKey;
-            var dropdown = new DropdownField("Expression", keys, Mathf.Max(0, keys.IndexOf(current)));
+            var dropdown = new DropdownField(Tr.T("Expression"), keys, Mathf.Max(0, keys.IndexOf(current)));
             dropdown.RegisterValueChangedCallback(e => { node.ExpressionKey = e.newValue; MarkGraphDirty(); });
             return dropdown;
         }
@@ -137,7 +138,7 @@ namespace Faolline.GraphDialogue.Editor
 
             if (dialogueGraph == null || dialogueGraph.Speakers.Count == 0)
             {
-                var tf = new TextField("Speaker") { value = node.SpeakerKey };
+                var tf = new TextField(Tr.T("Speaker")) { value = node.SpeakerKey };
                 tf.RegisterValueChangedCallback(e => { node.SpeakerKey = e.newValue; MarkGraphDirty(); });
                 return tf;
             }
@@ -150,7 +151,7 @@ namespace Faolline.GraphDialogue.Editor
                 ids.Add(node.SpeakerKey);
 
             var current = string.IsNullOrEmpty(node.SpeakerKey) ? none : node.SpeakerKey;
-            var dropdown = new DropdownField("Speaker", ids, ids.IndexOf(current));
+            var dropdown = new DropdownField(Tr.T("Speaker"), ids, ids.IndexOf(current));
             dropdown.RegisterValueChangedCallback(e =>
             {
                 node.SpeakerKey = e.newValue == none ? string.Empty : e.newValue;
@@ -186,7 +187,7 @@ namespace Faolline.GraphDialogue.Editor
 
         private void BuildChoiceSection(ChoiceNodeData node)
         {
-            var foldout = new Foldout { text = "Choices", value = true };
+            var foldout = new Foldout { text = Tr.T("Choices"), value = true };
 
             foreach (var baseChoice in node.Choices)
             {
@@ -196,7 +197,7 @@ namespace Faolline.GraphDialogue.Editor
                 var row = new VisualElement { style = { flexDirection = FlexDirection.Row } };
 
                 // Friendly name → shown on the port and used as localization source text (key derived from Id).
-                var nameField = new TextField("Name") { value = choice.Title };
+                var nameField = new TextField(Tr.T("Name")) { value = choice.Title };
                 nameField.style.flexGrow = 1;
                 nameField.RegisterValueChangedCallback(e =>
                 {
@@ -218,7 +219,7 @@ namespace Faolline.GraphDialogue.Editor
                 foldout.Add(row);
             }
 
-            foldout.Add(new Button(() => AddChoice(node)) { text = "Add Choice" });
+            foldout.Add(new Button(() => AddChoice(node)) { text = Tr.T("Add Choice") });
             Add(foldout);
         }
 
@@ -232,8 +233,8 @@ namespace Faolline.GraphDialogue.Editor
             var prop = SerializedGraph.FindProperty("_speakers");
             if (prop == null) return;
 
-            var foldout = new Foldout { text = "Speakers", value = true };
-            var field = new PropertyField(prop, "Speakers");
+            var foldout = new Foldout { text = Tr.T("Speakers"), value = true };
+            var field = new PropertyField(prop, Tr.T("Speakers"));
             field.Bind(SerializedGraph);
             foldout.Add(field);
             Add(foldout);

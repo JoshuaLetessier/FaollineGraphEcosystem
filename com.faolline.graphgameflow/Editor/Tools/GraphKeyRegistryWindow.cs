@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -16,10 +17,12 @@ namespace Faolline.GraphGameFlow.Editor
     /// </summary>
     public class GraphKeyRegistryWindow : EditorWindow
     {
+        private void OnEnable() => titleContent = new GUIContent(Tr.T("Graph Key Registry"));
+
         private Vector2 _scroll;
 
         [MenuItem("Faolline/Graph/Graph Key Registry")]
-        private static void Open() => GetWindow<GraphKeyRegistryWindow>("Graph Key Registry");
+        private static void Open() => GetWindow<GraphKeyRegistryWindow>(Tr.T("Graph Key Registry"));
 
         private void OnGUI()
         {
@@ -27,7 +30,7 @@ namespace Faolline.GraphGameFlow.Editor
             if (providers.Count == 0)
             {
                 EditorGUILayout.HelpBox(
-                    "No graph key source registered — install an adapter (e.g. com.faolline.graphgameflow.addressables) to promote graphs to keys.",
+                    Tr.T("No graph key source registered — install an adapter (e.g. com.faolline.graphgameflow.addressables) to promote graphs to keys."),
                     MessageType.Info);
                 return;
             }
@@ -49,10 +52,10 @@ namespace Faolline.GraphGameFlow.Editor
                 {
                     var resolved = provider.TryResolveGuid(assetGuid, out var key);
                     EditorGUILayout.BeginHorizontal();
-                    EditorGUILayout.LabelField(provider.SourceLabel, resolved ? $"key: {key}" : "not promoted");
+                    EditorGUILayout.LabelField(provider.SourceLabel, resolved ? $"key: {key}" : Tr.T("not promoted"));
                     using (new EditorGUI.DisabledScope(resolved || !provider.CanPromote(path, graph.GraphId)))
                     {
-                        if (GUILayout.Button($"Mark as {provider.SourceLabel}", GUILayout.Width(160)))
+                        if (GUILayout.Button(Tr.F("Mark as {0}", provider.SourceLabel), GUILayout.MinWidth(160), GUILayout.ExpandWidth(false)))
                             provider.Promote(path, graph.GraphId);
                     }
                     EditorGUILayout.EndHorizontal();

@@ -1,3 +1,4 @@
+﻿using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
@@ -92,8 +93,8 @@ namespace Faolline.GraphCore.Editor
                 case SubGraphNodeData subGraph: AddSubGraphContent(subGraph); break;
                 case ChoiceNodeData choice:
                     if (choice.IsRouter)
-                        AddRow(GraphIcon.Branch, "auto", "first branch whose condition passes",
-                            "Router: the run takes a branch by itself; the branch without condition, last, is the default.");
+                        AddRow(GraphIcon.Branch, Tr.T("auto"), Tr.T("first branch whose condition passes"),
+                            Tr.T("Router: the run takes a branch by itself; the branch without condition, last, is the default."));
                     AnnotateChoiceBranches(choice);
                     break;
                 case EndNodeData end: AddEndContent(end); break;
@@ -186,7 +187,7 @@ namespace Faolline.GraphCore.Editor
 
         /// <summary>The header tag: the type's, or ROUTER for a Choice the run resolves by itself.</summary>
         private string HeaderTagText()
-            => NodeData is ChoiceNodeData choice && choice.IsRouter ? "ROUTER" : TypeStyle?.Tag ?? string.Empty;
+            => NodeData is ChoiceNodeData choice && choice.IsRouter ? Tr.T("ROUTER") : TypeStyle?.Tag ?? string.Empty;
 
         // ── graphcore content ──────────────────────────────────────────────────
 
@@ -195,29 +196,29 @@ namespace Faolline.GraphCore.Editor
             if (data == null) return;
 
             var entry = NodeContentText.DescribeAll(data.EntryConditions);
-            if (!string.IsNullOrEmpty(entry)) AddRow(GraphIcon.Check, "if", entry, "Entry conditions: checked when the runner arrives.");
+            if (!string.IsNullOrEmpty(entry)) AddRow(GraphIcon.Check, Tr.T("if"), entry, Tr.T("Entry conditions: checked when the runner arrives."));
 
             var signals = AwaitedSignals(data);
             if (signals.Count > 0)
             {
-                AddRow(GraphIcon.Bolt, "await", NodeContentText.Truncate(string.Join(" or ", signals)),
-                    "The node waits for this signal before it moves on.");
+                AddRow(GraphIcon.Bolt, Tr.T("await"), NodeContentText.Truncate(string.Join(Tr.T(" or "), signals)),
+                    Tr.T("The node waits for this signal before it moves on."));
                 var resume = NodeContentText.DescribeAll(data.ResumeConditions);
-                if (!string.IsNullOrEmpty(resume)) AddRow(GraphIcon.None, "when", resume, "Resume conditions: re-checked on every raise.");
+                if (!string.IsNullOrEmpty(resume)) AddRow(GraphIcon.None, Tr.T("when"), resume, Tr.T("Resume conditions: re-checked on every raise."));
                 if (data.ResumeIfSignalAlreadyRaised)
-                    AddChip("already raised ok", ChipGrey, "Resumes at once if the signal was raised before the node was reached.");
+                    AddChip(Tr.T("already raised ok"), ChipGrey, Tr.T("Resumes at once if the signal was raised before the node was reached."));
             }
             else if (data.WaitDuration > 0f)
             {
-                AddRow(GraphIcon.Clock, "wait", NodeContentText.Seconds(data.WaitDuration));
+                AddRow(GraphIcon.Clock, Tr.T("wait"), NodeContentText.Seconds(data.WaitDuration));
             }
 
             var enter = NodeContentText.DescribeAll(data.OnEnterActions);
-            if (!string.IsNullOrEmpty(enter)) AddRow(GraphIcon.Play, "enter", enter, "Actions run when the node is entered.");
+            if (!string.IsNullOrEmpty(enter)) AddRow(GraphIcon.Play, Tr.T("enter"), enter, Tr.T("Actions run when the node is entered."));
             var exit = NodeContentText.DescribeAll(data.OnExitActions);
-            if (!string.IsNullOrEmpty(exit)) AddRow(GraphIcon.External, "exit", exit, "Actions run when the node is left.");
+            if (!string.IsNullOrEmpty(exit)) AddRow(GraphIcon.External, Tr.T("exit"), exit, Tr.T("Actions run when the node is left."));
 
-            if (data.IsCheckpoint) AddChip("CHECKPOINT", ChipGrey, "GoBackToCheckpoint and save snapshots can return here.");
+            if (data.IsCheckpoint) AddChip(Tr.T("CHECKPOINT"), ChipGrey, Tr.T("GoBackToCheckpoint and save snapshots can return here."));
         }
 
         private void AddSubGraphContent(SubGraphNodeData data)
@@ -225,15 +226,15 @@ namespace Faolline.GraphCore.Editor
             var target = data.TargetGraph;
             if (target == null)
             {
-                AddRow(GraphIcon.Layers, null, "(no target graph)");
+                AddRow(GraphIcon.Layers, null, Tr.T("(no target graph)"));
                 return;
             }
-            AddRow(GraphIcon.Layers, null, target.name + "  ↗", "Double-click to open it.");
+            AddRow(GraphIcon.Layers, null, target.name + "  ↗", Tr.T("Double-click to open it."));
             var kind = NodeContentText.Humanize(target.GetType().Name.Replace("Graph", string.Empty));
             int count = target.Nodes != null ? target.Nodes.Count : 0;
-            AddRow(GraphIcon.None, null, (string.IsNullOrEmpty(kind) ? "graph" : kind.ToLowerInvariant() + " graph")
+            AddRow(GraphIcon.None, null, (string.IsNullOrEmpty(kind) ? Tr.T("graph") : Tr.F("{0} graph", kind.ToLowerInvariant()))
                                           + " · " + count + (count == 1 ? " node" : " nodes"));
-            if (data.InheritParentContext) AddChip("shares context", ChipGrey, "Runs on the parent graph's context.");
+            if (data.InheritParentContext) AddChip(Tr.T("shares context"), ChipGrey, Tr.T("Runs on the parent graph's context."));
         }
 
         /// <summary>
@@ -262,9 +263,9 @@ namespace Faolline.GraphCore.Editor
 
         private void AddEndContent(EndNodeData data)
         {
-            if (data.EndReason == EndReason.Cancelled) AddChip("cancelled", ConditionAmber);
-            else if (data.EndReason == EndReason.Error) AddChip("error", new Color32(0xe0, 0x5c, 0x5c, 0xff));
-            if (!string.IsNullOrEmpty(data.OutcomeLabel)) AddChip(NodeContentText.Truncate(data.OutcomeLabel, 24), ChipGrey, "Outcome label");
+            if (data.EndReason == EndReason.Cancelled) AddChip(Tr.T("cancelled"), ConditionAmber);
+            else if (data.EndReason == EndReason.Error) AddChip(Tr.T("error"), new Color32(0xe0, 0x5c, 0x5c, 0xff));
+            if (!string.IsNullOrEmpty(data.OutcomeLabel)) AddChip(NodeContentText.Truncate(data.OutcomeLabel, 24), ChipGrey, Tr.T("Outcome label"));
         }
     }
 }

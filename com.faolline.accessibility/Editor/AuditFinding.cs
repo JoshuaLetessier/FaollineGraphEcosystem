@@ -8,6 +8,9 @@ namespace Faolline.Accessibility.Editor
         /// <summary>What is missing.</summary>
         public string Message { get; }
 
+        // What the record keeps: it does not change with the language.
+        internal string Label { get; private set; }
+
         /// <summary>What to do about it.</summary>
         public string Advice { get; }
 
@@ -25,9 +28,14 @@ namespace Faolline.Accessibility.Editor
         {
             AssetPath = assetPath;
             Message = message;
+            Label = message;
             Advice = advice;
             Place = place ?? string.Empty;
         }
+
+        /// <summary>A finding shown in the chosen language and saved in English.</summary>
+        public AuditFinding(string assetPath, Phrase message, string advice, string place = "")
+            : this(assetPath, message.Text, advice, place) => Label = message.English;
 
         internal string KeyFor(IAccessibilityCheck check)
             => $"{check.GetType().FullName}|{AssetDatabase.AssetPathToGUID(AssetPath)}|{Place}";

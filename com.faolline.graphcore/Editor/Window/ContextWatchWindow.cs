@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -17,10 +18,11 @@ namespace Faolline.GraphCore.Editor
         private Vector2 _scrollCollections;
 
         [MenuItem("Window/Faolline/Context Watch")]
-        public static void Open() => GetWindow<ContextWatchWindow>("Context Watch");
+        public static void Open() => GetWindow<ContextWatchWindow>(Tr.T("Context Watch"));
 
         private void OnEnable()
         {
+            titleContent = new GUIContent(Tr.T("Context Watch"));
             GraphRunMonitor.Changed += OnMonitorChanged;
         }
 
@@ -35,35 +37,35 @@ namespace Faolline.GraphCore.Editor
         {
             if (!Application.isPlaying)
             {
-                EditorGUILayout.HelpBox("Enter Play Mode to watch a live context.", MessageType.Info);
+                EditorGUILayout.HelpBox(Tr.T("Enter Play Mode to watch a live context."), MessageType.Info);
                 return;
             }
 
             var probes = GraphRunMonitor.Probes;
             if (probes == null || probes.Count == 0)
             {
-                EditorGUILayout.HelpBox("No active graph runner detected.", MessageType.Info);
+                EditorGUILayout.HelpBox(Tr.T("No active graph runner detected."), MessageType.Info);
                 return;
             }
 
             // Probe selector
             var names = new string[probes.Count];
             for (int i = 0; i < probes.Count; i++)
-                names[i] = $"Probe {i}";
+                names[i] = Tr.F("Probe {0}", i);
             _selectedProbe = Mathf.Clamp(_selectedProbe, 0, probes.Count - 1);
-            _selectedProbe = EditorGUILayout.Popup("Active Runner", _selectedProbe, names);
+            _selectedProbe = EditorGUILayout.Popup(Tr.T("Active Runner"), _selectedProbe, names);
 
             var ctx = GraphRunContextRegistry.GetContext(probes[_selectedProbe]);
             if (ctx == null)
             {
-                EditorGUILayout.HelpBox("No context registered for this probe.", MessageType.Warning);
+                EditorGUILayout.HelpBox(Tr.T("No context registered for this probe."), MessageType.Warning);
                 return;
             }
 
             EditorGUILayout.Space(4);
 
             // Variables
-            EditorGUILayout.LabelField("Variables", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(Tr.T("Variables"), EditorStyles.boldLabel);
             _scrollParams = EditorGUILayout.BeginScrollView(_scrollParams, GUILayout.MaxHeight(300));
             var allParams = ctx.GetAllVariables();
             if (allParams.Count == 0)
@@ -86,7 +88,7 @@ namespace Faolline.GraphCore.Editor
             EditorGUILayout.Space(8);
 
             // Collections
-            EditorGUILayout.LabelField("Collections", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(Tr.T("Collections"), EditorStyles.boldLabel);
             _scrollCollections = EditorGUILayout.BeginScrollView(_scrollCollections, GUILayout.MaxHeight(300));
             var allCollections = ctx.GetAllCollections();
             if (allCollections.Count == 0)

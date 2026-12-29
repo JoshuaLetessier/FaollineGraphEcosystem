@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,6 +17,8 @@ namespace Faolline.GraphImport.Editor
     /// </summary>
     public sealed class GraphImportWindow : EditorWindow
     {
+        private void OnEnable() => titleContent = new GUIContent(Tr.T("Graph Import"));
+
         string _dialoguesJsonPath = "";
         string _dialoguePathTemplate = "Assets/Graphs/Dialogues/{name}.asset";
         string _speakerFolder = "Assets/Generated/Speakers";
@@ -35,18 +38,17 @@ namespace Faolline.GraphImport.Editor
         public IReadOnlyDictionary<PlanEntryKind, IAssetGenerator> Generators { get; set; }
 
         [MenuItem("Window/Faolline/Graph Import")]
-        public static void Open() => GetWindow<GraphImportWindow>("Graph Import");
+        public static void Open() => GetWindow<GraphImportWindow>(Tr.T("Graph Import"));
 
         void OnGUI()
         {
-            EditorGUILayout.LabelField("Dialogues", EditorStyles.boldLabel);
-            _dialoguesJsonPath = EditorGUILayout.TextField("Interchange JSON", _dialoguesJsonPath);
-            _dialoguePathTemplate = EditorGUILayout.TextField("Path template", _dialoguePathTemplate);
-            _speakerFolder = EditorGUILayout.TextField("Speaker folder", _speakerFolder);
-            _speakerTablesCsvPath = EditorGUILayout.TextField(new GUIContent("Speaker tables CSV (optional)",
-                "SpeakerKey,Table mapping: created speakers take their mapped localization group, and existing " +
-                "speakers referenced by the dialogues are realigned with it on Commit."), _speakerTablesCsvPath);
-            if (GUILayout.Button("Build dialogue plan"))
+            EditorGUILayout.LabelField(Tr.T("Dialogues"), EditorStyles.boldLabel);
+            _dialoguesJsonPath = EditorGUILayout.TextField(Tr.T("Interchange JSON"), _dialoguesJsonPath);
+            _dialoguePathTemplate = EditorGUILayout.TextField(Tr.T("Path template"), _dialoguePathTemplate);
+            _speakerFolder = EditorGUILayout.TextField(Tr.T("Speaker folder"), _speakerFolder);
+            _speakerTablesCsvPath = EditorGUILayout.TextField(new GUIContent(Tr.T("Speaker tables CSV (optional)"),
+                Tr.T("SpeakerKey,Table mapping: created speakers take their mapped localization group, and existing speakers referenced by the dialogues are realigned with it on Commit.")), _speakerTablesCsvPath);
+            if (GUILayout.Button(Tr.T("Build dialogue plan")))
                 BuildDialoguePlan();
 
             EditorGUILayout.Space();
@@ -57,7 +59,7 @@ namespace Faolline.GraphImport.Editor
             _plan = new GenerationPlan(_dialogueEntries);
             _report = PlanConflictDetector.Detect(_plan);
 
-            EditorGUILayout.LabelField($"{_plan.Entries.Count} asset(s) proposed, {_report.Conflicts.Count} conflict(s)");
+            EditorGUILayout.LabelField(Tr.F("{0} asset(s) proposed, {1} conflict(s)", _plan.Entries.Count, _report.Conflicts.Count));
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             foreach (var entry in _plan.Entries)
             {
@@ -66,14 +68,14 @@ namespace Faolline.GraphImport.Editor
                 EditorGUILayout.LabelField(entry.Kind.ToString(), GUILayout.Width(90));
                 entry.ProposedPath = EditorGUILayout.TextField(entry.ProposedPath);
                 if (isConflicting)
-                    EditorGUILayout.LabelField("⚠ conflict — will be skipped", GUILayout.Width(180));
+                    EditorGUILayout.LabelField(Tr.T("⚠ conflict — will be skipped"), GUILayout.MinWidth(180), GUILayout.ExpandWidth(false));
                 EditorGUILayout.EndHorizontal();
             }
             EditorGUILayout.EndScrollView();
 
             using (new EditorGUI.DisabledScope(_report.Conflicts.Count == _plan.Entries.Count))
             {
-                if (GUILayout.Button("Commit"))
+                if (GUILayout.Button(Tr.T("Commit")))
                     Commit();
             }
         }

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -66,19 +67,19 @@ namespace Faolline.GraphGameFlow.Editor
 
         private void BuildFlowSection(SerializedProperty nodeElement)
         {
-            var foldout = new Foldout { text = "Flow", value = true };
+            var foldout = new Foldout { text = Tr.T("Flow"), value = true };
 
             var assetProp = nodeElement.FindPropertyRelative("_awaitSignalAsset");
-            if (assetProp != null) foldout.Add(new PropertyField(assetProp, "Await Signal (asset)"));
+            if (assetProp != null) foldout.Add(new PropertyField(assetProp, Tr.T("Await Signal (asset)")));
 
             var awaitProp = nodeElement.FindPropertyRelative("_awaitSignal");
-            if (awaitProp != null) foldout.Add(new PropertyField(awaitProp, "Await Signal (raw)"));
+            if (awaitProp != null) foldout.Add(new PropertyField(awaitProp, Tr.T("Await Signal (raw)")));
 
             var awaitAnyProp = nodeElement.FindPropertyRelative("_awaitSignals");
-            if (awaitAnyProp != null) foldout.Add(new PropertyField(awaitAnyProp, "Await Any Of (OR)"));
+            if (awaitAnyProp != null) foldout.Add(new PropertyField(awaitAnyProp, Tr.T("Await Any Of (OR)")));
 
             var waitProp = nodeElement.FindPropertyRelative("_waitDuration");
-            if (waitProp != null) foldout.Add(new PropertyField(waitProp, "Wait Duration"));
+            if (waitProp != null) foldout.Add(new PropertyField(waitProp, Tr.T("Wait Duration")));
 
             foldout.Bind(SerializedGraph);
             Add(foldout);
@@ -88,8 +89,8 @@ namespace Faolline.GraphGameFlow.Editor
 
         private void BuildEndReasonSection(EndNodeData node)
         {
-            var foldout = new Foldout { text = "End", value = true };
-            var field = new EnumField("End Reason", node.EndReason);
+            var foldout = new Foldout { text = Tr.T("End"), value = true };
+            var field = new EnumField(Tr.T("End Reason"), node.EndReason);
             field.RegisterValueChangedCallback(e =>
             {
                 node.EndReason = (EndReason)e.newValue;
@@ -97,7 +98,7 @@ namespace Faolline.GraphGameFlow.Editor
             });
             foldout.Add(field);
 
-            var outcomeField = new TextField("Outcome Label") { value = node.OutcomeLabel ?? string.Empty, tooltip = "Semantic label to distinguish End nodes sharing the same End Reason (e.g. \"persuaded\", \"rejected\"). Surfaced in EndStep so the consumer can branch on the outcome." };
+            var outcomeField = new TextField(Tr.T("Outcome Label")) { value = node.OutcomeLabel ?? string.Empty, tooltip = Tr.T("Semantic label to distinguish End nodes sharing the same End Reason (e.g. \"persuaded\", \"rejected\"). Surfaced in EndStep so the consumer can branch on the outcome.") };
             outcomeField.RegisterValueChangedCallback(e =>
             {
                 node.OutcomeLabel = e.newValue;
@@ -112,9 +113,9 @@ namespace Faolline.GraphGameFlow.Editor
 
         private void BuildSubGraphSection(SubGraphNodeData node)
         {
-            var foldout = new Foldout { text = "SubGraph", value = true };
+            var foldout = new Foldout { text = Tr.T("SubGraph"), value = true };
 
-            var targetField = new ObjectField("Target Graph")
+            var targetField = new ObjectField(Tr.T("Target Graph"))
             {
                 objectType = typeof(BaseGraph),
                 allowSceneObjects = false,
@@ -127,7 +128,7 @@ namespace Faolline.GraphGameFlow.Editor
                 {
                     var result = CycleDetector.Check(Graph, proposed);
                     var path = result.CyclePath != null ? string.Join(" → ", result.CyclePath) : "?";
-                    EditorFeedback.Notify(this, $"Cycle refused: {path}");
+                    EditorFeedback.Notify(this, Tr.F("Cycle refused: {0}", path));
                     targetField.SetValueWithoutNotify(node.TargetGraph);
                     return;
                 }
@@ -136,7 +137,7 @@ namespace Faolline.GraphGameFlow.Editor
             });
             foldout.Add(targetField);
 
-            var inheritToggle = new Toggle("Inherit Parent Context") { value = node.InheritParentContext };
+            var inheritToggle = new Toggle(Tr.T("Inherit Parent Context")) { value = node.InheritParentContext };
             inheritToggle.RegisterValueChangedCallback(e =>
             {
                 node.InheritParentContext = e.newValue;
@@ -174,7 +175,7 @@ namespace Faolline.GraphGameFlow.Editor
 
         private void BuildChoiceSection(ChoiceNodeData node)
         {
-            var foldout = new Foldout { text = "Choices", value = true };
+            var foldout = new Foldout { text = Tr.T("Choices"), value = true };
 
             foreach (var baseChoice in node.Choices)
             {
@@ -209,7 +210,7 @@ namespace Faolline.GraphGameFlow.Editor
                 foldout.Add(row);
             }
 
-            foldout.Add(new Button(() => AddChoice(node)) { text = "Add Choice" });
+            foldout.Add(new Button(() => AddChoice(node)) { text = Tr.T("Add Choice") });
             Add(foldout);
         }
     }

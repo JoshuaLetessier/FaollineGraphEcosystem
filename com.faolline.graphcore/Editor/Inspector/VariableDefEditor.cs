@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,18 +16,18 @@ namespace Faolline.GraphCore.Editor
         {
             serializedObject.Update();
 
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("_name"), new GUIContent("Name"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("_name"), new GUIContent(Tr.T("Name")));
 
             var typeProp = serializedObject.FindProperty("_type");
-            EditorGUILayout.PropertyField(typeProp, new GUIContent("Type"));
+            EditorGUILayout.PropertyField(typeProp, new GUIContent(Tr.T("Type")));
 
             var defaultProp = serializedObject.FindProperty(DefaultFieldName((VariableType)typeProp.enumValueIndex));
             if (defaultProp != null)
-                EditorGUILayout.PropertyField(defaultProp, new GUIContent("Default"));
+                EditorGUILayout.PropertyField(defaultProp, new GUIContent(Tr.T("Default")));
 
             EditorGUILayout.Space();
             using (new EditorGUI.DisabledScope(true))
-                EditorGUILayout.TextField("Stable Id (GUID)", serializedObject.FindProperty("_id").stringValue);
+                EditorGUILayout.TextField(Tr.T("Stable Id (GUID)"), serializedObject.FindProperty("_id").stringValue);
 
             serializedObject.ApplyModifiedProperties();
         }

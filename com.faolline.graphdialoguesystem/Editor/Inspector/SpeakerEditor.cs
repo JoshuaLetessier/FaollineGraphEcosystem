@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using Faolline.GraphLocalization;
 using UnityEditor;
@@ -40,7 +41,7 @@ namespace Faolline.GraphDialogue.Editor
 
             _expressionsList = new ReorderableList(serializedObject, _expressions, true, true, true, true)
             {
-                drawHeaderCallback = rect => EditorGUI.LabelField(rect, "Expressions (key → asset)"),
+                drawHeaderCallback = rect => EditorGUI.LabelField(rect, Tr.T("Expressions (key → asset)")),
                 elementHeight = EditorGUIUtility.singleLineHeight + 6f,
                 drawElementCallback = DrawExpressionElement,
                 onAddCallback = OnAddExpression
@@ -52,11 +53,11 @@ namespace Faolline.GraphDialogue.Editor
             serializedObject.Update();
 
             if (_speakerId != null)
-                EditorGUILayout.PropertyField(_speakerId, new GUIContent("Speaker Id", "Logical id referenced by line nodes. Not translated."));
+                EditorGUILayout.PropertyField(_speakerId, new GUIContent(Tr.T("Speaker Id"), Tr.T("Logical id referenced by line nodes. Not translated.")));
             if (_displayNameFallback != null)
-                EditorGUILayout.PropertyField(_displayNameFallback, new GUIContent("Display Name Fallback", "Shown (and used as source text) when the localized name cannot resolve."));
+                EditorGUILayout.PropertyField(_displayNameFallback, new GUIContent(Tr.T("Display Name Fallback"), Tr.T("Shown (and used as source text) when the localized name cannot resolve.")));
             if (_nameColor != null)
-                EditorGUILayout.PropertyField(_nameColor, new GUIContent("Name Color", "Tint applied to this speaker's name in the built-in views."));
+                EditorGUILayout.PropertyField(_nameColor, new GUIContent(Tr.T("Name Color"), Tr.T("Tint applied to this speaker's name in the built-in views.")));
 
             if (_localizationGroup != null)
             {
@@ -66,21 +67,19 @@ namespace Faolline.GraphDialogue.Editor
 
             EditorGUILayout.Space(6);
             if (_fallbackExpression != null)
-                EditorGUILayout.PropertyField(_fallbackExpression, new GUIContent("Fallback Expression", "Used when a requested expression key is unknown."));
+                EditorGUILayout.PropertyField(_fallbackExpression, new GUIContent(Tr.T("Fallback Expression"), Tr.T("Used when a requested expression key is unknown.")));
 
             EditorGUILayout.Space(6);
             if (targets.Length == 1)
                 _expressionsList?.DoLayoutList();
             else
-                EditorGUILayout.HelpBox("Select a single speaker to edit its expressions.", MessageType.None);
+                EditorGUILayout.HelpBox(Tr.T("Select a single speaker to edit its expressions."), MessageType.None);
 
             serializedObject.ApplyModifiedProperties();
         }
 
-        private static readonly GUIContent GroupLabel = new GUIContent("Localization Group",
-            "Optional table group (e.g. a chapter): the display name is built into its own table so it can be " +
-            "packaged/loaded separately. Pick a group already used by a speaker, or create one with \"New group…\". " +
-            "(None) = the default speakers table.");
+        private static GUIContent GroupLabel => new GUIContent(Tr.T("Localization Group"),
+            Tr.T("Optional table group (e.g. a chapter): the display name is built into its own table so it can be packaged/loaded separately. Pick a group already used by a speaker, or create one with \"New group…\". (None) = the default speakers table."));
 
         private void DrawLocalizationGroup()
         {
@@ -112,7 +111,7 @@ namespace Faolline.GraphDialogue.Editor
             }
 
             using (new EditorGUI.DisabledScope(true))
-                EditorGUILayout.TextField(new GUIContent("Localization Table", "Table holding the display name (derived)."),
+                EditorGUILayout.TextField(new GUIContent(Tr.T("Localization Table"), Tr.T("Table holding the display name (derived).")),
                     _localizationGroup.hasMultipleDifferentValues
                         ? "—"
                         : DialogueLocalizationKeys.ForSpeakerGroupTable(_localizationGroup.stringValue));
@@ -124,11 +123,11 @@ namespace Faolline.GraphDialogue.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUI.SetNextControlName("SpeakerNewGroupName");
-                _newGroupName = EditorGUILayout.TextField(new GUIContent("New Group", "Name of the new localization group, e.g. Chapitre3."), _newGroupName);
+                _newGroupName = EditorGUILayout.TextField(new GUIContent(Tr.T("New Group"), Tr.T("Name of the new localization group, e.g. Chapitre3.")), _newGroupName);
                 var name = LocalizationTableNames.NormalizeGroup(_newGroupName);
                 using (new EditorGUI.DisabledScope(name == null))
                 {
-                    if (GUILayout.Button("Create", GUILayout.Width(60)))
+                    if (GUILayout.Button(Tr.T("Create"), GUILayout.MinWidth(60), GUILayout.ExpandWidth(false)))
                     {
                         _localizationGroup.stringValue = name;
                         _typingNewGroup = false;
@@ -138,7 +137,7 @@ namespace Faolline.GraphDialogue.Editor
                         GUI.FocusControl(null);
                     }
                 }
-                if (GUILayout.Button("Cancel", GUILayout.Width(60)))
+                if (GUILayout.Button(Tr.T("Cancel"), GUILayout.MinWidth(60), GUILayout.ExpandWidth(false)))
                 {
                     _typingNewGroup = false;
                     GUI.FocusControl(null);

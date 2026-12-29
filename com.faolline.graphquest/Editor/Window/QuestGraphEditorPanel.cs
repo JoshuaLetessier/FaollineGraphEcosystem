@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -41,9 +42,8 @@ namespace Faolline.GraphQuest.Editor
         {
             toolbar.Add(new ToolbarButton(RunQuest)
             {
-                text = "▶ Run",
-                tooltip = "Evaluate this quest here, without Play: the canvas shows each objective's state, the Run panel " +
-                          "lists them, and the Context tab changes the values their conditions read."
+                text = Tr.T("▶ Run"),
+                tooltip = Tr.T("Evaluate this quest here, without Play: the canvas shows each objective's state, the Run panel lists them, and the Context tab changes the values their conditions read.")
             });
         }
 
@@ -64,7 +64,7 @@ namespace Faolline.GraphQuest.Editor
             var quest = LoadedGraph as QuestGraph;
             if (quest == null)
             {
-                SetStatus("No quest loaded.", warning: true);
+                SetStatus(Tr.T("No quest loaded."), warning: true);
                 return;
             }
 
@@ -77,14 +77,14 @@ namespace Faolline.GraphQuest.Editor
 
             _evaluator = new QuestEvaluator(quest, _context);
             _evaluator.OnObjectiveStateChanged += (id, state) => _log.Add($"{ObjectiveTitle(id)} → {state}");
-            _evaluator.OnQuestStateChanged += state => _log.Add($"Quest → {state}");
-            _evaluator.OnRewardFired += id => _log.Add($"Reward: {ObjectiveTitle(id)}");
+            _evaluator.OnQuestStateChanged += state => _log.Add(Tr.F("Quest → {0}", state));
+            _evaluator.OnRewardFired += id => _log.Add(Tr.F("Reward: {0}", ObjectiveTitle(id)));
             _evaluator.ShowInEditor();   // the canvas follows the states
 
             WireRunPanel();
             ShowRunPanel(true);
             Evaluate();
-            SetStatus($"▶ Quest {_evaluator.State}" + (startValues != null ? $"   (start values: {startValues})" : string.Empty));
+            SetStatus(Tr.F("▶ Quest {0}", _evaluator.State) + (startValues != null ? Tr.F("   (start values: {0})", startValues) : string.Empty));
         }
 
         // Closing the tab ends its Run: the canvas must not keep showing a run nobody can stop.
@@ -147,8 +147,7 @@ namespace Faolline.GraphQuest.Editor
                 Kind = _evaluator.State == QuestState.Completed || _evaluator.State == QuestState.Failed
                     ? RunStepKind.Ended : RunStepKind.Node,
                 Text = $"{_evaluator.DisplayName}: {_evaluator.State}",
-                Caption = $"{_evaluator.RequiredCompleted} of {_evaluator.RequiredTotal} required objective(s) completed. " +
-                          "Click an active objective to complete it by hand."
+                Caption = Tr.F("{0} of {1} required objective(s) completed. Click an active objective to complete it by hand.", _evaluator.RequiredCompleted, _evaluator.RequiredTotal)
             };
             foreach (var objective in _evaluator.GetObjectives())
             {

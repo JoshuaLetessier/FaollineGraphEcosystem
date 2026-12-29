@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -252,13 +253,13 @@ namespace Faolline.GraphCore.Editor
         {
             if (_titleEditor != null)
             {
-                evt.menu.AppendAction("Rename", _ => BeginTitleEdit());
+                evt.menu.AppendAction(Tr.T("Rename"), _ => BeginTitleEdit());
                 evt.menu.AppendSeparator();
             }
             if (OpensLinkedGraph)
             {
                 var target = LinkedGraph;
-                evt.menu.AppendAction(target != null ? $"Open \"{target.name}\"" : "Open (no target graph)",
+                evt.menu.AppendAction(target != null ? Tr.F("Open \"{0}\"", target.name) : Tr.T("Open (no target graph)"),
                     _ => OpenLinkedGraph(),
                     target != null ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
                 evt.menu.AppendSeparator();

@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -103,7 +104,7 @@ namespace Faolline.GraphDialogue.Editor
             if (!show || _inspector == null || !(LoadedGraph is DialogueGraph graph)) return;
             _voices = new DialogueVoicesPanel(_inspector.Lines, graph);
             _voices.LineSelected += id => GraphView?.FocusNode(id);
-            ShowInDock(_voices, "Voices");
+            ShowInDock(_voices, Tr.T("Voices"));
         }
 
         private void CloseVoices()
@@ -133,10 +134,10 @@ namespace Faolline.GraphDialogue.Editor
 
         private PopupField<string> BuildVoiceField()
         {
-            string Label(string choice) => choice == VoiceOff ? "♪ off" : string.IsNullOrEmpty(choice) ? "♪ same" : "♪ " + choice;
+            string Label(string choice) => choice == VoiceOff ? Tr.T("♪ off") : string.IsNullOrEmpty(choice) ? Tr.T("♪ same") : "♪ " + choice;
             var field = new PopupField<string>(new List<string> { VoiceAsText }, 0, Label, Label)
             {
-                tooltip = "Voices heard during a Run: in the language of the texts (same), in another one, or none."
+                tooltip = Tr.T("Voices heard during a Run: in the language of the texts (same), in another one, or none.")
             };
             field.RegisterValueChangedCallback(e => { if (e.target == field) EditorPrefs.SetString(RunVoicePrefKey, e.newValue); });
             return field;
@@ -275,7 +276,7 @@ namespace Faolline.GraphDialogue.Editor
 
         private RunStepInfo ChoiceStepInfo(ChoiceStep step)
         {
-            var info = new RunStepInfo { Kind = RunStepKind.Choice, Text = "Choose:" };
+            var info = new RunStepInfo { Kind = RunStepKind.Choice, Text = Tr.T("Choose:") };
             var node = FindChoiceNode(step.NodeId);
             foreach (var option in step.Options)
             {
@@ -310,15 +311,14 @@ namespace Faolline.GraphDialogue.Editor
             // Playback group — tooltips double as on-screen hints for the primary actions (accessibility, FR-011).
             toolbar.Add(new ToolbarButton(RunGraph)
             {
-                text = "▶ Run",
-                tooltip = "Play this dialogue here, without Play mode: the Run panel opens below the canvas (lines, " +
-                          "choices as buttons, history) and the canvas follows the run."
+                text = Tr.T("▶ Run"),
+                tooltip = Tr.T("Play this dialogue here, without Play mode: the Run panel opens below the canvas (lines, choices as buttons, history) and the canvas follows the run.")
             });
 
             _voicesToggle = new ToolbarToggle
             {
-                text = "♪ Voices",
-                tooltip = "The dialogue's lines in a list below the canvas: texts, voices, takes and recording notes, one language at a time."
+                text = Tr.T("♪ Voices"),
+                tooltip = Tr.T("The dialogue's lines in a list below the canvas: texts, voices, takes and recording notes, one language at a time.")
             };
             _voicesToggle.RegisterValueChangedCallback(e =>
             {
@@ -329,7 +329,7 @@ namespace Faolline.GraphDialogue.Editor
 
             // Verify group.
             toolbar.Add(ToolbarSeparator());
-            toolbar.Add(new ToolbarButton(ValidateGraph)    { text = "✓ Validate",   tooltip = "Check this graph for structural issues (Start/End, dangling edges, empty choices…)." });
+            toolbar.Add(new ToolbarButton(ValidateGraph)    { text = Tr.T("✓ Validate"),   tooltip = Tr.T("Check this graph for structural issues (Start/End, dangling edges, empty choices…).") });
         }
 
         protected override void PopulateToolbarRight(Toolbar toolbar)
@@ -339,8 +339,7 @@ namespace Faolline.GraphDialogue.Editor
             // (FR-032/SC-004). Applied on Run with no graph change; the list reloads on Save / ↻ Refresh.
             _localeField = new PopupField<string>
             {
-                tooltip = "Active language for a Run. Sourced from your localization settings " +
-                          "(Unity Localization locales, or the CSV locale columns). Reloads on Save / Refresh."
+                tooltip = Tr.T("Active language for a Run. Sourced from your localization settings (Unity Localization locales, or the CSV locale columns). Reloads on Save / Refresh.")
             };
             _localeField.style.minWidth = 56;
             _localeField.RegisterValueChangedCallback(e => _locale = string.IsNullOrEmpty(e.newValue) ? "en" : e.newValue);
@@ -378,13 +377,13 @@ namespace Faolline.GraphDialogue.Editor
             var graph = LoadedGraph as DialogueGraph;
             if (graph == null)
             {
-                SetStatus("No dialogue loaded.", warning: true);
+                SetStatus(Tr.T("No dialogue loaded."), warning: true);
                 return;
             }
             if (string.IsNullOrEmpty(graph.EntryNodeId))
             {
-                SetStatus("No Start node: add one and save before running.", warning: true);
-                Notify("Add a Start node and save before running.");
+                SetStatus(Tr.T("No Start node: add one and save before running."), warning: true);
+                Notify(Tr.T("Add a Start node and save before running."));
                 return;
             }
 
@@ -419,8 +418,8 @@ namespace Faolline.GraphDialogue.Editor
             {
                 Speak(null);
                 _waitingChoice = step;
-                SetStatus($"⏸ Choice: {AvailableChoices.Count} option(s), pick one with Choose.");
-                AddToHistory(step.NodeId, $"Choice ({AvailableChoices.Count} option(s))");
+                SetStatus(Tr.F("⏸ Choice: {0} option(s), pick one with Choose.", AvailableChoices.Count));
+                AddToHistory(step.NodeId, Tr.F("Choice ({0} option(s))", AvailableChoices.Count));
                 ShowStep(ChoiceStepInfo(step));
                 Logging.Info("GraphDialogue.Editor", $"Choice at {step.NodeId} ({step.Options.Count} options)");
             };
@@ -428,15 +427,15 @@ namespace Faolline.GraphDialogue.Editor
             {
                 Speak(null);
                 _waitingChoice = null;
-                SetStatus($"■ Ended: {step.EndReason}.");
-                ShowStep(new RunStepInfo { Kind = RunStepKind.Ended, Text = $"Ended: {step.EndReason}" });
+                SetStatus(Tr.F("■ Ended: {0}.", step.EndReason));
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Ended, Text = Tr.F("Ended: {0}", step.EndReason) });
                 Logging.Info("GraphDialogue.Editor", $"Ended: {step.EndReason}");
             };
             _player.OnStuck += () =>
             {
                 _waitingChoice = null;
-                SetStatus("⚠ Stuck: no valid branch from this node.", warning: true);
-                ShowStep(new RunStepInfo { Kind = RunStepKind.Stuck, Text = "Stuck: no valid branch from this node." });
+                SetStatus(Tr.T("⚠ Stuck: no valid branch from this node."), warning: true);
+                ShowStep(new RunStepInfo { Kind = RunStepKind.Stuck, Text = Tr.T("Stuck: no valid branch from this node.") });
                 Logging.Warning("GraphDialogue.Editor", $"'{graph.name}' is stuck: no valid branch from the current node.");
             };
             _player.OnWaitingForSignal += (line, signal) =>
@@ -446,13 +445,13 @@ namespace Faolline.GraphDialogue.Editor
 
             _hasSession = true;
             _player.Start();
-            if (startValues != null) SetStatus($"{StatusText}   (start values: {startValues})");
+            if (startValues != null) SetStatus(Tr.F("{0}   (start values: {1})", StatusText, startValues));
         }
 
         private bool RequireSession()
         {
             if (_hasSession && _player != null) return true;
-            SetStatus("No session: click Run first.");
+            SetStatus(Tr.T("No session: click Run first."));
             return false;
         }
 
@@ -468,7 +467,7 @@ namespace Faolline.GraphDialogue.Editor
         public void Continue()
         {
             if (!RequireSession()) return;
-            if (IsWaitingForChoice) { SetStatus("⏸ Paused at a choice: use Choose."); return; }
+            if (IsWaitingForChoice) { SetStatus(Tr.T("⏸ Paused at a choice: use Choose.")); return; }
             _player.Advance();
         }
 
@@ -476,7 +475,7 @@ namespace Faolline.GraphDialogue.Editor
         public void Back()
         {
             if (!RequireSession()) return;
-            if (!_player.CanGoBack) { SetStatus("← Nothing to go back to."); return; }
+            if (!_player.CanGoBack) { SetStatus(Tr.T("← Nothing to go back to.")); return; }
             _waitingChoice = null;
             _player.Back();
             ShowCurrentStep();
@@ -486,7 +485,7 @@ namespace Faolline.GraphDialogue.Editor
         public void BackToCheckpoint()
         {
             if (!RequireSession()) return;
-            if (!_player.CanGoBackToCheckpoint) { SetStatus("⏮ No checkpoint in the history."); return; }
+            if (!_player.CanGoBackToCheckpoint) { SetStatus(Tr.T("⏮ No checkpoint in the history.")); return; }
             _waitingChoice = null;
             _player.BackToCheckpoint();
             ShowCurrentStep();
@@ -515,7 +514,7 @@ namespace Faolline.GraphDialogue.Editor
             var graph = LoadedGraph;
             if (graph == null)
             {
-                SetStatus("No dialogue loaded.", warning: true);
+                SetStatus(Tr.T("No dialogue loaded."), warning: true);
                 return;
             }
             GraphValidator.LogReport(graph.name, GraphValidator.Validate(graph));

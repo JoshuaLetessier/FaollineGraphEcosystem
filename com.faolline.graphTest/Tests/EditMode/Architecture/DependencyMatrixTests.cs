@@ -140,16 +140,16 @@ namespace Faolline.GraphTest.Tests
             [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
 
             // ── Editor assemblies (own package + upstream Runtime/Editor pairs) ─
-            [CoreEditor]     = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
-            [LocEditor]      = new[] { LocRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
+            [CoreEditor]     = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, LogRuntime },
+            [LocEditor]      = new[] { LogEditor, LocRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
             [LocUnityEditor] = new[] { LocRuntime, LocEditor, LocUnity, LogRuntime, UnityLoc, UnityLocEditor },
             [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn, LogRuntime },
             [LogEditor]      = new[] { LogRuntime },
-            [StdEditor]      = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
-            [DialogueEditor] = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime, A11yRuntime, A11yEditor, DialogueUI },
-            [QuestEditor]    = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, LocEditor, LogRuntime },
-            [FlowEditor]     = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, FlowRuntime, LogRuntime },
-            [AddrBridgeEditor] = new[] { CoreRuntime, CoreRuntimeCore, FlowEditor, LogRuntime, UnityAddrEditor },
+            [StdEditor]      = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
+            [DialogueEditor] = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime, A11yRuntime, A11yEditor, DialogueUI },
+            [QuestEditor]    = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, LocEditor, LogRuntime },
+            [FlowEditor]     = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, FlowRuntime, LogRuntime },
+            [AddrBridgeEditor] = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, FlowEditor, LogRuntime, UnityAddrEditor },
 
             // ── Tier 4 · Generation tooling (Editor-only; may reference several verticals AT ONCE
             //    because it never executes a graph — only authors assets via their public builder
@@ -157,7 +157,7 @@ namespace Faolline.GraphTest.Tests
             [ImportRuntime] = new string[0],
             [ImportEditor]  = new[]
             {
-                ImportRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor,
+                LogEditor, ImportRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor,
                 StdRuntime, StdEditor,
                 QuestRuntime, QuestEditor,
                 FlowRuntime, FlowEditor,
@@ -167,9 +167,9 @@ namespace Faolline.GraphTest.Tests
             // ── Dev tooling (internal-only packages; graphTest builds on the starterGraph template
             //    so its suite exercises the template's graph, window, view and inspector) ──────
             [GraphTestRuntime] = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
-            [GraphTestEditor]  = new[] { GraphTestRuntime, StarterRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
+            [GraphTestEditor]  = new[] { LogEditor, GraphTestRuntime, StarterRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
             [StarterRuntime]   = new[] { CoreRuntime, CoreRuntimeCore },
-            [StarterEditor]    = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime, LogRuntime },
+            [StarterEditor]    = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime, LogRuntime },
 
             // ── Test assemblies ─────────────────────────────────────────────────
             [A11yEditorTests]     = new[] { A11yRuntime, A11yEditor, A11yUGui, A11yEditorUGui, A11yEditorInput, InputSystem, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
@@ -178,7 +178,7 @@ namespace Faolline.GraphTest.Tests
             [A11yTestsPlay]       = new[] { A11yRuntime, TestRunner },
             [A11yInputTests]      = new[] { A11yRuntime, A11yInput, InputSystem, TestRunner, TestRunnerEditor },
             [A11yInputTestsPlay]  = new[] { A11yRuntime, A11yInput, InputSystem, TestRunner, TestRunnerEditor },
-            [CoreTests]           = new[] { CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
+            [CoreTests]           = new[] { LogEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
             [LocTests]            = new[] { LocRuntime, LocEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, LogRuntime, TestRunner, TestRunnerEditor },
             [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocTests, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
@@ -188,7 +188,7 @@ namespace Faolline.GraphTest.Tests
             [SaveBridgeTests]     = new[] { SaveBridgeRuntime, SaveRuntime, CoreRuntime, CoreRuntimeCore, SaveSystemCore, SaveSystemJson, TestRunner, TestRunnerEditor },
             [AddrBridgeTests]     = new[] { AddrBridgeRuntime, AddrBridgeEditor, FlowRuntime, FlowEditor, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [AddrBridgeTestsPlay] = new[] { AddrBridgeRuntime, FlowRuntime, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityAddrEditor, UnityResourceMgr, TestRunner },
-            [DialogueTests]       = new[] { DialogueRuntime, DialogueEditor, DialogueUI, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, A11yRuntime, A11yEditor, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
+            [DialogueTests]       = new[] { LogEditor, DialogueRuntime, DialogueEditor, DialogueUI, CoreRuntime, CoreRuntimeCore, CoreEditor, LocRuntime, LocEditor, A11yRuntime, A11yEditor, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [DialogueTestsPlay]   = new[] { DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TestRunner, TestRunnerEditor },
             [DialogueUITests]     = new[] { A11yRuntime, A11yUGui, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
             [DialogueUITestsPlay] = new[] { A11yRuntime, A11yUGui, A11yInput, InputSystem, DialogueUI, DialogueRuntime, CoreRuntime, CoreRuntimeCore, LocRuntime, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
@@ -201,8 +201,8 @@ namespace Faolline.GraphTest.Tests
                 StdRuntime, StdEditor, QuestRuntime, QuestEditor, FlowRuntime, FlowEditor, DialogueRuntime,
                 TestRunner, TestRunnerEditor,
             },
-            [GraphTestTests]      = new[] { GraphTestRuntime, GraphTestEditor, StarterRuntime, StarterEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
-            [StarterTests]        = new[] { StarterRuntime, StarterEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
+            [GraphTestTests]      = new[] { LogEditor, A11yEditor, GraphTestRuntime, GraphTestEditor, StarterRuntime, StarterEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
+            [StarterTests]        = new[] { LogEditor, StarterRuntime, StarterEditor, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
         };
 
         // ── Discovery ───────────────────────────────────────────────────────────

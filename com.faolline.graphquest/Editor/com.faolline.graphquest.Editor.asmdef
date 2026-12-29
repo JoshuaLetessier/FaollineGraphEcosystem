@@ -2,6 +2,7 @@
     "name": "com.faolline.graphquest.Editor",
     "rootNamespace": "Faolline.GraphQuest.Editor",
     "references": [
+        "com.faolline.graphlogging.Editor",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",
         "com.faolline.graphcore.Editor",

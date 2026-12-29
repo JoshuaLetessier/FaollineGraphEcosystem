@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -119,7 +120,7 @@ namespace Faolline.GraphCore.Editor
             header.style.flexDirection = FlexDirection.Row;
             header.style.alignItems = Align.Center;
             main.Add(header);
-            var title = new Label("RUN");
+            var title = new Label(Tr.T("RUN"));
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             title.style.fontSize = 10;
             title.style.color = new Color(1f, 1f, 1f, 0.55f);
@@ -132,12 +133,12 @@ namespace Faolline.GraphCore.Editor
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;
             header.Add(spacer);
-            _back = SmallButton("← Back", "Step back one node, restoring earlier state.", () => BackClicked?.Invoke());
-            _checkpoint = SmallButton("⏮ Checkpoint", "Jump back to the most recent checkpoint.", () => CheckpointClicked?.Invoke());
+            _back = SmallButton(Tr.T("← Back"), Tr.T("Step back one node, restoring earlier state."), () => BackClicked?.Invoke());
+            _checkpoint = SmallButton(Tr.T("⏮ Checkpoint"), Tr.T("Jump back to the most recent checkpoint."), () => CheckpointClicked?.Invoke());
             header.Add(_back);
             header.Add(_checkpoint);
-            header.Add(SmallButton("⟲ Restart", "Run again from the Start node.", () => RestartClicked?.Invoke()));
-            header.Add(SmallButton("■ Stop", "End this Run session.", () => StopClicked?.Invoke()));
+            header.Add(SmallButton(Tr.T("⟲ Restart"), Tr.T("Run again from the Start node."), () => RestartClicked?.Invoke()));
+            header.Add(SmallButton(Tr.T("■ Stop"), Tr.T("End this Run session."), () => StopClicked?.Invoke()));
 
             _speakerRow = new VisualElement();
             _speakerRow.style.flexDirection = FlexDirection.Row;
@@ -176,7 +177,7 @@ namespace Faolline.GraphCore.Editor
             _choices.style.flexWrap = Wrap.Wrap;
             main.Add(_choices);
 
-            _continue = new Button(PressContinue) { text = "▶ Continue", name = "run-continue" };
+            _continue = new Button(PressContinue) { text = Tr.T("▶ Continue"), name = "run-continue" };
             _continue.style.alignSelf = Align.FlexStart;
             _continue.style.marginTop = 8f;
             main.Add(_continue);
@@ -193,9 +194,9 @@ namespace Faolline.GraphCore.Editor
             var tabs = new VisualElement();
             tabs.style.flexDirection = FlexDirection.Row;
             side.Add(tabs);
-            _historyTab = TabButton("HISTORY", () => ShowContextTab(false));
-            _contextTab = TabButton("CONTEXT", () => ShowContextTab(true));
-            _contextTab.tooltip = "Variables, collections and signals of this run — editable live (a Back restores the earlier values).";
+            _historyTab = TabButton(Tr.T("HISTORY"), () => ShowContextTab(false));
+            _contextTab = TabButton(Tr.T("CONTEXT"), () => ShowContextTab(true));
+            _contextTab.tooltip = Tr.T("Variables, collections and signals of this run — editable live (a Back restores the earlier values).");
             tabs.Add(_historyTab);
             tabs.Add(_contextTab);
             _history = new ScrollView(ScrollViewMode.Vertical);
@@ -280,7 +281,7 @@ namespace Faolline.GraphCore.Editor
                     {
                         button.SetEnabled(false);
                         if (!string.IsNullOrEmpty(choice.Reason)) button.text = label + "   (if " + choice.Reason + ")";
-                        button.tooltip = "Not offered: its condition fails" + (string.IsNullOrEmpty(choice.Reason) ? "." : ": " + choice.Reason);
+                        button.tooltip = Tr.T("Not offered: its condition fails") + (string.IsNullOrEmpty(choice.Reason) ? "." : ": " + choice.Reason);
                     }
                     _choices.Add(button);
                     _choiceButtons.Add(button);
@@ -302,8 +303,8 @@ namespace Faolline.GraphCore.Editor
                 var row = new Button(() => PressHistoryRow(index))
                 {
                     text = item.Text,
-                    tooltip = item.StepsBack > 0 ? $"Go back {item.StepsBack} step(s), to this one."
-                            : item.StepsBack == 0 ? "The current step." : string.Empty
+                    tooltip = item.StepsBack > 0 ? Tr.F("Go back {0} step(s), to this one.", item.StepsBack)
+                            : item.StepsBack == 0 ? Tr.T("The current step.") : string.Empty
                 };
                 row.style.unityTextAlign = TextAnchor.MiddleLeft;
                 row.style.whiteSpace = WhiteSpace.NoWrap;
@@ -360,12 +361,12 @@ namespace Faolline.GraphCore.Editor
         {
             switch (kind)
             {
-                case RunStepKind.Line: return "▶ LINE";
-                case RunStepKind.Choice: return "⏸ CHOICE";
-                case RunStepKind.Waiting: return "⏸ WAITING";
-                case RunStepKind.Ended: return "■ ENDED";
-                case RunStepKind.Stuck: return "⚠ STUCK";
-                default: return "▶ RUNNING";
+                case RunStepKind.Line: return Tr.T("▶ LINE");
+                case RunStepKind.Choice: return Tr.T("⏸ CHOICE");
+                case RunStepKind.Waiting: return Tr.T("⏸ WAITING");
+                case RunStepKind.Ended: return Tr.T("■ ENDED");
+                case RunStepKind.Stuck: return Tr.T("⚠ STUCK");
+                default: return Tr.T("▶ RUNNING");
             }
         }
 

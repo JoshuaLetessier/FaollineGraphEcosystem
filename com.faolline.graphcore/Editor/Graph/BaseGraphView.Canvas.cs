@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
@@ -178,7 +179,7 @@ namespace Faolline.GraphCore.Editor
 
         public List<SearchTreeEntry> CreateSearchTree(SearchWindowContext context)
         {
-            var tree = new List<SearchTreeEntry> { new SearchTreeGroupEntry(new GUIContent("Find node"), 0) };
+            var tree = new List<SearchTreeEntry> { new SearchTreeGroupEntry(new GUIContent(Tr.T("Find node")), 0) };
             if (Canvas == null) return tree;
             foreach (var (id, label) in Canvas.NodeSearchEntries())
                 tree.Add(new SearchTreeEntry(new GUIContent(label)) { level = 1, userData = id });

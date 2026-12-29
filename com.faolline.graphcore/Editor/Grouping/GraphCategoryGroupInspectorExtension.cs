@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -28,7 +29,7 @@ namespace Faolline.GraphCore.Editor
 
         private static void BuildGraphSection(BaseGraph graph, VisualElement parent, Action markDirty)
         {
-            var foldout = new Foldout { text = "Category Groups", value = false };
+            var foldout = new Foldout { text = Tr.T("Category Groups"), value = false };
             foldout.style.marginTop = 4;
             parent.Add(foldout);
 
@@ -45,12 +46,12 @@ namespace Faolline.GraphCore.Editor
                 row.Add(new Label(group.Label) { style = { flexGrow = 1 } });
                 row.Add(new Button(() =>
                 {
-                    Undo.RecordObject(group, "Remove Graph From Category Group");
+                    Undo.RecordObject(group, Tr.T("Remove Graph From Category Group"));
                     group.Remove(graph);
                     EditorUtility.SetDirty(group);
                     Rebuild(foldout, graph);
                 })
-                { text = "Remove" });
+                { text = Tr.T("Remove") });
                 foldout.Add(row);
             }
 
@@ -61,14 +62,14 @@ namespace Faolline.GraphCore.Editor
             {
                 if (picker.value is GraphCategoryGroup group && !group.Contains(graph))
                 {
-                    Undo.RecordObject(group, "Add Graph To Category Group");
+                    Undo.RecordObject(group, Tr.T("Add Graph To Category Group"));
                     group.Add(graph);
                     EditorUtility.SetDirty(group);
                     picker.value = null;
                     Rebuild(foldout, graph);
                 }
             })
-            { text = "Add To Group" });
+            { text = Tr.T("Add To Group") });
             foldout.Add(addRow);
         }
 

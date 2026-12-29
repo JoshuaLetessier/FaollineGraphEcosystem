@@ -21,18 +21,13 @@ namespace Faolline.GraphLogging.Editor
             var settings = (GraphLoggingSettings)target;
 
             EditorGUILayout.HelpBox(
-                "Info/Warning are enabled per GROUP (the prefix before the first '.' in a category, e.g. " +
-                "\"GraphCore\" for \"GraphCore.Context\") — flip a whole lib on/off in one place, and any " +
-                "category discovered later under it inherits that default automatically. A category row " +
-                "only needs its own toggle when it diverges from its group, and clears itself once it " +
-                "matches again. A group appears here the first time one of its categories logs. Errors are " +
-                "never gated — always visible.",
+                Tr.T("Info/Warning are enabled per GROUP (the prefix before the first '.' in a category, e.g. \"GraphCore\" for \"GraphCore.Context\") — flip a whole lib on/off in one place, and any category discovered later under it inherits that default automatically. A category row only needs its own toggle when it diverges from its group, and clears itself once it matches again. A group appears here the first time one of its categories logs. Errors are never gated — always visible."),
                 MessageType.None);
             EditorGUILayout.Space(4);
 
             if (settings.Groups.Count == 0)
             {
-                EditorGUILayout.LabelField("No category has logged yet.", EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(Tr.T("No category has logged yet."), EditorStyles.miniLabel);
                 return;
             }
 
@@ -53,14 +48,14 @@ namespace Faolline.GraphLogging.Editor
             var toggleRect = new Rect(rowRect.xMax - toggleWidth, rowRect.y, InfoColumnWidth, rowRect.height);
             DrawToggle(toggleRect, group.DefaultInfoEnabled, newValue =>
             {
-                Undo.RecordObject(settings, "Change Log Group Default");
+                Undo.RecordObject(settings, Tr.T("Change Log Group Default"));
                 settings.SetGroupInfoEnabled(group.Prefix, newValue);
             });
             toggleRect.x += InfoColumnWidth + 4f;
             toggleRect.width = WarningColumnWidth;
             DrawToggle(toggleRect, group.DefaultWarningEnabled, newValue =>
             {
-                Undo.RecordObject(settings, "Change Log Group Default");
+                Undo.RecordObject(settings, Tr.T("Change Log Group Default"));
                 settings.SetGroupWarningEnabled(group.Prefix, newValue);
             });
 
@@ -81,14 +76,14 @@ namespace Faolline.GraphLogging.Editor
             DrawToggle(GUILayoutUtility.GetRect(InfoColumnWidth, EditorGUIUtility.singleLineHeight, GUILayout.Width(InfoColumnWidth)),
                 settings.IsInfoEnabled(category), newValue =>
                 {
-                    Undo.RecordObject(settings, "Change Log Category Override");
+                    Undo.RecordObject(settings, Tr.T("Change Log Category Override"));
                     settings.SetCategoryInfoEnabled(category, newValue);
                 });
 
             DrawToggle(GUILayoutUtility.GetRect(WarningColumnWidth, EditorGUIUtility.singleLineHeight, GUILayout.Width(WarningColumnWidth)),
                 settings.IsWarningEnabled(category), newValue =>
                 {
-                    Undo.RecordObject(settings, "Change Log Category Override");
+                    Undo.RecordObject(settings, Tr.T("Change Log Category Override"));
                     settings.SetCategoryWarningEnabled(category, newValue);
                 });
 

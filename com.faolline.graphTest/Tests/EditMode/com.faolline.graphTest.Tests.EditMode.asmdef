@@ -2,6 +2,8 @@
     "name": "com.faolline.graphTest.Tests.EditMode",
     "rootNamespace": "Faolline.GraphTest.Tests",
     "references": [
+        "com.faolline.graphlogging.Editor",
+        "com.faolline.accessibility.Editor",
         "GUID:273864fc28c64b54f8e6ac29172c83f4",
         "GUID:68c90cf9b7a839043952233c3e46453d",
         "GUID:34a1cf01f55d3954199f032109125816",

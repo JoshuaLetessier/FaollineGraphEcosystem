@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +29,7 @@ namespace Faolline.GraphCore.Editor
             }
         }
 
-        private const string AllTypes = "All types";
+        private static string AllTypes => Tr.T("All types");
         private const string RecentPrefKey = "Faolline.GraphCore.GraphEditor.Recent";
         private const int MaxRecent = 10;
 
@@ -52,13 +53,13 @@ namespace Faolline.GraphCore.Editor
             header.style.flexDirection = FlexDirection.Row;
             header.style.marginBottom = 4f;
 
-            _search = new TextField { tooltip = "Filter by graph name or path." };
+            _search = new TextField { tooltip = Tr.T("Filter by graph name or path.") };
             _search.style.flexGrow = 1f;
             _search.RegisterValueChangedCallback(_ => ApplyFilter());
             _search.RegisterCallback<KeyDownEvent>(OnSearchKey, TrickleDown.TrickleDown);
             header.Add(_search);
 
-            _typeFilter = new DropdownField { tooltip = "Only show one kind of graph." };
+            _typeFilter = new DropdownField { tooltip = Tr.T("Only show one kind of graph.") };
             _typeFilter.style.minWidth = 130f;
             _typeFilter.RegisterValueChangedCallback(_ => ApplyFilter());
             header.Add(_typeFilter);
@@ -72,7 +73,7 @@ namespace Faolline.GraphCore.Editor
             _list.itemsChosen += items => { foreach (var o in items) { Choose((Entry)o); break; } };
             Add(_list);
 
-            _emptyLabel = new Label("No graph matches.");
+            _emptyLabel = new Label(Tr.T("No graph matches."));
             _emptyLabel.style.opacity = 0.6f;
             _emptyLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
             _emptyLabel.style.marginTop = 12f;

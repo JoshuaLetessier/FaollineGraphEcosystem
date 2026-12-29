@@ -1,3 +1,4 @@
+using Faolline.GraphLogging.Editor;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -17,12 +18,12 @@ namespace Faolline.GraphLocalization.Editor
     {
         private static readonly (string label, int value)[] FlagDefs = new[]
         {
-            ("Text",    (int)LocalizedAssetFlags.Text),
-            ("Audio",   (int)LocalizedAssetFlags.Audio),
-            ("Sprite",  (int)LocalizedAssetFlags.Sprite),
-            ("Texture", (int)LocalizedAssetFlags.Texture),
-            ("Video",   (int)LocalizedAssetFlags.Video),
-            ("Font",    (int)LocalizedAssetFlags.Font),
+            (Tr.T("Text"),    (int)LocalizedAssetFlags.Text),
+            (Tr.T("Audio"),   (int)LocalizedAssetFlags.Audio),
+            (Tr.T("Sprite"),  (int)LocalizedAssetFlags.Sprite),
+            (Tr.T("Texture"), (int)LocalizedAssetFlags.Texture),
+            (Tr.T("Video"),   (int)LocalizedAssetFlags.Video),
+            (Tr.T("Font"),    (int)LocalizedAssetFlags.Font),
         };
 
         private static readonly List<Func<BaseGraph, BaseNodeData, LocalizedAssetFlags>> s_shownElsewhere =
@@ -49,7 +50,7 @@ namespace Faolline.GraphLocalization.Editor
             if (!(graph is ILocalizedGraph localized)) return;   // only graphs that opt in carry localization flags
             var locData = localized.LocalizationFlags;
 
-            var container = new Foldout { text = "Localized Assets", value = false };
+            var container = new Foldout { text = Tr.T("Localized Assets"), value = false };
             container.style.marginTop = 4;
 
             var currentFlags = (int)locData.GetFlags(node.Id);
@@ -80,7 +81,7 @@ namespace Faolline.GraphLocalization.Editor
             if (!(graph is ILocalizedGraph localized)) return;
             var locData = localized.LocalizationFlags;
 
-            var foldout = new Foldout { text = "Localization (Graph)", value = true };
+            var foldout = new Foldout { text = Tr.T("Localization (Graph)"), value = true };
             foldout.style.marginTop = 4;
 
             var currentDefault = (int)locData.DefaultFlags;
@@ -107,7 +108,7 @@ namespace Faolline.GraphLocalization.Editor
                 EditorUtility.SetDirty(graph);
                 Logging.Report("GraphLocalization.Editor", $"Applied {locData.DefaultFlags} to {nodeIds.Count} nodes.");
             })
-            { text = "Apply to all nodes" };
+            { text = Tr.T("Apply to all nodes") };
             applyBtn.style.marginTop = 4;
             foldout.Add(applyBtn);
 
