@@ -75,6 +75,18 @@ namespace Faolline.GraphDialogue.UI.Tests
             while (Time.time < end);
         }
 
+        // A build machine has no sound card: nothing ever plays there. Asked of a source of its own, so that a voice
+        // the view fails to start still fails the test.
+        private IEnumerator IgnoreWithoutSoundOutput()
+        {
+            var probe = new GameObject("probe").AddComponent<AudioSource>();
+            probe.PlayOneShot(_clip);
+            yield return new WaitForSeconds(0.2f);
+            bool heard = probe.isPlaying;
+            Object.Destroy(probe.gameObject);
+            if (!heard) Assert.Ignore("This machine has no sound output.");
+        }
+
         [UnityTest]
         public IEnumerator Suspended_TextStopsRevealing_ThenGoesOnFromThere()
         {
@@ -95,6 +107,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [UnityTest]
         public IEnumerator Suspended_VoiceIsPaused_ThenGoesOnFromThere()
         {
+            yield return IgnoreWithoutSoundOutput();
             _source.Say(_clip);
             yield return Run(0.3f);
             Assert.IsTrue(_voice.isPlaying, "The test needs sound to play.");
@@ -115,6 +128,7 @@ namespace Faolline.GraphDialogue.UI.Tests
         [UnityTest]
         public IEnumerator LineShownWhileSuspended_WaitsForTheResume()
         {
+            yield return IgnoreWithoutSoundOutput();
             Settings.Suspended = true;
             _source.Say(_clip);
             yield return Run(0.3f);
