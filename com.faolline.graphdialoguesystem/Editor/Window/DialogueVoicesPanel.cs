@@ -68,6 +68,7 @@ namespace Faolline.GraphDialogue.Editor
             _tools.style.flexDirection = FlexDirection.Row;
             _tools.style.alignItems = Align.Center;
             _tools.style.flexShrink = 0f;
+            _tools.style.flexWrap = Wrap.Wrap;
             _tools.style.marginBottom = 4f;
             Add(_tools);
             _language.tooltip = Tr.T("The language of the texts and voices listed. The inspector shows the same one.");
@@ -90,6 +91,11 @@ namespace Faolline.GraphDialogue.Editor
             _count.style.unityFontStyleAndWeight = FontStyle.Bold;
             _count.tooltip = Tr.T("Voices that are there and suit their text, out of the lines marked as voiced.");
             _tools.Add(_count);
+            _tools.Add(new Button(() => VoiceScriptWindow.Open(_graph))
+            {
+                name = "voices-export", text = Tr.T("Export…"),
+                tooltip = Tr.T("The list of the lines and the script of each character, for voice actors.")
+            });
 
             _list = new MultiColumnListView
             {

@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.37.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.7.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.38.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.9.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -365,6 +365,23 @@ To let the player hear voices in another language than the texts:
 ```csharp
 LocalizationContext.Current.VoiceLocale = "en";   // null: the language of the texts
 ```
+
+### Recording script for voice actors
+
+`Faolline > Dialogue > Recording Script`, or **Export…** in the *Voices* list, writes into a folder, for one language:
+
+- `lines_<language>.csv`: every line with its dialogue, character, text (and the source text when translated), whether
+  it is voiced, its state, take, note and expected file name. It opens in a spreadsheet; its separator is the system's
+  list separator.
+- `script_<character>_<language>.html`, one per character: their **voiced** lines, dialogue by dialogue, each after the
+  line or choice that leads to it, with the note. Any browser opens and prints it.
+
+Choose one dialogue or all, one character or all, and *Only what is left to record* (missing voices, voices to redo).
+
+The expected file name is `<dialogue>_<speaker id>_<first 8 characters of the line's id>` (an id written by hand is
+kept whole). Adding, moving or rewording lines does not change it; **renaming the dialogue or giving the line another
+speaker does**. It needs Unity's localization: CSV mode has no voices. Player choices have no voice, so they appear only
+as what leads to a line.
 
 ### The table is the reference
 
