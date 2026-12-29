@@ -34,11 +34,37 @@ namespace Faolline.Accessibility.Editor
             _record = AuditRecord.Project();
             var bar = new Toolbar();
             bar.Add(new ToolbarButton(Audit) { text = Tr.T("Run audit") });
+            ScreenChoice(bar);
             rootVisualElement.Add(bar);
             _scroll = new ScrollView();
             _scroll.style.flexGrow = 1f;
             rootVisualElement.Add(_scroll);
             Redraw();
+        }
+
+        // The screen text sizes are judged for, shared with the project.
+        private void ScreenChoice(Toolbar bar)
+        {
+            var names = new List<string> { Tr.T("Console"), Tr.T("PC / VR"), Tr.T("Mobile") };
+            var screen = new PopupField<string>(names, (int)_record.Screen) { tooltip = Tr.T("The screen text sizes are judged for.") };
+            var dpi = new FloatField("DPI") { value = _record.MobileDpi, isDelayed = true };
+            dpi.labelElement.style.minWidth = 0f;
+            dpi.style.width = 90f;
+            dpi.style.display = _record.Screen == AuditScreen.Mobile ? DisplayStyle.Flex : DisplayStyle.None;
+            screen.RegisterValueChangedCallback(_ =>
+            {
+                _record.Screen = (AuditScreen)screen.index;
+                dpi.style.display = _record.Screen == AuditScreen.Mobile ? DisplayStyle.Flex : DisplayStyle.None;
+                if (_groups != null) Audit();
+            });
+            dpi.RegisterValueChangedCallback(e =>
+            {
+                _record.MobileDpi = e.newValue;
+                dpi.SetValueWithoutNotify(_record.MobileDpi);
+                if (_groups != null) Audit();
+            });
+            bar.Add(screen);
+            bar.Add(dpi);
         }
 
         private void Audit()

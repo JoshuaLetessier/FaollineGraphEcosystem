@@ -164,6 +164,69 @@ namespace Faolline.Accessibility.Tests
             StringAssert.Contains("plain", group.Findings[0].Message);
         }
 
+        private static void SaveCanvas(string name, float referenceHeight, params (string name, float size, bool autoSize)[] texts)
+        {
+            var root = new GameObject(name, typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+            // A canvas added by code is in the world.
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(referenceHeight * 16f / 9f, referenceHeight);
+            foreach (var (textName, size, autoSize) in texts)
+            {
+                var text = new GameObject(textName, typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                text.transform.SetParent(root.transform, false);
+                text.fontSize = size;
+                if (!autoSize) continue;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 8f;
+                text.fontSizeMax = size;
+            }
+            PrefabUtility.SaveAsPrefabAsset(root, $"{Folder}/{name}.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        private AuditGroup RunSizes(AuditScreen screen)
+        {
+            var record = new AuditRecord(_recordPath) { Screen = screen };
+            return Run(new SmallCanvasTextCheck(), record, Folder);
+        }
+
+        [Test]
+        public void ATextUnderTheMinimum_IsFound_WithItsSizeOnScreen()
+        {
+            SaveCanvas("menu", 1080f, ("small", 12f, false), ("large", 30f, false), ("shrinks", 30f, true));
+
+            var group = RunSizes(AuditScreen.Pc);
+
+            CollectionAssert.AreEquivalent(new[] { "menu/small", "menu/shrinks" }, group.Findings.Select(f => f.Place));
+            StringAssert.Contains("18", group.Findings[0].Message);
+        }
+
+        [Test]
+        public void TheSizeJudged_IsTheOneOnScreen_ForTheScreenChosen()
+        {
+            SaveCanvas("large design", 2160f, ("halved", 30f, false));
+            SaveCanvas("menu", 1080f, ("middle", 20f, false));
+
+            CollectionAssert.AreEqual(new[] { "large design/halved" }, RunSizes(AuditScreen.Pc).Findings.Select(f => f.Place));
+            Assert.AreEqual(2, RunSizes(AuditScreen.Console).Findings.Count);
+        }
+
+        [Test]
+        public void TheScreen_FollowsTheBuildTarget_ThenTheChoiceMade()
+        {
+            Assert.AreEqual(AuditScreen.Console, AuditScreens.For(BuildTarget.PS5));
+            Assert.AreEqual(AuditScreen.Mobile, AuditScreens.For(BuildTarget.Android));
+            Assert.AreEqual(AuditScreen.Pc, AuditScreens.For(BuildTarget.StandaloneWindows64));
+            Assert.AreEqual(72f, AuditScreens.Minimum(AuditScreen.Mobile, 400f));
+
+            var record = new AuditRecord(_recordPath) { Screen = AuditScreen.Mobile, MobileDpi = 300f };
+            var reloaded = new AuditRecord(_recordPath);
+            Assert.AreEqual(AuditScreen.Mobile, reloaded.Screen);
+            Assert.AreEqual(300f, reloaded.MobileDpi);
+        }
+
         [Test]
         public void AnInterfaceDocument_IsCheckedForTheApplierAndTheMarks()
         {

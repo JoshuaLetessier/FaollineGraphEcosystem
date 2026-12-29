@@ -4,6 +4,14 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0]
+
+### Added
+- The audit reports canvas texts smaller than the minimum of XAG 101, for console, PC and VR, or mobile.
+
+### Changed
+- `CaptionView` starts at 26 px instead of 24; sizes already saved are kept.
+
 ## [0.7.0]
 
 ### Added

@@ -64,6 +64,14 @@ namespace Faolline.Accessibility.Editor
             ["No information is given by colour alone."] = "Aucune information n’est donnée par la seule couleur.",
             ["Language of the windows"] = "Langue des fenêtres",
             ["Windows already open change when reopened."] = "Les fenêtres déjà ouvertes changent à leur réouverture.",
+            ["Canvas texts too small (UI Toolkit, code and world texts are not measured)"] = "Textes trop petits (UI Toolkit, code et textes du monde non mesurés)",
+            ["Xbox Accessibility Guideline 101 (minimum text size)"] = "Xbox Accessibility Guideline 101 (taille minimale du texte)",
+            ["The text '{0}' is {1} px high, under the {2} px minimum."] = "Le texte « {0} » fait {1} px de haut, sous le minimum de {2} px.",
+            ["Raise its font size to {0} or more."] = "Portez sa taille de police à {0} ou plus.",
+            ["Console"] = "Console",
+            ["PC / VR"] = "PC / VR",
+            ["Mobile"] = "Mobile",
+            ["The screen text sizes are judged for."] = "L’écran pour lequel la taille des textes est jugée.",
         };
     }
 }

@@ -19,6 +19,8 @@ namespace Faolline.Accessibility.Editor
             public List<SetAsideFinding> setAside = new List<SetAsideFinding>();
             public List<string> silent = new List<string>();
             public List<ManualEntry> manual = new List<ManualEntry>();
+            public int screen = -1;
+            public float mobileDpi = 400f;
         }
 
         private readonly string _path;
@@ -32,6 +34,28 @@ namespace Faolline.Accessibility.Editor
         {
             _path = path;
             if (File.Exists(path)) JsonUtility.FromJsonOverwrite(File.ReadAllText(path), _data);
+        }
+
+        /// <summary>The screen text sizes are judged for; the build target's until chosen.</summary>
+        public AuditScreen Screen
+        {
+            get => _data.screen < 0 ? AuditScreens.For(EditorUserBuildSettings.activeBuildTarget) : (AuditScreen)_data.screen;
+            set
+            {
+                _data.screen = (int)value;
+                Save();
+            }
+        }
+
+        /// <summary>The dots per inch of the mobile screen judged.</summary>
+        public float MobileDpi
+        {
+            get => _data.mobileDpi;
+            set
+            {
+                _data.mobileDpi = Mathf.Max(100f, value);
+                Save();
+            }
         }
 
         /// <summary>The findings set aside.</summary>
