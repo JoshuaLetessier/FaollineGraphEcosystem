@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore;
@@ -15,9 +13,6 @@ namespace Faolline.Accessibility.Editor
     /// <summary>Texts of interface documents that are smaller on screen than the recommended minimum.</summary>
     public sealed class SmallDocumentTextCheck : IAccessibilityCheck
     {
-        private const float Width = 1920f;
-        private const float Height = 1080f;
-        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         private struct Found
         {
@@ -38,13 +33,22 @@ namespace Faolline.Accessibility.Editor
             var creators = Auditor.Found<ITextCreator>().ToList();
             var smallest = new Dictionary<(string path, string place), Found>();
 
-            // Prefab instances included: a scene may give them other panel settings.
-            foreach (var (path, root) in context.Hierarchies)
-            foreach (var document in root.GetComponentsInChildren<UIDocument>(true))
+            DocumentTexts.Visit(context, creators, screen == AuditScreen.Mobile ? dpi : 0f, text =>
             {
-                var panel = PanelOf(document);
-                if (panel == null || panel.renderMode == PanelRenderMode.WorldSpace) continue;
-                Measure(context, path, document, panel, creators, ScaleOf(panel, screen == AuditScreen.Mobile ? dpi : 0f), smallest, minimum);
+                var (size, shrinks) = SmallestSize(text.Element);
+                var pixels = size * BodyRatio(text.Element) * text.Scale;
+                if (pixels >= minimum - 0.5f) return;
+                var key = (text.Path, text.Place);
+                if (!smallest.TryGetValue(key, out var known) || pixels < known.Pixels)
+                    smallest[key] = new Found { Pixels = pixels, FontSize = size, Shrinks = shrinks, Created = text.Made };
+            });
+
+            // A greyed choice the size of the others is the same defect, not a second one.
+            foreach (var twin in smallest.Where(p => p.Value.Created == "disabled choice").ToList())
+            {
+                var place = twin.Key.place.Substring(0, twin.Key.place.Length - "disabled choice".Length) + "choice";
+                if (smallest.TryGetValue((twin.Key.path, place), out var choice) && choice.Pixels <= twin.Value.Pixels + 0.5f)
+                    smallest.Remove(twin.Key);
             }
 
             foreach (var pair in smallest)
@@ -66,112 +70,18 @@ namespace Faolline.Accessibility.Editor
         }
 
         // The ready-made views' texts have no name of their own: theirs is translated, the saved place is not.
-        private static string Shown(string place, string created)
+        internal static string Shown(string place, string created)
         {
             var translated = created == "caption" ? Tr.T("caption")
                 : created == "choice" ? Tr.T("choice")
                 : created == "history entry" ? Tr.T("history entry")
+                : created == "disabled choice" ? Tr.T("disabled choice")
                 : null;
             return translated == null ? place : place.Substring(0, place.Length - created.Length) + translated;
         }
 
-        // The documents around this one, outermost first, then itself: play puts each inside the one before.
-        private static List<UIDocument> Chain(UIDocument document)
-        {
-            var chain = new List<UIDocument>();
-            for (var t = document.transform; t != null; t = t.parent)
-                if (t.TryGetComponent(out UIDocument known)) chain.Insert(0, known);
-            return chain;
-        }
-
-        private static PanelSettings PanelOf(UIDocument document)
-            => Chain(document).Select(d => d.panelSettings).FirstOrDefault(p => p != null);
-
-        // Styles are only resolved on a panel: the document is rebuilt on a hidden one, then thrown away.
-        private static void Measure(AuditContext context, string path, UIDocument document, PanelSettings panel, List<ITextCreator> creators,
-            float scale, Dictionary<(string, string), Found> smallest, float minimum)
-        {
-            var copy = Object.Instantiate(panel);
-            copy.hideFlags = HideFlags.HideAndDontSave;
-            copy.targetTexture = null;
-            var holder = new GameObject("Accessibility audit") { hideFlags = HideFlags.HideAndDontSave };
-            try
-            {
-                holder.AddComponent<UIDocument>().panelSettings = copy;
-                var root = holder.GetComponent<UIDocument>().rootVisualElement;
-                if (root == null) return;
-                var tree = document.visualTreeAsset;
-                var own = root;
-                var chain = Chain(document);
-                for (int i = 0; i < chain.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        var inside = new VisualElement();
-                        own.Add(inside);
-                        own = inside;
-                    }
-                    if (chain[i].visualTreeAsset != null) chain[i].visualTreeAsset.CloneTree(own);
-                }
-                var written = own.Query<TextElement>().ToList();
-
-                var created = new List<(TextElement element, string path, string place)>();
-                var objectPlace = AuditContext.PlaceOf(document.transform);
-                // A view may sit on another object than the document it fills.
-                foreach (var (from, other) in context.Hierarchies)
-                foreach (var component in other.GetComponentsInChildren<MonoBehaviour>(true))
-                {
-                    if (from != path || component == null) continue;
-                    foreach (var creator in creators)
-                    foreach (var element in creator.Create(component, document, own))
-                    {
-                        // Reported in the prefab only when the prefab holds what to change.
-                        var source = SourceOf(component, document);
-                        created.Add(source.HasValue
-                            ? (element, source.Value.path, $"{source.Value.place}/{element.name}")
-                            : (element, path, $"{objectPlace}/{element.name}"));
-                    }
-                }
-
-                root.panel.GetType().GetMethod("ValidateLayout", Any, null, Type.EmptyTypes, null)?.Invoke(root.panel, null);
-
-                foreach (var element in written)
-                {
-                    if (string.IsNullOrEmpty(element.text) && InterfaceDocumentCheck.IsControlPart(element)) continue;
-                    Keep(element, (AssetDatabase.GetAssetPath(tree), InterfaceDocumentCheck.ElementPlace(element, own)), null);
-                }
-                foreach (var (element, at, place) in created) Keep(element, (at, place), element.name);
-            }
-            finally
-            {
-                Object.DestroyImmediate(holder);
-                Object.DestroyImmediate(copy);
-            }
-
-            void Keep(TextElement element, (string, string) key, string made)
-            {
-                var (size, shrinks) = SmallestSize(element);
-                var pixels = size * BodyRatio(element) * Mathf.Abs(element.worldTransform.lossyScale.y) * scale;
-                if (pixels >= minimum - 0.5f) return;
-                if (!smallest.TryGetValue(key, out var known) || pixels < known.Pixels)
-                    smallest[key] = new Found { Pixels = pixels, FontSize = size, Shrinks = shrinks, Created = made };
-            }
-        }
-
-        private static (string path, string place)? SourceOf(Component component, UIDocument document)
-        {
-            if (!PrefabUtility.IsPartOfPrefabInstance(component)) return null;
-            if (PrefabUtility.GetCorrespondingObjectFromSource(component) == null) return null;
-            var property = new SerializedObject(component).GetIterator();
-            while (property.Next(true))
-                if (property.prefabOverride) return null;
-            var source = PrefabUtility.GetCorrespondingObjectFromSource(document);
-            if (source == null) return null;
-            return (AssetDatabase.GetAssetPath(source), AuditContext.PlaceOf(source.transform));
-        }
-
         // The font size; for a text that shrinks to fit, the smallest one it may take, whatever its font size.
-        private static (float size, bool shrinks) SmallestSize(TextElement element)
+        internal static (float size, bool shrinks) SmallestSize(TextElement element)
         {
             var auto = TextAutoSizeReader.Of(element);
             return auto.mode == TextAutoSizeMode.BestFit
@@ -180,7 +90,7 @@ namespace Faolline.Accessibility.Editor
         }
 
         // How much of the font size the body height (descender to ascender) takes.
-        private static float BodyRatio(TextElement element)
+        internal static float BodyRatio(TextElement element)
         {
             var definition = element.resolvedStyle.unityFontDefinition;
             var asset = definition.fontAsset;
@@ -197,26 +107,5 @@ namespace Faolline.Accessibility.Editor
         }
 
         private static float Ratio(FaceInfo face) => (face.ascentLine - face.descentLine) / face.pointSize * face.scale;
-
-        // What the panel settings will do on a 1080p screen. A DPI of 0: unknown.
-        private static float ScaleOf(PanelSettings panel, float dpi)
-        {
-            var scale = panel.scale > 0f ? panel.scale : 1f;
-            switch (panel.scaleMode)
-            {
-                case PanelScaleMode.ConstantPhysicalSize:
-                    var screen = dpi > 0f ? dpi : panel.fallbackDpi;
-                    return panel.referenceDpi > 0f && screen > 0f ? screen / panel.referenceDpi * scale : scale;
-                case PanelScaleMode.ScaleWithScreenSize:
-                    var width = Width / Mathf.Max(1, panel.referenceResolution.x);
-                    var height = Height / Mathf.Max(1, panel.referenceResolution.y);
-                    // A panel divides the screen by its reference: Expand keeps the smaller factor.
-                    if (panel.screenMatchMode == PanelScreenMatchMode.Expand) return Mathf.Min(width, height) * scale;
-                    if (panel.screenMatchMode == PanelScreenMatchMode.Shrink) return Mathf.Max(width, height) * scale;
-                    return Mathf.Lerp(width, height, Mathf.Clamp01(panel.match)) * scale;
-                default:
-                    return scale;
-            }
-        }
     }
 }

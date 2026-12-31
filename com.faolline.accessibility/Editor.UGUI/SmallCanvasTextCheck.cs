@@ -29,25 +29,13 @@ namespace Faolline.Accessibility.Editor
             foreach (var (path, root) in context.Hierarchies)
             foreach (var graphic in root.GetComponentsInChildren<Graphic>(true))
             {
-                float size, ratio = 1f;
-                if (graphic is TextMeshProUGUI tmp)
-                {
-                    size = tmp.enableAutoSizing ? tmp.fontSizeMin : tmp.fontSize;
-                    if (tmp.font != null && tmp.font.faceInfo.pointSize > 0)
-                    {
-                        var face = tmp.font.faceInfo;
-                        ratio = (face.ascentLine - face.descentLine) / face.pointSize * face.scale;
-                    }
-                }
-                else if (graphic is Text legacy)
-                    size = legacy.resizeTextForBestFit ? legacy.resizeTextMinSize : legacy.fontSize;
-                else continue;
+                if (!(graphic is TextMeshProUGUI) && !(graphic is Text)) continue;
+                var (size, ratio) = SizeOf(graphic);
 
                 var canvas = graphic.GetComponentsInParent<Canvas>(true).LastOrDefault();
                 if (canvas == null || canvas.renderMode == RenderMode.WorldSpace) continue;
 
-                var pixels = size * ratio * ScaleOf(canvas, screen == AuditScreen.Mobile ? dpi : 0f);
-                for (var t = graphic.transform; t != canvas.transform; t = t.parent) pixels *= Mathf.Abs(t.localScale.y);
+                var pixels = size * ratio * PixelsPerUnit(graphic, canvas, screen == AuditScreen.Mobile ? dpi : 0f);
                 if (pixels >= minimum - 0.5f) continue;
 
                 var key = (path, place: AuditContext.PlaceOf(graphic.transform));
@@ -70,8 +58,29 @@ namespace Faolline.Accessibility.Editor
             }
         }
 
+        // The font size, the smallest one for a text that sizes itself, and how much of it the body height takes.
+        internal static (float size, float ratio) SizeOf(Graphic graphic)
+        {
+            if (graphic is TMP_Text tmp)
+            {
+                var size = tmp.enableAutoSizing ? tmp.fontSizeMin : tmp.fontSize;
+                if (tmp.font == null || tmp.font.faceInfo.pointSize <= 0) return (size, 1f);
+                var face = tmp.font.faceInfo;
+                return (size, (face.ascentLine - face.descentLine) / face.pointSize * face.scale);
+            }
+            var legacy = (Text)graphic;
+            return (legacy.resizeTextForBestFit ? legacy.resizeTextMinSize : legacy.fontSize, 1f);
+        }
+
+        internal static float PixelsPerUnit(Graphic graphic, Canvas canvas, float dpi)
+        {
+            var pixels = ScaleOf(canvas, dpi);
+            for (var t = graphic.transform; t != canvas.transform; t = t.parent) pixels *= Mathf.Abs(t.localScale.y);
+            return pixels;
+        }
+
         // What the canvas scaler will do on a 1080p screen. A DPI of 0: unknown.
-        private static float ScaleOf(Canvas canvas, float dpi)
+        internal static float ScaleOf(Canvas canvas, float dpi)
         {
             var scaler = canvas.GetComponent<CanvasScaler>();
             if (scaler == null) return 1f;

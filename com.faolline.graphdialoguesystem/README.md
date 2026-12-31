@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.40.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.11.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.faolline.graphlogging` ≥ 0.5.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
 changes), following the `com.faolline.starterGraph` package shape. Author branching, multi-speaker,
@@ -259,6 +259,11 @@ A **UI Toolkit** view does not. Advance inputs are set on the component, or take
 
 The highlight must be visible: Canvas buttons are tinted with *Focused Choice Color*; with UI Toolkit, style
 `.dialogue-choice:focus` (the sample USS does).
+
+### High contrast
+The dialogue views and both histories honour `ReadingSettings.Current.HighContrast`: white on black, speaker names
+included. See [`com.faolline.accessibility`](../com.faolline.accessibility/README.md#high-contrast) for the setting,
+what it follows and what it does not cover.
 
 ### Reading settings the player can change
 The settings come from [`com.faolline.accessibility`](../com.faolline.accessibility/README.md), which dialogue

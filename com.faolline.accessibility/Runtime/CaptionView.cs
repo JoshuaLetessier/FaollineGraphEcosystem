@@ -14,6 +14,8 @@ namespace Faolline.Accessibility
         /// <summary>USS class of one caption.</summary>
         public const string CaptionClass = "a11y-caption";
 
+        private const float DefaultOpacity = 0.75f;
+
         [SerializeField, Min(0f), Tooltip("Distance from the bottom, so that captions stay above dialogue subtitles.")]
         private float bottom = 240f;
         [SerializeField, Min(8f)] private float fontSize = 26f;
@@ -50,8 +52,9 @@ namespace Faolline.Accessibility
                 if (!used) continue;
                 label.text = Marked(captions[i]);
                 label.style.fontSize = fontSize * settings.TextScale;
-                float opacity = settings.BackgroundOpacity >= 0f ? settings.BackgroundOpacity : 0.75f;
-                label.style.backgroundColor = new Color(0f, 0f, 0f, opacity);
+                float opacity = settings.BackgroundOpacity >= 0f ? settings.BackgroundOpacity : DefaultOpacity;
+                // High contrast wins over the chosen opacity: captions show over any scene.
+                label.style.backgroundColor = Backing(settings.HighContrast ? 1f : opacity);
             }
         }
 
@@ -66,11 +69,21 @@ namespace Faolline.Accessibility
             }
         }
 
+        private static Color Backing(float opacity) => new Color(0f, 0f, 0f, opacity);
+
+        // The colours a line is given before any setting: what the audit judges.
+        internal static void Colour(Label label)
+        {
+            label.style.color = Color.white;
+            label.style.backgroundColor = Backing(DefaultOpacity);
+        }
+
         private Label NewLine()
         {
             var label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
             label.AddToClassList(CaptionClass);
             label.style.color = Color.white;
+            label.style.backgroundColor = Backing(DefaultOpacity);
             label.style.unityTextAlign = TextAnchor.MiddleCenter;
             label.style.paddingLeft = 8f;
             label.style.paddingRight = 8f;

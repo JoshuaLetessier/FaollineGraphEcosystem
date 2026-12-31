@@ -46,6 +46,7 @@ namespace Faolline.GraphDialogue.UI
         private readonly Dictionary<Button, bool> _suspended = new Dictionary<Button, bool>();
 
         private VisualElement _advanceElement;
+        private readonly ToolkitDialogueContrast _contrast = new ToolkitDialogueContrast();
 
         /// <inheritdoc/>
         public event Action AdvanceRequested;
@@ -65,6 +66,7 @@ namespace Faolline.GraphDialogue.UI
             EnsureBound();
             ClearChoices();
             SetText(_speakerLabel, step?.ResolvedSpeakerName);
+            _contrast.Restore(); // before the colours of this step are set
             if (_speakerLabel != null) _speakerLabel.style.color = ResolveNameColor(step?.SpeakerId);
             ShowText(s => SetText(_lineLabel, s), step?.ResolvedText);
 
@@ -105,14 +107,26 @@ namespace Faolline.GraphDialogue.UI
             ToolkitTextScale.Apply(_speakerLabel, settings.TextScale);
             ToolkitTextScale.Apply(_lineLabel, settings.TextScale);
             foreach (var button in ChoiceButtons()) ToolkitTextScale.Apply(button, settings.TextScale);
-            ApplyBackground(settings.BackgroundOpacity);
+            _contrast.Restore();
+            // In high contrast the panel is black, whatever opacity was chosen.
+            if (!settings.HighContrast) ApplyBackground(settings.BackgroundOpacity);
+            ApplyContrast(settings.HighContrast);
             ApplySuspension(settings.Suspended);
         }
 
-        private void ApplyBackground(float opacity)
+        private void ApplyBackground(float opacity) => ToolkitPanelOpacity.Apply(Panel(), opacity, skipInvisible: true);
+
+        private VisualElement Panel() => _root?.Q<VisualElement>(backgroundElementName) ?? _lineLabel?.parent;
+
+        private void ApplyContrast(bool on)
         {
-            var panel = _root?.Q<VisualElement>(backgroundElementName) ?? _lineLabel?.parent;
-            ToolkitPanelOpacity.Apply(panel, opacity, skipInvisible: true);
+            foreach (var button in ChoiceButtons()) button.AddToClassList(ToolkitContrast.ChoiceClass);
+            ToolkitContrast.Apply(_root, on);
+            if (!on) return;
+            // Only a panel named as such: the parent of the line may be the whole screen.
+            var panel = _root?.Q<VisualElement>(backgroundElementName);
+            panel?.AddToClassList(ToolkitContrast.PanelClass);
+            _contrast.Apply(panel, _speakerLabel, _lineLabel);
         }
 
         // Focus and availability are different things: an option keeps the state the dialogue gave it.

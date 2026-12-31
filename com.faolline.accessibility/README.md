@@ -163,6 +163,8 @@ which recommendation asks for it and what to do; *Show* selects the object.
 | Canvas texts | TextMeshPro and legacy texts without `ReadableText` |
 | Canvas texts too small | texts under the minimum of XAG 101 on the screen chosen in the window (console 26 px at 1080p, PC and VR 18 px, mobile 18 px per 100 DPI). Sizes set by code and world texts are not measured |
 | Interface texts too small | the same for UI Toolkit documents placed in the build, with the captions and the texts an `ITextCreator` declares. Other texts made by code, play-time styles and world panels are not measured |
+| Contrast too low | canvas and UI Toolkit texts under 4.5:1 against what the interface puts behind them, 3:1 for large texts and disabled controls (XAG 102), speaker name colours included |
+| Contrast to check | the same texts when it depends on what is behind the interface (scene, image, video, another canvas or document). Set the group aside once checked |
 | Interface documents | a `UIDocument` without `ToolkitReadingApplier`, texts without `a11y-text` (elements made by code are not seen) |
 | Held commands | input actions with a *Hold* interaction, to check |
 | Sounds that follow no volume | `AudioSource`s without a `VolumedSource` and a category |
@@ -179,8 +181,38 @@ the game is accessible.
 
 **Add your own check**: a class implementing `IAccessibilityCheck` in an editor assembly is found and run.
 `ICaptionExclusion` (sounds told otherwise), `IVolumeExclusion` (sources given their volume otherwise) and `ITextSizer` (texts a component sizes itself) work the same way.
-`ITextCreator` (texts a component creates during play) adds them to a copy of the document, so that the size they will
-have is judged.
+`ITextCreator` (texts a component creates during play) adds them to a copy of the document, so that the size and
+contrast they will have are judged; `ITextColors` declares the colours a component gives a text.
+
+Contrast is not judged for colours changed by code (beyond `ITextColors`), focus, hover and pressed states, words
+coloured inside a text, world texts, images and icons. Canvas rectangles are computed from anchors on a 1920×1080
+screen: rotations and layout groups are not replayed. A shadow is not an outline.
+
+## High contrast
+
+`ReadingSettings.Current.HighContrast` is a setting to offer the player. The ready-made views honour it: white on
+black, over any scene. Not covered: inline or more specific styles a game puts on the choice buttons, a TextMeshPro
+material's face colour, and your own interface. Until the player sets it, it follows the system:
+
+| Platform | What is read |
+|---|---|
+| Windows | contrast theme |
+| macOS, iOS | *Increase contrast* (not yet tried on a device) |
+| Android | contrast level (14+), high contrast text (16+) (not yet tried on a device) |
+| Web | `prefers-contrast`, `forced-colors` (not yet tried in a browser) |
+| Consoles and others | nothing: give it with `SystemContrast.Supplied = () => ...;` at startup |
+
+The player's choice wins and is saved with the reading settings; `FollowSystemContrast()` forgets it.
+
+Your own interface: with `ToolkitReadingApplier`, the document's root has the class `a11y-high-contrast` while it is
+on, so styles are enough:
+
+```css
+.a11y-high-contrast .hud-label { color: white; background-color: black; }
+```
+
+On a canvas, or in code, read the setting and listen to `Changed`. The audit does not judge these colours: aim for
+7:1.
 
 ## For what only your game knows
 
@@ -251,4 +283,4 @@ pass another `cancelPath` to let them assign that control. Games using the old i
 
 ## Not there yet
 
-Screen reader announcements, mono audio and contrast.
+Screen reader announcements and mono audio.

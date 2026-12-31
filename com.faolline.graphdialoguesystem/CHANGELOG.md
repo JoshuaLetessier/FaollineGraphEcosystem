@@ -4,6 +4,17 @@ All notable changes to **com.faolline.graphdialoguesystem** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.41.0]
+
+### Added
+- The dialogue views and both histories honour `ReadingSettings.HighContrast`: white on black, speaker names
+  included. The audit judges the contrast of speaker colours and disabled choices.
+  Needs `com.faolline.accessibility` 0.12.0.
+
+### Changed
+- The UI Toolkit sample gives its choices their own colours, and keeps disabled ones readable. Copies already
+  imported keep their styles.
+
 ## [0.40.0]
 
 ### Added

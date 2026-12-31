@@ -13,6 +13,7 @@ namespace Faolline.Accessibility.Editor
             if (!(component is CaptionView) || component.GetComponent<UIDocument>() != document) yield break;
             var label = new Label { name = "caption" };
             label.AddToClassList(CaptionView.CaptionClass);
+            CaptionView.Colour(label);
             label.style.fontSize = new SerializedObject(component).FindProperty("fontSize").floatValue;
             root.Add(label);
             yield return label;

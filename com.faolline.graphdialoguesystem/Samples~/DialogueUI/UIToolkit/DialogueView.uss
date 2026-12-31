@@ -34,10 +34,18 @@
     font-size: 26px;
     margin: 2px 0;
     padding: 8px 12px;
+    background-color: rgb(40, 40, 40);
+    color: rgb(240, 240, 240);
 }
 
+.dialogue-choice:hover {
+    background-color: rgb(70, 70, 70);
+}
+
+/* Unity dims a disabled element: it is kept readable. */
 .dialogue-choice.disabled {
-    opacity: 0.45;
+    opacity: 1;
+    color: rgb(165, 165, 165);
 }
 
 .dialogue-choice:focus {
