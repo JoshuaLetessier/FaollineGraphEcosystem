@@ -74,7 +74,7 @@ namespace Faolline.GraphDialogue.UI.Tests
 
             CollectionAssert.AreEquivalent(new[] { "choice", "history entry" },
                 found.Select(f => f.Place.Split('/').Last()));
-            StringAssert.Contains("9 px", found.Single(f => f.Place.EndsWith("choice")).Message);
+            StringAssert.Contains("9 px", found.Single(f => f.Place.EndsWith("/choice")).Message);
         }
 
         [Test]

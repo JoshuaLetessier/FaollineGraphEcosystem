@@ -7,7 +7,8 @@ namespace Faolline.Accessibility
     /// <summary>
     /// Put it on a <see cref="UIDocument"/>: elements of the class <c>a11y-text</c> follow the player's text size,
     /// those of the class <c>a11y-panel</c> the background opacity, including elements added while the game runs.
-    /// Marking a container makes all its texts follow. No other code is needed.
+    /// Marking a container makes all its texts follow. While <see cref="ReadingSettings.HighContrast"/> is on, the
+    /// document's root has the class <see cref="ToolkitContrast.OnClass"/>, for the game's styles. No other code is needed.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class ToolkitReadingApplier : MonoBehaviour
@@ -24,7 +25,8 @@ namespace Faolline.Accessibility
         private void LateUpdate()
         {
             var settings = ReadingSettings.Current;
-            bool differs = !Mathf.Approximately(settings.TextScale, 1f) || settings.BackgroundOpacity >= 0f;
+            bool differs = !Mathf.Approximately(settings.TextScale, 1f) || settings.BackgroundOpacity >= 0f
+                || settings.HighContrast;
             // At the authored values there is nothing to look for, once they have been given back.
             if (!differs && !_changed) return;
             var root = GetComponent<UIDocument>().rootVisualElement;
@@ -36,6 +38,7 @@ namespace Faolline.Accessibility
         internal void Apply(VisualElement root)
         {
             var settings = ReadingSettings.Current;
+            root.EnableInClassList(ToolkitContrast.OnClass, settings.HighContrast);
             _texts.Clear();
             root.Query(className: TextClass).ForEach(marked =>
             {

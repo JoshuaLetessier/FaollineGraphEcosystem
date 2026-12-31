@@ -4,6 +4,19 @@ All notable changes to **com.faolline.accessibility** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.0]
+
+### Added — contrast
+Following XAG 102:
+- The audit reports canvas and interface document texts whose contrast is too low, and, apart, those that depend on
+  what is behind the interface. `ITextColors` declares the colours a component gives a text.
+- `ReadingSettings.HighContrast`, saved with the reading settings. Until the player sets it, it follows the system's
+  preference, read by `SystemContrast` on Windows, macOS, iOS, Android and the web (only Windows is verified);
+  `SystemContrast.Supplied` gives it elsewhere.
+- The caption view honours it; documents with `ToolkitReadingApplier` get the class `a11y-high-contrast`.
+  `ToolkitContrast` does the same as the ready-made views.
+- Depends on the built-in module `com.unity.modules.androidjni`.
+
 ## [0.11.0]
 
 ### Added

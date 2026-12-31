@@ -1,0 +1,34 @@
+/* High contrast of the elements the ready-made views mark. */
+.a11y-high-contrast .a11y-contrast-panel {
+    background-color: rgb(0, 0, 0);
+    background-image: none;
+}
+
+.a11y-high-contrast .a11y-contrast-text {
+    background-color: rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    opacity: 1;
+}
+
+.a11y-high-contrast .a11y-contrast-choice,
+.a11y-high-contrast .a11y-contrast-choice:hover {
+    background-color: rgb(0, 0, 0);
+    background-image: none;
+    color: rgb(255, 255, 255);
+    border-color: rgb(255, 255, 255);
+    border-width: 1px;
+    opacity: 1;
+}
+
+.a11y-high-contrast .a11y-contrast-choice:focus {
+    background-color: rgb(255, 210, 64);
+    color: rgb(0, 0, 0);
+    border-width: 3px;
+}
+
+.a11y-high-contrast .a11y-contrast-choice:disabled {
+    background-color: rgb(0, 0, 0);
+    color: rgb(170, 170, 170);
+    border-color: rgb(170, 170, 170);
+    opacity: 1;
+}

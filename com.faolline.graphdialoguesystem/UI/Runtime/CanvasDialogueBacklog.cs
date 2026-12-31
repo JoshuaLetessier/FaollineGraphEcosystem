@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Faolline.Accessibility;
 
 namespace Faolline.GraphDialogue.UI
@@ -25,6 +26,7 @@ namespace Faolline.GraphDialogue.UI
 
         private readonly List<GameObject> _entries = new List<GameObject>();
         private ReadingSettings _listened;
+        private readonly CanvasDialogueContrast _contrast = new CanvasDialogueContrast();
 
         /// <summary>Number of backlog entries currently listed.</summary>
         public int EntryCount => _entries.Count;
@@ -54,6 +56,7 @@ namespace Faolline.GraphDialogue.UI
         {
             foreach (var e in _entries) DestroyEntry(e);
             _entries.Clear();
+            _contrast.Restore();
         }
 
         public void Show() { if (panel != null) panel.SetActive(true); }
@@ -70,6 +73,7 @@ namespace Faolline.GraphDialogue.UI
             _entries.Add(go);
             Listen();
             CanvasTextScale.Apply(label, ReadingSettings.Current.TextScale);
+            ApplyContrast();
         }
 
         private void Listen()
@@ -86,6 +90,28 @@ namespace Faolline.GraphDialogue.UI
             if (this == null) { _listened.Changed -= ApplyTextScale; return; }
             foreach (var entry in _entries)
                 if (entry != null) CanvasTextScale.Apply(entry.GetComponent<TMP_Text>(), _listened.TextScale);
+            ApplyContrast();
+        }
+
+        private void ApplyContrast()
+        {
+            _contrast.Restore();
+            if (!ReadingSettings.Current.HighContrast || content == null) return;
+            var texts = new List<TMP_Text>();
+            foreach (var entry in _entries)
+                if (entry != null && entry.TryGetComponent(out TMP_Text text)) texts.Add(text);
+            _contrast.ApplyHistory(texts, Behind(), content);
+        }
+
+        // The visible graphic around the entries, not looked for beyond the history's own panel.
+        private Graphic Behind()
+        {
+            for (Transform t = content; t != null; t = t.parent)
+            {
+                if (t.TryGetComponent(out Graphic graphic) && graphic.color.a > 0f) return graphic;
+                if (panel == null || t.gameObject == panel) break;
+            }
+            return null;
         }
 
         private void OnDestroy()

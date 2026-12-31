@@ -18,7 +18,13 @@ namespace Faolline.GraphDialogue.Editor
                 if (view.FindProperty("choiceMode").enumValueIndex != (int)UIToolkitDialogueView.ChoiceDisplayMode.Dynamic)
                     yield break;
                 var choice = Added(view, document, root, "choicesContainerName", "choiceButtonClass", new Button(), "choice");
-                if (choice != null) yield return choice;
+                if (choice == null) yield break;
+                yield return choice;
+                // Disabled choices are styled apart, and have their own minimum.
+                var disabled = Added(view, document, root, "choicesContainerName", "choiceButtonClass", new Button(), "disabled choice");
+                disabled.AddToClassList("disabled");
+                disabled.SetEnabled(false);
+                yield return disabled;
             }
             else if (component is UIToolkitDialogueBacklog)
             {

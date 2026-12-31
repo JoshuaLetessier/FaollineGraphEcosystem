@@ -19,6 +19,7 @@ namespace Faolline.Accessibility
         public float textScale = 1f;
         public float pressDelay;
         public float backgroundOpacity = -1f;
+        public int highContrast = -1;
         public bool captionSounds;
         public bool captionAmbience;
         public bool captionMusic;

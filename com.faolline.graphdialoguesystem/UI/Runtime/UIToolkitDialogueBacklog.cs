@@ -85,7 +85,9 @@ namespace Faolline.GraphDialogue.UI
             _entries.Add(entry);
             Container?.Add(entry);
             Listen();
+            entry.AddToClassList(ToolkitContrast.TextClass);
             ToolkitTextScale.Apply(entry, ReadingSettings.Current.TextScale);
+            ToolkitContrast.Apply(Container, ReadingSettings.Current.HighContrast);
         }
 
         /// <summary>Removes every entry.</summary>
@@ -137,6 +139,7 @@ namespace Faolline.GraphDialogue.UI
             // Destroyed without OnDestroy having run (never awakened).
             if (this == null) { _listened.Changed -= ApplyTextScale; return; }
             foreach (var entry in _entries) ToolkitTextScale.Apply(entry, _listened.TextScale);
+            ToolkitContrast.Apply(Container, _listened.HighContrast);
         }
 
         internal void ConfigureForTest(VisualElement container) => _container = container;

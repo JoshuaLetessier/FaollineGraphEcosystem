@@ -36,6 +36,7 @@ namespace Faolline.Accessibility
         private float _minTextScale = DefaultMinTextScale;
         private float _maxTextScale = DefaultMaxTextScale;
         private float _backgroundOpacity = -1f;
+        private int _highContrast = -1; // -1: never chosen
         private readonly bool[] _captioned = new bool[3];
 
         private float _masterVolume = 1f;
@@ -133,6 +134,20 @@ namespace Faolline.Accessibility
             get => _backgroundOpacity;
             set => Set(ref _backgroundOpacity, value >= 0f ? Mathf.Min(value, 1f) : -1f);
         }
+
+        /// <summary>
+        /// Texts in strongly contrasted colours. Until the player sets it, it follows the system's preference
+        /// (<see cref="SystemContrast"/>). The ready-made views honour it; a game's documents get the class
+        /// <see cref="ToolkitContrast.OnClass"/>.
+        /// </summary>
+        public bool HighContrast
+        {
+            get => _highContrast < 0 ? SystemContrast.Requested : _highContrast == 1;
+            set => SetContrast(value ? 1 : 0);
+        }
+
+        /// <summary>Forgets the player's choice: <see cref="HighContrast"/> follows the system again.</summary>
+        public void FollowSystemContrast() => SetContrast(-1);
 
         /// <summary>Whether the sounds of <paramref name="category"/> are captioned. Off by default.</summary>
         public bool IsCaptioned(CaptionCategory category) => _captioned[(int)category];
@@ -240,6 +255,7 @@ namespace Faolline.Accessibility
             pressDelay = _pressDelay,
             textScale = _textScale, // the player's choice, even beyond the current bounds
             backgroundOpacity = _backgroundOpacity,
+            highContrast = _highContrast,
             captionSounds = _captioned[(int)CaptionCategory.Sound],
             captionAmbience = _captioned[(int)CaptionCategory.Ambience],
             captionMusic = _captioned[(int)CaptionCategory.Music],
@@ -264,6 +280,7 @@ namespace Faolline.Accessibility
             PressDelay = data.pressDelay;
             TextScale = data.textScale;
             BackgroundOpacity = data.backgroundOpacity;
+            SetContrast(data.highContrast < 0 ? -1 : Mathf.Min(data.highContrast, 1));
             SetCaptioned(CaptionCategory.Sound, data.captionSounds);
             SetCaptioned(CaptionCategory.Ambience, data.captionAmbience);
             SetCaptioned(CaptionCategory.Music, data.captionMusic);
@@ -281,6 +298,19 @@ namespace Faolline.Accessibility
         {
             Apply(new ReadingSettingsData());
             Suspended = false;
+        }
+
+        private void SetContrast(int choice)
+        {
+            // Choosing what the system already says is a change too: the game saves it.
+            if (_highContrast == choice) return;
+            _highContrast = choice;
+            Changed?.Invoke();
+        }
+
+        internal void SystemContrastChanged()
+        {
+            if (_highContrast < 0) Changed?.Invoke();
         }
 
         private void SetBound(ref float bound, float value)

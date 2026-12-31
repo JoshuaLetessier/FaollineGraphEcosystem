@@ -39,7 +39,10 @@ namespace Faolline.GraphDialogue.UI
         private readonly Dictionary<CanvasGroup, (bool interactable, bool blocks)> _suspended =
             new Dictionary<CanvasGroup, (bool, bool)>();
 
+        private readonly CanvasDialogueContrast _contrast = new CanvasDialogueContrast();
         private Action _advanceRequested;
+        private bool _hasLine;
+        private bool _hasName;
         private DialoguePointerRelay _relay;
 
         /// <inheritdoc/>
@@ -56,6 +59,9 @@ namespace Faolline.GraphDialogue.UI
             if (choicesContainer) choicesContainer.SetActive(false);
             DeactivateAllChoices();
 
+            _contrast.Restore(); // before the colours of this step are set
+            _hasLine = true;
+            _hasName = !string.IsNullOrEmpty(step?.ResolvedSpeakerName);
             SetText(speakerText, step?.ResolvedSpeakerName);
             if (speakerText != null) speakerText.color = ResolveNameColor(step?.SpeakerId);
             ShowText(s => SetText(lineText, s), step?.ResolvedText);
@@ -72,6 +78,8 @@ namespace Faolline.GraphDialogue.UI
             if (choicesContainer) choicesContainer.SetActive(true);
             DeactivateAllChoices();
 
+            _contrast.Restore();
+            _hasLine = _hasName = false;
             var options = step?.Options;
             if (options == null) return;
 
@@ -98,6 +106,8 @@ namespace Faolline.GraphDialogue.UI
 
         public override void HideAll()
         {
+            _contrast.Restore();
+            _hasLine = _hasName = false;
             if (choicesContainer) choicesContainer.SetActive(false);
             SetText(lineText, string.Empty);
             SetText(speakerText, string.Empty);
@@ -110,11 +120,13 @@ namespace Faolline.GraphDialogue.UI
         /// <inheritdoc/>
         protected override void ApplyReadingSettings(ReadingSettings settings)
         {
+            _contrast.Restore();
             CanvasTextScale.Apply(speakerText, settings.TextScale);
             CanvasTextScale.Apply(lineText, settings.TextScale);
             foreach (var button in choiceButtons)
                 if (button != null) CanvasTextScale.Apply(button.GetComponentInChildren<TMP_Text>(true), settings.TextScale);
             ApplyBackground(settings.BackgroundOpacity);
+            if (settings.HighContrast) _contrast.Apply(lineText, speakerText, choiceButtons, Background(), _hasLine, _hasName);
             ApplySuspension(settings.Suspended);
         }
 
@@ -123,6 +135,13 @@ namespace Faolline.GraphDialogue.UI
             if (background != null) CanvasPanelOpacity.Apply(background, opacity);
             // An invisible graphic is a click catcher, not a panel: it is left alone.
             else CanvasPanelOpacity.Apply(FindBackground(), opacity, skipInvisible: true);
+        }
+
+        // The panel high contrast paints: an invisible one is a click catcher.
+        private Graphic Background()
+        {
+            var panel = background != null ? background : FindBackground();
+            return panel != null && (background != null || panel.color.a > 0f) ? panel : null;
         }
 
         private Graphic FindBackground()
@@ -175,7 +194,9 @@ namespace Faolline.GraphDialogue.UI
             {
                 if (button == null || !button.gameObject.activeInHierarchy || !button.interactable) continue;
                 var colors = button.colors;
-                colors.selectedColor = focusedChoiceColor;
+                colors.selectedColor = ReadingSettings.Current.HighContrast
+                    ? button.targetGraphic is TMP_Text ? CanvasDialogueContrast.FocusedText : CanvasDialogueContrast.Focused
+                    : focusedChoiceColor;
                 button.colors = colors;
                 if (first == null) first = button;
             }
