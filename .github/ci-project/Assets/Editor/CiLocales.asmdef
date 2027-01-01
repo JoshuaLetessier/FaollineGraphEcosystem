@@ -1,5 +1,0 @@
-{
-    "name": "CiLocales",
-    "references": [ "UnityEditor.TestRunner", "UnityEngine.TestRunner", "Unity.Localization", "Unity.Localization.Editor" ],
-    "includePlatforms": [ "Editor" ]
-}

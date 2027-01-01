@@ -24,9 +24,7 @@
         "nunit.framework.dll"
     ],
     "autoReferenced": false,
-    "defineConstraints": [
-        "GRAPHLOCALIZATION_UNITY_LOCALIZATION"
-    ],
+    "defineConstraints": ["GRAPHLOCALIZATION_UNITY_LOCALIZATION", "UNITY_INCLUDE_TESTS"],
     "versionDefines": [
         {
             "name": "com.unity.localization",

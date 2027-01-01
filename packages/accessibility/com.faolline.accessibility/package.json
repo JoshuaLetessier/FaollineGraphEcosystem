@@ -5,7 +5,11 @@
   "description": "Player accessibility for any game: text size, background opacity, reading speed, time limits, separate volumes, less flashing and movement, safe input remapping, hold or toggle, stick sensitivity, high contrast. No package dependencies.",
   "unity": "6000.7",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/accessibility/com.faolline.accessibility/README.md",
-  "dependencies": { "com.unity.modules.androidjni": "1.0.0" },
+  "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  },
   "keywords": [ "accessibility", "text size", "subtitles", "faolline" ],
   "author": { "name": "JoshuaLetessier", "email": "faolline@gmail.com" }
 }

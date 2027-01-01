@@ -2,18 +2,26 @@ name: Tests
 
 on:
   push:
-    branches: [master]
+    branches: [master, v2]
   workflow_dispatch:
   pull_request:
-    branches: [master]
+    branches: [master, v2]
 
 permissions:
   checks: write
   contents: read
 
+env:
+  UNITY_VERSION: 6000.7.0f1
+  # The actions' default image generation has no 6000.7 editor.
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.7.0f1-base-4
+  UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+
 jobs:
   tests:
-    name: ${{ matrix.testMode }} tests
+    name: Tests (${{ matrix.testMode }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,72 +29,23 @@ jobs:
         testMode: [EditMode, PlayMode]
 
     steps:
-      - name: Checkout packages
-        uses: actions/checkout@v4
-        with:
-          path: packages
-
-      - name: Scaffold Unity project
-        run: |
-          mkdir -p unity-project/Assets
-          cp -r "$GITHUB_WORKSPACE/packages" unity-project/Assets/FaollineGraphEcosystem
-
-          mkdir -p unity-project/ProjectSettings
-          cat > unity-project/ProjectSettings/ProjectVersion.txt << 'EOF'
-          m_EditorVersion: 6000.7.0f1
-          m_EditorVersionWithRevision: 6000.7.0f1 (ea2b73bb28cf)
-          EOF
-
-          mkdir -p unity-project/Packages
-          cat > unity-project/Packages/manifest.json << 'MANIFEST'
-          {
-            "dependencies": {
-              "com.faolline.savesystem.core": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.core#51a609a1a00b95b1c43fe5d7449342ddfcf3dc86",
-              "com.faolline.savesystem.json": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.json#51a609a1a00b95b1c43fe5d7449342ddfcf3dc86",
-              "com.unity.addressables": "4.2.0",
-              "com.unity.inputsystem": "6.7.0",
-              "com.unity.localization": "2.0.0",
-              "com.unity.test-framework": "1.9.0",
-              "com.unity.timeline": "6.7.0",
-              "com.unity.ugui": "2.7.0",
-              "com.unity.modules.accessibility": "1.0.0",
-              "com.unity.modules.animation": "1.0.0",
-              "com.unity.modules.audio": "1.0.0",
-              "com.unity.modules.imageconversion": "1.0.0",
-              "com.unity.modules.imgui": "1.0.0",
-              "com.unity.modules.jsonserialize": "1.0.0",
-              "com.unity.modules.localizationruntime": "1.0.0",
-              "com.unity.modules.physics": "1.0.0",
-              "com.unity.modules.smartstrings": "1.0.0",
-              "com.unity.modules.ui": "1.0.0",
-              "com.unity.modules.uielements": "1.0.0"
-            }
-          }
-          MANIFEST
-
-          # The localization tests need a project with two locales.
-          cp -r "$GITHUB_WORKSPACE/packages/.github/ci-project/." unity-project/
+      - uses: actions/checkout@v4
 
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
-          path: unity-project/Library
+          path: dev-project/Library
           key: Library-${{ matrix.testMode }}-${{ hashFiles('packages/**/*.cs', 'packages/**/*.asmdef') }}
           restore-keys: |
             Library-${{ matrix.testMode }}-
 
       - name: Run ${{ matrix.testMode }} tests
         uses: game-ci/unity-test-runner@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: unity-project
+          projectPath: dev-project
           testMode: ${{ matrix.testMode }}
-          unityVersion: 6000.7.0f1
-          # The action's default image generation has no 6000.7 editor.
-          customImage: unityci/editor:ubuntu-6000.7.0f1-base-4
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: ${{ env.UNITY_IMAGE }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: "${{ matrix.testMode }} test results"
 
@@ -96,3 +55,53 @@ jobs:
         with:
           name: Test results (${{ matrix.testMode }})
           path: artifacts
+
+  player:
+    name: Compile player scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: game-ci/unity-builder@v4
+        with:
+          projectPath: dev-project
+          targetPlatform: StandaloneLinux64
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: ${{ env.UNITY_IMAGE }}
+          buildMethod: CompilePlayer.Run
+          allowDirtyBuild: true
+
+  list-packages:
+    name: List packages
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "names=$(python3 tools/check_install.py --list)" >> "$GITHUB_OUTPUT"
+
+  install:
+    name: Install alone
+    needs: list-packages
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.list-packages.outputs.names) }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write a project holding only this package
+        run: python3 tools/check_install.py --project "${{ matrix.package }}" install-project
+
+      - name: Compile it
+        uses: game-ci/unity-test-runner@v4
+        with:
+          projectPath: install-project
+          testMode: EditMode
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: ${{ env.UNITY_IMAGE }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: "Install ${{ matrix.package }}"

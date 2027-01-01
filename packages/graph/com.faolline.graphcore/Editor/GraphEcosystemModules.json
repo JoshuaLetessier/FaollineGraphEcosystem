@@ -33,7 +33,7 @@
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.graphlogging", "com.faolline.graphcore" ]
     },
     {
       "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
