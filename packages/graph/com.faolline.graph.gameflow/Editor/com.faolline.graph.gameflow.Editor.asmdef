@@ -1,0 +1,22 @@
+{
+    "name": "com.faolline.graph.gameflow.Editor",
+    "rootNamespace": "Faolline.Graph.GameFlow.Editor",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "com.faolline.graph.gameflow.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

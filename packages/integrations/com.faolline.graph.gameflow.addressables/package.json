@@ -1,0 +1,25 @@
+{
+  "name": "com.faolline.graph.gameflow.addressables",
+  "version": "0.8.0",
+  "license": "MIT",
+  "displayName": "Faolline GraphGameFlow — Addressables bridge",
+  "description": "Optional bridge: an ISceneLoader/ISceneUnloader (from com.faolline.graph.gameflow) backed by com.unity.addressables, so LoadSceneAction/UnloadSceneAction can load scenes by Addressable key instead of a Build Settings entry. Add only if you use Addressables; graphgameflow core stays dependency-free.",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
+  "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/integrations/com.faolline.graph.gameflow.addressables/README.md",
+  "dependencies": {
+    "com.faolline.graph.gameflow": "0.20.0",
+    "com.unity.addressables": "2.2.2"
+  },
+  "keywords": [
+    "graph",
+    "gameflow",
+    "addressables",
+    "scene",
+    "faolline"
+  ],
+  "author": {
+    "name": "JoshuaLetessier",
+    "email": "faolline@gmail.com"
+  }
+}

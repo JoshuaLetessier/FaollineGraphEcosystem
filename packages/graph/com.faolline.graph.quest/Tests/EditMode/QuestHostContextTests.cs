@@ -32,7 +32,7 @@ namespace Faolline.Graph.Quest.Tests
             var referenced = typeof(QuestEvaluator).Assembly.GetReferencedAssemblies();
             foreach (var asm in referenced)
             {
-                StringAssert.DoesNotStartWith("com.faolline.graphgameflow", asm.Name,
+                StringAssert.DoesNotStartWith("com.faolline.graph.gameflow", asm.Name,
                     "graphquest runtime must not reference gameflow");
                 StringAssert.DoesNotStartWith("com.faolline.graph.save", asm.Name,
                     "graphquest runtime must not reference graphsave");

@@ -250,7 +250,7 @@ namespace Faolline.Graph.Dialogue
         }
 
         /// <summary>Raises a named signal into the dialogue, resuming a matching await. Mirrors
-        /// <c>GraphFlowDriver.RaiseSignal(string)</c> in com.faolline.graphgameflow (not referenced by this
+        /// <c>GraphFlowDriver.RaiseSignal(string)</c> in com.faolline.graph.gameflow (not referenced by this
         /// assembly). No-op when the player is not waiting.</summary>
         public void RaiseSignal(string name)
         {

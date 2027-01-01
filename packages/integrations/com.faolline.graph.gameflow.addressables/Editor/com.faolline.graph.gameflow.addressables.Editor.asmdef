@@ -1,0 +1,21 @@
+{
+    "name": "com.faolline.graph.gameflow.addressables.Editor",
+    "rootNamespace": "Faolline.Graph.GameFlow.Addressables.Editor",
+    "references": [
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.gameflow.Editor",
+        "Unity.Addressables.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

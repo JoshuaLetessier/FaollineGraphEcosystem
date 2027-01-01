@@ -109,7 +109,7 @@
     },
     {
       "displayName": "Graph GameFlow",
-      "package": "com.faolline.graphgameflow",
+      "package": "com.faolline.graph.gameflow",
       "folder": "graph",
       "version": "0.26.0",
       "required": false,
@@ -117,18 +117,18 @@
     },
     {
       "displayName": "Graph GameFlow — Addressables bridge",
-      "package": "com.faolline.graphgameflow.addressables",
+      "package": "com.faolline.graph.gameflow.addressables",
       "folder": "integrations",
       "version": "0.8.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphgameflow" ]
+      "dependsOn": [ "com.faolline.graph.gameflow" ]
     },
     {
       "displayName": "↳ Addressables backend",
       "package": "com.unity.addressables",
       "version": "2.2.2",
       "required": false,
-      "dependsOn": [ "com.faolline.graphgameflow.addressables" ],
+      "dependsOn": [ "com.faolline.graph.gameflow.addressables" ],
       "registry": true
     },
     {

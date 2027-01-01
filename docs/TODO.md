@@ -126,7 +126,7 @@ fall-through?) before that substrate exists freezes semantics that are expensive
 
 ## Mixed scene-loader flows (Build Settings + Addressables in one flow)
 
-**Status:** closed — not a real gap. Dropdown ergonomics SHIPPED (graphgameflow 0.16.0).
+**Status:** closed — not a real gap. Dropdown ergonomics SHIPPED (graph.gameflow 0.16.0).
 **Origin:** design discussion, 2026-07-24.
 
 ### The observation
@@ -156,7 +156,7 @@ within one flow, but it's the already-working path and needs zero lib changes.
 
 ### What shipped instead (ergonomics, not the mix)
 
-`SceneNameFieldDrawer` (graphgameflow 0.16.0): a "Build Settings / Addressable" toolbar on both
+`SceneNameFieldDrawer` (graph.gameflow 0.16.0): a "Build Settings / Addressable" toolbar on both
 `LoadSceneAction`/`UnloadSceneAction` inspectors. In Addressable mode, a dropdown lists registered
 Addressables-group scene addresses, plus a "Mark as Addressable" button (mirrors "Add to Build Settings") to
 promote a plain project scene to an Addressable entry in one click. Gated behind a `FAOLLINE_ADDRESSABLES`
@@ -176,14 +176,14 @@ they haven't been prioritized yet, not because they need consumer feedback.
 
 ### `GameFlowNodeInspectorView` never shows registered graph-inspector extensions
 
-**Status:** resolved, 2026-08-18 (graphgameflow 0.18.1) — local `SetGraph`/`_graph`/`_serializedGraph`
+**Status:** resolved, 2026-08-18 (graph.gameflow 0.18.1) — local `SetGraph`/`_graph`/`_serializedGraph`
 dropped entirely; the class now uses the inherited base `Graph`/`SerializedGraph` directly, confirmed in
 current source.
 **Origin:** manual doc review session, 2026-08-17 — noticed the "Category Groups" foldout
 (`GraphCategoryGroupInspectorExtension`, see `EXTENSIBILITY.md`) never appears on a gameflow graph's
 no-selection panel, traced to the real cause below.
 
-`com.faolline.graphgameflow/Editor/Inspector/GameFlowNodeInspectorView.cs` declares its own
+`com.faolline.graph.gameflow/Editor/Inspector/GameFlowNodeInspectorView.cs` declares its own
 `public void SetGraph(BaseGraph graph)` (sets a private `_graph` field) that **hides** — does not
 override, never calls `base.SetGraph(graph)` — `BaseNodeInspectorView.SetGraph`. Since
 `GameFlowGraphEditorWindow` (now `GameFlowGraphEditorPanel`) holds `_inspector` typed as the concrete `GameFlowNodeInspectorView` (not
@@ -194,7 +194,7 @@ graph. `BuildNoSelectionContent()`'s `if (Graph != null)` guard therefore always
 renders for a gameflow graph** — not just `GraphCategoryGroupInspectorExtension`, any such extension,
 present or future.
 
-Verified isolated to graphgameflow: `graph.dialogue`, `graph.quest`, `graphTest`, and
+Verified isolated to graph.gameflow: `graph.dialogue`, `graph.quest`, `graphTest`, and
 `starterGraph`'s node-inspector views all rely on the inherited base `SetGraph`/`Graph` correctly — no
 local shadowing — so their no-selection panels work as designed.
 
@@ -295,7 +295,7 @@ avec les conditions de nœud/choix ; l'utilisateur a contesté à raison une pre
 **Verdict, vérifié dans le code :**
 
 1. **Tous les nodes réguliers ont un output `Port.Capacity.Single`.** Vérifié sur Start/Statement/
-   SubGraph dans graphgameflow, graph.dialogue, graphTest ET starterGraph — jamais plus d'une edge
+   SubGraph dans graph.gameflow, graph.dialogue, graphTest ET starterGraph — jamais plus d'une edge
    sortante possible à l'auteurage. Donc la boucle de `BaseRunner.SelectEdge`
    (`Runtime/Execution/BaseRunner.cs:844-859`, "parcourt les edges dans l'ordre, prend la première qui
    passe") ne voit jamais qu'une seule edge candidate dans un graphe réellement dessiné dans un éditeur.
@@ -330,29 +330,29 @@ ports ci-dessus, confirmant que le tableau était faux.
 fork/join de graphstandard qui, lui, l'utilise réellement), mais aucun travail d'outillage éditeur à
 prévoir dessus : rien à généraliser puisqu'il n'apporte rien sur les nodes réguliers/choix.
 
-### `graphgameflow` naming collides with the "Flow" engine — but has nothing to do with it
+### `graph.gameflow` naming collides with the "Flow" engine — but has nothing to do with it
 
 **Status:** resolved, 2026-08-18.
 **Origin:** doc review session, 2026-08-17 — user question while reading graphstandard's README engine
-table ("if this table is right, isn't graphgameflow badly named?").
+table ("if this table is right, isn't graph.gameflow badly named?").
 
-Verified: `com.faolline.graphgameflow/package.json` does **not** depend on `com.faolline.graph.standard`
+Verified: `com.faolline.graph.gameflow/package.json` does **not** depend on `com.faolline.graph.standard`
 at all (only `graph.core`, `graph.save`, `graphlogging`) — it structurally cannot use `FlowRunner`. Grepped
 the whole package: zero `.cs` references to `FlowRunner`/`ReactiveEvaluator`; the only two hits are prose
 mentions in `README.md`/`CHANGELOG.md` describing an *optional consumer-side integration pattern*
 (composing a `ReactiveEvaluator`/`FlowRunner` on the same `GameFlowContext` from your own game code), not
-graphgameflow using them itself. `GraphFlowDriver.cs` confirms it's built entirely on graphcore's
+graph.gameflow using them itself. `GraphFlowDriver.cs` confirms it's built entirely on graphcore's
 **Linear** `BaseRunner`. This matches graphstandard's own README table, which lists "scene-flow" under
 the **Linear** row, not Flow.
 
 Net: "GameFlow" and the graphstandard "Flow" engine (`FlowRunner`) are an unrelated name collision — pure
-coincidence, not a design relationship. A full rename was assessed and rejected: `com.faolline.graphgameflow`
+coincidence, not a design relationship. A full rename was assessed and rejected: `com.faolline.graph.gameflow`
 is the actual UPM package id (renaming breaks every consumer's manifest/git-URL pin), a satellite package
-(`com.faolline.graphgameflow.addressables`) embeds the name in its own id, ~150 files reference the string
+(`com.faolline.graph.gameflow.addressables`) embeds the name in its own id, ~150 files reference the string
 across 8 asmdefs/namespace usage/docs, and the package's own central type is already called
 `GraphFlowDriver` — renaming the package alone wouldn't even remove the "Flow" word from its most visible
 API, so a real fix would also mean a breaking type rename. **Fix shipped instead:** an explicit
-disambiguation note added to both READMEs (graphgameflow's and graphstandard's) so a reader doesn't draw
+disambiguation note added to both READMEs (graph.gameflow's and graphstandard's) so a reader doesn't draw
 the same reasonable-but-wrong inference this session did — no rename, no breaking change.
 
 ### Looping game-shell pattern (graphstandard README) — revisit
@@ -369,7 +369,7 @@ oldest entry at `HistoryDepth`, default 20) — no memory-leak risk on an infini
 nuance found: once `GoBack`/`GoBackToCheckpoint` hits the `HistoryDepth` boundary, `BaseRunner` warns
 **once per run** then silently no-ops on further out-of-range calls — a player spamming "back" past that
 point gets no further signal. Added a note about this to both READMEs (graphstandard's and
-graphgameflow's) next to the looping-shell guidance; no code change needed.
+graph.gameflow's) next to the looping-shell guidance; no code change needed.
 
 ### Revisit the three execution engines (Linear / Reactive / Flow) together
 

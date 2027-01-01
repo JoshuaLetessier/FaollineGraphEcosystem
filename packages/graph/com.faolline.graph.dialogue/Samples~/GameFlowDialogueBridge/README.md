@@ -6,7 +6,7 @@ hand-wiring `DialoguePresenter` from scratch per the README's minimal snippet.
 
 ## Why this is a sample, not a package
 
-`com.faolline.graph.dialogue` and `com.faolline.graphgameflow` must not depend on each other
+`com.faolline.graph.dialogue` and `com.faolline.graph.gameflow` must not depend on each other
 (ecosystem constitution — cross-lib composition happens only through `SubGraphNodeData` at the graph
 level). This bridge necessarily references both, so it ships as source you import and own, not a shipped
 assembly with a cross-lib dependency. **Requires both packages installed** in your project.
@@ -23,7 +23,7 @@ assembly with a cross-lib dependency. **Requires both packages installed** in yo
 
 ## Setup
 
-1. Author your flow (`com.faolline.graphgameflow`) with one or more `SubGraph` nodes pointing at
+1. Author your flow (`com.faolline.graph.gameflow`) with one or more `SubGraph` nodes pointing at
    `DialogueGraph` assets, and add a `GraphFlowDriver` to a scene object.
 2. Add a Canvas/UI Toolkit view (`CanvasDialogueView`/`UIToolkitDialogueView`) as you would for a
    standalone `DialogueDriver` — see the **Dialogue UI** sample.

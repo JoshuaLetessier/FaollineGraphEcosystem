@@ -74,7 +74,7 @@ boot from an entry point, so everything that needs the live context is created a
 ```csharp
 using Faolline.Graph;
 using Faolline.Graph.Dialogue;
-using Faolline.GraphGameFlow;
+using Faolline.Graph.GameFlow;
 using Faolline.Localization;
 using Faolline.Graph.Quest;
 using Faolline.Graph.Save;

@@ -32,8 +32,8 @@ package do I need").
 | [`com.faolline.foundation.editor`](packages/foundation/com.faolline.foundation.editor/) | 0.1.0 | Language of the editor windows, English or French — editor only, zero dependencies |
 | [`com.faolline.graph.standard`](packages/graph/com.faolline.graph.standard/) | 0.22.0 | Reactive (k-of-N) and Flow (fork/join) execution engines, domain-neutral standard nodes |
 | [`com.faolline.graph.dialogue`](packages/graph/com.faolline.graph.dialogue/) | 0.41.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
-| [`com.faolline.graphgameflow`](packages/graph/com.faolline.graphgameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
-| [`com.faolline.graphgameflow.addressables`](packages/integrations/com.faolline.graphgameflow.addressables/) | 0.8.0 | Bridges graphgameflow's scene loader to `com.unity.addressables` |
+| [`com.faolline.graph.gameflow`](packages/graph/com.faolline.graph.gameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
+| [`com.faolline.graph.gameflow.addressables`](packages/integrations/com.faolline.graph.gameflow.addressables/) | 0.8.0 | Bridges graph.gameflow's scene loader to `com.unity.addressables` |
 | [`com.faolline.graph.quest`](packages/graph/com.faolline.graph.quest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
 | [`com.faolline.graph.save`](packages/graph/com.faolline.graph.save/) | 0.12.1 | Neutral run-snapshot model + a pluggable save-store contract |
 | [`com.faolline.graphsave.savesystem`](packages/integrations/com.faolline.graphsave.savesystem/) | 0.3.0 | Bridges graphsave to `com.faolline.save.core` (UnitySaveSystem) |

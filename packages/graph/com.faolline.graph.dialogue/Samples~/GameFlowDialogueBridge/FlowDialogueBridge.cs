@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Faolline.Graph.Dialogue;
 using Faolline.Graph.Dialogue.UI;
-using Faolline.GraphGameFlow;
+using Faolline.Graph.GameFlow;
 using Faolline.Localization;
 
 namespace Faolline.Graph.Dialogue.Samples.GameFlowBridge

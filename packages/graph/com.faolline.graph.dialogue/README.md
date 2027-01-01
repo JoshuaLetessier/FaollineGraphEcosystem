@@ -201,7 +201,7 @@ Want the same view (typewriter, auto-advance, choice timeout, voice, history) `D
 dialogues, but for a flow-embedded one? Import the **GameFlow Dialogue Bridge** sample (Package Manager ▸ this
 package ▸ Samples ▸ Import) — it wraps the pattern above into a drop-in `FlowDialogueBridge` component built on
 the same `IDialoguePlaybackSource`/`DialoguePlaybackController` `DialogueDriver` uses internally. It ships as a
-sample (source you import), not a package dependency, since `graph.dialogue` and `com.faolline.graphgameflow`
+sample (source you import), not a package dependency, since `graph.dialogue` and `com.faolline.graph.gameflow`
 must not depend on each other.
 
 ---

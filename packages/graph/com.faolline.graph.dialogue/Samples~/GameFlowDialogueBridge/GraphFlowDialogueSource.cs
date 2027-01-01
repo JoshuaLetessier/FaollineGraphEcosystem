@@ -1,7 +1,7 @@
 using System;
 using Faolline.Graph;
 using Faolline.Graph.Dialogue;
-using Faolline.GraphGameFlow;
+using Faolline.Graph.GameFlow;
 
 namespace Faolline.Graph.Dialogue.Samples.GameFlowBridge
 {
@@ -20,7 +20,7 @@ namespace Faolline.Graph.Dialogue.Samples.GameFlowBridge
     /// </para>
     /// <para>
     /// This file lives in a Sample, not a shipped assembly: <c>com.faolline.graph.dialogue</c> and
-    /// <c>com.faolline.graphgameflow</c> must not depend on each other (ecosystem constitution, Principle
+    /// <c>com.faolline.graph.gameflow</c> must not depend on each other (ecosystem constitution, Principle
     /// VII — cross-lib composition only through <c>SubGraphNodeData</c> at the graph level). Import this
     /// sample only in a project that already has both packages installed.
     /// </para>

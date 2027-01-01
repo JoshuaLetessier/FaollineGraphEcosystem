@@ -37,6 +37,26 @@
         "com.unity.ugui": "2.0.0"
       }
     },
+    "com.faolline.graph.gameflow": {
+      "version": "file:../../packages/graph/com.faolline.graph.gameflow",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.faolline.foundation.editor": "0.1.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.faolline.graph.core": "0.48.0",
+        "com.faolline.graph.save": "0.11.0"
+      }
+    },
+    "com.faolline.graph.gameflow.addressables": {
+      "version": "file:../../packages/integrations/com.faolline.graph.gameflow.addressables",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.faolline.graph.gameflow": "0.20.0",
+        "com.unity.addressables": "2.2.2"
+      }
+    },
     "com.faolline.graph.localization": {
       "version": "file:../../packages/graph/com.faolline.graph.localization",
       "depth": 0,
@@ -74,26 +94,6 @@
       "source": "local",
       "dependencies": {
         "com.faolline.graph.core": "0.48.0"
-      }
-    },
-    "com.faolline.graphgameflow": {
-      "version": "file:../../packages/graph/com.faolline.graphgameflow",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.faolline.foundation.editor": "0.1.0",
-        "com.unity.modules.physics": "1.0.0",
-        "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graph.save": "0.11.0"
-      }
-    },
-    "com.faolline.graphgameflow.addressables": {
-      "version": "file:../../packages/integrations/com.faolline.graphgameflow.addressables",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.faolline.graphgameflow": "0.20.0",
-        "com.unity.addressables": "2.2.2"
       }
     },
     "com.faolline.graphimport": {

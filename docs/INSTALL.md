@@ -50,8 +50,8 @@ com.faolline.localization     → foundation.editor      — locale tables, CSV/
 com.faolline.graph.localization    → graphcore, localization — localization of graphs
 com.faolline.graph.standard         → graphcore              — reactive/flow engines, collections
 com.faolline.graph.dialogue   → graphcore, graph.localization, localization, accessibility — dialogue graph, speakers, UI
-com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
-com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
+com.faolline.graph.gameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
+com.faolline.graph.gameflow.addressables → graph.gameflow, com.unity.addressables — Addressables scene loader bridge
 com.faolline.graph.quest            → graphcore, graphstandard, graph.localization, localization — quest DAG, journal
 com.faolline.graph.save             → graphcore              — snapshot persistence (neutral)
 com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
@@ -73,8 +73,8 @@ com.faolline.graphtest             → starterGraph, graphcore, graphstandard �
 | Localize node text / speaker names             | `graph.localization`                         |
 | Write dialogue trees with speakers & choices   | `graph.dialogue` (pulls graphcore + loc + accessibility) |
 | Let the player size any text of your game      | `accessibility`                              |
-| Drive a game flow from a scene (driver, triggers) | `graphgameflow`                           |
-| Load scenes by Addressable key instead of Build Settings | `graphgameflow.addressables` (needs `com.unity.addressables`) |
+| Drive a game flow from a scene (driver, triggers) | `graph.gameflow`                           |
+| Load scenes by Addressable key instead of Build Settings | `graph.gameflow.addressables` (needs `com.unity.addressables`) |
 | Use reactive (k-of-N) or flow (fork/join) engines | `graph.standard`                           |
 | Model quests as objective DAGs with rewards    | `graph.quest` (pulls standard + loc)          |
 | Save / restore a running graph                 | `graph.save` (+ `graphsave.savesystem` for UnitySaveSystem) |

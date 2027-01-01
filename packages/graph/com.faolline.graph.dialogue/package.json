@@ -28,7 +28,7 @@
         },
         {
             "displayName": "GameFlow Dialogue Bridge",
-            "description": "Reuses the standalone DialogueDriver's view/playback behaviour (typewriter, auto-advance, choice timeout, voice, history) for a dialogue embedded in a com.faolline.graphgameflow flow via a SubGraph node. Requires com.faolline.graphgameflow installed.",
+            "description": "Reuses the standalone DialogueDriver's view/playback behaviour (typewriter, auto-advance, choice timeout, voice, history) for a dialogue embedded in a com.faolline.graph.gameflow flow via a SubGraph node. Requires com.faolline.graph.gameflow installed.",
             "path": "Samples~/GameFlowDialogueBridge"
         }
     ],

@@ -39,8 +39,8 @@ Flow ability — all sharing one `BaseContext`. Cross-library nesting still goes
 > editor probe, so the graph editor window paints their live state on the open graph — reactive nodes as
 > Locked/Available/Completed, flow nodes as the fired set. Editor-only, compiled out of player builds.
 
-> **Naming note**: `com.faolline.graphgameflow` ("GameFlow") and this package's **Flow** engine (`FlowRunner`)
-> share nothing but the word — graphgameflow doesn't depend on graphstandard at all and is built entirely on
+> **Naming note**: `com.faolline.graph.gameflow` ("GameFlow") and this package's **Flow** engine (`FlowRunner`)
+> share nothing but the word — graph.gameflow doesn't depend on graphstandard at all and is built entirely on
 > graphcore's **Linear** `BaseRunner`. Its own driver type, `GraphFlowDriver`, reinforces the collision by name
 > alone but is unrelated too. If you're picking an engine from the table above, "gameflow" always means Linear.
 

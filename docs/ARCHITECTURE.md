@@ -14,7 +14,7 @@ one of these tiers, and the whole matrix is locked by an automated test (see
                                    ▲                    ▲     │
         T1 · Capabilities      graphstandard  graphsave │   graph.localization (→ localization)
                                    ▲             ▲      │
-        T2 · Verticals         graphquest   graphgameflow   graph.dialogue
+        T2 · Verticals         graphquest   graph.gameflow   graph.dialogue
                                                                  ▲
         T3 · Adapters          graphsave.savesystem   gameflow.addressables   *.Localization.Unity   dialoguesystem.UI
                                (→ UnitySaveSystem)    (→ com.unity.addressables)  (→ Unity.Localization) (→ TMP/UGUI/Input)
@@ -50,8 +50,8 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 |---|---|---|---|
 | **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `localization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `localization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graph.standard`, `graph.save`, `graph.localization` | T0 | each other, T2+ |
-| **T2 · Verticals** | `graph.dialogue`, `graph.quest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
-| **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
+| **T2 · Verticals** | `graph.dialogue`, `graph.quest`, `graph.gameflow` | T0, T1 | **another vertical**, external packages |
+| **T3 · Adapters** | `graphsave.savesystem`, `graph.gameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graphimport` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
 | **Dev tooling** | `graphTest`, `starterGraph` | T0, T1; `graphTest` also references `starterGraph` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
 
@@ -72,14 +72,14 @@ Tier definitions:
   (Unity optional packages, UnitySaveSystem, UGUI/TMP/InputSystem). An adapter exists at one of two
   granularities, both established patterns:
   - a **separate package** when the external dependency can't be assumed installed
-    (`graphsave.savesystem` → UnitySaveSystem, `graphgameflow.addressables` → `com.unity.addressables`);
+    (`graphsave.savesystem` → UnitySaveSystem, `graph.gameflow.addressables` → `com.unity.addressables`);
   - a **sub-assembly of the package** when it adapts an optional Unity package
     or module (`localization/Localization.Unity` → `com.unity.localization`,
     `localization/Localization.BuiltIn` → the localization built into Unity 6.7, `graph.dialogue/UI`).
 
 - **Generation tooling** — `graphimport` reads structured external data (spreadsheets, or a small
   dedicated dialogue interchange format) and *authors* real assets for one or more T2 verticals
-  (`graph.quest`, `graphgameflow`, `graph.dialogue`), through those verticals' own public
+  (`graph.quest`, `graph.gameflow`, `graph.dialogue`), through those verticals' own public
   builder/authoring APIs — never by hand-assembling their node data. This is deliberately allowed to
   reference more than one vertical at once, which would otherwise violate rule 2. The distinction rule
   2 actually protects — no *graph-execution-time* coupling between verticals — still holds: `graphimport`
@@ -89,12 +89,12 @@ Tier definitions:
   direct C# reference between the two verticals' runtime types.
 
   An adapter package can itself split Runtime/Editor like any T0–T2 package (e.g.
-  `graphgameflow.addressables.Editor` plugs Addressables scene AND graph entries into `graphgameflow`'s
+  `graph.gameflow.addressables.Editor` plugs Addressables scene AND graph entries into `graph.gameflow`'s
   `LoadSceneAction`/`UnloadSceneAction`/`GraphKeyRegistryWindow` via opt-in registries the vertical's
   Editor assembly exposes — the vertical's own Editor assembly stays external-dependency-free, per
-  rule 3). Since asmdef references are not transitive, `graphgameflow.addressables.Editor` also
+  rule 3). Since asmdef references are not transitive, `graph.gameflow.addressables.Editor` also
   references `graph.core.Runtime`/`graph.core.Runtime.Core` directly wherever it needs a T0 type
-  (e.g. `BaseGraph`) that `graphgameflow.Editor` merely re-exposes rather than owns.
+  (e.g. `BaseGraph`) that `graph.gameflow.Editor` merely re-exposes rather than owns.
 
 ## The rules
 

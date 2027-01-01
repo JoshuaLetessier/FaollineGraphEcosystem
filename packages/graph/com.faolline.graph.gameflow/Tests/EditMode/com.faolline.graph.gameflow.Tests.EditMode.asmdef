@@ -1,0 +1,32 @@
+{
+    "name": "com.faolline.graph.gameflow.Tests.EditMode",
+    "rootNamespace": "Faolline.Graph.GameFlow.Tests",
+    "references": [
+        "com.faolline.graph.gameflow.Runtime",
+        "com.faolline.graph.gameflow.Editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "com.faolline.graph.save.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "testPlatforms": [
+        "EditMode"
+    ]
+}
