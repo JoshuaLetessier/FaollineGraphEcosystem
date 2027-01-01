@@ -37,7 +37,7 @@ package do I need").
 | [`com.faolline.graph.quest`](packages/graph/com.faolline.graph.quest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
 | [`com.faolline.graph.save`](packages/graph/com.faolline.graph.save/) | 0.12.1 | Neutral run-snapshot model + a pluggable save-store contract |
 | [`com.faolline.graphsave.savesystem`](packages/integrations/com.faolline.graphsave.savesystem/) | 0.3.0 | Bridges graphsave to `com.faolline.save.core` (UnitySaveSystem) |
-| [`com.faolline.graphimport`](packages/graph/com.faolline.graphimport/) | 0.9.0 | Editor-only: generates `graph.dialogue` dialogue/speaker assets from a dedicated interchange format |
+| [`com.faolline.graph.import`](packages/graph/com.faolline.graph.import/) | 0.9.0 | Editor-only: generates `graph.dialogue` dialogue/speaker assets from a dedicated interchange format |
 
 Each package has its own `README.md` (usage + API) and `CHANGELOG.md` (version history).
 

@@ -64,9 +64,9 @@ namespace Faolline.GraphTest.Tests
         private const string FlowEditor          = "com.faolline.graph.gameflow.Editor";
         private const string FlowTests           = "com.faolline.graph.gameflow.Tests.EditMode";
         private const string FlowTestsPlay       = "com.faolline.graph.gameflow.Tests.PlayMode";
-        private const string ImportRuntime       = "com.faolline.graphimport.Runtime";
-        private const string ImportEditor        = "com.faolline.graphimport.Editor";
-        private const string ImportTests         = "com.faolline.graphimport.Tests.EditMode";
+        private const string ImportRuntime       = "com.faolline.graph.import.Runtime";
+        private const string ImportEditor        = "com.faolline.graph.import.Editor";
+        private const string ImportTests         = "com.faolline.graph.import.Tests.EditMode";
         private const string GraphTestRuntime    = "com.faolline.graphTest.Runtime";
         private const string GraphTestEditor     = "com.faolline.graphTest.Editor";
         private const string GraphTestTests      = "com.faolline.graphTest.Tests.EditMode";

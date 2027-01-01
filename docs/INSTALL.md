@@ -55,7 +55,7 @@ com.faolline.graph.gameflow.addressables → graph.gameflow, com.unity.addressab
 com.faolline.graph.quest            → graphcore, graphstandard, graph.localization, localization — quest DAG, journal
 com.faolline.graph.save             → graphcore              — snapshot persistence (neutral)
 com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
-com.faolline.graphimport           → graphcore, graphstandard, graph.dialogue — Editor-only asset generation
+com.faolline.graph.import           → graphcore, graphstandard, graph.dialogue — Editor-only asset generation
 ```
 
 Internal / not distributed:
@@ -78,7 +78,7 @@ com.faolline.graphtest             → starterGraph, graphcore, graphstandard �
 | Use reactive (k-of-N) or flow (fork/join) engines | `graph.standard`                           |
 | Model quests as objective DAGs with rewards    | `graph.quest` (pulls standard + loc)          |
 | Save / restore a running graph                 | `graph.save` (+ `graphsave.savesystem` for UnitySaveSystem) |
-| Generate dialogue/speaker assets from an external interchange file (Editor-only, not for gameplay) | `graphimport` (pulls graphcore + graphstandard + graph.dialogue) |
+| Generate dialogue/speaker assets from an external interchange file (Editor-only, not for gameplay) | `graph.import` (pulls graphcore + graphstandard + graph.dialogue) |
 
 ## Authoring paths
 

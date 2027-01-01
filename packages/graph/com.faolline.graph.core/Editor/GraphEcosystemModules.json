@@ -141,7 +141,7 @@
     },
     {
       "displayName": "Graph Import (data → graph generation)",
-      "package": "com.faolline.graphimport",
+      "package": "com.faolline.graph.import",
       "folder": "graph",
       "version": "0.9.0",
       "required": false,

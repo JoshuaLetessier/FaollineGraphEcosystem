@@ -1,0 +1,27 @@
+{
+    "name": "com.faolline.graph.import.Editor",
+    "rootNamespace": "Faolline.Graph.Import.Editor",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graph.import.Runtime",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "com.faolline.graph.standard.Runtime",
+        "com.faolline.graph.standard.Editor",
+        "com.faolline.graph.dialogue.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

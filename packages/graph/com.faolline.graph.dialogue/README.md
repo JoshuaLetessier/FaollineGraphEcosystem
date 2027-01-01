@@ -79,7 +79,7 @@ Or generate a ready-made example from an editor script: `DialogueSampleBuilder.G
 ## Code-first authoring
 
 Besides the visual editor, `DialogueGraphBuilder` builds a `DialogueGraph` fluently from code — the
-same API `com.faolline.graphimport`'s `DialogueAssetGenerator` uses to turn imported data into real
+same API `com.faolline.graph.import`'s `DialogueAssetGenerator` uses to turn imported data into real
 graphs. Node types (`DialogueLineNodeData`, `ChoiceNodeData` + `DialogueChoice`) and their `NodeType`
 ids are set for you:
 
