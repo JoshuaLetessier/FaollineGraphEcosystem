@@ -194,7 +194,7 @@ graph. `BuildNoSelectionContent()`'s `if (Graph != null)` guard therefore always
 renders for a gameflow graph** — not just `GraphCategoryGroupInspectorExtension`, any such extension,
 present or future.
 
-Verified isolated to graphgameflow: `graphdialoguesystem`, `graphquest`, `graphTest`, and
+Verified isolated to graphgameflow: `graphdialoguesystem`, `graph.quest`, `graphTest`, and
 `starterGraph`'s node-inspector views all rely on the inherited base `SetGraph`/`Graph` correctly — no
 local shadowing — so their no-selection panels work as designed.
 

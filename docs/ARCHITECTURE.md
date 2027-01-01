@@ -50,7 +50,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 |---|---|---|---|
 | **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `localization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `localization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graph.standard`, `graph.save`, `graph.localization` | T0 | each other, T2+ |
-| **T2 · Verticals** | `graphdialoguesystem`, `graphquest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
+| **T2 · Verticals** | `graphdialoguesystem`, `graph.quest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graphimport` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
 | **Dev tooling** | `graphTest`, `starterGraph` | T0, T1; `graphTest` also references `starterGraph` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
@@ -79,7 +79,7 @@ Tier definitions:
 
 - **Generation tooling** — `graphimport` reads structured external data (spreadsheets, or a small
   dedicated dialogue interchange format) and *authors* real assets for one or more T2 verticals
-  (`graphquest`, `graphgameflow`, `graphdialoguesystem`), through those verticals' own public
+  (`graph.quest`, `graphgameflow`, `graphdialoguesystem`), through those verticals' own public
   builder/authoring APIs — never by hand-assembling their node data. This is deliberately allowed to
   reference more than one vertical at once, which would otherwise violate rule 2. The distinction rule
   2 actually protects — no *graph-execution-time* coupling between verticals — still holds: `graphimport`

@@ -133,7 +133,7 @@
     },
     {
       "displayName": "Graph Quest",
-      "package": "com.faolline.graphquest",
+      "package": "com.faolline.graph.quest",
       "folder": "graph",
       "version": "0.20.0",
       "required": false,

@@ -1,0 +1,27 @@
+{
+    "name": "com.faolline.graph.quest.Editor",
+    "rootNamespace": "Faolline.Graph.Quest.Editor",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "com.faolline.graph.quest.Runtime",
+        "com.faolline.graph.standard.Runtime",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.graph.localization.Editor",
+        "com.faolline.localization.Runtime",
+        "com.faolline.localization.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

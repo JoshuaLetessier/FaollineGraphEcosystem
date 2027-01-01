@@ -52,7 +52,7 @@ com.faolline.graph.standard         → graphcore              — reactive/flow
 com.faolline.graphdialoguesystem   → graphcore, graph.localization, localization, accessibility — dialogue graph, speakers, UI
 com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
 com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
-com.faolline.graphquest            → graphcore, graphstandard, graph.localization, localization — quest DAG, journal
+com.faolline.graph.quest            → graphcore, graphstandard, graph.localization, localization — quest DAG, journal
 com.faolline.graph.save             → graphcore              — snapshot persistence (neutral)
 com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
 com.faolline.graphimport           → graphcore, graphstandard, graphdialoguesystem — Editor-only asset generation
@@ -76,7 +76,7 @@ com.faolline.graphtest             → starterGraph, graphcore, graphstandard �
 | Drive a game flow from a scene (driver, triggers) | `graphgameflow`                           |
 | Load scenes by Addressable key instead of Build Settings | `graphgameflow.addressables` (needs `com.unity.addressables`) |
 | Use reactive (k-of-N) or flow (fork/join) engines | `graph.standard`                           |
-| Model quests as objective DAGs with rewards    | `graphquest` (pulls standard + loc)          |
+| Model quests as objective DAGs with rewards    | `graph.quest` (pulls standard + loc)          |
 | Save / restore a running graph                 | `graph.save` (+ `graphsave.savesystem` for UnitySaveSystem) |
 | Generate dialogue/speaker assets from an external interchange file (Editor-only, not for gameplay) | `graphimport` (pulls graphcore + graphstandard + graphdialoguesystem) |
 

@@ -34,7 +34,7 @@ package do I need").
 | [`com.faolline.graphdialoguesystem`](packages/graph/com.faolline.graphdialoguesystem/) | 0.41.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
 | [`com.faolline.graphgameflow`](packages/graph/com.faolline.graphgameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
 | [`com.faolline.graphgameflow.addressables`](packages/integrations/com.faolline.graphgameflow.addressables/) | 0.8.0 | Bridges graphgameflow's scene loader to `com.unity.addressables` |
-| [`com.faolline.graphquest`](packages/graph/com.faolline.graphquest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
+| [`com.faolline.graph.quest`](packages/graph/com.faolline.graph.quest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
 | [`com.faolline.graph.save`](packages/graph/com.faolline.graph.save/) | 0.12.1 | Neutral run-snapshot model + a pluggable save-store contract |
 | [`com.faolline.graphsave.savesystem`](packages/integrations/com.faolline.graphsave.savesystem/) | 0.3.0 | Bridges graphsave to `com.faolline.save.core` (UnitySaveSystem) |
 | [`com.faolline.graphimport`](packages/graph/com.faolline.graphimport/) | 0.9.0 | Editor-only: generates `graphdialoguesystem` dialogue/speaker assets from a dedicated interchange format |

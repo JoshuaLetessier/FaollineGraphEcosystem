@@ -1,0 +1,20 @@
+{
+    "name": "com.faolline.graph.quest.Runtime",
+    "rootNamespace": "Faolline.Graph.Quest",
+    "references": [
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.standard.Runtime",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.localization.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

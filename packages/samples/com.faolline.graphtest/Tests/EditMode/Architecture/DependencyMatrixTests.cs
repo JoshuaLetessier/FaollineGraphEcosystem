@@ -57,9 +57,9 @@ namespace Faolline.GraphTest.Tests
         private const string DialogueTestsPlay   = "com.faolline.graphdialoguesystem.Tests.PlayMode";
         private const string DialogueUITests     = "com.faolline.graphdialoguesystem.UI.Tests.EditMode";
         private const string DialogueUITestsPlay = "com.faolline.graphdialoguesystem.UI.Tests.PlayMode";
-        private const string QuestRuntime        = "com.faolline.graphquest.Runtime";
-        private const string QuestEditor         = "com.faolline.graphquest.Editor";
-        private const string QuestTests          = "com.faolline.graphquest.Tests.EditMode";
+        private const string QuestRuntime        = "com.faolline.graph.quest.Runtime";
+        private const string QuestEditor         = "com.faolline.graph.quest.Editor";
+        private const string QuestTests          = "com.faolline.graph.quest.Tests.EditMode";
         private const string FlowRuntime         = "com.faolline.graphgameflow.Runtime";
         private const string FlowEditor          = "com.faolline.graphgameflow.Editor";
         private const string FlowTests           = "com.faolline.graphgameflow.Tests.EditMode";

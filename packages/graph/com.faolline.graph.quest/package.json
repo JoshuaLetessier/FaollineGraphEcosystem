@@ -1,0 +1,28 @@
+{
+  "name": "com.faolline.graph.quest",
+  "version": "0.20.0",
+  "license": "MIT",
+  "displayName": "Faolline GraphQuest",
+  "description": "Quest & objective domain library above com.faolline.graph.core and com.faolline.graph.standard. Quests and objectives whose states (Locked/Active/Completed/Failed) are derived from the shared BaseContext: prerequisite gating (linear chains AND DAGs, on graphstandard's ReactiveEvaluator), completion/fail conditions (graphcore BaseConditions), and one-shot reward hooks (graphcore BaseActions). Code-first fluent builder. All state lives in context collections, so it persists for free through com.faolline.graph.save and runs against any host context (no gameflow dependency).",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
+  "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graph.quest/README.md",
+  "dependencies": {
+    "com.faolline.foundation.editor": "0.1.0",
+    "com.faolline.graph.core": "0.48.0",
+    "com.faolline.graph.standard": "0.20.0",
+    "com.faolline.graph.localization": "0.1.0",
+    "com.faolline.localization": "0.11.0"
+  },
+  "keywords": [
+    "graph",
+    "quest",
+    "objective",
+    "progression",
+    "faolline"
+  ],
+  "author": {
+    "name": "JoshuaLetessier",
+    "email": "faolline@gmail.com"
+  }
+}

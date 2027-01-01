@@ -34,6 +34,18 @@
         "com.faolline.localization": "0.17.0"
       }
     },
+    "com.faolline.graph.quest": {
+      "version": "file:../../packages/graph/com.faolline.graph.quest",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.faolline.foundation.editor": "0.1.0",
+        "com.faolline.graph.core": "0.48.0",
+        "com.faolline.graph.standard": "0.20.0",
+        "com.faolline.graph.localization": "0.1.0",
+        "com.faolline.localization": "0.11.0"
+      }
+    },
     "com.faolline.graph.save": {
       "version": "file:../../packages/graph/com.faolline.graph.save",
       "depth": 0,
@@ -94,18 +106,6 @@
         "com.faolline.graph.standard": "0.18.0",
         "com.faolline.graphdialoguesystem": "0.22.0",
         "com.unity.nuget.newtonsoft-json": "3.2.2"
-      }
-    },
-    "com.faolline.graphquest": {
-      "version": "file:../../packages/graph/com.faolline.graphquest",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.faolline.foundation.editor": "0.1.0",
-        "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graph.standard": "0.20.0",
-        "com.faolline.graph.localization": "0.1.0",
-        "com.faolline.localization": "0.11.0"
       }
     },
     "com.faolline.graphsave.savesystem": {
