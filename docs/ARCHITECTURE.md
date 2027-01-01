@@ -114,6 +114,9 @@ Tier definitions:
    the contract; concrete integrations ship in an adapter assembly the consumer opts into.
 6. **Libs ship data + seams, never concrete visuals.** In-game UI is consumer territory; the `UI`
    adapter provides optional building blocks, not a mandatory presentation layer.
+7. **The save core depends on no backend.** `save.core` references neither `save.json` nor `save.playerprefs` (nor
+   any backend added later), so that a game installs only the ones it needs. Backend-specific convenience code
+   (e.g. `WithJson()`) lives in that backend's package.
 
 ## Enforcement
 
