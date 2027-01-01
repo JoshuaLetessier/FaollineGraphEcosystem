@@ -73,15 +73,31 @@
       "folder": "integrations",
       "version": "0.3.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphsave", "com.faolline.savesystem.core" ]
+      "dependsOn": [ "com.faolline.graphsave", "com.faolline.save.core" ]
     },
     {
       "displayName": "↳ Save System (backend)",
-      "package": "com.faolline.savesystem.core",
+      "package": "com.faolline.save.core",
       "folder": "save",
       "version": "1.0.0",
       "required": false,
       "dependsOn": []
+    },
+    {
+      "displayName": "↳ Save System — JSON files",
+      "package": "com.faolline.save.json",
+      "folder": "save",
+      "version": "1.0.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.save.core" ]
+    },
+    {
+      "displayName": "↳ Save System — PlayerPrefs",
+      "package": "com.faolline.save.playerprefs",
+      "folder": "save",
+      "version": "1.0.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.save.core" ]
     },
     {
       "displayName": "Graph GameFlow",

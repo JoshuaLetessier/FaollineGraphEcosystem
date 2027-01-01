@@ -97,7 +97,7 @@ public sealed class GameLifetimeScope : LifetimeScope
 
         // Posture A example: persistence stays swappable behind the lib's own port.
         builder.Register<IGraphSaveStore>(
-            _ => new SaveSystemGraphStore(new SaveSystem.SSJson.JsonSaveSystem<GraphRunSnapshot>()),
+            _ => new SaveSystemGraphStore(new Faolline.Save.Json.JsonSaveSystem<GraphRunSnapshot>()),
             Lifetime.Singleton);
         // (No UnitySaveSystem? graphsave ships JsonFileGraphSaveStore, or write your own.)
 

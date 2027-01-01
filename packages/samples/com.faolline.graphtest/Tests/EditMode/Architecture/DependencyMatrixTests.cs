@@ -93,8 +93,8 @@ namespace Faolline.GraphTest.Tests
         private const string TextMeshPro       = "Unity.TextMeshPro";
         private const string UGui              = "UnityEngine.UI";
         private const string InputSystem       = "Unity.InputSystem";
-        private const string SaveSystemCore    = "SaveSystemCore";
-        private const string SaveSystemJson    = "SaveSystemJson";
+        private const string SaveSystemCore    = "com.faolline.save.core.Runtime";
+        private const string SaveSystemJson    = "com.faolline.save.json.Runtime";
         private const string UnityAddr         = "Unity.Addressables";
         private const string UnityAddrEditor   = "Unity.Addressables.Editor";
 
@@ -212,7 +212,7 @@ namespace Faolline.GraphTest.Tests
         /// <summary>
         /// All ecosystem asmdefs found in the project, as name → resolved reference names. Ecosystem =
         /// the com.faolline.graph* / com.faolline.startergraph / com.faolline.accessibility packages; the external
-        /// com.faolline.savesystem.* packages (UnitySaveSystem) are deliberately out of scope.
+        /// com.faolline.save.* packages (UnitySaveSystem) are deliberately out of scope.
         /// </summary>
         private static Dictionary<string, string[]> FindEcosystemAssemblies()
         {

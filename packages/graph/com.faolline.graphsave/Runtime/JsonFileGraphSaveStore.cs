@@ -120,7 +120,7 @@ namespace Faolline.GraphSave
         private static readonly char[] ReservedOnSomePlatform = { '<', '>', ':', '"', '/', '\\', '|', '?', '*' };
 
         // Rejects (rather than mangles) a slot that isn't a single, filename-safe path segment — mirrors
-        // com.faolline.savesystem.core's JsonSaveSystem, whose own fix for the exact same path-traversal risk
+        // com.faolline.save.core's JsonSaveSystem, whose own fix for the exact same path-traversal risk
         // chose reject-and-log over sanitize-and-succeed. A legitimate save-name shouldn't need arbitrary
         // characters; constrain that at the consumer's own input field rather than silently rewriting it here.
         private bool TryGetSlotPath(string slot, out string path)

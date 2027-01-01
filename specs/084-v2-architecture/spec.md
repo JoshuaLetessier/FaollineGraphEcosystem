@@ -63,7 +63,7 @@ Identifiants `com.faolline.<domaine>.<outil>`. Le nom d'assembly suit l'identifi
 | `graphlocalization` | `com.faolline.localization` | `Faolline.Localization` |
 | `savesystem.core` | `com.faolline.save.core` | `Faolline.Save` |
 | `savesystem.json` | `com.faolline.save.json` | `Faolline.Save.Json` |
-| `savesystem.playerprefs` | `com.faolline.save.playerprefs` | `Faolline.Save.PlayerPrefs` |
+| `savesystem.playerprefs` | `com.faolline.save.playerprefs` | `Faolline.Save.Prefs` (`PlayerPrefs` masquerait la classe d'Unity) |
 | `graphcore` | `com.faolline.graph.core` | `Faolline.Graph` |
 | `graphstandard` | `com.faolline.graph.standard` | `Faolline.Graph.Standard` |
 | `graphquest` | `com.faolline.graph.quest` | `Faolline.Graph.Quest` |

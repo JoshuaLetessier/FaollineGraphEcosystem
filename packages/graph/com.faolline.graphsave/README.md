@@ -48,12 +48,12 @@ Three ways to store, from batteries-included to fully custom:
    `Application.persistentDataPath`, slot names validated against path-traversal/invalid characters, long/unicode
    slot names bounded to stay under Windows' `MAX_PATH`. `new JsonFileGraphSaveStore()` (or pass a custom
    sub-folder) is a complete `IGraphSaveStore`.
-2. **`com.faolline.graphsave.savesystem`** (optional package) — bridges `com.faolline.savesystem.core`
+2. **`com.faolline.graphsave.savesystem`** (optional package) — bridges `com.faolline.save.core`
    (UnitySaveSystem) rather than storing anything itself: it wraps whichever `ISaveSystem<T>` backend you've
    already set up there (`JsonSaveSystem`/`PlayerPrefsSaveSystem` today). Not a duplicate of
-   `JsonFileGraphSaveStore` — reach for it when a project already standardizes on `savesystem.core` for its
+   `JsonFileGraphSaveStore` — reach for it when a project already standardizes on `save.core` for its
    other save data and wants graph snapshots on the same pipeline (one backend to swap for encryption/cloud
-   sync later) instead of running two separate save stacks. Its value scales with `savesystem.core`'s own
+   sync later) instead of running two separate save stacks. Its value scales with `save.core`'s own
    backend catalog: limited to Json/PlayerPrefs today, but any cloud or encrypted backend that library gains,
    this bridge inherits for free. Add it only if you want that path; the core stays dependency-free.
 3. **Your own** — implement `IGraphSaveStore` against encryption, cloud sync, a platform-specific backend, … or

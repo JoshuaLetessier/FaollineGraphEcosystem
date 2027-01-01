@@ -9,8 +9,8 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Faolline.GraphCore;
 using Faolline.GraphSave;
-using SaveSystem;
-using SaveSystem.SSJson;
+using Faolline.Save;
+using Faolline.Save.Json;
 
 namespace Faolline.GraphSave.UnitySaveSystem.Tests
 {

@@ -1,6 +1,0 @@
-{
-    "name": "SaveSystemPlayerprefs",
-    "references": [ "SaveSystemCore" ],
-    "includePlatforms": [],
-    "autoReferenced": true
-}

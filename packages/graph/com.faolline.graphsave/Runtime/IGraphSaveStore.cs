@@ -6,7 +6,7 @@ namespace Faolline.GraphSave
     /// Neutral persistence seam for <see cref="GraphRunSnapshot"/>s, keyed by a slot name — the save counterpart
     /// of localization's provider contract. Bring your own backend: implement this against a file, PlayerPrefs,
     /// a cloud save, Steam, … The optional <c>com.faolline.graphsave.savesystem</c> package ships one backed by
-    /// <c>com.faolline.savesystem.core</c>. You can also skip this entirely and (de)serialize the snapshot
+    /// <c>com.faolline.save.core</c>. You can also skip this entirely and (de)serialize the snapshot
     /// yourself — it is a plain serializable object.
     /// </summary>
     public interface IGraphSaveStore

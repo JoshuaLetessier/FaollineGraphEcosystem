@@ -103,7 +103,7 @@
       "source": "local",
       "dependencies": {
         "com.faolline.graphsave": "0.11.0",
-        "com.faolline.savesystem.core": "1.0.0"
+        "com.faolline.save.core": "1.0.0"
       }
     },
     "com.faolline.graphstandard": {
@@ -125,28 +125,28 @@
         "com.faolline.graphstandard": "0.20.0"
       }
     },
-    "com.faolline.savesystem.core": {
-      "version": "file:../../packages/save/com.faolline.savesystem.core",
+    "com.faolline.save.core": {
+      "version": "file:../../packages/save/com.faolline.save.core",
       "depth": 0,
       "source": "local",
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "3.0.2"
       }
     },
-    "com.faolline.savesystem.json": {
-      "version": "file:../../packages/save/com.faolline.savesystem.json",
+    "com.faolline.save.json": {
+      "version": "file:../../packages/save/com.faolline.save.json",
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.savesystem.core": "1.0.0"
+        "com.faolline.save.core": "1.0.0"
       }
     },
-    "com.faolline.savesystem.playerprefs": {
-      "version": "file:../../packages/save/com.faolline.savesystem.playerprefs",
+    "com.faolline.save.playerprefs": {
+      "version": "file:../../packages/save/com.faolline.save.playerprefs",
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.savesystem.core": "1.0.0"
+        "com.faolline.save.core": "1.0.0"
       }
     },
     "com.faolline.startergraph": {

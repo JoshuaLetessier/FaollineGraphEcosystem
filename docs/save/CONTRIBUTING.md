@@ -1,8 +1,8 @@
 # Contributing to UnitySaveSystem
 
 Thanks for considering a contribution! This repo is a set of Unity Package Manager (UPM)
-packages (`Packages/com.faolline.savesystem.*`), not a full Unity project — see
-[`Packages/com.faolline.savesystem.core/README.md`](Packages/com.faolline.savesystem.core/README.md)
+packages (`packages/save/com.faolline.save.*`), not a full Unity project — see
+[`packages/save/com.faolline.save.core/README.md`](packages/save/com.faolline.save.core/README.md)
 and the root [`README.md`](README.md) for the architecture and usage.
 
 ## Getting set up
@@ -38,7 +38,7 @@ and `-quit` makes it exit before the test run starts.
   convert an existing file wholesale as a drive-by change.
 - Keep `Packages/<name>.meta` and per-file `.meta` files in sync when adding/removing/renaming
   files. Let the Editor generate them (open the project once) rather than hand-authoring GUIDs.
-- `com.faolline.savesystem.core` must stay free of any dependency on the optional modules
+- `com.faolline.save.core` must stay free of any dependency on the optional modules
   (JSON, PlayerPrefs, future ones) — that separation is what lets users install only the
   backends they need. Put backend-specific convenience code (e.g. `WithJson()`) in that
   backend's own package instead.
@@ -46,13 +46,13 @@ and `-quit` makes it exit before the test run starts.
 ## Adding a new storage backend module
 
 1. Create a new package under `Packages/`.
-2. Implement `ISaveSystem<T>` (see `com.faolline.savesystem.json` or `.playerprefs` for
+2. Implement `ISaveSystem<T>` (see `com.faolline.save.json` or `.playerprefs` for
    reference).
-3. Add a `package.json` depending on `com.faolline.savesystem.core`.
-4. Add a `.asmdef` referencing `SaveSystemCore`.
+3. Add a `package.json` depending on `com.faolline.save.core`.
+4. Add a `.asmdef` referencing `com.faolline.save.core.Runtime`.
 5. Register the module in
-   `Packages/com.faolline.savesystem.core/Editor/SaveSystemModules.json` so it shows up in the
-   `Window > Save System Modules` picker.
+   `packages/graph/com.faolline.graphcore/Editor/GraphEcosystemModules.json` so it shows up in the
+   `Window > Faolline > Graph Ecosystem Modules` picker.
 6. Add EditMode tests under `Tests/EditMode/` following the existing packages' structure.
 
 ## Submitting changes
@@ -60,8 +60,8 @@ and `-quit` makes it exit before the test run starts.
 - Open a PR against `main` with a clear description of the change and, for behavior changes,
   what you tested (ideally: which EditMode tests cover it, and the batchmode run result).
 - Bump the relevant `package.json` version(s) and add an entry to
-  [`Packages/com.faolline.savesystem.core/CHANGELOG.md`](Packages/com.faolline.savesystem.core/CHANGELOG.md)
-  if the change is user-facing. If you bump `com.faolline.savesystem.core`'s version, update the
-  pinned dependency in `com.faolline.savesystem.json/package.json` and
-  `com.faolline.savesystem.playerprefs/package.json` too.
+  [`packages/save/com.faolline.save.core/CHANGELOG.md`](packages/save/com.faolline.save.core/CHANGELOG.md)
+  if the change is user-facing. If you bump `com.faolline.save.core`'s version, update the
+  pinned dependency in `com.faolline.save.json/package.json` and
+  `com.faolline.save.playerprefs/package.json` too.
 - Keep PRs focused — a bug fix doesn't need an unrelated refactor riding along with it.

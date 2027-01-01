@@ -8,8 +8,6 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 ## 📌 Features
 
 ✅ **Modular system** – Select only the save methods you need (JSON, PlayerPrefs, SQLite, etc.).  
-✅ **Automatic package installation** via Unity Package Manager (UPM).  
-✅ **Built-in UI** to enable/disable save methods from Unity's Editor.  
 ✅ **Generic `SaveManager<T>` architecture**, compatible with any data type.  
 ✅ **Fluent setup** – `new SaveManager<T>().WithJson().WithPlayerPrefs()`, no manual `Register()` boilerplate.  
 ✅ **Async Save/Load** on top of the regular sync API, for large files without hitching the main thread.  
@@ -22,37 +20,21 @@ Easily extendable and configurable through Unity's **Package Manager (UPM)**.
 
 ## 📂 Installation
 
-### 📌 Method 1: Using Unity Package Manager (UPM)
-1. **Open Unity**, go to `Window > Package Manager`.
-2. Click on **"Add package from Git URL..."**.
-3. Enter the following URL:
-   ```
-   https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.core
-   ```
-4. Click **Add**, and Unity will install the core package.
+Add the packages you need from the Package Manager (**Add package from git URL**), the core first:
 
-🔹 **To add specific save methods**, use the **Save System Modules window** inside Unity (`Window > Save System Modules`).  
+```
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.core
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.json
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.playerprefs
+```
 
----
-
-### 📌 Method 2: Local Installation
-1. **Download this repository**.
-2. Move the `com.faolline.savesystem` folder into your project's `Packages/` directory.
-3. Open `Window > Package Manager`, then click **"Add package from disk..."**.
-4. Select `package.json`.
+With the graph packages installed, **Window > Faolline > Graph Ecosystem Modules** adds them for you.
 
 ---
 
 ## 🚀 Usage
 
-### 📌 1️⃣ Enable Modules via Unity's UI
-1. Open **`Window > Save System Modules`**.
-2. Check the save methods you want (JSON, PlayerPrefs, etc.).
-3. Click **"Apply Changes"**, Unity will auto-install the selected modules.
-
----
-
-### 📌 2️⃣ Declare a `SaveManager<T>`
+### 📌 1️⃣ Declare a `SaveManager<T>`
 ```csharp
 SaveManager<GameSettings> settingsManager = new SaveManager<GameSettings>()
     .WithJson()
@@ -68,7 +50,7 @@ Each module also ships a **Basic Usage** sample (Package Manager → select the 
 
 ---
 
-### 📌 3️⃣ Save and Load Data
+### 📌 2️⃣ Save and Load Data
 ```csharp
 settingsManager.Save("game_settings", new GameSettings { Volume = 80.0f, Fullscreen = true });
 
@@ -85,7 +67,7 @@ if (settingsManager.Exists("game_settings"))
 
 ---
 
-### 📌 4️⃣ Save Slot Metadata & Screenshot (JSON only)
+### 📌 3️⃣ Save Slot Metadata & Screenshot (JSON only)
 For a "Load Game" menu, `JsonSaveSystem<T>` lets you attach metadata and a screenshot at save
 time, and read them back without deserializing the full `T` payload:
 ```csharp
@@ -106,7 +88,7 @@ works exactly as before.
 
 ---
 
-### 📌 5️⃣ Multiple Save Slots
+### 📌 4️⃣ Multiple Save Slots
 There's no separate "slot" concept to learn: the `key` you pass to `Save`/`Load`/`Delete`/`Exists`
 *is* the slot. Each key is stored independently, so several playthroughs of the same game just
 mean calling the same manager with different keys:

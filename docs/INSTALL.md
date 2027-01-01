@@ -52,7 +52,7 @@ com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, 
 com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
 com.faolline.graphquest            → graphcore, graphstandard, graphlocalization — quest DAG, journal
 com.faolline.graphsave             → graphcore              — snapshot persistence (neutral)
-com.faolline.graphsave.savesystem  → graphsave, savesystem.core — UnitySaveSystem bridge
+com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
 com.faolline.graphimport           → graphcore, graphstandard, graphdialoguesystem — Editor-only asset generation
 ```
 

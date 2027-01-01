@@ -1,6 +1,0 @@
-{
-    "name": "SaveSystemJson",
-    "references": [ "SaveSystemCore" ],
-    "includePlatforms": [],
-    "autoReferenced": true
-}

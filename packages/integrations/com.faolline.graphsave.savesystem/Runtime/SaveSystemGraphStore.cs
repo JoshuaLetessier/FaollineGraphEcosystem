@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
-using SaveSystem;
+using Faolline.Save;
 using UnityEngine;
 
 
 namespace Faolline.GraphSave.UnitySaveSystem
 {
     /// <summary>
-    /// Adapts a UnitySaveSystem backend (<c>ISaveSystem&lt;T&gt;</c> from <c>com.faolline.savesystem.core</c>) to
+    /// Adapts a UnitySaveSystem backend (<c>ISaveSystem&lt;T&gt;</c> from <c>com.faolline.save.core</c>) to
     /// graphsave's <see cref="IGraphSaveStore"/>, so a <see cref="GraphRunSnapshot"/> persists through your save
     /// backends. Wrap whichever backend you added — e.g. the JSON one:
     /// <code>
-    /// var store = new SaveSystemGraphStore(new SaveSystem.SSJson.JsonSaveSystem&lt;GraphRunSnapshot&gt;());
+    /// var store = new SaveSystemGraphStore(new Faolline.Save.Json.JsonSaveSystem&lt;GraphRunSnapshot&gt;());
     /// store.Save("slot0", GraphRunSnapshot.Capture(runner, context));
     /// </code>
     /// This bridge depends only on the save-system CORE; pick the concrete backend sub-package (json,

@@ -112,7 +112,7 @@ namespace Faolline.GraphTest.Tests
         // The packages of this repository, wherever they are; UnitySaveSystem has no translated text.
         private static string[] Sources()
             => PackageInfo.GetAllRegisteredPackages()
-                .Where(p => p.name.StartsWith("com.faolline.") && !p.name.StartsWith("com.faolline.savesystem."))
+                .Where(p => p.name.StartsWith("com.faolline.") && !p.name.StartsWith("com.faolline.save."))
                 .SelectMany(p => Directory.GetFiles(p.resolvedPath, "*.cs", SearchOption.AllDirectories))
                 .ToArray();
 

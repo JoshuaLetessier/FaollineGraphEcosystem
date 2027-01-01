@@ -150,7 +150,7 @@ namespace Faolline.GraphSave.Tests
         public void Save_TraversalSlot_IsRejectedAndDoesNotEscape()
         {
             // Reject (not sanitize) a slot that isn't a single path segment — matches
-            // com.faolline.savesystem.core's JsonSaveSystem, which rejects the same shape (fix 330c049).
+            // com.faolline.save.core's JsonSaveSystem, which rejects the same shape (fix 330c049).
             var afterTraversal = "escape_test_" + System.Guid.NewGuid().ToString("N");
             var slot = "../" + afterTraversal;
             var escapedPath = Path.Combine(Path.GetDirectoryName(_tempDir), afterTraversal + ".json");

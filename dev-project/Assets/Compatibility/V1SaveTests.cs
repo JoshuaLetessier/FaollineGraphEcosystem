@@ -3,8 +3,8 @@ using System.IO;
 using Faolline.GraphSave;
 using Faolline.GraphSave.UnitySaveSystem;
 using NUnit.Framework;
-using SaveSystem.SSJson;
-using SaveSystem.SSPlayerPrefs;
+using Faolline.Save.Json;
+using Faolline.Save.Prefs;
 using UnityEngine;
 
 namespace Faolline.Compatibility

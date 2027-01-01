@@ -1,0 +1,6 @@
+{
+    "name": "com.faolline.save.json.Runtime",
+    "references": [ "com.faolline.save.core.Runtime" ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

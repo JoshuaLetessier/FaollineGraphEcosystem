@@ -6,8 +6,8 @@
         "com.faolline.graphsave.Runtime",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",
-        "SaveSystemCore",
-        "SaveSystemJson",
+        "com.faolline.save.core.Runtime",
+        "com.faolline.save.json.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
@@ -27,7 +27,7 @@
     ],
     "versionDefines": [
         {
-            "name": "com.faolline.savesystem.json",
+            "name": "com.faolline.save.json",
             "expression": "",
             "define": "GRAPHSAVE_SAVESYSTEM_JSON"
         }
