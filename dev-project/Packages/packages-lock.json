@@ -24,6 +24,16 @@
         "com.faolline.foundation.editor": "0.1.0"
       }
     },
+    "com.faolline.graph.localization": {
+      "version": "file:../../packages/graph/com.faolline.graph.localization",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.faolline.foundation.editor": "0.1.0",
+        "com.faolline.graph.core": "0.51.0",
+        "com.faolline.graphlocalization": "0.17.0"
+      }
+    },
     "com.faolline.graph.save": {
       "version": "file:../../packages/graph/com.faolline.graph.save",
       "depth": 0,
@@ -49,6 +59,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.accessibility": "0.12.0",
         "com.faolline.graph.core": "0.49.0",
+        "com.faolline.graph.localization": "0.1.0",
         "com.faolline.graphlocalization": "0.15.0",
         "com.unity.ugui": "2.0.0"
       }
@@ -90,8 +101,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.foundation.editor": "0.1.0",
-        "com.faolline.graph.core": "0.51.0"
+        "com.faolline.foundation.editor": "0.1.0"
       }
     },
     "com.faolline.graphquest": {
@@ -102,6 +112,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.graph.core": "0.48.0",
         "com.faolline.graph.standard": "0.20.0",
+        "com.faolline.graph.localization": "0.1.0",
         "com.faolline.graphlocalization": "0.11.0"
       }
     },

@@ -1,4 +1,4 @@
-namespace Faolline.GraphLocalization
+namespace Faolline.Graph.Localization
 {
     /// <summary>
     /// Implemented by a graph asset that carries its localization metadata inline (via an embedded

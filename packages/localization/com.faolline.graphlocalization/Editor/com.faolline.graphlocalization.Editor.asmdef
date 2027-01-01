@@ -3,10 +3,7 @@
     "rootNamespace": "Faolline.GraphLocalization.Editor",
     "references": [
         "com.faolline.foundation.editor",
-        "com.faolline.graphlocalization.Runtime",
-        "com.faolline.graph.core.Runtime",
-        "com.faolline.graph.core.Runtime.Core",
-        "com.faolline.graph.core.Editor"
+        "com.faolline.graphlocalization.Runtime"
     ],
     "includePlatforms": [
         "Editor"

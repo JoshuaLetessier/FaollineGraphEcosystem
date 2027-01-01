@@ -1,3 +1,5 @@
+using Faolline.GraphLocalization;
+using Faolline.GraphLocalization.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,7 +7,7 @@ using Faolline.Graph;
 using UnityEditor;
 using UnityEngine;
 
-namespace Faolline.GraphLocalization.Editor
+namespace Faolline.Graph.Localization.Editor
 {
     /// <summary>What a spoken line still lacks in one language.</summary>
     public enum LocalizedLineStatus
@@ -43,9 +45,11 @@ namespace Faolline.GraphLocalization.Editor
         /// </summary>
         public static event Action<BaseGraph> Changed;
 
-        static LocalizedLineTable() => Undo.undoRedoPerformed += () => Changed?.Invoke(null);
-
-        internal static void NotifyAllChanged() => Changed?.Invoke(null);
+        static LocalizedLineTable()
+        {
+            Undo.undoRedoPerformed += () => Changed?.Invoke(null);
+            LocalizationBuilderCore.TablesBuilt += () => Changed?.Invoke(null);
+        }
 
         /// <param name="keyOf">The localization key of a node's text, also the one of its voice.</param>
         public LocalizedLineTable(BaseGraph graph, Func<BaseNodeData, string> keyOf)

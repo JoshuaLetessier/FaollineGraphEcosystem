@@ -1,3 +1,4 @@
+using Faolline.Graph.Localization;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;

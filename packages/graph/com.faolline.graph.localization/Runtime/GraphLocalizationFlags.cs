@@ -1,8 +1,9 @@
+using Faolline.GraphLocalization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Faolline.GraphLocalization
+namespace Faolline.Graph.Localization
 {
     /// <summary>
     /// Per-graph localization metadata: the graph-level default <see cref="LocalizedAssetFlags"/> plus per-node

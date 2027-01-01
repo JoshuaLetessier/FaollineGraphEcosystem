@@ -59,6 +59,7 @@ namespace Faolline.Graph.Editor
                 "Packages/com.faolline.graphgameflow",
                 "Packages/com.faolline.graphquest",
                 "Packages/com.faolline.graph.save",
+                "Packages/com.faolline.graph.localization",
                 "Packages/com.faolline.startergraph",
             });
 

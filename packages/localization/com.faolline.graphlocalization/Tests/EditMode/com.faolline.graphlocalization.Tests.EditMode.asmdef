@@ -2,8 +2,6 @@
     "name": "com.faolline.graphlocalization.Tests.EditMode",
     "rootNamespace": "Faolline.GraphLocalization.Tests",
     "references": [
-        "com.faolline.graph.core.Runtime",
-        "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graphlocalization.Runtime",
         "com.faolline.graphlocalization.Editor",
         "UnityEngine.TestRunner",

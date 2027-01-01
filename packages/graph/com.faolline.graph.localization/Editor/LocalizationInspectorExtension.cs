@@ -1,3 +1,4 @@
+using Faolline.GraphLocalization;
 using UnityEngine;
 using Faolline.EditorTools;
 using System;
@@ -7,7 +8,7 @@ using UnityEngine.UIElements;
 using Faolline.Graph;
 using Faolline.Graph.Editor;
 
-namespace Faolline.GraphLocalization.Editor
+namespace Faolline.Graph.Localization.Editor
 {
     /// <summary>
     /// Injects localization UI (per-node asset flags + graph-level defaults) into the graph

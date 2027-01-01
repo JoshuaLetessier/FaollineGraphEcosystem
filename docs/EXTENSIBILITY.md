@@ -63,7 +63,7 @@ public static class MyInspectorExtension
 
 | | Edits data on the inspected graph | Edits a foreign asset |
 |---|---|---|
-| Example | `LocalizationInspectorExtension` (`com.faolline.graphlocalization/Editor/`) | `GraphCategoryGroupInspectorExtension` (`com.faolline.graph.core/Editor/Grouping/`) |
+| Example | `LocalizationInspectorExtension` (`com.faolline.graph.localization/Editor/`) | `GraphCategoryGroupInspectorExtension` (`com.faolline.graph.core/Editor/Grouping/`) |
 | What it reads | `graph` itself, cast to a marker interface (`ILocalizedGraph`) | Project-wide scan for a *different* asset type that references `graph` |
 | Dirtying | `EditorUtility.SetDirty(graph)` — the graph passed in | `EditorUtility.SetDirty(group)` — the foreign asset, not `graph` |
 | Reversibility | N/A (in-place field edit) | `Undo.RecordObject(group, ...)` before mutating, same as any other asset edit |

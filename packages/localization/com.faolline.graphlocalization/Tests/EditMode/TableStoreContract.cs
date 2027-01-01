@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Unity.Editor;
-using Faolline.Graph;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -15,77 +14,10 @@ namespace Faolline.GraphLocalization.Tests
 {
     /// <summary>
     /// What every localization tool promises, checked against each of Unity's localization systems: one derived class
-    /// per system. Runs in a throwaway folder with unique names, so the project's own tables are never touched.
+    /// per system.
     /// </summary>
-    public abstract class TableStoreContract
+    public abstract class TableStoreContract : TableStoreFixture
     {
-        private string _csvPath;
-
-        internal ITableStore Store { get; private set; }
-        protected string Root { get; private set; }
-        protected string Collections => Root + "/Collections";
-        protected string Lib { get; private set; }
-        protected string Source { get; private set; }
-        protected string Other { get; private set; }
-
-        internal abstract ITableStore CreateStore();
-        protected abstract void DeleteCollection(string assetPath);
-
-        [SetUp]
-        public void SetUpStore()
-        {
-            var id = Guid.NewGuid().ToString("N").Substring(0, 8);
-            Root = "Assets/__GLStoreTest_" + id;
-            AssetDatabase.CreateFolder("Assets", "__GLStoreTest_" + id);
-            Lib = "TestLib" + id;
-            _csvPath = Path.Combine(Path.GetTempPath(), $"store_{id}.csv");
-
-            Store = CreateStore();
-            var locales = Store.LocaleCodes;
-            Assume.That(locales.Count >= 2, "needs at least two project locales");
-            Source = locales[0];
-            Other = locales[1];
-        }
-
-        [TearDown]
-        public void TearDownStore()
-        {
-            foreach (var kind in new[] { TableKind.Text, TableKind.Asset })
-                foreach (var col in Store.Collections(kind))
-                    if (col.AssetPath.StartsWith(Root + "/", StringComparison.Ordinal)) DeleteCollection(col.AssetPath);
-            AssetDatabase.DeleteAsset(Root);
-            if (File.Exists(_csvPath)) File.Delete(_csvPath);
-        }
-
-        internal TableBuild.Result Build(LocalizationDatabase db, IReadOnlyCollection<string> previous = null)
-            => TableBuild.Sync(Store, Lib, db, LocaleValidationMode.Permissive, true, true, Source, Collections, previous);
-
-        protected string Group(string group) => LocalizationTableNames.TextCollection(LocalizationTableNames.ForGroup(Lib, group));
-
-        internal ITableCollection Text(string name) => Store.Find(TableKind.Text, name);
-
-        internal static void Write(ITableCollection col, string locale, string key, string value)
-        {
-            col.EnsureKey(key);
-            col.SetText(locale, key, value);
-            col.MarkDirty();
-        }
-
-        protected static LocalizationDatabase Globals(params (string key, string hint, string group)[] keys)
-        {
-            var db = new LocalizationDatabase();
-            foreach (var (key, hint, group) in keys) db.AddGlobalKey(key, LocalizationKeyType.SpeakerName, hint, group);
-            return db;
-        }
-
-        protected static LocalizationDatabase Graph(string name, params (string key, string hint, int flags)[] keys)
-        {
-            var db = new LocalizationDatabase();
-            var entry = db.GetOrCreateGraphEntry("guid-1", name);
-            foreach (var (key, hint, flags) in keys) entry.AddKey(key, LocalizationKeyType.Text, defaultHint: hint, assetFlags: flags);
-            return db;
-        }
-
         [Test]
         public void EachGroup_GetsItsOwnCollection_WithOnlyItsKeys_AndTheSourceFilled()
         {
@@ -210,24 +142,7 @@ namespace Faolline.GraphLocalization.Tests
             Build(Graph(name, ("spoken", "Hi", 0)));
         }
 
-        private const int Audio = 1 << 1;
-
-        private ITableCollection Voices(string graph)
-            => Store.Find(TableKind.Asset, LocalizationTableNames.AssetCollection(graph, "Audio"));
-
         // By name: the package reimports the clip it marks Addressable, which gives it another instance.
-        private string Voice(string graph, string locale, string key = "line")
-        {
-            var asset = Voices(graph).GetAsset(locale, key);
-            return asset != null ? asset.name : null;
-        }
-
-        private AudioClip Clip(string name)
-        {
-            var clip = AudioClip.Create(name, 8, 1, 8000, false);
-            AssetDatabase.CreateAsset(clip, $"{Root}/{name}.asset");
-            return clip;
-        }
 
         [Test]
         public void AVoice_IsAssignedPerLanguage_ReplacedAndRemoved()
@@ -293,181 +208,6 @@ namespace Faolline.GraphLocalization.Tests
             LogAssert.Expect(LogType.Warning, new Regex("Unity Table Mode"));
             TableBuild.Sync(Store, Lib, Graph("Voiced" + Lib, ("line", "Hi", Audio)), LocaleValidationMode.Permissive,
                 true, false, Source, Collections);
-        }
-
-        // ── LocalizedLineTable ─────────────────────────────────────────────────
-
-        private LocalizedTestGraph _graph;
-        private LocalizationSettingsAsset _settings;
-
-        private LocalizedLineTable Lines(UnityTableMode mode, params string[] lines)
-        {
-            _graph = ScriptableObject.CreateInstance<LocalizedTestGraph>();
-            foreach (var line in lines) _graph.AddNode(new EndNodeData { Id = line, NodeType = EndNodeData.NodeTypeId, Title = line + " title" });
-            AssetDatabase.CreateAsset(_graph, $"{Root}/Lines{Lib}.asset");
-
-            _settings = ScriptableObject.CreateInstance<LocalizationSettingsAsset>();
-            AssetDatabase.CreateAsset(_settings, $"{Root}/GraphSettings.asset");
-            var settings = new SerializedObject(_settings);
-            settings.FindProperty("_mode").intValue = (int)LocalizationMode.UnityLocalization;
-            settings.FindProperty("_unityTableMode").intValue = (int)mode;
-            settings.FindProperty("_unitySourceLocale").stringValue = Source;
-            settings.ApplyModifiedProperties();
-
-            return new LocalizedLineTable(_graph, n => n.Id, _settings, Store, () =>
-            {
-                var keys = _graph.Nodes.Select(n => (n.Id, n.Title, (int)_graph.LocalizationFlags.GetFlags(n.Id))).ToArray();
-                TableBuild.Sync(Store, Lib, Graph(_graph.name, keys), LocaleValidationMode.Permissive, true,
-                    _settings.GeneratesAssetTables, Source, Collections);
-            });
-        }
-
-        private BaseNodeData Node(string id) => _graph.Nodes.First(n => n.Id == id);
-
-        [Test]
-        public void Lines_AreBuiltOnDemand_ThenTranslated()
-        {
-            var lines = Lines(UnityTableMode.Both, "a");
-            Assert.IsNotNull(lines.Problem);
-            Assert.IsTrue(lines.CanBuild);
-
-            lines.Build();
-
-            Assert.IsNull(lines.Problem);
-            CollectionAssert.AreEqual(Store.LocaleCodes, lines.Locales);
-            Assert.AreEqual(Source, lines.SourceLocale);
-            Assert.AreEqual("a title", lines.GetText(Source, Node("a")));
-            Assert.AreEqual(LocalizedLineStatus.MissingText, lines.GetStatus(Other, Node("a")));
-
-            lines.SetText(Other, Node("a"), "translated");
-            Assert.AreEqual("translated", lines.GetText(Other, Node("a")));
-            Assert.AreEqual("a title", Node("a").Title);
-            Assert.AreEqual(LocalizedLineStatus.Complete, lines.GetStatus(Other, Node("a")));
-        }
-
-        [Test]
-        public void SourceText_IsAlsoTheNodesTitle_AndUndoBringsBothBack()
-        {
-            var lines = Lines(UnityTableMode.Both, "a");
-            lines.Build();
-            Undo.IncrementCurrentGroup();
-
-            lines.SetText(Source, Node("a"), "rewritten");
-            Assert.AreEqual("rewritten", Node("a").Title);
-            Assert.AreEqual("rewritten", lines.GetText(Source, Node("a")));
-            Assert.IsFalse(lines.SourceTextDiffers(Node("a")));
-
-            bool told = false;
-            void OnChanged(BaseGraph graph) => told |= graph == null;
-            LocalizedLineTable.Changed += OnChanged;
-            try { Undo.PerformUndo(); }
-            finally { LocalizedLineTable.Changed -= OnChanged; }
-            Assert.IsTrue(told);
-            Assert.AreEqual("a title", Node("a").Title);
-            Assert.AreEqual("a title", lines.GetText(Source, Node("a")));
-
-            Node("a").Title = "renamed on the canvas";
-            Assert.IsTrue(lines.SourceTextDiffers(Node("a")));
-        }
-
-        [Test]
-        public void ANewLine_CanBeWritten_BeforeTheNextBuild()
-        {
-            var lines = Lines(UnityTableMode.Both, "a");
-            lines.Build();
-            _graph.AddNode(new EndNodeData { Id = "b", NodeType = EndNodeData.NodeTypeId, Title = "b title" });
-
-            Assert.AreEqual("b title", lines.GetText(Source, Node("b")));
-            lines.SetText(Other, Node("b"), "translated");
-            lines.Build();
-
-            Assert.AreEqual("translated", lines.GetText(Other, Node("b")));
-            Assert.AreEqual("b title", Text(_graph.name + "_Text").GetText(Source, "b"));
-        }
-
-        [Test]
-        public void AssigningAVoice_MarksTheLineAsVoiced_AndCreatesTheTable()
-        {
-            var lines = Lines(UnityTableMode.Both, "a", "b");
-            lines.Build();
-            Assert.IsNull(Voices(_graph.name));
-
-            Assert.IsTrue(lines.SetVoice(Other, Node("a"), Clip("voice")));
-
-            Assert.AreEqual("voice", lines.GetVoice(Other, Node("a")).name);
-            Assert.IsTrue(lines.IsVoiced(Node("a")));
-            Assert.IsFalse(lines.IsVoiced(Node("b")));
-            Assert.AreEqual(LocalizedLineStatus.MissingVoice, lines.GetStatus(Source, Node("a")));
-            Assert.IsFalse(lines.SetVoiced(Node("a"), false), "its voice would be forgotten");
-
-            lines.SetVoice(Other, Node("a"), null);
-            Assert.IsNull(lines.GetVoice(Other, Node("a")));
-            Assert.IsTrue(lines.SetVoiced(Node("a"), false));
-        }
-
-        [Test]
-        public void Voices_AreRefused_UntilTheProjectBuildsTheirTables()
-        {
-            var lines = Lines(UnityTableMode.Text, "a");
-            lines.Build();
-            var clip = Clip("voice");
-            Assert.IsFalse(lines.VoicesEnabled);
-            Assert.IsFalse(lines.SetVoice(Other, Node("a"), clip));
-
-            lines.EnableVoices();
-
-            Assert.IsTrue(lines.SetVoice(Other, Node("a"), clip));
-            Assert.AreEqual("a title", lines.GetText(Source, Node("a")));
-        }
-
-        [Test]
-        public void ATake_RemembersItsState_AndTheTextItWasRecordedFrom()
-        {
-            if (!Store.SupportsTakes) Assert.Ignore("this system stores no take");
-            var lines = Lines(UnityTableMode.Both, "a");
-            lines.Build();
-            lines.SetText(Other, Node("a"), "first version");
-            lines.SetVoice(Other, Node("a"), Clip("voice"));
-            Assert.AreEqual(VoiceTakeState.Provisional, lines.GetTakeState(Other, Node("a")));
-            Assert.AreEqual(LocalizedLineStatus.Complete, lines.GetStatus(Other, Node("a")));
-
-            lines.SetTakeState(Other, Node("a"), VoiceTakeState.Final);
-            lines.SetText(Other, Node("a"), "second version");
-            Assert.AreEqual(VoiceTakeState.Final, lines.GetTakeState(Other, Node("a")));
-            Assert.AreEqual("first version", lines.OutdatedRecordedText(Other, Node("a")));
-            Assert.AreEqual(LocalizedLineStatus.VoiceToRedo, lines.GetStatus(Other, Node("a")));
-
-            lines.AcceptTextChange(Other, Node("a"));
-            Assert.IsNull(lines.OutdatedRecordedText(Other, Node("a")));
-
-            lines.SetTakeState(Other, Node("a"), VoiceTakeState.ToRedo);
-            Assert.AreEqual(LocalizedLineStatus.VoiceToRedo, lines.GetStatus(Other, Node("a")));
-            lines.SetVoice(Other, Node("a"), Clip("retake"));
-            Assert.AreEqual(LocalizedLineStatus.Complete, lines.GetStatus(Other, Node("a")));
-        }
-
-        [Test]
-        public void NotesAndTakes_FollowARenamedGraph()
-        {
-            if (!Store.SupportsTakes) Assert.Ignore("this system stores no take");
-            var lines = Lines(UnityTableMode.Both, "a");
-            lines.Build();
-            Assert.IsTrue(lines.SetNote(Node("a"), "whispered"));
-            Assert.IsTrue(lines.IsVoiced(Node("a")));
-            lines.SetVoice(Other, Node("a"), Clip("voice"));
-            lines.SetTakeState(Other, Node("a"), VoiceTakeState.Final);
-
-            AssetDatabase.RenameAsset(AssetDatabase.GetAssetPath(_graph), "Renamed" + Lib);
-            lines.Reload();
-            Assert.IsTrue(lines.CanBuild);
-            lines.Build();
-
-            Assert.AreEqual("whispered", lines.GetNote(Node("a")));
-            Assert.AreEqual("voice", lines.GetVoice(Other, Node("a")).name);
-            Assert.AreEqual(VoiceTakeState.Final, lines.GetTakeState(Other, Node("a")));
-
-            lines.SetNote(Node("a"), "");
-            Assert.AreEqual("", lines.GetNote(Node("a")));
         }
 
         [Test]

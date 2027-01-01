@@ -1,6 +1,7 @@
+using Faolline.GraphLocalization;
 using NUnit.Framework;
 
-namespace Faolline.GraphLocalization.Tests
+namespace Faolline.Graph.Localization.Tests
 {
     /// <summary>
     /// The inline per-graph localization flags (embedded on a graph via <see cref="ILocalizedGraph"/>,

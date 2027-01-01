@@ -4,6 +4,12 @@ All notable changes to **com.faolline.graphlocalization** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed — BREAKING
+- `ILocalizedGraph`, `GraphLocalizationFlags`, `LocalizedLineTable` and the inspector section are in
+  `com.faolline.graph.localization`. This package no longer depends on `com.faolline.graph.core`.
+
 ## [0.17.0]
 
 ### Added

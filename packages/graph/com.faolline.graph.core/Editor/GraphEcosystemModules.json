@@ -33,7 +33,15 @@
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core" ]
+      "dependsOn": [ "com.faolline.foundation.editor" ]
+    },
+    {
+      "displayName": "↳ Graph localization (needed by dialogues and quests)",
+      "package": "com.faolline.graph.localization",
+      "folder": "graph",
+      "version": "0.1.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graphlocalization" ]
     },
     {
       "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
@@ -57,7 +65,7 @@
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.graphlocalization" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.graphlocalization", "com.faolline.graph.localization" ]
     },
     {
       "displayName": "Graph Save",
@@ -129,7 +137,7 @@
       "folder": "graph",
       "version": "0.20.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graphlocalization" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graphlocalization", "com.faolline.graph.localization" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",

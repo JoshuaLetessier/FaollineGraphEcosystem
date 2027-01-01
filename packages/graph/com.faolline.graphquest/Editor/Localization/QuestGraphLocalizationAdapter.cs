@@ -1,3 +1,4 @@
+using Faolline.Graph.Localization;
 using Faolline.GraphLocalization;
 using Faolline.GraphLocalization.Editor;
 

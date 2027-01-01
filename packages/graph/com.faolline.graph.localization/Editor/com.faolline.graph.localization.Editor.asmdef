@@ -1,0 +1,24 @@
+{
+    "name": "com.faolline.graph.localization.Editor",
+    "rootNamespace": "Faolline.Graph.Localization.Editor",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graphlocalization.Runtime",
+        "com.faolline.graphlocalization.Editor",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

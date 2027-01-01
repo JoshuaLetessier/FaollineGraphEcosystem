@@ -10,6 +10,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.accessibility": "0.12.0",
         "com.faolline.graph.core": "0.49.0",
+        "com.faolline.graph.localization": "0.1.0",
         "com.faolline.graphlocalization": "0.15.0",
         "com.unity.ugui": "2.0.0"
     },

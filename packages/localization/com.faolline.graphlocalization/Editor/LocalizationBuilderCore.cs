@@ -14,6 +14,11 @@ namespace Faolline.GraphLocalization.Editor
     /// </summary>
     public static class LocalizationBuilderCore
     {
+        /// <summary>Raised after a build, which can create or fill any table.</summary>
+        internal static event Action TablesBuilt;
+
+        internal static void NotifyTablesBuilt() => TablesBuilt?.Invoke();
+
         [MenuItem("Faolline/Localization/Build All Tables")]
         public static void BuildAll()
         {
@@ -57,7 +62,7 @@ namespace Faolline.GraphLocalization.Editor
                 AssetDatabase.SaveAssets();
             }
 
-            LocalizedLineTable.NotifyAllChanged();
+            NotifyTablesBuilt();
 
             // Refresh the dashboard if it is already open.
             if (EditorWindow.HasOpenInstances<LocalizationDashboardWindow>())

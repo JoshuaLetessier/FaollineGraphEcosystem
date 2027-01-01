@@ -1,3 +1,4 @@
+using Faolline.Graph.Localization;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.Graph;
