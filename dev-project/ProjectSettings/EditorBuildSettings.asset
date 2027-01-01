@@ -1,0 +1,11 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes: []
+  m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 85a099b97f90cfb49b39ea70a99a9583, type: 2}
+    com.unity.localization.runtime.settings: {fileID: 11400000, guid: 40bf10cd677efc24fa44f1a0a639bf4b, type: 2}
+    com.unity.localization.settings: {fileID: 11400000, guid: 4ec3ad8421de4764a874cf842f24fad9, type: 2}

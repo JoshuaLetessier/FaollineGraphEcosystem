@@ -1,0 +1,23 @@
+{
+  "name": "com.faolline.graphcore",
+  "version": "0.51.0",
+  "displayName": "Faolline GraphCore",
+  "description": "Shared foundation library for graph-based systems in the Faolline ecosystem.",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
+  "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphcore/README.md",
+  "changelogUrl": "",
+  "licensesUrl": "",
+  "dependencies": {
+    "com.faolline.graphlogging": "0.5.0"
+  },
+  "keywords": [
+    "graph",
+    "runtime",
+    "faolline"
+  ],
+  "author": {
+    "name": "JoshuaLetessier",
+    "email": "faolline@gmail.com"
+  }
+}

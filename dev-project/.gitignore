@@ -1,0 +1,8 @@
+# Local test scenes and imported third-party content stay out of the repository.
+Assets/TextMesh Pro*
+Assets/Sandbox*
+Assets/CiLocale_*
+Assets/AddressableAssetsData*
+Assets/UI Toolkit*
+Assets/Localization/Csv*
+Assets/Resources/GraphLocalization*

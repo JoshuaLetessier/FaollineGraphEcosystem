@@ -25,8 +25,8 @@ packages/
   accessibility/   accessibility
   localization/    localization
   save/            core, json, playerprefs
-  graph/           core, standard, quest, dialogue, gameflow, import
-  integrations/    graph.save, graph.localization, graph.gameflow.addressables
+  graph/           core, standard, quest, dialogue, gameflow, import, save, localization
+  integrations/    graph.gameflow.addressables
   samples/         graph.starter, graph.sandbox
 dev-project/       projet Unity qui référence les paquets par chemin "file:"
 docs/
@@ -45,6 +45,9 @@ foundation  ←  accessibility, localization, save  ←  graph  ←  integration
 - Un outil de `graph/` peut dépendre d'un outil de la couche précédente (`graph.dialogue` utilise l'accessibilité et la
   localisation).
 - Ce qui relie un outil au graphe sans être nécessaire à l'un des deux va dans `integrations/`.
+- `graph.save` et `graph.localization` restent dans `graph/` : d'autres outils du graphe en dépendent (`graph.gameflow` a
+  besoin de `graph.save`).
+- Pendant la transition, le pont `graphsave.savesystem` est dans `integrations/`. Il disparaît au lot 2.
 
 Un test vérifie cette règle, comme le fait aujourd'hui `DependencyMatrixTests`.
 
