@@ -5,7 +5,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 
 namespace Faolline.GraphDialogue.Editor
 {

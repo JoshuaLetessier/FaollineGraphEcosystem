@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor.PackageManager;
 using Audit = Faolline.Accessibility.Editor.Tr;
-using Graph = Faolline.GraphLogging.Editor.Tr;
+using Graph = Faolline.EditorTools.Tr;
 
 namespace Faolline.GraphTest.Tests
 {
@@ -42,6 +42,16 @@ namespace Faolline.GraphTest.Tests
             var phrase = Audit.P("The command '{0}' must be held.", "Jump");
             Assert.AreEqual("The command 'Jump' must be held.", phrase.English);
             Assert.AreEqual("La commande « Jump » doit être maintenue.", phrase.Text);
+        }
+
+        // Accessibility names the shared page by a string, so as not to depend on it: a rename must not go unnoticed.
+        [Test]
+        public void Accessibility_LeavesTheLanguagePage_ToTheSharedEditorTools()
+        {
+            const string page = "Faolline.EditorTools.LanguagePreferences, com.faolline.foundation.editor";
+            Assert.IsNotNull(System.Type.GetType(page), "The shared language page is not where it is looked for.");
+            var source = Sources().Single(f => f.Replace('\\', '/').EndsWith("accessibility/Editor/LanguagePreferences.cs"));
+            StringAssert.Contains(page, File.ReadAllText(source));
         }
 
         [Test]

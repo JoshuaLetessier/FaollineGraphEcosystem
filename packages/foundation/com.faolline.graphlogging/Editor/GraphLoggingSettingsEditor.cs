@@ -4,6 +4,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
+using Faolline.EditorTools;
+
 namespace Faolline.GraphLogging.Editor
 {
     [CustomEditor(typeof(GraphLoggingSettings))]

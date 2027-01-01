@@ -2,6 +2,7 @@
   "dependencies": {
     "com.faolline.accessibility": "file:../../packages/accessibility/com.faolline.accessibility",
     "com.faolline.graphtest": "file:../../packages/samples/com.faolline.graphtest",
+    "com.faolline.foundation.editor": "file:../../packages/foundation/com.faolline.foundation.editor",
     "com.faolline.graphcore": "file:../../packages/graph/com.faolline.graphcore",
     "com.faolline.graphdialoguesystem": "file:../../packages/graph/com.faolline.graphdialoguesystem",
     "com.faolline.graphgameflow": "file:../../packages/graph/com.faolline.graphgameflow",
@@ -75,6 +76,7 @@
   "testables": [
     "com.faolline.accessibility",
     "com.faolline.graphtest",
+    "com.faolline.foundation.editor",
     "com.faolline.graphcore",
     "com.faolline.graphdialoguesystem",
     "com.faolline.graphgameflow",

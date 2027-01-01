@@ -1,4 +1,4 @@
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 using System;
 using System.Collections.Generic;
 using System.Linq;

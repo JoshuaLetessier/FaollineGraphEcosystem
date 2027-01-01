@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using Faolline.GraphCore;
 using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 using UnityEditor;
 
 namespace Faolline.GraphDialogue.Editor

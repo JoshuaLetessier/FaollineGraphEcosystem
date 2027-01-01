@@ -2,7 +2,7 @@
     "name": "com.faolline.graphlocalization.Editor",
     "rootNamespace": "Faolline.GraphLocalization.Editor",
     "references": [
-        "com.faolline.graphlogging.Editor",
+        "com.faolline.foundation.editor",
         "com.faolline.graphlocalization.Runtime",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",

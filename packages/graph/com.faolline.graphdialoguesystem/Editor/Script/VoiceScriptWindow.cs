@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Faolline.GraphCore;
 using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;

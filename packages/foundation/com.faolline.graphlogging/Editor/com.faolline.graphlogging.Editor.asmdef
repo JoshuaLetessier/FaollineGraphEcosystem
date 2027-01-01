@@ -2,7 +2,8 @@
     "name": "com.faolline.graphlogging.Editor",
     "rootNamespace": "Faolline.GraphLogging.Editor",
     "references": [
-        "com.faolline.graphlogging.Runtime"
+        "com.faolline.graphlogging.Runtime",
+        "com.faolline.foundation.editor"
     ],
     "includePlatforms": [
         "Editor"

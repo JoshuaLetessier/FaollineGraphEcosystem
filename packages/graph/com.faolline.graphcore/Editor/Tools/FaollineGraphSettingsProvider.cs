@@ -1,4 +1,4 @@
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 using System.IO;
 using UnityEditor;
 using UnityEngine;

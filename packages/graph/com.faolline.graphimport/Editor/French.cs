@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 
 namespace Faolline.GraphImport.Editor
 {

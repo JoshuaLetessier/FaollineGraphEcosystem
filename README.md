@@ -28,6 +28,7 @@ package do I need").
 | [`com.faolline.graphcore`](packages/graph/com.faolline.graphcore/) | 0.51.0 | Base package — nodes, edges, runner, and the three context primitives (Variables / Signals / Collections) |
 | [`com.faolline.graphlocalization`](packages/localization/com.faolline.graphlocalization/) | 0.17.0 | Locale tables: CSV, Unity 6.7's built-in localization or `com.unity.localization` |
 | [`com.faolline.accessibility`](packages/accessibility/com.faolline.accessibility/) | 0.12.0 | Player accessibility for any game (text size, opacity, high contrast, time limits, sound captions, volumes, motion, remapping, hold/toggle) — zero dependencies |
+| [`com.faolline.foundation.editor`](packages/foundation/com.faolline.foundation.editor/) | 0.1.0 | Language of the editor windows, English or French — editor only, zero dependencies |
 | [`com.faolline.graphlogging`](packages/foundation/com.faolline.graphlogging/) | 0.5.0 | Shared, category-based `Logging.Info/Report/Warning/Error` facade — zero dependencies, adoptable by any package |
 | [`com.faolline.graphstandard`](packages/graph/com.faolline.graphstandard/) | 0.22.0 | Reactive (k-of-N) and Flow (fork/join) execution engines, domain-neutral standard nodes |
 | [`com.faolline.graphdialoguesystem`](packages/graph/com.faolline.graphdialoguesystem/) | 0.41.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |

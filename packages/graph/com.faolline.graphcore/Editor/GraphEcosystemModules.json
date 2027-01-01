@@ -4,12 +4,20 @@
   "basePath": "/packages",
   "modules": [
     {
+      "displayName": "Editor Tools (shared by the editor windows)",
+      "package": "com.faolline.foundation.editor",
+      "folder": "foundation",
+      "version": "0.1.0",
+      "required": true,
+      "dependsOn": []
+    },
+    {
       "displayName": "Graph Logging (shared diagnostics)",
       "package": "com.faolline.graphlogging",
       "folder": "foundation",
       "version": "0.5.0",
       "required": true,
-      "dependsOn": []
+      "dependsOn": [ "com.faolline.foundation.editor" ]
     },
     {
       "displayName": "Graph Core (base)",
@@ -17,7 +25,7 @@
       "folder": "graph",
       "version": "0.51.0",
       "required": true,
-      "dependsOn": [ "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Standard (buffer)",
@@ -33,7 +41,7 @@
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphlogging", "com.faolline.graphcore" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphlogging", "com.faolline.graphcore" ]
     },
     {
       "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
@@ -57,7 +65,7 @@
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
-      "dependsOn": [ "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Save",
@@ -89,7 +97,7 @@
       "folder": "graph",
       "version": "0.26.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph GameFlow — Addressables bridge",
@@ -113,7 +121,7 @@
       "folder": "graph",
       "version": "0.20.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",
@@ -121,7 +129,7 @@
       "folder": "graph",
       "version": "0.9.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem", "com.faolline.graphlogging" ]
     }
   ]
 }

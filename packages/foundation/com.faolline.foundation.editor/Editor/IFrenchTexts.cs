@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Faolline.GraphLogging.Editor
+namespace Faolline.EditorTools
 {
     /// <summary>French for the texts of an editor assembly; found on its own. Needs a parameterless constructor.</summary>
     public interface IFrenchTexts

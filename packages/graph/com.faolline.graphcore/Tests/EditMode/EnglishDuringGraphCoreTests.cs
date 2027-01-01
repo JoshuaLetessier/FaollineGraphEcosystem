@@ -1,4 +1,4 @@
-using Faolline.GraphLogging.Editor;
+using Faolline.EditorTools;
 using NUnit.Framework;
 
 /// <summary>The tests read the windows in English, whatever the developer chose. Outside any namespace: the whole

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 
-namespace Faolline.GraphLogging.Editor
+namespace Faolline.EditorTools
 {
     /// <summary>
     /// The language of the editor windows, a choice of each developer. English is what the code says, and the key of

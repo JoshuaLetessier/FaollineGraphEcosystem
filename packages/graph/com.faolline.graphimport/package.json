@@ -8,6 +8,7 @@
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphimport/README.md",
   "dependencies": {
+    "com.faolline.foundation.editor": "0.1.0",
     "com.faolline.graphcore": "0.44.0",
     "com.faolline.graphstandard": "0.18.0",
     "com.faolline.graphdialoguesystem": "0.22.0",

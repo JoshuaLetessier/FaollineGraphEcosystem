@@ -8,8 +8,8 @@ namespace Faolline.Accessibility.Editor
     {
         [SettingsProvider]
         private static SettingsProvider Provider()
-            // graphlogging draws this page when it is there.
-            => Type.GetType("Faolline.GraphLogging.Editor.LanguagePreferences, com.faolline.graphlogging.Editor") != null
+            // The shared editor tools draw this page when it is there.
+            => Type.GetType("Faolline.EditorTools.LanguagePreferences, com.faolline.foundation.editor") != null
                 ? null
                 : new SettingsProvider("Preferences/Faolline", SettingsScope.User)
         {

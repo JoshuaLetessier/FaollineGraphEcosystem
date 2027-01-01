@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace Faolline.GraphLogging.Editor
+namespace Faolline.EditorTools
 {
     /// <summary>Preferences > Faolline: the language of the editor windows.</summary>
     internal static class LanguagePreferences

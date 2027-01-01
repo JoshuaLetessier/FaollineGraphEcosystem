@@ -2,7 +2,7 @@
     "name": "com.faolline.graphdialoguesystem.Editor",
     "rootNamespace": "Faolline.GraphDialogue.Editor",
     "references": [
-        "com.faolline.graphlogging.Editor",
+        "com.faolline.foundation.editor",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",
         "com.faolline.graphcore.Editor",

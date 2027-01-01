@@ -1,0 +1,19 @@
+{
+  "name": "com.faolline.foundation.editor",
+  "version": "0.1.0",
+  "license": "MIT",
+  "displayName": "Faolline Editor Tools",
+  "description": "What the editor windows of the Faolline packages share: their language, English or French, and its page in Preferences. Editor only, no dependencies.",
+  "unity": "6000.7",
+  "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/foundation/com.faolline.foundation.editor/README.md",
+  "dependencies": {},
+  "keywords": [
+    "editor",
+    "localization",
+    "faolline"
+  ],
+  "author": {
+    "name": "JoshuaLetessier",
+    "email": "faolline@gmail.com"
+  }
+}

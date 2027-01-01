@@ -2,7 +2,7 @@
     "name": "com.faolline.graphimport.Editor",
     "rootNamespace": "Faolline.GraphImport.Editor",
     "references": [
-        "com.faolline.graphlogging.Editor",
+        "com.faolline.foundation.editor",
         "com.faolline.graphimport.Runtime",
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",

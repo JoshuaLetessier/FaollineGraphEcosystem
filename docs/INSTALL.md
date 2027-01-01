@@ -43,7 +43,8 @@ Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 
 ```
 com.faolline.accessibility         (no deps)               — player reading comfort, usable without graphs
-com.faolline.graphlogging          (no deps)               — shared category-based logging facade
+com.faolline.foundation.editor     (no deps)               — language of the editor windows; graphlogging and the packages with windows need it
+com.faolline.graphlogging          → foundation.editor       — shared category-based logging facade
 com.faolline.graphcore             → graphlogging           — nodes, edges, runner, context
 com.faolline.graphlocalization     → graphlogging           — locale tables, CSV/Unity provider
 com.faolline.graphstandard         → graphcore              — reactive/flow engines, collections

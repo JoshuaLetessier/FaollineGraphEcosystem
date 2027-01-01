@@ -9,7 +9,9 @@
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/foundation/com.faolline.graphlogging/README.md",
   "changelogUrl": "",
   "licensesUrl": "",
-  "dependencies": {},
+  "dependencies": {
+    "com.faolline.foundation.editor": "0.1.0"
+  },
   "keywords": [
     "graph",
     "logging",

@@ -7,6 +7,7 @@
     "unity": "6000.7",
     "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphdialoguesystem/README.md",
     "dependencies": {
+        "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.accessibility": "0.12.0",
         "com.faolline.graphcore": "0.49.0",
         "com.faolline.graphlocalization": "0.15.0",

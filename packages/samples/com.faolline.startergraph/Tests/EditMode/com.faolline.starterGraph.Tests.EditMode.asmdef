@@ -2,7 +2,7 @@
     "name": "com.faolline.starterGraph.Tests.EditMode",
     "rootNamespace": "Faolline.StarterGraph.Tests",
     "references": [
-        "com.faolline.graphlogging.Editor",
+        "com.faolline.foundation.editor",
         "com.faolline.starterGraph.Runtime",
         "com.faolline.starterGraph.Editor",
         "com.faolline.graphcore.Runtime",

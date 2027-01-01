@@ -1,0 +1,10 @@
+{
+    "name": "com.faolline.foundation.editor",
+    "rootNamespace": "Faolline.EditorTools",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "autoReferenced": true
+}
