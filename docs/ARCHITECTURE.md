@@ -23,7 +23,7 @@ one of these tiers, and the whole matrix is locked by an automated test (see
         tooling                                builder APIs to AUTHOR assets; never referenced BY a
                                                 vertical, never runs at gameplay time)
 
-        Dev tooling            graphTest · starterGraph        (never shipped to consumers)
+        Dev tooling            graph.sandbox · graph.starter        (never shipped to consumers)
 ```
 
 `accessibility` is a second zero-dependency leaf: player reading comfort, with no reference to the ecosystem so that
@@ -53,7 +53,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 | **T2 · Verticals** | `graph.dialogue`, `graph.quest`, `graph.gameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graph.gameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graph.import` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
-| **Dev tooling** | `graphTest`, `starterGraph` | T0, T1; `graphTest` also references `starterGraph` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
+| **Dev tooling** | `graph.sandbox`, `graph.starter` | T0, T1; `graph.sandbox` also references `graph.starter` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
 
 Tier definitions:
 
@@ -122,15 +122,15 @@ Two layers:
 - **The compiler** — asmdef `references` arrays are the dependency arrows; nothing outside them
   resolves.
 - **The dependency-matrix test** —
-  [`DependencyMatrixTests`](../packages/samples/com.faolline.graphtest/Tests/EditMode/Architecture/DependencyMatrixTests.cs)
-  (in `graphTest`, EditMode) re-reads every ecosystem asmdef and checks it against a declared
+  [`DependencyMatrixTests`](../packages/samples/com.faolline.graph.sandbox/Tests/EditMode/Architecture/DependencyMatrixTests.cs)
+  (in `graph.sandbox`, EditMode) re-reads every ecosystem asmdef and checks it against a declared
   allowlist of edges. It fails when an assembly appears that isn't in the matrix, when a matrix entry
   goes stale, or when any asmdef gains a reference outside its allowed set. Adding an edge is always a
   **conscious, reviewed act**: update the matrix in the test *and this document* in the same commit.
 
 ## Adding a new package — checklist
 
-1. Fork `com.faolline.startergraph` (see its README).
+1. Fork `com.faolline.graph.starter` (see its README).
 2. Pick the tier first; that decides the allowed `references` of the Runtime asmdef.
 3. External dependency needed? Put it behind a port in your Runtime and adapt it in a `*.Something`
    sub-assembly or a sibling `.bridge` package — never in the Runtime itself.

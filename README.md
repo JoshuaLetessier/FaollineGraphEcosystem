@@ -48,8 +48,8 @@ own inspector UI to the graph editor (e.g. from a downstream package) is covered
 [`EXTENSIBILITY.md`](docs/EXTENSIBILITY.md).
 
 Internal-only (never pulled into a consumer project — see [`INSTALL.md`](docs/INSTALL.md)):
-[`com.faolline.startergraph`](packages/samples/com.faolline.startergraph/) (template to fork for a new domain package) and
-[`com.faolline.graphtest`](packages/samples/com.faolline.graphtest/) (graphcore integration test suite).
+[`com.faolline.graph.starter`](packages/samples/com.faolline.graph.starter/) (template to fork for a new domain package) and
+[`com.faolline.graph.sandbox`](packages/samples/com.faolline.graph.sandbox/) (graphcore integration test suite).
 
 ---
 

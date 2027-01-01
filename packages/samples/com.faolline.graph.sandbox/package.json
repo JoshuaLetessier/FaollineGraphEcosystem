@@ -1,0 +1,14 @@
+{
+    "name": "com.faolline.graph.sandbox",
+    "version": "0.7.1",
+    "license": "MIT",
+    "displayName": "Faolline Graph Sandbox",
+    "description": "Dev-only verification package: exercises the graphcore editor and runtime surface through the starterGraph template's graph, window, view and inspector, ships test doubles and sample graphs, and hosts the ecosystem-wide assembly dependency guard (DependencyMatrixTests).",
+    "unity": "6000.7",
+    "dependencies": {
+        "com.faolline.foundation.editor": "0.1.0",
+        "com.faolline.graph.starter": "0.10.0",
+        "com.faolline.graph.core": "0.48.0",
+        "com.faolline.graph.standard": "0.20.0"
+    }
+}

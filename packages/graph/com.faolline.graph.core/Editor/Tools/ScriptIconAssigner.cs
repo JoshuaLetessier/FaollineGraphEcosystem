@@ -60,7 +60,7 @@ namespace Faolline.Graph.Editor
                 "Packages/com.faolline.graph.quest",
                 "Packages/com.faolline.graph.save",
                 "Packages/com.faolline.graph.localization",
-                "Packages/com.faolline.startergraph",
+                "Packages/com.faolline.graph.starter",
             });
 
             foreach (var guid in guids)

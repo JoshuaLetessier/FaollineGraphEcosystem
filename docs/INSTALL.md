@@ -2,7 +2,7 @@
 
 The ecosystem ships as separate UPM packages. A consuming project only ever gets the packages it
 installs (plus their declared dependencies) — the sample/verification packages
-(`com.faolline.startergraph`, `com.faolline.graphtest`) and the dev folders (`specs/`, `.specify/`,
+(`com.faolline.graph.starter`, `com.faolline.graph.sandbox`) and the dev folders (`specs/`, `.specify/`,
 `memory/`, `.claude/`) are never pulled into a consumer project.
 
 Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
@@ -61,8 +61,8 @@ com.faolline.graph.import           → graphcore, graphstandard, graph.dialogue
 Internal / not distributed:
 
 ```
-com.faolline.startergraph          → graphcore — minimal template (fork this)
-com.faolline.graphtest             → starterGraph, graphcore, graphstandard — integration tests, sandbox, dependency guard
+com.faolline.graph.starter          → graphcore — minimal template (fork this)
+com.faolline.graph.sandbox             → graph.starter, graphcore, graphstandard — integration tests, sandbox, dependency guard
 ```
 
 ## Which package do I need?

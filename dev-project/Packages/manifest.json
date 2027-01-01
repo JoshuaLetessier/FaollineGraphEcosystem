@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.faolline.accessibility": "file:../../packages/accessibility/com.faolline.accessibility",
-    "com.faolline.graphtest": "file:../../packages/samples/com.faolline.graphtest",
+    "com.faolline.graph.sandbox": "file:../../packages/samples/com.faolline.graph.sandbox",
     "com.faolline.foundation.editor": "file:../../packages/foundation/com.faolline.foundation.editor",
     "com.faolline.graph.core": "file:../../packages/graph/com.faolline.graph.core",
     "com.faolline.graph.dialogue": "file:../../packages/graph/com.faolline.graph.dialogue",
@@ -14,7 +14,7 @@
     "com.faolline.graph.save": "file:../../packages/graph/com.faolline.graph.save",
     "com.faolline.graphsave.savesystem": "file:../../packages/integrations/com.faolline.graphsave.savesystem",
     "com.faolline.graph.standard": "file:../../packages/graph/com.faolline.graph.standard",
-    "com.faolline.startergraph": "file:../../packages/samples/com.faolline.startergraph",
+    "com.faolline.graph.starter": "file:../../packages/samples/com.faolline.graph.starter",
     "com.faolline.save.core": "file:../../packages/save/com.faolline.save.core",
     "com.faolline.save.json": "file:../../packages/save/com.faolline.save.json",
     "com.unity.addressables": "4.2.0",
@@ -75,7 +75,7 @@
   },
   "testables": [
     "com.faolline.accessibility",
-    "com.faolline.graphtest",
+    "com.faolline.graph.sandbox",
     "com.faolline.foundation.editor",
     "com.faolline.graph.core",
     "com.faolline.graph.dialogue",
@@ -88,6 +88,6 @@
     "com.faolline.graph.save",
     "com.faolline.graphsave.savesystem",
     "com.faolline.graph.standard",
-    "com.faolline.startergraph"
+    "com.faolline.graph.starter"
   ]
 }

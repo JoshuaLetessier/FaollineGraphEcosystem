@@ -194,8 +194,8 @@ graph. `BuildNoSelectionContent()`'s `if (Graph != null)` guard therefore always
 renders for a gameflow graph** — not just `GraphCategoryGroupInspectorExtension`, any such extension,
 present or future.
 
-Verified isolated to graph.gameflow: `graph.dialogue`, `graph.quest`, `graphTest`, and
-`starterGraph`'s node-inspector views all rely on the inherited base `SetGraph`/`Graph` correctly — no
+Verified isolated to graph.gameflow: `graph.dialogue`, `graph.quest`, `graph.sandbox`, and
+`graph.starter`'s node-inspector views all rely on the inherited base `SetGraph`/`Graph` correctly — no
 local shadowing — so their no-selection panels work as designed.
 
 **Fix**: have `GameFlowNodeInspectorView.SetGraph` call `base.SetGraph(graph)` too (or drop the local
@@ -295,7 +295,7 @@ avec les conditions de nœud/choix ; l'utilisateur a contesté à raison une pre
 **Verdict, vérifié dans le code :**
 
 1. **Tous les nodes réguliers ont un output `Port.Capacity.Single`.** Vérifié sur Start/Statement/
-   SubGraph dans graph.gameflow, graph.dialogue, graphTest ET starterGraph — jamais plus d'une edge
+   SubGraph dans graph.gameflow, graph.dialogue, graph.sandbox ET graph.starter — jamais plus d'une edge
    sortante possible à l'auteurage. Donc la boucle de `BaseRunner.SelectEdge`
    (`Runtime/Execution/BaseRunner.cs:844-859`, "parcourt les edges dans l'ordre, prend la première qui
    passe") ne voit jamais qu'une seule edge candidate dans un graphe réellement dessiné dans un éditeur.

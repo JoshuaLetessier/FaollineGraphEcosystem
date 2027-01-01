@@ -684,7 +684,7 @@ handles the double-click and adds the right-click *Open* item).
 
 ## Run in the editor
 
-The dialogue, quest, game flow and starter / graphTest editors run their graph **without Play mode**:
+The dialogue, quest, game flow and starter / graph.sandbox editors run their graph **without Play mode**:
 
 - **▶ Run** (toolbar) opens the **Run panel** below the canvas: the current step in plain words (a line with its
   speaker, or the node), the choices as buttons — an unavailable one greyed with the condition that blocks it —
@@ -755,7 +755,7 @@ public class MyNodeView : BaseNodeView
 ```
 
 `AddRow`, `AddChip` and `AddPreview` build the body; `RefreshVisuals()` rebuilds it (the canvas runs it after an
-inspector edit). starterGraph's `StarterNodeStyles` / `StarterStatementNodeView` are the template.
+inspector edit). graph.starter's `StarterNodeStyles` / `StarterStatementNodeView` are the template.
 
 ## Assembly Definitions
 

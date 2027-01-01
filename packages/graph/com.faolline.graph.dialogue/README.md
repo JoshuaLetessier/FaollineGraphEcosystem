@@ -3,7 +3,7 @@
 **Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graph.core` ≥ 0.49.0, `com.faolline.localization` ≥ 0.15.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graph.core` (zero core
-changes), following the `com.faolline.startergraph` package shape. Author branching, multi-speaker,
+changes), following the `com.faolline.graph.starter` package shape. Author branching, multi-speaker,
 localized dialogues as a visual graph and play them back headlessly.
 
 ---

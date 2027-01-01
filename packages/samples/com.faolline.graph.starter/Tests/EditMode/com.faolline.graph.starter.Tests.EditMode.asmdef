@@ -1,0 +1,29 @@
+{
+    "name": "com.faolline.graph.starter.Tests.EditMode",
+    "rootNamespace": "Faolline.Graph.Starter.Tests",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graph.starter.Runtime",
+        "com.faolline.graph.starter.Editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
