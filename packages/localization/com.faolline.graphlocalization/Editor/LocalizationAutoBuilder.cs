@@ -1,4 +1,3 @@
-using Faolline.GraphLogging;
 using UnityEditor;
 
 namespace Faolline.GraphLocalization.Editor
@@ -48,7 +47,6 @@ namespace Faolline.GraphLocalization.Editor
 
             if (GraphLocalizationAdapterRegistry.DiscoverAdapters().Count == 0) return;
 
-            Logging.Info("GraphLocalization.AutoBuild", "Auto-rebuilding tables (graph asset changed).");
             Building = true;
             try { LocalizationBuilderCore.BuildAll(); }
             finally { Building = false; }

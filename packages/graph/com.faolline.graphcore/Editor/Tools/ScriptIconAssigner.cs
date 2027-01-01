@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -86,7 +85,7 @@ namespace Faolline.GraphCore.Editor
             }
 
             RefreshExistingAssets();
-            Logging.Report("GraphCore.Editor", $"Assigned icons to {assigned} scripts and refreshed existing assets.");
+            Debug.Log($"[GraphCore] Assigned icons to {assigned} scripts and refreshed existing assets.");
         }
 
         /// <summary>
@@ -95,7 +94,6 @@ namespace Faolline.GraphCore.Editor
         /// </summary>
         private static void RefreshExistingAssets()
         {
-            int refreshed = 0;
             var typeNames = new[] { "BaseGraph", "BaseCondition", "BaseAction", "Speaker", "SignalDef", "GraphTemplate" };
             foreach (var typeName in typeNames)
             {
@@ -105,11 +103,8 @@ namespace Faolline.GraphCore.Editor
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     if (string.IsNullOrEmpty(path) || path.Contains("/Tests/")) continue;
                     AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-                    refreshed++;
                 }
             }
-            if (refreshed > 0)
-                Logging.Info("GraphCore.Editor", $"Reimported {refreshed} existing assets to refresh their icons.");
         }
 
         private static string ResolveIconKey(Type type)

@@ -1,6 +1,6 @@
+using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphLogging;
 using Unity.Localization;
 using UnityEngine.Scripting;
 using UnityLocalizationSettings = Unity.Localization.LocalizationSettings;
@@ -39,7 +39,7 @@ namespace Faolline.GraphLocalization.BuiltIn
             var settings = UnityLocalizationSettings.Instance;
             if (settings == null || settings.AvailableLocales.Count == 0)
             {
-                Logging.Warning("GraphLocalization.Playback", $"SetLocale('{locale}') ignored: the project has no " +
+                Debug.LogWarning($"[GraphLocalization] SetLocale('{locale}') ignored: the project has no " +
                     "available locales (Project Settings ▸ Localization).");
                 return;
             }
@@ -49,7 +49,7 @@ namespace Faolline.GraphLocalization.BuiltIn
                 UnityLocalizationSettings.SelectedLocale = target;
                 return;
             }
-            Logging.Warning("GraphLocalization.Playback", $"SetLocale('{locale}') ignored: no such locale among the " +
+            Debug.LogWarning($"[GraphLocalization] SetLocale('{locale}') ignored: no such locale among the " +
                 $"project's ({string.Join(", ", settings.AvailableLocales.Where(l => l != null).Select(l => l.Code))}).");
         }
 

@@ -1,4 +1,4 @@
-using Faolline.GraphLogging;
+using UnityEngine;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 
@@ -12,7 +12,7 @@ namespace Faolline.GraphLocalization.Editor
         public void OnPreprocessBuild(BuildReport report)
         {
             var warning = LocalizedSoundLoading.Warning();
-            if (warning != null) Logging.Warning("GraphLocalization.Validation", warning);
+            if (warning != null) Debug.LogWarning($"[GraphLocalization] {warning}");
         }
     }
 }

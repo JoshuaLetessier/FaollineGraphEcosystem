@@ -43,10 +43,9 @@ Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 
 ```
 com.faolline.accessibility         (no deps)               — player reading comfort, usable without graphs
-com.faolline.foundation.editor     (no deps)               — language of the editor windows; graphlogging and the packages with windows need it
-com.faolline.graphlogging          → foundation.editor       — shared category-based logging facade
-com.faolline.graphcore             → graphlogging           — nodes, edges, runner, context
-com.faolline.graphlocalization     → graphlogging           — locale tables, CSV/Unity provider
+com.faolline.foundation.editor     (no deps)               — language of the editor windows; the packages with windows need it
+com.faolline.graphcore             → foundation.editor      — nodes, edges, runner, context
+com.faolline.graphlocalization     → foundation.editor, graphcore — locale tables, CSV/Unity provider
 com.faolline.graphstandard         → graphcore              — reactive/flow engines, collections
 com.faolline.graphdialoguesystem   → graphcore, graphlocalization, accessibility — dialogue graph, speakers, UI
 com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
@@ -60,8 +59,8 @@ com.faolline.graphimport           → graphcore, graphstandard, graphdialoguesy
 Internal / not distributed:
 
 ```
-com.faolline.startergraph          → graphcore, graphlogging — minimal template (fork this)
-com.faolline.graphtest             → starterGraph, graphcore, graphstandard, graphlogging — integration tests, sandbox, dependency guard
+com.faolline.startergraph          → graphcore — minimal template (fork this)
+com.faolline.graphtest             → starterGraph, graphcore, graphstandard — integration tests, sandbox, dependency guard
 ```
 
 ## Which package do I need?

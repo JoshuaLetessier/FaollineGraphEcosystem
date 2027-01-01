@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -61,13 +60,13 @@ namespace Faolline.GraphCore.Editor
 
             if (signals.Count == 0)
             {
-                Logging.Report("GraphCore.Editor", "No SignalDef assets found — nothing to generate.");
+                Debug.Log("[GraphCore] No SignalDef assets found — nothing to generate.");
                 return;
             }
 
             if (!TryBuildSource(signals, out var source, out var errors))
             {
-                Logging.Error("GraphCore.Editor","Signal constant generation aborted (fix the display names and " +
+                Debug.LogError("[GraphCore] Signal constant generation aborted (fix the display names and " +
                     "regenerate):\n - " + string.Join("\n - ", errors));
                 return;
             }
@@ -76,7 +75,7 @@ namespace Faolline.GraphCore.Editor
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
             File.WriteAllText(outputPath, source);
             AssetDatabase.ImportAsset(outputPath);
-            Logging.Report("GraphCore.Editor", $"Generated {signals.Count} signal constant(s) → {outputPath}");
+            Debug.Log($"[GraphCore] Generated {signals.Count} signal constant(s) → {outputPath}");
         }
 
         /// <summary>

@@ -4,6 +4,18 @@ All notable changes to **com.faolline.graphcore** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed — BREAKING
+- `com.faolline.graphlogging` is gone, for every package. Messages go to the Unity console with the same prefix and text;
+  the per-lib mute settings no longer exist (delete the project's `GraphLoggingSettings` asset).
+- Informational messages are no longer logged, Run traces included (the Run panel shows them).
+- `EditorFeedback.Notify` no longer takes a log category.
+
+### Changed
+- Ignored `Advance()` / `Choose()` calls, `ContextTrigger` without a driver and choices exceeding the view's buttons warn
+  once per cause.
+
 ## [0.51.0]
 
 ### Added

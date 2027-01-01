@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphTest
 {
@@ -25,7 +24,7 @@ namespace Faolline.GraphTest
         {
             if (!context.TryGet<bool>(_parameterKey, out var value))
             {
-                Logging.WarningOnce("GraphTest.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"Condition: parameter key '{_parameterKey}' not found in context — evaluating to false.");
+                GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"[GraphTest] Condition: parameter key '{_parameterKey}' not found in context — evaluating to false.");
                 return false;
             }
             return value == _expectedValue;

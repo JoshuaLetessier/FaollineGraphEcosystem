@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow.Editor

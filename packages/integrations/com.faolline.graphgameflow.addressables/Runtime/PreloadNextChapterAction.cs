@@ -3,7 +3,6 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Faolline.GraphCore;
 using Faolline.GraphGameFlow;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow.Addressables
@@ -63,7 +62,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (_nextChapter == null || !_nextChapter.RuntimeKeyIsValid())
             {
-                Logging.Error("GraphGameFlow.Runtime", "PreloadNextChapterAction.Execute called with no valid NextChapter reference; ignored.");
+                Debug.LogError("[GraphGameFlow] PreloadNextChapterAction.Execute called with no valid NextChapter reference; ignored.");
                 return;
             }
 
@@ -84,7 +83,7 @@ namespace Faolline.GraphGameFlow.Addressables
                 if (_nextChapter != null && _nextChapter.OperationHandle.IsValid()
                     && _nextChapter.OperationHandle.Equals((AsyncOperationHandle)op))
                     _nextChapter.ReleaseAsset();
-                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
+                Debug.LogError($"[GraphGameFlow] {reason}");
                 RaiseSignal(_failedSignal, driver, reason);
                 return;
             }
@@ -101,7 +100,7 @@ namespace Faolline.GraphGameFlow.Addressables
 
             if (driver == null)
             {
-                Logging.Warning("GraphGameFlow.Runtime", (
+                Debug.LogWarning((
                     "[GraphGameFlow] PreloadNextChapterAction: signal configured but no target driver " +
                     "(SignalDriver unset and GraphFlowDriver.Active is null); signal dropped."));
                 return;

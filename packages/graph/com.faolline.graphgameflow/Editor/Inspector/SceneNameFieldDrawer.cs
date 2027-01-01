@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow.Editor
@@ -128,7 +127,7 @@ namespace Faolline.GraphGameFlow.Editor
             var path = ProjectScenePaths().FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == sceneName);
             if (string.IsNullOrEmpty(path))
             {
-                Logging.Warning("GraphGameFlow.Editor", $"No project scene named '{sceneName}' to add to Build Settings.");
+                Debug.LogWarning($"[GraphGameFlow] No project scene named '{sceneName}' to add to Build Settings.");
                 return;
             }
 
@@ -136,7 +135,7 @@ namespace Faolline.GraphGameFlow.Editor
             if (list.Any(s => s.path == path)) return;
             list.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = list.ToArray();
-            Logging.Report("GraphGameFlow.Editor", $"Added '{path}' to Build Settings.");
+            Debug.Log($"[GraphGameFlow] Added '{path}' to Build Settings.");
         }
 
         private static void DrawProviderDropdown(SerializedProperty sceneNameProp, ISceneKeySourceProvider provider)

@@ -767,7 +767,7 @@ inspector edit). starterGraph's `StarterNodeStyles` / `StarterStatementNodeView`
 | `com.faolline.graphcore.Tests.EditMode` | Editor only | No (test-only) |
 
 `Runtime.Core` is `noEngineReferences: true` — zero `UnityEngine` usage, zero asmdef references of its
-own. `Runtime` references `Runtime.Core` (plus `graphlogging`); the engine-facing layer (nodes, actions,
+own. `Runtime` references `Runtime.Core` only; the engine-facing layer (nodes, actions,
 conditions, the runner, all ScriptableObject asset types) sits above the engine-agnostic substrate. See
 [`../ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md) for the ecosystem-wide tier picture.
 

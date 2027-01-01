@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphImport.Editor
@@ -92,7 +91,7 @@ namespace Faolline.GraphImport.Editor
         {
             if (!File.Exists(_dialoguesJsonPath))
             {
-                Logging.Error("GraphImport.Editor", $"Dialogues JSON not found: {_dialoguesJsonPath}");
+                Debug.LogError($"[GraphImport] Dialogues JSON not found: {_dialoguesJsonPath}");
                 return;
             }
 
@@ -116,33 +115,33 @@ namespace Faolline.GraphImport.Editor
             {
                 if (!File.Exists(_speakerTablesCsvPath))
                 {
-                    Logging.Error("GraphImport.Editor", $"Speaker tables CSV not found: {_speakerTablesCsvPath}. Nothing was written.");
+                    Debug.LogError($"[GraphImport] Speaker tables CSV not found: {_speakerTablesCsvPath}. Nothing was written.");
                     return;
                 }
                 try { speakerGroups = SpeakerGroupMapping.Parse(File.ReadAllText(_speakerTablesCsvPath)); }
                 catch (SpeakerGroupMappingException ex)
                 {
-                    Logging.Error("GraphImport.Editor", $"{_speakerTablesCsvPath}: {ex.Message} Nothing was written.");
+                    Debug.LogError($"[GraphImport] {_speakerTablesCsvPath}: {ex.Message} Nothing was written.");
                     return;
                 }
             }
 
             var report = PlanConflictDetector.Detect(_plan);
             if (!report.IsClean)
-                Logging.Warning("GraphImport.Editor", $"{report.Conflicts.Count} conflict(s) — those entries will be skipped, never overwritten.");
+                Debug.LogWarning($"[GraphImport] {report.Conflicts.Count} conflict(s) — those entries will be skipped, never overwritten.");
 
             var generators = Generators ?? BuildDefaultGenerators(speakerGroups);
             var result = PlanApplier.Apply(_plan, report, generators);
-            Logging.Report("GraphImport.Editor", $"Created {result.Created.Count} asset(s).");
+            Debug.Log($"[GraphImport] Created {result.Created.Count} asset(s).");
             foreach (var failure in result.Failures)
-                Logging.Error("GraphImport.Editor", $"Failed to generate '{failure.Entry.ProposedPath}': {failure.Exception.Message}");
+                Debug.LogError($"[GraphImport] Failed to generate '{failure.Entry.ProposedPath}': {failure.Exception.Message}");
 
             // Every speaker the dialogues reference — including in dialogues that collided and were skipped.
             if (speakerGroups != null && _dialogues != null)
             {
                 var referenced = _dialogues.SelectMany(d => d.Nodes.Values).OfType<PivotLine>().Select(l => l.SpeakerKey);
                 foreach (var change in SpeakerGroupApplier.Apply(referenced, speakerGroups))
-                    Logging.Report("GraphImport.Editor", $"Speaker '{change.SpeakerKey}' group '{change.OldGroup}' → '{change.NewGroup}' ({change.AssetPath})");
+                    Debug.Log($"[GraphImport] Speaker '{change.SpeakerKey}' group '{change.OldGroup}' → '{change.NewGroup}' ({change.AssetPath})");
             }
         }
 

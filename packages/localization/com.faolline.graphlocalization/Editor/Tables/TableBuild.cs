@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphLogging;
 using UnityEditor;
 using UnityEngine;
 
@@ -17,7 +16,6 @@ namespace Faolline.GraphLocalization.Editor
     /// </summary>
     internal static class TableBuild
     {
-        private const string LogCategory = "GraphLocalization.Validation";
         private const string GlobalFolderName = "_Global";
 
         /// <summary>The collection names a build produced.</summary>
@@ -46,7 +44,7 @@ namespace Faolline.GraphLocalization.Editor
             var locales = store.LocaleCodes;
             if (locales.Count == 0)
             {
-                Logging.Warning(LogCategory, $"[{libName}] No locales configured in Project Settings > Localization. Tables not built.");
+                Debug.LogWarning($"[GraphLocalization] [{libName}] No locales configured in Project Settings > Localization. Tables not built.");
                 return null;
             }
 
@@ -89,11 +87,8 @@ namespace Faolline.GraphLocalization.Editor
                         assetCarry, keptUnflagged, result.AssetCollections);
             }
 
-            if (carried > 0)
-                Logging.Info("GraphLocalization.AutoBuild", $"[{libName}] Carried {carried} " +
-                    "existing translation(s) into the table their key moved to.");
             if (keptUnflagged.Count > 0)
-                Logging.Warning(LogCategory, $"[{libName}] Assigned asset(s) or note(s) kept although their key no longer " +
+                Debug.LogWarning($"[GraphLocalization] [{libName}] Assigned asset(s) or note(s) kept although their key no longer " +
                     $"asks for an asset: {string.Join(", ", keptUnflagged)}. Tick the asset type again on the node, or empty them.");
             if (!assetTables) ReportFlaggedWithoutTables(libName, plan);
 
@@ -168,7 +163,7 @@ namespace Faolline.GraphLocalization.Editor
                 if (path == newPath) continue;
                 var error = AssetDatabase.MoveAsset(path, newPath);
                 if (!string.IsNullOrEmpty(error))
-                    Logging.Warning(LogCategory, $"Could not move '{path}' → '{newPath}': {error}");
+                    Debug.LogWarning($"[GraphLocalization] Could not move '{path}' → '{newPath}': {error}");
             }
 
             if (System.IO.Directory.Exists(currentFolder) && !System.IO.Directory.EnumerateFileSystemEntries(currentFolder).Any())
@@ -249,7 +244,7 @@ namespace Faolline.GraphLocalization.Editor
         private static void ReportOrphans(string libName, List<string> orphans)
         {
             if (orphans.Count > 0)
-                Logging.Warning(LogCategory, $"[{libName}] Orphan collection(s) " +
+                Debug.LogWarning($"[GraphLocalization] [{libName}] Orphan collection(s) " +
                     $"no longer produced by the build (not deleted automatically): {string.Join(", ", orphans)}. " +
                     "Translations of any key that moved to another table were carried over; once you have checked " +
                     "nothing else uses them, these collections can be deleted.");
@@ -313,7 +308,7 @@ namespace Faolline.GraphLocalization.Editor
             int mask = LocalizationTableNames.AssetTypes.Aggregate(0, (m, t) => m | t.flag);
             int count = plan.SelectMany(p => p.keys).Count(k => k != null && (k.AssetFlags & mask) != 0);
             if (count > 0)
-                Logging.Warning(LogCategory, $"[{libName}] {count} key(s) ask for a localized asset (voice, image…), but the " +
+                Debug.LogWarning($"[GraphLocalization] [{libName}] {count} key(s) ask for a localized asset (voice, image…), but the " +
                     "localization settings only build the text tables: set Unity Table Mode to Both.");
         }
 
@@ -417,7 +412,7 @@ namespace Faolline.GraphLocalization.Editor
         private static void ReportUnreadable(string libName, IEnumerable<ITableCollection> managed)
         {
             foreach (var problem in managed.Where(c => c.ReadProblem != null).GroupBy(c => c.ReadProblem, c => c.Name))
-                Logging.Warning(LogCategory, $"[{libName}] The game cannot read {string.Join(", ", problem)}: {problem.Key}.");
+                Debug.LogWarning($"[GraphLocalization] [{libName}] The game cannot read {string.Join(", ", problem)}: {problem.Key}.");
         }
 
         // ── Coverage ─────────────────────────────────────────────────────────────
@@ -440,8 +435,8 @@ namespace Faolline.GraphLocalization.Editor
                 if (total == 0 || filled >= total) continue;
                 var msg = $"[{libName}] Locale '{locale}': {filled}/{total} " +
                           $"({Mathf.RoundToInt(100f * filled / total)}%), {total - filled} missing.";
-                if (validation == LocaleValidationMode.Strict) Logging.Error(LogCategory, msg);
-                else Logging.Warning(LogCategory, msg);
+                if (validation == LocaleValidationMode.Strict) Debug.LogError($"[GraphLocalization] {msg}");
+                else Debug.LogWarning($"[GraphLocalization] {msg}");
             }
         }
 
@@ -456,13 +451,13 @@ namespace Faolline.GraphLocalization.Editor
             if (!string.IsNullOrEmpty(sourceLocaleCode))
             {
                 if (locales.Contains(sourceLocaleCode)) return sourceLocaleCode;
-                if (warn) Logging.Warning(LogCategory, $"[{libName}] Unity Source Locale '{sourceLocaleCode}' " +
+                if (warn) Debug.LogWarning($"[GraphLocalization] [{libName}] Unity Source Locale '{sourceLocaleCode}' " +
                     "(from the localization settings) is not among the project's locales " +
                     "(Project Settings ▸ Localization); falling back.");
             }
             var project = store.ProjectLocaleCode;
             if (!string.IsNullOrEmpty(project)) return project;
-            if (warn) Logging.Warning(LogCategory, $"[{libName}] No source locale declared: neither the " +
+            if (warn) Debug.LogWarning($"[GraphLocalization] [{libName}] No source locale declared: neither the " +
                 "settings' Unity Source Locale nor a Project Locale is set. Using the FIRST configured " +
                 $"locale ('{locales[0]}') as the source — authored text will be pre-filled " +
                 "into that column. Set one of the two if this is not the authoring language.");

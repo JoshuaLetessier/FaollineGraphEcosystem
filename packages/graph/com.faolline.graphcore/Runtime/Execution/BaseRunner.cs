@@ -1,6 +1,6 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore
 {
@@ -488,8 +488,8 @@ namespace Faolline.GraphCore
             if (!_historyTrimmed || _historySaturationWarned) return;
             _historySaturationWarned = true;
             var depth = _rootGraph != null ? _rootGraph.HistoryDepth : 0;
-            Logging.Warning("GraphCore.Runtime",
-                $"{operation} could not rewind further: history is capped at HistoryDepth={depth} " +
+            Debug.LogWarning(
+                $"[GraphCore] {operation} could not rewind further: history is capped at HistoryDepth={depth} " +
                 $"and older steps have been dropped. Raise BaseGraph.HistoryDepth (0 = unlimited) if this run " +
                 $"needs deeper rewind.");
         }
@@ -505,7 +505,7 @@ namespace Faolline.GraphCore
         {
             if (string.IsNullOrEmpty(name))
             {
-                Logging.Warning("GraphCore.Runtime", $"RaiseSignal called with a null or empty name; ignored.");
+                Debug.LogWarning($"[GraphCore] RaiseSignal called with a null or empty name; ignored.");
                 return;
             }
             _context?.RaiseSignal(name);
@@ -520,7 +520,7 @@ namespace Faolline.GraphCore
         {
             if (string.IsNullOrEmpty(name))
             {
-                Logging.Warning("GraphCore.Runtime", $"RaiseSignal called with a null or empty name; ignored.");
+                Debug.LogWarning($"[GraphCore] RaiseSignal called with a null or empty name; ignored.");
                 return;
             }
             _context?.RaiseSignal<T>(name, payload);
@@ -595,7 +595,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-resume", $"Null resume condition skipped on node '{node.Id}'.");
+                    GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-resume", $"[GraphCore] Null resume condition skipped on node '{node.Id}'.");
                     continue;
                 }
                 bool pass = condition is IResumeSignalAwareCondition aware
@@ -632,7 +632,7 @@ namespace Faolline.GraphCore
             var node  = FindNode(frame.Graph, frame.CurrentNodeId);
             if (node == null)
             {
-                Logging.Error("GraphCore.Runtime", $"Node '{frame.CurrentNodeId}' not found in graph '{frame.Graph.GraphId}'.");
+                Debug.LogError($"[GraphCore] Node '{frame.CurrentNodeId}' not found in graph '{frame.Graph.GraphId}'.");
                 return;
             }
 
@@ -650,7 +650,7 @@ namespace Faolline.GraphCore
             {
                 if (condition == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-condition", $"Null condition entry skipped on node '{node.Id}'.");
+                    GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-condition", $"[GraphCore] Null condition entry skipped on node '{node.Id}'.");
                     continue;
                 }
                 if (!condition.Evaluate(_context))
@@ -663,7 +663,7 @@ namespace Faolline.GraphCore
             // 2. OnEnterActions
             foreach (var action in node.OnEnterActions)
             {
-                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"[GraphCore] Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
@@ -725,8 +725,8 @@ namespace Faolline.GraphCore
                 forcedId = GraphRouting.ResolveRouterBranch(router, _context);
                 if (forcedId == null)
                 {
-                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|router-stuck",
-                        $"Router '{(string.IsNullOrEmpty(node.Title) ? node.Id : node.Title)}': no branch passes its " +
+                    GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|router-stuck", 
+                        $"[GraphCore] Router '{(string.IsNullOrEmpty(node.Title) ? node.Id : node.Title)}': no branch passes its " +
                         "condition, the run is stuck. Add a default branch (no condition) last.");
                     OnStuck?.Invoke();
                     return;
@@ -736,7 +736,7 @@ namespace Faolline.GraphCore
             // 5. OnExitActions
             foreach (var action in node.OnExitActions)
             {
-                if (action == null) { Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"Null action entry skipped on node '{node.Id}'."); continue; }
+                if (action == null) { GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{node.Id}|null-action", $"[GraphCore] Null action entry skipped on node '{node.Id}'."); continue; }
                 action.Execute(_context);
             }
 
@@ -788,7 +788,7 @@ namespace Faolline.GraphCore
             var targetGraph = subNode.TargetGraph;
             if (targetGraph == null)
             {
-                Logging.Error("GraphCore.Runtime", $"SubGraphNodeData.TargetGraph is null.");
+                Debug.LogError($"[GraphCore] SubGraphNodeData.TargetGraph is null.");
                 OnStuck?.Invoke();
                 return;
             }
@@ -802,7 +802,7 @@ namespace Faolline.GraphCore
 
             if (string.IsNullOrEmpty(targetGraph.EntryNodeId))
             {
-                Logging.Error("GraphCore.Runtime", $"SubGraph '{targetGraph.GraphId}' has no EntryNodeId.");
+                Debug.LogError($"[GraphCore] SubGraph '{targetGraph.GraphId}' has no EntryNodeId.");
                 OnStuck?.Invoke();
                 return;
             }

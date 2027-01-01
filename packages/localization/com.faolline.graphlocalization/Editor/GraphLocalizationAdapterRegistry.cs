@@ -1,6 +1,6 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 using UnityEditor;
 
 namespace Faolline.GraphLocalization.Editor
@@ -43,7 +43,7 @@ namespace Faolline.GraphLocalization.Editor
                 try { instance = (IGraphLocalizationAdapter)Activator.CreateInstance(type); }
                 catch (Exception ex)
                 {
-                    Logging.Warning("GraphLocalization.Validation", $"GraphLocalizationAdapterRegistry: Could not instantiate '{type.FullName}': {ex.Message}");
+                    Debug.LogWarning($"[GraphLocalization] GraphLocalizationAdapterRegistry: Could not instantiate '{type.FullName}': {ex.Message}");
                     continue;
                 }
 

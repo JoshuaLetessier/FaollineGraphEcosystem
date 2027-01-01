@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.BuiltIn.Editor;
 using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Tests;
-using Faolline.GraphLogging;
 using NUnit.Framework;
 using Unity.Localization;
 using Unity.Localization.Editor;
@@ -210,7 +209,7 @@ namespace Faolline.GraphLocalization.BuiltIn.Tests
             BuiltInReadFailure.Report(reason);
             LogAssert.NoUnexpectedReceived();
 
-            Logging.ResetWarningsOnce(); // entering Play mode does this
+            LocalizationWarnings.Reset(); // entering Play mode does this
             LogAssert.Expect(LogType.Warning, new Regex(reason.Message));
             BuiltInReadFailure.Report(reason);
         }

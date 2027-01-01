@@ -9,7 +9,6 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "com.faolline.graphlogging.Runtime",
         "com.faolline.accessibility.Runtime", "com.faolline.accessibility.UGUI"
     ],
     "includePlatforms": [],

@@ -1,9 +1,9 @@
+using UnityEngine;
 using Faolline.EditorTools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Faolline.GraphLogging;
 using UnityEditor;
 
 namespace Faolline.GraphLocalization.Editor
@@ -22,7 +22,6 @@ namespace Faolline.GraphLocalization.Editor
         public const string CheckMenuPath = "Faolline/Localization/Check Graph Texts Against Tables";
         public const string UpdateMenuPath = "Faolline/Localization/Update Graph Texts From Tables";
 
-        private const string LogCategory = "GraphLocalization.Validation";
         private const int ReportedEntries = 5;
 
         // ── Detection ───────────────────────────────────────────────────────────
@@ -114,11 +113,11 @@ namespace Faolline.GraphLocalization.Editor
             try
             {
                 var report = FormatReport(libName, Compare(libName, database, ReadTableTexts(libName, database)));
-                if (report != null) Logging.Warning(LogCategory, report);
+                if (report != null) Debug.LogWarning($"[GraphLocalization] {report}");
             }
             catch (Exception ex)
             {
-                Logging.Error(LogCategory, $"GraphTextSync: [{libName}] Graph-text check failed: {ex}");
+                Debug.LogError($"[GraphLocalization] GraphTextSync: [{libName}] Graph-text check failed: {ex}");
             }
         }
 
@@ -182,7 +181,7 @@ namespace Faolline.GraphLocalization.Editor
             }
 
             if (skipped.Count > 0)
-                Logging.Warning(LogCategory, $"GraphTextSync: {skipped.Count} graph text(s) not updated (no writer for " +
+                Debug.LogWarning($"[GraphLocalization] GraphTextSync: {skipped.Count} graph text(s) not updated (no writer for " +
                     "their lib, or the text is no longer in the graph): " +
                     string.Join(", ", skipped.Take(ReportedEntries).Select(d => $"{d.LibName}: {d.Location}")) +
                     (skipped.Count > ReportedEntries ? ", …" : "."));
@@ -203,10 +202,10 @@ namespace Faolline.GraphLocalization.Editor
                 adapter.ScanAndIndex(db);
                 var drifts = Compare(adapter.LibName, db, ReadTableTexts(adapter.LibName, db));
                 total += drifts.Count;
-                foreach (var d in drifts) Logging.Warning(LogCategory, $"GraphTextSync: [{adapter.LibName}] {d}");
+                foreach (var d in drifts) Debug.LogWarning($"[GraphLocalization] GraphTextSync: [{adapter.LibName}] {d}");
             }
-            if (total == 0) Logging.Report(LogCategory, "GraphTextSync: Every graph text matches its localization table.");
-            else Logging.Warning(LogCategory, $"GraphTextSync: {total} graph text(s) differ from their table (listed above). " +
+            if (total == 0) Debug.Log("[GraphLocalization] GraphTextSync: Every graph text matches its localization table.");
+            else Debug.LogWarning($"[GraphLocalization] GraphTextSync: {total} graph text(s) differ from their table (listed above). " +
                 $"The table is the reference; run {MenuLabel(UpdateMenuPath)} to copy the table texts into the graphs.");
         }
 
@@ -216,7 +215,7 @@ namespace Faolline.GraphLocalization.Editor
             var drifts = FindDrifts();
             if (drifts.Count == 0)
             {
-                Logging.Report(LogCategory, "GraphTextSync: Every graph text already matches its localization table.");
+                Debug.Log("[GraphLocalization] GraphTextSync: Every graph text already matches its localization table.");
                 return;
             }
             if (!EditorUtility.DisplayDialog(Tr.T("Update Graph Texts From Tables"),
@@ -224,7 +223,7 @@ namespace Faolline.GraphLocalization.Editor
                 return;
 
             int applied = ApplyAll(drifts);
-            Logging.Report(LogCategory, $"GraphTextSync: Updated {applied}/{drifts.Count} graph text(s) from their table.");
+            Debug.Log($"[GraphLocalization] GraphTextSync: Updated {applied}/{drifts.Count} graph text(s) from their table.");
         }
 
         // ── Helpers ─────────────────────────────────────────────────────────────

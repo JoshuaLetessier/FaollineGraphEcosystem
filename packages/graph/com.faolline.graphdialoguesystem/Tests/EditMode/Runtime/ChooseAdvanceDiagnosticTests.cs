@@ -65,5 +65,28 @@ namespace Faolline.GraphDialogue.Tests
             }
             finally { Object.DestroyImmediate(graph); }
         }
+
+        [Test]
+        public void ARepeatedIgnoredCall_WarnsOnlyOnce()
+        {
+            var graph = LineThenEnd();
+            try
+            {
+                var player = new DialoguePlayer(graph, new DialogueContext(),
+                    new CsvLocalizationProvider(DialoguePlayerTestGraphs.Csv, "en"));
+                player.Start();     // on the line
+
+                LogAssert.Expect(LogType.Warning, new Regex("Choose.*not paused at a choice"));
+                player.Choose("anything");
+                player.Choose("anything");
+
+                player.Advance();   // the dialogue ends
+                LogAssert.Expect(LogType.Warning, new Regex("Advance.*not paused on a line"));
+                player.Advance();
+                player.Advance();
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { Object.DestroyImmediate(graph); }
+        }
     }
 }

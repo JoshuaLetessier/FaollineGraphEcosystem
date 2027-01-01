@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -45,7 +44,7 @@ namespace Faolline.GraphGameFlow
             }
 
             var reason = $"DirectGraphCatalog has no graph registered for id '{graphId}'.";
-            Logging.Error("GraphGameFlow.Runtime", $"{reason}");
+            Debug.LogError($"[GraphGameFlow] {reason}");
             onFailed?.Invoke(reason);
         }
 

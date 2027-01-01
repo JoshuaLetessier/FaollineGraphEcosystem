@@ -11,8 +11,7 @@
   "licensesUrl": "",
   "dependencies": {
     "com.faolline.foundation.editor": "0.1.0",
-    "com.faolline.graphcore": "0.51.0",
-    "com.faolline.graphlogging": "0.5.0"
+    "com.faolline.graphcore": "0.51.0"
   },
   "keywords": [
     "graph",

@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue
 {
@@ -38,7 +37,7 @@ namespace Faolline.GraphDialogue
         {
             if (_dialogueGraph == null)
             {
-                Logging.Warning("GraphDialogue.Runtime", "PlayDialogueAction: no dialogue graph assigned; skipping.");
+                Debug.LogWarning("[GraphDialogue] PlayDialogueAction: no dialogue graph assigned; skipping.");
                 return;
             }
 

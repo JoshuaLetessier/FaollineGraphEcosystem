@@ -1,6 +1,6 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.17.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphlogging` ≥ 0.5.0
+**Version**: 0.17.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.51.0, `com.faolline.foundation.editor` ≥ 0.1.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit

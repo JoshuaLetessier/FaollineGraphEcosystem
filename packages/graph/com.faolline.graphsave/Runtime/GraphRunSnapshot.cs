@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphSave
@@ -188,8 +187,8 @@ namespace Faolline.GraphSave
                 var frame = path[i];
                 if (frame.ContextMode != GraphRunContextMode.Fresh) continue;
                 if (i == last && frame.NodeId == runner.CurrentGraph?.EntryNodeId) continue;
-                Logging.Error("GraphSave.Runtime",
-                    $"Capture: frame {i} (graph '{frame.GraphId}') runs on its own fresh context, whose values are not saved; " +
+                Debug.LogError(
+                    $"[GraphSave] Capture: frame {i} (graph '{frame.GraphId}') runs on its own fresh context, whose values are not saved; " +
                     "restoring this snapshot restarts that frame from its graph's defaults.");
             }
         }
@@ -259,7 +258,7 @@ namespace Faolline.GraphSave
                 // Check the whole stack BEFORE applying anything: a refused restore leaves context and runner as they were.
                 if (!TryValidate(graph, out var error))
                 {
-                    Logging.Error("GraphSave.Runtime", $"Restore refused: {error.Message} Nothing was changed.");
+                    Debug.LogError($"[GraphSave] Restore refused: {error.Message} Nothing was changed.");
                     return;
                 }
                 ApplyTo(context, replaceCollections: true);
@@ -304,31 +303,31 @@ namespace Faolline.GraphSave
                     if (int.TryParse(p.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
                         context.Set<int>(p.Key, i);
                     else
-                        Logging.Warning("GraphSave.Runtime", $"Skipping param '{p.Key}': cannot parse '{p.Value}' as int.");
+                        Debug.LogWarning($"[GraphSave] Skipping param '{p.Key}': cannot parse '{p.Value}' as int.");
                     break;
                 case "float":
                     if (float.TryParse(p.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var f))
                         context.Set<float>(p.Key, f);
                     else
-                        Logging.Warning("GraphSave.Runtime", $"Skipping param '{p.Key}': cannot parse '{p.Value}' as float.");
+                        Debug.LogWarning($"[GraphSave] Skipping param '{p.Key}': cannot parse '{p.Value}' as float.");
                     break;
                 case "vector2":
                     if (TryParseComponents(p.Value, 2, out var v2))
                         context.Set<Vector2>(p.Key, new Vector2(v2[0], v2[1]));
                     else
-                        Logging.Warning("GraphSave.Runtime", $"Skipping param '{p.Key}': cannot parse '{p.Value}' as Vector2.");
+                        Debug.LogWarning($"[GraphSave] Skipping param '{p.Key}': cannot parse '{p.Value}' as Vector2.");
                     break;
                 case "vector3":
                     if (TryParseComponents(p.Value, 3, out var v3))
                         context.Set<Vector3>(p.Key, new Vector3(v3[0], v3[1], v3[2]));
                     else
-                        Logging.Warning("GraphSave.Runtime", $"Skipping param '{p.Key}': cannot parse '{p.Value}' as Vector3.");
+                        Debug.LogWarning($"[GraphSave] Skipping param '{p.Key}': cannot parse '{p.Value}' as Vector3.");
                     break;
                 case "color":
                     if (TryParseComponents(p.Value, 4, out var c))
                         context.Set<Color>(p.Key, new Color(c[0], c[1], c[2], c[3]));
                     else
-                        Logging.Warning("GraphSave.Runtime", $"Skipping param '{p.Key}': cannot parse '{p.Value}' as Color.");
+                        Debug.LogWarning($"[GraphSave] Skipping param '{p.Key}': cannot parse '{p.Value}' as Color.");
                     break;
                 default:
                     context.Set<string>(p.Key, p.Value ?? string.Empty);

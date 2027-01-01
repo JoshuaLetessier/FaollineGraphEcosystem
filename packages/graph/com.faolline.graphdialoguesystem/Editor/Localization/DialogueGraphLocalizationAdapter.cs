@@ -127,8 +127,8 @@ namespace Faolline.GraphDialogue.Editor
                 if (firstById.TryGetValue(speaker.SpeakerId, out var first))
                 {
                     if (LocalizationTableNames.GroupComparisonKey(first.group) != LocalizationTableNames.GroupComparisonKey(group))
-                        Faolline.GraphLogging.Logging.Error("GraphLocalization.Validation",
-                            $"Speaker id '{speaker.SpeakerId}' is used by '{first.path}' (table group " +
+                        Debug.LogError(
+                            $"[GraphLocalization] Speaker id '{speaker.SpeakerId}' is used by '{first.path}' (table group " +
                             $"'{first.group}') and '{path}' (table group '{group}'). One name key cannot live in two " +
                             $"tables: it stays in '{first.group}'. Give each speaker a unique id, or the same group.");
                     continue;

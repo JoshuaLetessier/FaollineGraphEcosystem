@@ -1,6 +1,6 @@
 # Faolline GraphGameFlow — Addressables Bridge
 
-**Version**: 0.8.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphgameflow` ≥ 0.20.0, `com.unity.addressables` ≥ 2.2.2, `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.8.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphgameflow` ≥ 0.20.0, `com.unity.addressables` ≥ 2.2.2
 
 Optional T3 adapter: an `ISceneLoader`/`ISceneUnloader` (from `com.faolline.graphgameflow`) backed by
 `com.unity.addressables`, so `LoadSceneAction`/`UnloadSceneAction` can load a scene by **Addressable key**
@@ -132,11 +132,7 @@ Same conventions as the rest of the ecosystem: `[GraphGameFlow]` log prefix on m
 
 ## Diagnostics
 
-Every class in this package (`AddressablesSceneLoader`, `AddressablesGraphCatalog`,
-`PreloadNextChapterAction`, and the Editor key-provider tools) logs through the shared
-`com.faolline.graphlogging` facade instead of raw `Debug.Log`, so its `"GraphGameFlow"`-category
-messages can be toggled off from **Faolline ▸ Diagnostics ▸ Log Settings** alongside the rest of the
-ecosystem.
+Messages go to the Unity console, prefixed `[GraphGameFlow]`.
 
 ## Changelog
 

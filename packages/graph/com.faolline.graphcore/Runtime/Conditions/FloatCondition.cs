@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore
 {
@@ -47,13 +46,13 @@ namespace Faolline.GraphCore
                 if (!context.TryGet<float>(_variable, out value))
                 {
                     if (_warnOnMissing)
-                        Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|missing|{_variable.DisplayName}", $"FloatCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
+                        GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|missing|{_variable.DisplayName}", $"[GraphCore] FloatCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
                     return false;
                 }
             }
             catch (System.InvalidCastException)
             {
-                Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|type|{_variable.DisplayName}", $"FloatCondition '{name}': variable '{_variable.DisplayName}' is not a float, evaluates to false.");
+                GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|type|{_variable.DisplayName}", $"[GraphCore] FloatCondition '{name}': variable '{_variable.DisplayName}' is not a float, evaluates to false.");
                 return false;
             }
             return _operator.Matches(value.CompareTo(_expectedValue));

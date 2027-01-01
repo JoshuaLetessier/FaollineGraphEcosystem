@@ -1,6 +1,6 @@
 # com.faolline.startergraph
 
-**Version**: 0.12.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphlogging` ≥ 0.5.0
+**Version**: 0.12.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0
 
 **Template to fork — not for distribution.**
 

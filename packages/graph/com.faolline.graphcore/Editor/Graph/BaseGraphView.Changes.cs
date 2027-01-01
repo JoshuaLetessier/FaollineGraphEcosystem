@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -116,7 +115,7 @@ namespace Faolline.GraphCore.Editor
                     if (cycleResult.HasCycle)
                     {
                         var path = string.Join(" → ", cycleResult.CyclePath);
-                        Logging.Error("GraphCore.Editor", $"Cycle detected: {path}");
+                        Debug.LogError($"[GraphCore] Cycle detected: {path}");
                         edges.Remove(edge);
                         continue;
                     }

@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -230,24 +229,24 @@ namespace Faolline.GraphGameFlow
             {
                 if (snapshot == null)
                 {
-                    Logging.Warning("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: null snapshot; ignored.");
+                    Debug.LogWarning("[GraphGameFlow] GraphFlowDriver.Boot: null snapshot; ignored.");
                     return;
                 }
                 if (_running)
                 {
-                    Logging.Warning("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: already running; ignored.");
+                    Debug.LogWarning("[GraphGameFlow] GraphFlowDriver.Boot: already running; ignored.");
                     return;
                 }
                 if (_graph == null)
                 {
-                    Logging.Warning("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: no graph assigned; staying inert.");
+                    Debug.LogWarning("[GraphGameFlow] GraphFlowDriver.Boot: no graph assigned; staying inert.");
                     return;
                 }
                 // Checked before the context or the runner is touched: a refused snapshot changes nothing.
                 if (snapshot.HasStack && !snapshot.TryValidate(_graph, out var pathError))
                 {
-                    Logging.Error("GraphGameFlow.Runtime",
-                        $"GraphFlowDriver.Boot: the snapshot does not match graph '{_graph.name}': {pathError.Message} Staying inert.");
+                    Debug.LogError(
+                        $"[GraphGameFlow] GraphFlowDriver.Boot: the snapshot does not match graph '{_graph.name}': {pathError.Message} Staying inert.");
                     return;
                 }
 
@@ -296,17 +295,17 @@ namespace Faolline.GraphGameFlow
         {
             if (_running)
             {
-                Logging.Warning("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: already running; ignored.");
+                Debug.LogWarning("[GraphGameFlow] GraphFlowDriver.Boot: already running; ignored.");
                 return;
             }
             if (_graph == null)
             {
-                Logging.Warning("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: no graph assigned; staying inert.");
+                Debug.LogWarning("[GraphGameFlow] GraphFlowDriver.Boot: no graph assigned; staying inert.");
                 return;
             }
             if (!HasValidStart(_graph))
             {
-                Logging.Error("GraphGameFlow.Runtime", "GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
+                Debug.LogError("[GraphGameFlow] GraphFlowDriver.Boot: graph has no valid start node (check EntryNodeId); staying inert.");
                 return;
             }
 
@@ -507,8 +506,8 @@ namespace Faolline.GraphGameFlow
             if (_autoAdvancePending && guard >= MaxAutoAdvanceSteps)
             {
                 _autoAdvancePending = false;
-                Logging.Warning("GraphGameFlow.Runtime", 
-                    $"Auto-advance exceeded {MaxAutoAdvanceSteps} steps in one pass — likely " +
+                Debug.LogWarning( 
+                    $"[GraphGameFlow] Auto-advance exceeded {MaxAutoAdvanceSteps} steps in one pass — likely " +
                     "a cycle with no pause node (no await-signal, timed wait, choice, or end anywhere on the " +
                     "loop). Stopping here instead of advancing forever. Add a pause point on the cycle, or " +
                     "disable AutoAdvance and drive this stretch of the flow manually.");

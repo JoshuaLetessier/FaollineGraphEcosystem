@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -48,7 +47,7 @@ namespace Faolline.GraphCore.Editor
             template.Capture(nodes, edges);
             AssetDatabase.CreateAsset(template, path);
             AssetDatabase.SaveAssets();
-            Logging.Report("GraphCore.Editor", $"Template saved: {path} ({nodes.Count} nodes, {edges.Count} internal edges).");
+            Debug.Log($"[GraphCore] Template saved: {path} ({nodes.Count} nodes, {edges.Count} internal edges).");
         }
 
         private void InsertTemplate(GraphTemplate template, Vector2 insertPosition)

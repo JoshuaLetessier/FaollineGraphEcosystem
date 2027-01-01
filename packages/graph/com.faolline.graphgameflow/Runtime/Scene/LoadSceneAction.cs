@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -39,7 +38,7 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(_sceneName))
             {
-                Logging.Error("GraphGameFlow.Runtime", "LoadSceneAction has an empty scene name; ignored.");
+                Debug.LogError("[GraphGameFlow] LoadSceneAction has an empty scene name; ignored.");
                 return;
             }
 

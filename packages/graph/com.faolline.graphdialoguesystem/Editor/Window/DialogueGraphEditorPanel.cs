@@ -8,7 +8,6 @@ using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
 using Faolline.GraphLocalization;
 using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.Editor
 {
@@ -404,7 +403,7 @@ namespace Faolline.GraphDialogue.Editor
             WireRunPanel();
             ShowRunPanel(true);
 
-            // The Run panel and the status line show where the session is; the step trace is Info (opt-in).
+            // The Run panel and the status line show where the session is.
             _player.OnLine += step =>
             {
                 var who = string.IsNullOrEmpty(step.SpeakerId) ? string.Empty : step.SpeakerId + ": ";
@@ -412,7 +411,6 @@ namespace Faolline.GraphDialogue.Editor
                 AddToHistory(step.NodeId, who + step.ResolvedText);
                 ShowStep(LineStepInfo(step));
                 Speak(step);
-                Logging.Info("GraphDialogue.Editor", $"Line [{step.SpeakerId}] {step.ResolvedText}");
             };
             _player.OnChoices += step =>
             {
@@ -421,7 +419,6 @@ namespace Faolline.GraphDialogue.Editor
                 SetStatus(Tr.F("⏸ Choice: {0} option(s), pick one with Choose.", AvailableChoices.Count));
                 AddToHistory(step.NodeId, Tr.F("Choice ({0} option(s))", AvailableChoices.Count));
                 ShowStep(ChoiceStepInfo(step));
-                Logging.Info("GraphDialogue.Editor", $"Choice at {step.NodeId} ({step.Options.Count} options)");
             };
             _player.OnEnded += step =>
             {
@@ -429,14 +426,13 @@ namespace Faolline.GraphDialogue.Editor
                 _waitingChoice = null;
                 SetStatus(Tr.F("■ Ended: {0}.", step.EndReason));
                 ShowStep(new RunStepInfo { Kind = RunStepKind.Ended, Text = Tr.F("Ended: {0}", step.EndReason) });
-                Logging.Info("GraphDialogue.Editor", $"Ended: {step.EndReason}");
             };
             _player.OnStuck += () =>
             {
                 _waitingChoice = null;
                 SetStatus(Tr.T("⚠ Stuck: no valid branch from this node."), warning: true);
                 ShowStep(new RunStepInfo { Kind = RunStepKind.Stuck, Text = Tr.T("Stuck: no valid branch from this node.") });
-                Logging.Warning("GraphDialogue.Editor", $"'{graph.name}' is stuck: no valid branch from the current node.");
+                Debug.LogWarning($"[GraphDialogue] '{graph.name}' is stuck: no valid branch from the current node.");
             };
             _player.OnWaitingForSignal += (line, signal) =>
                 ShowStep(new RunStepInfo { Kind = RunStepKind.Waiting, Text = line?.ResolvedText, Caption = $"awaits {signal}" });

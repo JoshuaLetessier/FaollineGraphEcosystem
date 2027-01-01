@@ -1,7 +1,6 @@
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphStandard;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphTest
 {
@@ -37,7 +36,7 @@ namespace Faolline.GraphTest
         {
             if (_graph == null)
             {
-                Logging.Warning("GraphTest.Runtime", "ReactiveSampleDriver: no graph assigned; staying inert.");
+                Debug.LogWarning("[GraphTest] ReactiveSampleDriver: no graph assigned; staying inert.");
                 return;
             }
             _context = new BaseContext();

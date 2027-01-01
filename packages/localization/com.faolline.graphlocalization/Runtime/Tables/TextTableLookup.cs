@@ -1,5 +1,5 @@
+using UnityEngine;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphLocalization
 {
@@ -38,7 +38,7 @@ namespace Faolline.GraphLocalization
             if (_collections.Count == 0 && !_warnedNoCollections)
             {
                 _warnedNoCollections = true;
-                Logging.Warning("GraphLocalization.Playback", "The localization manifest has no table collections to " +
+                Debug.LogWarning("[GraphLocalization] The localization manifest has no table collections to " +
                     "search. Run Faolline ▸ Localization ▸ Build All Tables to (re)generate the manifest.");
             }
 
@@ -70,8 +70,8 @@ namespace Faolline.GraphLocalization
             if (!_collectionSet.Contains(collection))
             {
                 if (_unknownTablesReported.Add(table))
-                    Logging.Warning("GraphLocalization.Playback",
-                        $"Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
+                    Debug.LogWarning(
+                        $"[GraphLocalization] Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
                         "or tables not rebuilt). Searching every table instead — run Faolline ▸ Localization ▸ Build All " +
                         "Tables, and look graphs up by their asset name.");
                 return Resolve(key);

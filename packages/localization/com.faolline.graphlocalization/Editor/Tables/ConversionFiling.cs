@@ -1,7 +1,7 @@
+using UnityEngine;
 using Faolline.EditorTools;
 using System;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 using UnityEditor;
 
 namespace Faolline.GraphLocalization.Editor
@@ -13,7 +13,6 @@ namespace Faolline.GraphLocalization.Editor
     /// </summary>
     internal static class ConversionFiling
     {
-        private const string LogCategory = "GraphLocalization.AutoBuild";
         private const string UpgradeMapTypeName = "LocalizationUpgradeMap"; // com.unity.localization, not referenced here
 
         /// <summary>Where a table was, relative to the folder the build files this system's tables under.</summary>
@@ -73,7 +72,7 @@ namespace Faolline.GraphLocalization.Editor
 
             foreach (var (table, folder) in unfiled) TableBuild.MoveIfNeeded(table, folder);
             AssetDatabase.SaveAssets();
-            Logging.Report(LogCategory, $"{unfiled.Count} table(s) filed under {store.CollectionsRoot}. Next: " +
+            Debug.Log($"[GraphLocalization] {unfiled.Count} table(s) filed under {store.CollectionsRoot}. Next: " +
                 $"{ConversionCheck.MenuPath.Replace("/", " ▸ ")} if you kept the old tables, then Build All Tables.");
         }
 

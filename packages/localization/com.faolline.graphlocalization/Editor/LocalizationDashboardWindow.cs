@@ -2,7 +2,6 @@ using Faolline.EditorTools;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Faolline.GraphLogging;
 using UnityEditor;
 using UnityEngine;
 
@@ -180,7 +179,7 @@ namespace Faolline.GraphLocalization.Editor
             AssetDatabase.CreateAsset(asset, path);
             AssetDatabase.SaveAssets();
             Selection.activeObject = asset;
-            Logging.Report("GraphLocalization.AutoBuild", $"Created LocalizationSettingsAsset at {path}");
+            Debug.Log($"[GraphLocalization] Created LocalizationSettingsAsset at {path}");
         }
 
         private void DrawLibReport(LibReport report)

@@ -4,8 +4,7 @@
     "references": [
         "com.faolline.graphlocalization.Runtime",
         "com.faolline.graphlocalization.Editor",
-        "com.faolline.graphlocalization.Localization.BuiltIn",
-        "com.faolline.graphlogging.Runtime"
+        "com.faolline.graphlocalization.Localization.BuiltIn"
     ],
     "includePlatforms": [
         "Editor"

@@ -123,5 +123,15 @@ namespace Faolline.GraphDialogue.UI.Tests
             LogAssert.Expect(LogType.Warning, new Regex("only 1 choice buttons"));
             _view.ShowChoices(Choices(("a", "A", true), ("b", "B", true)));
         }
+
+        [Test]
+        public void SurplusOptions_ShownAgain_WarnOnlyOnce()
+        {
+            Build(1);
+            LogAssert.Expect(LogType.Warning, new Regex("only 1 choice buttons"));
+            _view.ShowChoices(Choices(("a", "A", true), ("b", "B", true)));
+            _view.ShowChoices(Choices(("a", "A", true), ("b", "B", true)));
+            LogAssert.NoUnexpectedReceived();
+        }
     }
 }

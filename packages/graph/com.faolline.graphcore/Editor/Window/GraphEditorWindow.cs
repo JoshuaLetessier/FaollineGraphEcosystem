@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -169,7 +168,7 @@ namespace Faolline.GraphCore.Editor
             if (graph == null) return;
             if (!GraphEditorWindowRegistry.HasPanel(graph.GetType()))
             {
-                Logging.Warning("GraphCore.Editor", $"Graph Editor: no panel registered for '{graph.GetType().Name}'.");
+                Debug.LogWarning($"[GraphCore] Graph Editor: no panel registered for '{graph.GetType().Name}'.");
                 return;
             }
             EnsureUi();

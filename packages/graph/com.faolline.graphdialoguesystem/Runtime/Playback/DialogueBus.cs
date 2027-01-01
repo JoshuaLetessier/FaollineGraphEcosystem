@@ -1,6 +1,6 @@
+using UnityEngine;
 using System;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue
 {
@@ -68,15 +68,11 @@ namespace Faolline.GraphDialogue
         {
             if (graph == null)
             {
-                Logging.Warning("GraphDialogue.Runtime", "DialogueBus.Play: null graph; ignored.");
+                Debug.LogWarning("[GraphDialogue] DialogueBus.Play: null graph; ignored.");
                 return;
             }
 
-            if (_player != null)
-            {
-                Logging.Info("GraphDialogue.Runtime", "DialogueBus.Play: stopping previous dialogue.");
-                StopInternal();
-            }
+            if (_player != null) StopInternal();
 
             _onEndedCallback = onEnded;
 

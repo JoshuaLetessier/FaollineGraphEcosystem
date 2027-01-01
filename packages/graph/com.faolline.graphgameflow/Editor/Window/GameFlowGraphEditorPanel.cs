@@ -6,7 +6,6 @@ using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
 using Faolline.GraphGameFlow;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow.Editor
@@ -60,7 +59,7 @@ namespace Faolline.GraphGameFlow.Editor
             var report = GraphValidator.Validate(LoadedGraph);
             if (report.Issues.Count == 0)
             {
-                Logging.Report("GraphGameFlow.Editor", "Validation passed: no issues.");
+                Debug.Log("[GraphGameFlow] Validation passed: no issues.");
                 return;
             }
 
@@ -68,9 +67,9 @@ namespace Faolline.GraphGameFlow.Editor
             {
                 var msg = $"{issue.Severity}: {issue.Message}" +
                           (string.IsNullOrEmpty(issue.NodeId) ? "" : Tr.F(" (node {0})", issue.NodeId));
-                if (issue.Severity == GraphIssueSeverity.Error) Logging.Error("GraphGameFlow.Editor", msg);
-                else if (issue.Severity == GraphIssueSeverity.Warning) Logging.Warning("GraphGameFlow.Editor", msg);
-                else Logging.Report("GraphGameFlow.Editor", msg);
+                if (issue.Severity == GraphIssueSeverity.Error) Debug.LogError($"[GraphGameFlow] {msg}");
+                else if (issue.Severity == GraphIssueSeverity.Warning) Debug.LogWarning($"[GraphGameFlow] {msg}");
+                else Debug.Log($"[GraphGameFlow] {msg}");
             }
         }
 
@@ -132,7 +131,7 @@ namespace Faolline.GraphGameFlow.Editor
             }
             catch (GraphCycleException ex)
             {
-                Logging.Error("GraphGameFlow.Editor", $"Cycle detected in graph: {ex.CyclicGraphId}. Run aborted.");
+                Debug.LogError($"[GraphGameFlow] Cycle detected in graph: {ex.CyclicGraphId}. Run aborted.");
                 Show(RunStepKind.Stuck, Tr.T("Cycle detected: the run cannot start."));
                 return;
             }
@@ -226,7 +225,7 @@ namespace Faolline.GraphGameFlow.Editor
             }
             if (steps >= MaxSteps)
             {
-                Logging.Error("GraphGameFlow.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
+                Debug.LogError($"[GraphGameFlow] Run aborted after {MaxSteps} steps: possible infinite loop.");
                 Show(RunStepKind.Stuck, Tr.F("Aborted after {0} steps: possible infinite loop.", MaxSteps));
                 return;
             }

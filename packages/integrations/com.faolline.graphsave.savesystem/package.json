@@ -9,8 +9,7 @@
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/integrations/com.faolline.graphsave.savesystem/README.md",
   "dependencies": {
     "com.faolline.graphsave": "0.11.0",
-    "com.faolline.savesystem.core": "1.0.0",
-    "com.faolline.graphlogging": "0.3.0"
+    "com.faolline.savesystem.core": "1.0.0"
   },
   "keywords": [
     "graph",

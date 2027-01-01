@@ -21,7 +21,7 @@ Dépôt `FaollineToolsForUnity`, affiché « Faolline Tools for Unity », licenc
 
 ```
 packages/
-  foundation/      logging, editor, installer
+  foundation/      editor, installer
   accessibility/   accessibility
   localization/    localization
   save/            core, json, playerprefs
@@ -57,7 +57,6 @@ Identifiants `com.faolline.<domaine>.<outil>`. Le nom d'assembly suit l'identifi
 
 | v1 | v2 | Espace de noms v2 |
 |---|---|---|
-| `graphlogging` | `com.faolline.foundation.logging` | `Faolline.Diagnostics` |
 | (code dupliqué : traduction, préférences) | `com.faolline.foundation.editor` | `Faolline.EditorTools` |
 | (sélecteurs de modules) | `com.faolline.foundation.installer` | `Faolline.Installer` |
 | `accessibility` | `com.faolline.accessibility` (inchangé) | `Faolline.Accessibility` |
@@ -77,8 +76,9 @@ Identifiants `com.faolline.<domaine>.<outil>`. Le nom d'assembly suit l'identifi
 | `starterGraph` | `com.faolline.graph.starter` | `Faolline.Graph.Starter` |
 | `graphTest` | `com.faolline.graph.sandbox` | `Faolline.Graph.Sandbox` |
 
-L'espace de noms des journaux n'est **pas** `Faolline.Logging` : la classe s'appelle `Logging`, et tout appel
-`Logging.Error(...)` écrit sous `Faolline.*` désignerait alors l'espace de noms et ne compilerait plus.
+`graphlogging` est **supprimé** (décision du 1er janvier 2027) : les messages vont dans la console Unity avec le même
+préfixe, un avertissement qui se répète ne sort qu'une fois par cause, et un projet v1 supprime son asset
+`GraphLoggingSettings`.
 
 ## 4. Versions et distribution
 

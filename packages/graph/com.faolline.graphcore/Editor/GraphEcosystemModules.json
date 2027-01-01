@@ -12,20 +12,12 @@
       "dependsOn": []
     },
     {
-      "displayName": "Graph Logging (shared diagnostics)",
-      "package": "com.faolline.graphlogging",
-      "folder": "foundation",
-      "version": "0.5.0",
-      "required": true,
-      "dependsOn": [ "com.faolline.foundation.editor" ]
-    },
-    {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graphcore",
       "folder": "graph",
       "version": "0.51.0",
       "required": true,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor" ]
     },
     {
       "displayName": "Graph Standard (buffer)",
@@ -33,7 +25,7 @@
       "folder": "graph",
       "version": "0.22.0",
       "required": true,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.graphcore" ]
     },
     {
       "displayName": "Graph Localization",
@@ -41,7 +33,7 @@
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphlogging", "com.faolline.graphcore" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore" ]
     },
     {
       "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
@@ -65,7 +57,7 @@
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graphcore", "com.faolline.graphlocalization" ]
     },
     {
       "displayName": "Graph Save",
@@ -73,7 +65,7 @@
       "folder": "graph",
       "version": "0.12.1",
       "required": false,
-      "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.graphcore" ]
     },
     {
       "displayName": "Graph Save — Save System bridge",
@@ -81,7 +73,7 @@
       "folder": "integrations",
       "version": "0.3.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphsave", "com.faolline.savesystem.core", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.graphsave", "com.faolline.savesystem.core" ]
     },
     {
       "displayName": "↳ Save System (backend)",
@@ -97,7 +89,7 @@
       "folder": "graph",
       "version": "0.26.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphsave", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphsave" ]
     },
     {
       "displayName": "Graph GameFlow — Addressables bridge",
@@ -105,7 +97,7 @@
       "folder": "integrations",
       "version": "0.8.0",
       "required": false,
-      "dependsOn": [ "com.faolline.graphgameflow", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.graphgameflow" ]
     },
     {
       "displayName": "↳ Addressables backend",
@@ -121,7 +113,7 @@
       "folder": "graph",
       "version": "0.20.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphlocalization" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",
@@ -129,7 +121,7 @@
       "folder": "graph",
       "version": "0.9.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem", "com.faolline.graphlogging" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graphcore", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem" ]
     }
   ]
 }

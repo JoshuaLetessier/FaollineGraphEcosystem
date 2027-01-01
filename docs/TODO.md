@@ -224,6 +224,8 @@ raw BaseGraph, no use for it") is already the actual shipped behavior — just t
 
 ### `graphlogging` — due for a future upgrade
 
+**Removed in v2** (2027-01-01): the package no longer exists.
+
 **Status:** resolved, 2026-08-18 (graphlogging 0.2.0) — shipped as per-group defaults, not the dashboard
 shape originally floated (see decision trail below).
 **Origin:** doc review session, 2026-08-17 — flagged in passing while reviewing the package's README, no

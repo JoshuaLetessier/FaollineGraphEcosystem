@@ -21,8 +21,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.foundation.editor": "0.1.0",
-        "com.faolline.graphlogging": "0.5.0"
+        "com.faolline.foundation.editor": "0.1.0"
       }
     },
     "com.faolline.graphdialoguesystem": {
@@ -34,7 +33,6 @@
         "com.faolline.accessibility": "0.12.0",
         "com.faolline.graphcore": "0.49.0",
         "com.faolline.graphlocalization": "0.15.0",
-        "com.faolline.graphlogging": "0.5.0",
         "com.unity.ugui": "2.0.0"
       }
     },
@@ -46,8 +44,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.unity.modules.physics": "1.0.0",
         "com.faolline.graphcore": "0.48.0",
-        "com.faolline.graphsave": "0.11.0",
-        "com.faolline.graphlogging": "0.5.0"
+        "com.faolline.graphsave": "0.11.0"
       }
     },
     "com.faolline.graphgameflow.addressables": {
@@ -56,8 +53,7 @@
       "source": "local",
       "dependencies": {
         "com.faolline.graphgameflow": "0.20.0",
-        "com.unity.addressables": "2.2.2",
-        "com.faolline.graphlogging": "0.3.0"
+        "com.unity.addressables": "2.2.2"
       }
     },
     "com.faolline.graphimport": {
@@ -69,8 +65,7 @@
         "com.faolline.graphcore": "0.44.0",
         "com.faolline.graphstandard": "0.18.0",
         "com.faolline.graphdialoguesystem": "0.22.0",
-        "com.unity.nuget.newtonsoft-json": "3.2.2",
-        "com.faolline.graphlogging": "0.5.0"
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
       }
     },
     "com.faolline.graphlocalization": {
@@ -79,16 +74,7 @@
       "source": "local",
       "dependencies": {
         "com.faolline.foundation.editor": "0.1.0",
-        "com.faolline.graphcore": "0.51.0",
-        "com.faolline.graphlogging": "0.5.0"
-      }
-    },
-    "com.faolline.graphlogging": {
-      "version": "file:../../packages/foundation/com.faolline.graphlogging",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.faolline.foundation.editor": "0.1.0"
+        "com.faolline.graphcore": "0.51.0"
       }
     },
     "com.faolline.graphquest": {
@@ -99,8 +85,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.graphcore": "0.48.0",
         "com.faolline.graphstandard": "0.20.0",
-        "com.faolline.graphlocalization": "0.11.0",
-        "com.faolline.graphlogging": "0.5.0"
+        "com.faolline.graphlocalization": "0.11.0"
       }
     },
     "com.faolline.graphsave": {
@@ -109,8 +94,7 @@
       "source": "local",
       "dependencies": {
         "com.unity.modules.jsonserialize": "1.0.0",
-        "com.faolline.graphcore": "0.44.0",
-        "com.faolline.graphlogging": "0.3.0"
+        "com.faolline.graphcore": "0.44.0"
       }
     },
     "com.faolline.graphsave.savesystem": {
@@ -119,8 +103,7 @@
       "source": "local",
       "dependencies": {
         "com.faolline.graphsave": "0.11.0",
-        "com.faolline.savesystem.core": "1.0.0",
-        "com.faolline.graphlogging": "0.3.0"
+        "com.faolline.savesystem.core": "1.0.0"
       }
     },
     "com.faolline.graphstandard": {
@@ -128,8 +111,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.graphcore": "0.48.0",
-        "com.faolline.graphlogging": "0.3.0"
+        "com.faolline.graphcore": "0.48.0"
       }
     },
     "com.faolline.graphtest": {
@@ -140,8 +122,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.startergraph": "0.10.0",
         "com.faolline.graphcore": "0.48.0",
-        "com.faolline.graphstandard": "0.20.0",
-        "com.faolline.graphlogging": "0.3.0"
+        "com.faolline.graphstandard": "0.20.0"
       }
     },
     "com.faolline.savesystem.core": {
@@ -174,8 +155,7 @@
       "source": "local",
       "dependencies": {
         "com.faolline.foundation.editor": "0.1.0",
-        "com.faolline.graphcore": "0.48.0",
-        "com.faolline.graphlogging": "0.5.0"
+        "com.faolline.graphcore": "0.48.0"
       }
     },
     "com.unity.addressables": {

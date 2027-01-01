@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphTest
 {
@@ -19,7 +18,7 @@ namespace Faolline.GraphTest
         /// <inheritdoc/>
         public override void Execute(BaseContext context)
         {
-            Logging.Report("GraphTest.Runtime", $"Action: {_message}");
+            Debug.Log($"[GraphTest] Action: {_message}");
         }
     }
 }

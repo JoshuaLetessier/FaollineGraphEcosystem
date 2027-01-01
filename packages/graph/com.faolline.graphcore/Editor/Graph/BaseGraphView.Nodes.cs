@@ -2,7 +2,6 @@ using Faolline.EditorTools;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
@@ -30,7 +29,7 @@ namespace Faolline.GraphCore.Editor
         {
             if (graphType == null || factory == null)
             {
-                Logging.Warning("GraphCore.Editor", "GraphEditorWindowRegistry.RegisterPanel: null graphType/factory ignored.");
+                Debug.LogWarning("[GraphCore] GraphEditorWindowRegistry.RegisterPanel: null graphType/factory ignored.");
                 return;
             }
             Panels[graphType] = factory;
@@ -69,7 +68,7 @@ namespace Faolline.GraphCore.Editor
         {
             if (graphType == null || opener == null)
             {
-                Logging.Warning("GraphCore.Editor", "GraphEditorWindowRegistry.Register: null graphType/opener ignored.");
+                Debug.LogWarning("[GraphCore] GraphEditorWindowRegistry.Register: null graphType/opener ignored.");
                 return;
             }
             Openers[graphType] = opener;
@@ -113,12 +112,12 @@ namespace Faolline.GraphCore.Editor
             {
                 Selection.activeObject = graph;
                 EditorGUIUtility.PingObject(graph);
-                Logging.Warning("GraphCore.Editor", $"No editor registered for graph type '{graph.GetType().Name}'; " +
+                Debug.LogWarning($"[GraphCore] No editor registered for graph type '{graph.GetType().Name}'; " +
                                 "selected the asset instead. Register one via GraphEditorWindowRegistry.Register.");
             }
             else
             {
-                Logging.Warning("GraphCore.Editor", "GraphEditorWindowRegistry.Open: target graph is null (nothing to open).");
+                Debug.LogWarning("[GraphCore] GraphEditorWindowRegistry.Open: target graph is null (nothing to open).");
             }
         }
 

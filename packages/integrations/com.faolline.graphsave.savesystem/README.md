@@ -1,6 +1,6 @@
 # Faolline GraphSave — UnitySaveSystem Bridge
 
-**Version**: 0.3.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.savesystem.core` ≥ 1.0.0, `com.faolline.graphlogging` ≥ 0.3.0
+**Version**: 0.3.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.savesystem.core` ≥ 1.0.0
 
 Thin bridge that adapts a UnitySaveSystem backend (`ISaveSystem<T>`) to graphsave's
 `IGraphSaveStore` contract. Install this only if you want to use UnitySaveSystem for persistence;
@@ -78,6 +78,4 @@ com.faolline.graphsave.savesystem/
 ```
 
 One file, one class. All the heavy lifting is done by `com.faolline.graphsave` (the snapshot model)
-and `com.faolline.savesystem.core` (the actual I/O). Logging goes through the shared
-`com.faolline.graphlogging` facade (`Logging.*`, `"GraphSave"` category), toggleable from
-**Faolline ▸ Diagnostics ▸ Log Settings**.
+and `com.faolline.savesystem.core` (the actual I/O). Messages go to the Unity console, prefixed `[GraphSave]`.

@@ -7,7 +7,6 @@
         "com.faolline.graphlocalization.Localization.BuiltIn",
         "com.faolline.graphlocalization.Localization.BuiltIn.Editor",
         "com.faolline.graphlocalization.Tests.EditMode",
-        "com.faolline.graphlogging.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

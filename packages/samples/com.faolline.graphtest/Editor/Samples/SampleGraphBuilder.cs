@@ -3,7 +3,6 @@ using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphTest;
-using Faolline.GraphLogging;
 using Faolline.StarterGraph;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;
 

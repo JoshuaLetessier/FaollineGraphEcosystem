@@ -4,8 +4,7 @@
     "references": [
         "com.faolline.graphcore.Runtime",
         "com.faolline.graphcore.Runtime.Core",
-        "com.faolline.graphlocalization.Runtime",
-        "com.faolline.graphlogging.Runtime"
+        "com.faolline.graphlocalization.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 using UnityEditor;
 using UnityEngine;
 
@@ -21,7 +20,7 @@ namespace Faolline.GraphLocalization.Editor
             var adapters = GraphLocalizationAdapterRegistry.DiscoverAdapters();
             if (adapters.Count == 0)
             {
-                Logging.Warning("GraphLocalization.Validation", "LocalizationBuilderCore: No IGraphLocalizationAdapter found in the project. " +
+                Debug.LogWarning("[GraphLocalization] LocalizationBuilderCore: No IGraphLocalizationAdapter found in the project. " +
                     "Implement one (e.g. DialogueGraphLocalizationAdapter) so your graphs can be indexed.");
                 return;
             }
@@ -30,7 +29,7 @@ namespace Faolline.GraphLocalization.Editor
             if (settingsAsset == null)
             {
                 settingsAsset = EnsureSettingsAsset();
-                Logging.Report("GraphLocalization.AutoBuild", "LocalizationBuilderCore: Auto-created GraphLocalizationSettings with defaults.");
+                Debug.Log("[GraphLocalization] LocalizationBuilderCore: Auto-created GraphLocalizationSettings with defaults.");
             }
             var validation = settingsAsset?.LocaleValidation ?? LocaleValidationMode.Warn;
 
@@ -45,7 +44,7 @@ namespace Faolline.GraphLocalization.Editor
                 }
                 catch (Exception ex)
                 {
-                    Logging.Error("GraphLocalization.Validation", $"LocalizationBuilderCore: Error building '{adapter.LibName}': {ex}");
+                    Debug.LogError($"[GraphLocalization] LocalizationBuilderCore: Error building '{adapter.LibName}': {ex}");
                 }
             }
 
@@ -57,8 +56,6 @@ namespace Faolline.GraphLocalization.Editor
                 EditorUtility.SetDirty(manifest);
                 AssetDatabase.SaveAssets();
             }
-
-            Logging.Info("GraphLocalization.AutoBuild", $"LocalizationBuilderCore: Done. {adapters.Count} lib(s) processed.");
 
             LocalizedLineTable.NotifyAllChanged();
 
@@ -94,7 +91,7 @@ namespace Faolline.GraphLocalization.Editor
                 var store = TableStores.Active;
                 if (store == null)
                 {
-                    Logging.Warning("GraphLocalization.Validation", $"[{adapter.LibName}] This project has no Unity localization: " +
+                    Debug.LogWarning($"[GraphLocalization] [{adapter.LibName}] This project has no Unity localization: " +
                         "install com.unity.localization, or use Unity 6.7 or later. Tables not built.");
                     return false;
                 }
@@ -166,7 +163,7 @@ namespace Faolline.GraphLocalization.Editor
             bool underResources = false;
             foreach (var seg in root.Replace('\\', '/').Split('/')) if (seg == "Resources") { underResources = true; break; }
             if (!underResources)
-                Logging.Warning("GraphLocalization.Validation", $"LocalizationBuilderCore: ResourcesRoot '{root}' is not under a 'Resources' " +
+                Debug.LogWarning($"[GraphLocalization] LocalizationBuilderCore: ResourcesRoot '{root}' is not under a 'Resources' " +
                     "folder; the runtime loads the manifest/databases via Resources.Load and won't find them. " +
                     "Use e.g. 'Assets/MyGame/Resources'.");
 
@@ -200,7 +197,7 @@ namespace Faolline.GraphLocalization.Editor
             var manifest = ScriptableObject.CreateInstance<GraphLocalizationManifest>();
             AssetDatabase.CreateAsset(manifest, path);
             AssetDatabase.SaveAssets();
-            Logging.Report("GraphLocalization.AutoBuild", $"LocalizationBuilderCore: Created localization manifest at {path}");
+            Debug.Log($"[GraphLocalization] LocalizationBuilderCore: Created localization manifest at {path}");
             return manifest;
         }
 

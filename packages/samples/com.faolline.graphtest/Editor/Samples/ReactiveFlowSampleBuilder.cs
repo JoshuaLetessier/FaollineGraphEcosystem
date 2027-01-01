@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphTest;
-using Faolline.GraphLogging;
 using Faolline.StarterGraph;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;
 
@@ -30,7 +29,7 @@ namespace Faolline.GraphTest.Editor
             CreateFlow();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Logging.Report("GraphTest.Editor", $"Reactive + Flow samples created:\n  {ReactivePath}\n  {FlowPath}\n" +
+            Debug.Log($"[GraphTest] Reactive + Flow samples created:\n  {ReactivePath}\n  {FlowPath}\n" +
                       "Open one, add its sample driver (ReactiveSampleDriver / FlowSampleDriver) to a scene " +
                       "GameObject with the graph assigned, then press Play to watch the run-cursor map.");
         }

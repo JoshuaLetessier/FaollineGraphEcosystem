@@ -4,7 +4,6 @@ using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphLocalization;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.Editor
 {
@@ -114,15 +113,13 @@ namespace Faolline.GraphDialogue.Editor
             var settings = LocalizationSettingsLoader.Load();
             if (settings != null && settings.Mode == LocalizationMode.UnityLocalization)
             {
-                Logging.Report("GraphDialogue.Editor", "UnityLocalization mode: run Faolline ▸ Localization ▸ Build All Tables " +
+                Debug.Log("[GraphDialogue] UnityLocalization mode: run Faolline ▸ Localization ▸ Build All Tables " +
                     "to generate the String Tables + manifest for the sample.");
                 return;
             }
 
             var provider = new CsvLocalizationProvider(csvText, "en");
             LocalizationContext.Current = new LocalizationSettings(provider, "en");
-            Logging.Info("GraphDialogue.Editor", "Sample CSV auto-loaded into LocalizationContext (en). " +
-                "Switch locale via LocalizationContext.Current.CurrentLocale = \"fr\" to test French.");
         }
 
         private static string Guid() => System.Guid.NewGuid().ToString("D");

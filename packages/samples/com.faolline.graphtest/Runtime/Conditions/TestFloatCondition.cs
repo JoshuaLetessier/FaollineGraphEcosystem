@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphTest
 {
@@ -33,13 +32,13 @@ namespace Faolline.GraphTest
             {
                 if (!context.TryGet<float>(_parameterKey, out value))
                 {
-                    Logging.WarningOnce("GraphTest.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"Condition: float parameter '{_parameterKey}' not found in context — evaluating to false.");
+                    GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"[GraphTest] Condition: float parameter '{_parameterKey}' not found in context — evaluating to false.");
                     return false;
                 }
             }
             catch (System.InvalidCastException)
             {
-                Logging.WarningOnce("GraphTest.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"Condition: parameter '{_parameterKey}' is not a float — evaluating to false.");
+                GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|{_parameterKey}|" + GetType().Name, $"[GraphTest] Condition: parameter '{_parameterKey}' is not a float — evaluating to false.");
                 return false;
             }
             return Matches(value.CompareTo(_expectedValue), _operator);

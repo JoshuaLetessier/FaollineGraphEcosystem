@@ -1,7 +1,7 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphStandard
 {
@@ -77,7 +77,7 @@ namespace Faolline.GraphStandard
 
             if (graph == null || context == null)
             {
-                Logging.Warning("GraphStandard.Runtime", "FlowRunner created with a null graph/context; it will be inert.");
+                Debug.LogWarning("[GraphStandard] FlowRunner created with a null graph/context; it will be inert.");
                 return;
             }
 
@@ -196,7 +196,7 @@ namespace Faolline.GraphStandard
             {
                 if (!_capWarned)
                 {
-                    Logging.Error("GraphStandard.Runtime", $"FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
+                    Debug.LogError($"[GraphStandard] FlowRunner exceeded {_maxFires} fires in one propagation (possible cycle); stopping.");
                     _capWarned = true;
                 }
                 return;

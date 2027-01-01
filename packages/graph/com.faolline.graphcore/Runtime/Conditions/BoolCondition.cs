@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore
 {
@@ -40,7 +39,7 @@ namespace Faolline.GraphCore
             if (!context.TryGet<bool>(_variable, out var value))
             {
                 if (_warnOnMissing)
-                    Logging.WarningOnce("GraphCore.Runtime", $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|missing|{_variable.DisplayName}", $"BoolCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
+                    GraphWarnings.Once($"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}|missing|{_variable.DisplayName}", $"[GraphCore] BoolCondition '{name}': variable '{_variable.DisplayName}' not found, evaluates to false.");
                 return false;
             }
             return value == _expectedValue;

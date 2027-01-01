@@ -1,8 +1,8 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Faolline.GraphLogging;
 using UnityEditor;
 
 namespace Faolline.GraphLocalization.Editor
@@ -16,7 +16,6 @@ namespace Faolline.GraphLocalization.Editor
     {
         public const string MenuPath = "Faolline/Localization/Verify Conversion To Built-in Localization";
 
-        private const string LogCategory = "GraphLocalization.Validation";
         private const int ReportedEntries = 50;
 
         public sealed class Result
@@ -37,17 +36,17 @@ namespace Faolline.GraphLocalization.Editor
             var converted = TableStores.Find(UnityLocalizationBackend.BuiltIn);
             if (old.IsInUse)
             {
-                Logging.Report(LogCategory, "This project still uses the com.unity.localization tables: nothing to verify.");
+                Debug.Log("[GraphLocalization] This project still uses the com.unity.localization tables: nothing to verify.");
                 return;
             }
             var result = Compare(old, converted);
             if (result.Tables == 0)
-                Logging.Report(LogCategory, "The com.unity.localization tables are no longer in the project: nothing to compare with.");
+                Debug.Log("[GraphLocalization] The com.unity.localization tables are no longer in the project: nothing to compare with.");
             else if (result.Differences.Count == 0)
-                Logging.Report(LogCategory, $"Conversion verified: {result.Values} text(s) and asset(s) of {result.Tables} table(s) " +
+                Debug.Log($"[GraphLocalization] Conversion verified: {result.Values} text(s) and asset(s) of {result.Tables} table(s) " +
                     "are all in the built-in tables.");
             else
-                Logging.Warning(LogCategory, Format(result));
+                Debug.LogWarning($"[GraphLocalization] {Format(result)}");
         }
 
         /// <summary>

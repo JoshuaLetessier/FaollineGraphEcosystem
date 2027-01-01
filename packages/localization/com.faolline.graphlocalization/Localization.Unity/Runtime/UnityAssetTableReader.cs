@@ -1,5 +1,4 @@
 #if GRAPHLOCALIZATION_UNITY_LOCALIZATION
-using Faolline.GraphLogging;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
@@ -50,7 +49,7 @@ namespace Faolline.GraphLocalization.Unity
             if (string.IsNullOrEmpty(code)) return null;
             var locale = UnityLocalizationSettings.AvailableLocales?.GetLocale(code);
             if (locale == null)
-                Logging.WarningOnce("GraphLocalization.Playback", "voice-locale|" + code, $"The project has no locale " +
+                LocalizationWarnings.Once("voice-locale|" + code, $"[GraphLocalization] The project has no locale " +
                     $"'{code}' (Project Settings ▸ Localization): its assets are read in the active language.");
             return locale;
         }

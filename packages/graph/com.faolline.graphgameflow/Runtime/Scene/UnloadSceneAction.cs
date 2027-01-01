@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -31,13 +30,13 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(_sceneName))
             {
-                Logging.Error("GraphGameFlow.Runtime", "UnloadSceneAction has an empty scene name; ignored.");
+                Debug.LogError("[GraphGameFlow] UnloadSceneAction has an empty scene name; ignored.");
                 return;
             }
 
             var loader = (context as GameFlowContext)?.SceneLoader;
             if (loader != null && !(loader is ISceneUnloader))
-                Logging.Warning("GraphGameFlow.Runtime", $"UnloadSceneAction: the context's scene loader ({loader.GetType().Name}) " +
+                Debug.LogWarning($"[GraphGameFlow] UnloadSceneAction: the context's scene loader ({loader.GetType().Name}) " +
                     "does not implement ISceneUnloader; falling back to the default UnitySceneLoader unload.");
 
             ((loader as ISceneUnloader) ?? DefaultUnloader).UnloadScene(_sceneName);

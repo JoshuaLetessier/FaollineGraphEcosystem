@@ -1,3 +1,4 @@
+using UnityEngine;
 namespace Faolline.GraphLocalization
 {
     /// <summary>
@@ -68,8 +69,8 @@ namespace Faolline.GraphLocalization
                 case LocalizationStrictMode.Audit:
                     var stamp = $"{_currentLocale} {key}";
                     if ((_auditedMissing ??= new System.Collections.Generic.HashSet<string>()).Add(stamp))
-                        Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                            $"Missing localization key '{key}' for locale '{_currentLocale}'.");
+                        Debug.LogWarning(
+                            $"[GraphLocalization] Missing localization key '{key}' for locale '{_currentLocale}'.");
                     break;
                 // Permissive: return the marker silently.
             }

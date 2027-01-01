@@ -1,9 +1,7 @@
 {
     "name": "com.faolline.graphlocalization.Runtime",
     "rootNamespace": "Faolline.GraphLocalization",
-    "references": [
-        "com.faolline.graphlogging.Runtime"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,5 +1,5 @@
+using UnityEngine;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphLocalization
 {
@@ -77,8 +77,8 @@ namespace Faolline.GraphLocalization
                 return null;
 
             if (_unknownTablesReported.Add(table))
-                Logging.Warning("GraphLocalization.Playback",
-                    $"Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
+                Debug.LogWarning(
+                    $"[GraphLocalization] Table '{table}' is not in the localization manifest (renamed or cloned graph, " +
                     "or tables not rebuilt). Searching every asset table instead — run Faolline ▸ Localization ▸ Build " +
                     "All Tables, and look graphs up by their asset name.");
             return ResolveAsset<T>(key, locale);

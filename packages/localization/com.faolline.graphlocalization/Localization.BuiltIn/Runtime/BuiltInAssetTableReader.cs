@@ -1,5 +1,4 @@
 using System;
-using Faolline.GraphLogging;
 using Unity.Localization;
 using UnityLocalizationSettings = Unity.Localization.LocalizationSettings;
 
@@ -36,7 +35,7 @@ namespace Faolline.GraphLocalization.BuiltIn
             if (string.IsNullOrEmpty(code)) return null;
             var locale = settings.GetLocale(new LocaleIdentifier(code));
             if (locale == null)
-                Logging.WarningOnce("GraphLocalization.Playback", "voice-locale|" + code, $"The project has no locale " +
+                LocalizationWarnings.Once("voice-locale|" + code, $"[GraphLocalization] The project has no locale " +
                     $"'{code}' (Project Settings ▸ Localization): its assets are read in the active language.");
             return locale;
         }

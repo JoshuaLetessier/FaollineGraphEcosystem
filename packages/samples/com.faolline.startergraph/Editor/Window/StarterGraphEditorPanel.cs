@@ -6,7 +6,6 @@ using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphCore.Editor;
 using Faolline.StarterGraph;
-using Faolline.GraphLogging;
 
 namespace Faolline.StarterGraph.Editor
 {
@@ -323,10 +322,6 @@ namespace Faolline.StarterGraph.Editor
             {
                 if (_restoring) return;   // a rewind re-enters a node already in the history
                 _enteredNodes.Add(node);
-                string label = (node is StarterStatementNodeData stmt && !string.IsNullOrEmpty(stmt.Label))
-                    ? $" \"{stmt.Label}\""
-                    : string.Empty;
-                Logging.Info("StarterGraph.Editor", $"Node: {node.NodeType}{label}");   // step trace: opt-in Info
             };
 
             _activeRunner.OnEnded += reason => _endReason = reason;
@@ -339,12 +334,12 @@ namespace Faolline.StarterGraph.Editor
             }
             catch (GraphCycleException ex)
             {
-                Logging.Error("StarterGraph.Editor", $"Cycle detected in graph: {ex.CyclicGraphId}. Execution aborted.");
+                Debug.LogError($"[StarterGraph] Cycle detected in graph: {ex.CyclicGraphId}. Execution aborted.");
                 return;
             }
             catch (System.InvalidOperationException ex)
             {
-                Logging.Error("StarterGraph.Editor", $"Cannot run graph: {ex.Message}");
+                Debug.LogError($"[StarterGraph] Cannot run graph: {ex.Message}");
                 return;
             }
 
@@ -420,7 +415,7 @@ namespace Faolline.StarterGraph.Editor
                     if (available.Count == 0)
                     {
                         SetStatus(Tr.T("⚠ Stuck at a choice: no choice passes its condition (or none defined)."), warning: true);
-                        Logging.Warning("StarterGraph.Editor", "Run stuck at a choice: no choice passed its condition, or no choices defined.");
+                        Debug.LogWarning("[StarterGraph] Run stuck at a choice: no choice passed its condition, or no choices defined.");
                         _waitingChoiceNode = choiceNode;
                         UpdateRunPanel(RunStepKind.Stuck, Tr.T("Stuck at a choice: no choice passes its condition."));
                         _waitingChoiceNode = null;
@@ -449,13 +444,13 @@ namespace Faolline.StarterGraph.Editor
             if (_stuck)
             {
                 SetStatus(Tr.T("⚠ Stuck: no valid outgoing edge, or an entry condition failed."), warning: true);
-                Logging.Warning("StarterGraph.Editor", "Run stuck: no valid outgoing edge, or an entry condition failed. Make sure all nodes are connected.");
+                Debug.LogWarning("[StarterGraph] Run stuck: no valid outgoing edge, or an entry condition failed. Make sure all nodes are connected.");
                 UpdateRunPanel(RunStepKind.Stuck, Tr.T("Stuck: no valid outgoing edge, or an entry condition failed."));
             }
             else if (_steps >= MaxSteps)
             {
                 SetStatus(Tr.F("⚠ Aborted after {0} steps: possible infinite loop.", MaxSteps), warning: true);
-                Logging.Error("StarterGraph.Editor", $"Run aborted after {MaxSteps} steps: possible infinite loop.");
+                Debug.LogError($"[StarterGraph] Run aborted after {MaxSteps} steps: possible infinite loop.");
                 UpdateRunPanel(RunStepKind.Stuck, Tr.F("Aborted after {0} steps: possible infinite loop.", MaxSteps));
             }
             else

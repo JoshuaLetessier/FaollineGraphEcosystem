@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Faolline.GraphLogging;
 using UnityEngine;
 
 namespace Faolline.GraphLocalization
@@ -144,7 +143,7 @@ namespace Faolline.GraphLocalization
                 var backend = manifest != null ? manifest.UnityBackend : UnityLocalizationBackend.Package;
                 var unityProvider = TryCreateUnityProvider(backend, collections, null);
                 if (unityProvider != null) return unityProvider;
-                Logging.Warning("GraphLocalization.Playback", "Mode is UnityLocalization but the project has no Unity " +
+                Debug.LogWarning("[GraphLocalization] Mode is UnityLocalization but the project has no Unity " +
                     "localization (install com.unity.localization, or use Unity 6.7 or later). Falling back to CSV.");
             }
 

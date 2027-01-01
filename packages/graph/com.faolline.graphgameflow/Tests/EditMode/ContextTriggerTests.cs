@@ -178,6 +178,8 @@ namespace Faolline.GraphGameFlow.Tests
             UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
                 $"[GraphGameFlow] ContextTrigger '{triggerGo.name}': no active GraphFlowDriver; ignored.");
             trigger.Fire();
+            trigger.Fire();   // a second collision says nothing more
+            UnityEngine.TestTools.LogAssert.NoUnexpectedReceived();
         }
 
         [Test]

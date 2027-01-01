@@ -1,8 +1,8 @@
+using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLogging;
 using Unity.Localization;
 using Unity.Localization.Editor;
 using Unity.Localization.Providers;
@@ -296,7 +296,7 @@ namespace Faolline.GraphLocalization.BuiltIn.Editor
                         System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(UnityEngine.Object), typeof(LocaleIdentifier) }, null);
                 if (mark != null) mark.Invoke(null, new object[] { asset, locale });
                 else
-                    Logging.Warning("GraphLocalization.Validation", $"'{asset.name}' could not be marked Addressable: " +
+                    Debug.LogWarning($"[GraphLocalization] '{asset.name}' could not be marked Addressable: " +
                         "tick Addressable in its inspector, or the game cannot load it.");
             }
 

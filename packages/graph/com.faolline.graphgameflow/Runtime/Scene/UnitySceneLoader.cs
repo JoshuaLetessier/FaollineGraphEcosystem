@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -19,13 +18,13 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow.Runtime", "UnitySceneLoader.LoadScene called with a null or empty scene name; ignored.");
+                Debug.LogError("[GraphGameFlow] UnitySceneLoader.LoadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' cannot be loaded (not in Build Settings / Addressables); ignored.");
+                Debug.LogError($"[GraphGameFlow] Scene '{sceneName}' cannot be loaded (not in Build Settings / Addressables); ignored.");
                 return;
             }
 
@@ -37,19 +36,19 @@ namespace Faolline.GraphGameFlow
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Logging.Error("GraphGameFlow.Runtime", "UnitySceneLoader.UnloadScene called with a null or empty scene name; ignored.");
+                Debug.LogError("[GraphGameFlow] UnitySceneLoader.UnloadScene called with a null or empty scene name; ignored.");
                 return;
             }
 
             if (!SceneManager.GetSceneByName(sceneName).isLoaded)
             {
-                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' is not loaded; unload ignored.");
+                Debug.LogError($"[GraphGameFlow] Scene '{sceneName}' is not loaded; unload ignored.");
                 return;
             }
 
             if (SceneManager.sceneCount <= 1)
             {
-                Logging.Error("GraphGameFlow.Runtime", $"Scene '{sceneName}' is the last loaded scene; Unity cannot unload it. Ignored.");
+                Debug.LogError($"[GraphGameFlow] Scene '{sceneName}' is the last loaded scene; Unity cannot unload it. Ignored.");
                 return;
             }
 

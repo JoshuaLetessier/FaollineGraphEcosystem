@@ -1,10 +1,10 @@
+using Faolline.GraphCore;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Faolline.GraphDialogue;
 using Faolline.Accessibility;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -242,7 +242,7 @@ namespace Faolline.GraphDialogue.UI
                 }
             }
             if (options.Count > shown)
-                Logging.Warning("GraphDialogue.Runtime", $"UIToolkitDialogueView: {options.Count} options but only " +
+                GraphWarnings.Once(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|buttons|" + options.Count, $"[GraphDialogue] UIToolkitDialogueView: {options.Count} options but only " +
                     $"{shown} slot(s) found with prefix '{choiceSlotPrefix}' — extra options are not shown.");
         }
 

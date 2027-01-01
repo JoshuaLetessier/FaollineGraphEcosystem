@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphSave
@@ -45,7 +44,7 @@ namespace Faolline.GraphSave
             if (string.IsNullOrEmpty(slot) || snapshot == null) return;
             if (slot.IndexOfAny(ReservedOnSomePlatform) >= 0 || !TryGetSlotPath(slot, out var path))
             {
-                Logging.Error("GraphSave.Runtime", $"Slot '{slot}' is not a valid save name (must contain no path separators or filesystem-reserved characters); the snapshot was NOT persisted.");
+                Debug.LogError($"[GraphSave] Slot '{slot}' is not a valid save name (must contain no path separators or filesystem-reserved characters); the snapshot was NOT persisted.");
                 return;
             }
 
@@ -57,7 +56,7 @@ namespace Faolline.GraphSave
             }
             catch (Exception ex)
             {
-                Logging.Error("GraphSave.Runtime", $"Could not save slot '{slot}' ({ex.GetType().Name}: {ex.Message}); the snapshot was NOT persisted.");
+                Debug.LogError($"[GraphSave] Could not save slot '{slot}' ({ex.GetType().Name}: {ex.Message}); the snapshot was NOT persisted.");
             }
         }
 
@@ -74,7 +73,7 @@ namespace Faolline.GraphSave
             }
             catch (Exception ex)
             {
-                Logging.Warning("GraphSave.Runtime", $"Slot '{slot}' could not be read/parsed ({ex.GetType().Name}: {ex.Message}); treating as absent.");
+                Debug.LogWarning($"[GraphSave] Slot '{slot}' could not be read/parsed ({ex.GetType().Name}: {ex.Message}); treating as absent.");
                 return null;
             }
         }

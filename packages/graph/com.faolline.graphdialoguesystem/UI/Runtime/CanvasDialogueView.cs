@@ -1,3 +1,4 @@
+using Faolline.GraphCore;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,7 +7,6 @@ using UnityEngine.UI;
 using TMPro;
 using Faolline.GraphDialogue;
 using Faolline.Accessibility;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue.UI
 {
@@ -84,7 +84,7 @@ namespace Faolline.GraphDialogue.UI
             if (options == null) return;
 
             if (options.Count > choiceButtons.Count)
-                Logging.Warning("GraphDialogue.Runtime", $"CanvasDialogueView: {options.Count} options but only " +
+                GraphWarnings.Once(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|buttons|" + options.Count, $"[GraphDialogue] CanvasDialogueView: {options.Count} options but only " +
                     $"{choiceButtons.Count} choice buttons — extra options are not shown.");
 
             for (int i = 0; i < choiceButtons.Count && i < options.Count; i++)

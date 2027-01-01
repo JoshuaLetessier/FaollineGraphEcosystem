@@ -1,6 +1,6 @@
 # Faolline GraphQuest
 
-**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0, `com.faolline.graphlogging` ≥ 0.5.0
+**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
 [`com.faolline.graphcore`](../com.faolline.graphcore) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
@@ -154,4 +154,3 @@ completed with its button), their states show on the canvas, and the Context tab
 - `com.faolline.graphstandard` 0.18.0
 - `com.faolline.graphlocalization` 0.11.0 (the neutral text-resolution abstraction; localization is opt-in at
   runtime via `UseLocalization`, the CSV provider needs no Unity Localization)
-- `com.faolline.graphlogging` 0.2.0

@@ -1417,20 +1417,6 @@ _libs.Array.data[0].LastBuildTime = v1 GraphLocalizationManifest _libs.Array.dat
 _libs.Array.data[0].TotalGraphsScanned = 7
 _libs.Array.data[0].TotalKeysFound = 7
 _unityBackend = 1
-== GraphLoggingSettings.asset : GraphLoggingSettings
-m_Enabled = true
-m_EditorHideFlags = 0
-m_Name = GraphLoggingSettings
-_groups.Array.size = 1
-_groups.Array.data[0].Prefix = v1 GraphLoggingSettings _groups.Array.data[0].Prefix
-_groups.Array.data[0].DefaultInfoEnabled = true
-_groups.Array.data[0].DefaultWarningEnabled = true
-_groups.Array.data[0].KnownCategories.Array.size = 1
-_groups.Array.data[0].KnownCategories.Array.data[0] = v1 GraphLoggingSettings _groups.Array.data[0].KnownCategories.Array.data[0]
-_overrides.Array.size = 1
-_overrides.Array.data[0].Category = v1 GraphLoggingSettings _overrides.Array.data[0].Category
-_overrides.Array.data[0].InfoEnabled = true
-_overrides.Array.data[0].WarningEnabled = true
 == IntCompareCondition.asset : IntCompareCondition
 m_Enabled = true
 m_EditorHideFlags = 0

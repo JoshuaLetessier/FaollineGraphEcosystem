@@ -34,9 +34,6 @@ namespace Faolline.GraphTest.Tests
         private const string LocBuiltInTests     = "com.faolline.graphlocalization.Localization.BuiltIn.Tests.EditMode";
         private const string LocUnityTests       = "com.faolline.graphlocalization.Localization.Unity.Tests.EditMode";
         private const string EditorTools         = "com.faolline.foundation.editor";
-        private const string LogRuntime          = "com.faolline.graphlogging.Runtime";
-        private const string LogEditor           = "com.faolline.graphlogging.Editor";
-        private const string LogTests            = "com.faolline.graphlogging.Tests.EditMode";
         private const string StdRuntime          = "com.faolline.graphstandard.Runtime";
         private const string StdEditor           = "com.faolline.graphstandard.Editor";
         private const string StdTests            = "com.faolline.graphstandard.Tests.EditMode";
@@ -108,12 +105,10 @@ namespace Faolline.GraphTest.Tests
         /// </summary>
         private static readonly Dictionary<string, string[]> Allowed = new Dictionary<string, string[]>
         {
-            // ── Tier 0 · Foundation (no references at all, except graphlogging which every other
-            //    T0 member may share as a leaf utility) ───────────────────────────
-            [CoreRuntime] = new[] { CoreRuntimeCore, LogRuntime },
+            // ── Tier 0 · Foundation (no references at all) ───────────────────────────
+            [CoreRuntime] = new[] { CoreRuntimeCore },
             [CoreRuntimeCore] = new string[0],
-            [LocRuntime]  = new[] { LogRuntime },
-            [LogRuntime]  = new string[0],
+            [LocRuntime]  = new string[0],
             // Usable outside the ecosystem: it references nothing of it.
             [A11yRuntime] = new string[0],
             [A11yUGui]    = new[] { A11yRuntime, TextMeshPro, UGui },
@@ -125,33 +120,32 @@ namespace Faolline.GraphTest.Tests
             [LocA11yEditor]   = new[] { LocEditor, A11yEditor },
 
             // ── Tier 1 · Neutral capabilities (foundation only) ─────────────────
-            [StdRuntime]  = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
-            [SaveRuntime] = new[] { CoreRuntime, CoreRuntimeCore, LogRuntime },
+            [StdRuntime]  = new[] { CoreRuntime, CoreRuntimeCore },
+            [SaveRuntime] = new[] { CoreRuntime, CoreRuntimeCore },
 
             // ── Tier 2 · Verticals (tiers 0–1 only, never another vertical) ─────
-            [DialogueRuntime] = new[] { CoreRuntime, CoreRuntimeCore, LocRuntime, LogRuntime },
-            [QuestRuntime]    = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LocRuntime, LogRuntime },
-            [FlowRuntime]     = new[] { CoreRuntime, CoreRuntimeCore, SaveRuntime, LogRuntime },
+            [DialogueRuntime] = new[] { CoreRuntime, CoreRuntimeCore, LocRuntime },
+            [QuestRuntime]    = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LocRuntime },
+            [FlowRuntime]     = new[] { CoreRuntime, CoreRuntimeCore, SaveRuntime },
 
             // ── Tier 3 · Adapters (the only runtime assemblies with external refs) ──
-            [LocUnity]          = new[] { LocRuntime, LogRuntime, UnityLoc, UnityResourceMgr },
-            [LocBuiltIn]        = new[] { LocRuntime, LogRuntime }, // Unity 6.7's own module: no asmdef reference to declare
-            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, LogRuntime, TextMeshPro, UGui, InputSystem, A11yRuntime, A11yUGui },
-            [SaveBridgeRuntime] = new[] { SaveRuntime, LogRuntime, SaveSystemCore },
-            [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, LogRuntime, UnityAddr, UnityResourceMgr },
+            [LocUnity]          = new[] { LocRuntime, UnityLoc, UnityResourceMgr },
+            [LocBuiltIn]        = new[] { LocRuntime }, // Unity 6.7's own module: no asmdef reference to declare
+            [DialogueUI]        = new[] { CoreRuntime, CoreRuntimeCore, DialogueRuntime, LocRuntime, TextMeshPro, UGui, InputSystem, A11yRuntime, A11yUGui },
+            [SaveBridgeRuntime] = new[] { SaveRuntime, SaveSystemCore },
+            [AddrBridgeRuntime] = new[] { FlowRuntime, CoreRuntime, CoreRuntimeCore, UnityAddr, UnityResourceMgr },
 
             // ── Editor assemblies (own package + upstream Runtime/Editor pairs) ─
-            [CoreEditor]     = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, LogRuntime },
-            [LocEditor]      = new[] { EditorTools, LocRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
-            [LocUnityEditor] = new[] { LocRuntime, LocEditor, LocUnity, LogRuntime, UnityLoc, UnityLocEditor },
-            [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn, LogRuntime },
+            [CoreEditor]     = new[] { EditorTools, CoreRuntime, CoreRuntimeCore },
+            [LocEditor]      = new[] { EditorTools, LocRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor },
+            [LocUnityEditor] = new[] { LocRuntime, LocEditor, LocUnity, UnityLoc, UnityLocEditor },
+            [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn },
             [EditorTools]    = new string[0],
-            [LogEditor]      = new[] { LogRuntime, EditorTools },
-            [StdEditor]      = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
-            [DialogueEditor] = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, LogRuntime, A11yRuntime, A11yEditor, DialogueUI },
-            [QuestEditor]    = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, LocEditor, LogRuntime },
-            [FlowEditor]     = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, FlowRuntime, LogRuntime },
-            [AddrBridgeEditor] = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, FlowEditor, LogRuntime, UnityAddrEditor },
+            [StdEditor]      = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, StdRuntime },
+            [DialogueEditor] = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, LocEditor, A11yRuntime, A11yEditor, DialogueUI },
+            [QuestEditor]    = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, LocEditor },
+            [FlowEditor]     = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, FlowRuntime },
+            [AddrBridgeEditor] = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, FlowEditor, UnityAddrEditor },
 
             // ── Tier 4 · Generation tooling (Editor-only; may reference several verticals AT ONCE
             //    because it never executes a graph — only authors assets via their public builder
@@ -163,15 +157,15 @@ namespace Faolline.GraphTest.Tests
                 StdRuntime, StdEditor,
                 QuestRuntime, QuestEditor,
                 FlowRuntime, FlowEditor,
-                DialogueRuntime, LogRuntime,
+                DialogueRuntime,
             },
 
             // ── Dev tooling (internal-only packages; graphTest builds on the starterGraph template
             //    so its suite exercises the template's graph, window, view and inspector) ──────
-            [GraphTestRuntime] = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime, LogRuntime },
-            [GraphTestEditor]  = new[] { EditorTools, GraphTestRuntime, StarterRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor, LogRuntime },
+            [GraphTestRuntime] = new[] { CoreRuntime, CoreRuntimeCore, StdRuntime },
+            [GraphTestEditor]  = new[] { EditorTools, GraphTestRuntime, StarterRuntime, CoreRuntime, CoreRuntimeCore, CoreEditor },
             [StarterRuntime]   = new[] { CoreRuntime, CoreRuntimeCore },
-            [StarterEditor]    = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime, LogRuntime },
+            [StarterEditor]    = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, StarterRuntime },
 
             // ── Test assemblies ─────────────────────────────────────────────────
             [A11yEditorTests]     = new[] { A11yRuntime, A11yEditor, A11yUGui, A11yEditorUGui, A11yEditorInput, InputSystem, TextMeshPro, UGui, TestRunner, TestRunnerEditor },
@@ -182,9 +176,8 @@ namespace Faolline.GraphTest.Tests
             [A11yInputTestsPlay]  = new[] { A11yRuntime, A11yInput, InputSystem, TestRunner, TestRunnerEditor },
             [CoreTests]           = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, TestRunner, TestRunnerEditor },
             [LocTests]            = new[] { LocRuntime, LocEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
-            [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, LogRuntime, TestRunner, TestRunnerEditor },
-            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocTests, LocUnityEditor, LogRuntime, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
-            [LogTests]            = new[] { LogRuntime, LogEditor, TestRunner, TestRunnerEditor },
+            [LocBuiltInTests]     = new[] { LocRuntime, LocEditor, LocBuiltIn, LocBuiltInEditor, LocTests, TestRunner, TestRunnerEditor },
+            [LocUnityTests]       = new[] { LocRuntime, LocEditor, LocUnity, LocTests, LocUnityEditor, UnityLoc, UnityLocEditor, UnityResourceMgr, TestRunner, TestRunnerEditor },
             [StdTests]            = new[] { StdRuntime, StdEditor, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [SaveTests]           = new[] { SaveRuntime, CoreRuntime, CoreRuntimeCore, TestRunner, TestRunnerEditor },
             [SaveBridgeTests]     = new[] { SaveBridgeRuntime, SaveRuntime, CoreRuntime, CoreRuntimeCore, SaveSystemCore, SaveSystemJson, TestRunner, TestRunnerEditor },

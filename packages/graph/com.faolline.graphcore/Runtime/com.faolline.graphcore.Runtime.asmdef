@@ -2,8 +2,7 @@
     "name": "com.faolline.graphcore.Runtime",
     "rootNamespace": "Faolline.GraphCore",
     "references": [
-        "com.faolline.graphcore.Runtime.Core",
-        "com.faolline.graphlogging.Runtime"
+        "com.faolline.graphcore.Runtime.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

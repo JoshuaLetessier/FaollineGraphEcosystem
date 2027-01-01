@@ -1,6 +1,5 @@
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -43,12 +42,12 @@ namespace Faolline.GraphGameFlow
         {
             if (node == null)
             {
-                Logging.Error("GraphGameFlow.Runtime", "SceneAwaitSetup.ConfigureLoadAwait called with a null node; ignored.");
+                Debug.LogError("[GraphGameFlow] SceneAwaitSetup.ConfigureLoadAwait called with a null node; ignored.");
                 return;
             }
             if (completedSignal == null)
             {
-                Logging.Error("GraphGameFlow.Runtime", "SceneAwaitSetup.ConfigureLoadAwait called with a null completedSignal; ignored.");
+                Debug.LogError("[GraphGameFlow] SceneAwaitSetup.ConfigureLoadAwait called with a null completedSignal; ignored.");
                 return;
             }
 

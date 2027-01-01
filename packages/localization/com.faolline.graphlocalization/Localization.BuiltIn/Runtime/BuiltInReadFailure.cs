@@ -1,5 +1,4 @@
 using System;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphLocalization.BuiltIn
 {
@@ -10,6 +9,6 @@ namespace Faolline.GraphLocalization.BuiltIn
     internal static class BuiltInReadFailure
     {
         public static void Report(Exception e)
-            => Logging.WarningOnce("GraphLocalization.Playback", e.Message, $"Unity localization could not be read: {e.Message}");
+            => LocalizationWarnings.Once(e.Message, $"[GraphLocalization] Unity localization could not be read: {e.Message}");
     }
 }

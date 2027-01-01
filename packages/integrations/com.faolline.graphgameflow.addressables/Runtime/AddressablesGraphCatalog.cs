@@ -5,7 +5,6 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Faolline.GraphCore;
 using Faolline.GraphGameFlow;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow.Addressables
@@ -37,7 +36,7 @@ namespace Faolline.GraphGameFlow.Addressables
             if (string.IsNullOrEmpty(graphId))
             {
                 const string reason = "AddressablesGraphCatalog.Resolve called with a null or empty graphId.";
-                Logging.Error("GraphGameFlow.Runtime", $"{reason}");
+                Debug.LogError($"[GraphGameFlow] {reason}");
                 onFailed?.Invoke(reason);
                 return;
             }
@@ -59,7 +58,7 @@ namespace Faolline.GraphGameFlow.Addressables
         {
             if (string.IsNullOrEmpty(graphId) || !_handles.TryGetValue(graphId, out var handles) || handles.Count == 0)
             {
-                Logging.Warning("GraphGameFlow.Runtime", $"AddressablesGraphCatalog.Release: no handle held for graphId '{graphId}'; ignored.");
+                Debug.LogWarning($"[GraphGameFlow] AddressablesGraphCatalog.Release: no handle held for graphId '{graphId}'; ignored.");
                 return;
             }
 
@@ -85,7 +84,7 @@ namespace Faolline.GraphGameFlow.Addressables
             // released, and nobody else ever will — it isn't stored in _handles, so Release(graphId) can't reach it.
             if (op.IsValid())
                 global::UnityEngine.AddressableAssets.Addressables.Release(op);
-            Logging.Error("GraphGameFlow.Runtime", $"{reason}");
+            Debug.LogError($"[GraphGameFlow] {reason}");
             onFailed?.Invoke(reason);
         }
     }

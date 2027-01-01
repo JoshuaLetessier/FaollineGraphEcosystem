@@ -1,3 +1,4 @@
+using UnityEngine;
 #if GRAPHLOCALIZATION_UNITY_LOCALIZATION
 using System.Collections.Generic;
 using UnityEngine.Scripting;
@@ -56,8 +57,8 @@ namespace Faolline.GraphLocalization.Unity
             try { UnityLocalizationSettings.InitializationOperation.WaitForCompletion(); }
             catch (System.Exception e)
             {
-                Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                    $"Unity Localization failed to initialize: {e.Message}. " +
+                Debug.LogWarning(
+                    $"[GraphLocalization] Unity Localization failed to initialize: {e.Message}. " +
                     "Locale queries/changes may not apply.");
             }
         }
@@ -79,8 +80,8 @@ namespace Faolline.GraphLocalization.Unity
             var available = UnityLocalizationSettings.AvailableLocales;
             if (available == null || available.Locales == null || available.Locales.Count == 0)
             {
-                Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                    $"SetLocale('{locale}') ignored: Unity Localization has no available " +
+                Debug.LogWarning(
+                    $"[GraphLocalization] SetLocale('{locale}') ignored: Unity Localization has no available " +
                     "locales (initialization failed, or no locales are configured in Project Settings ▸ " +
                     "Localization).");
                 return;
@@ -94,8 +95,8 @@ namespace Faolline.GraphLocalization.Unity
             var codes = new List<string>();
             foreach (var l in available.Locales)
                 if (l != null) codes.Add(l.Identifier.Code);
-            Faolline.GraphLogging.Logging.Warning("GraphLocalization.Playback",
-                $"SetLocale('{locale}') ignored: no such locale among the project's " +
+            Debug.LogWarning(
+                $"[GraphLocalization] SetLocale('{locale}') ignored: no such locale among the project's " +
                 $"({string.Join(", ", codes)}).");
         }
 

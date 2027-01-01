@@ -3,7 +3,6 @@ using Faolline.GraphCore.Editor;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphStandard;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphQuest.Editor
 {

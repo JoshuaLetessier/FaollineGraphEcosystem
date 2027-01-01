@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphCore;
 using Faolline.GraphLocalization;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphDialogue
 {
@@ -141,8 +140,8 @@ namespace Faolline.GraphDialogue
             if (node == null) return null;
             string first = GraphRouting.ResolveRouterBranch(node, context, out int passing);
             if (passing > 1)
-                Logging.WarningOnce("GraphDialogue.Runtime", System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|" + node.Id + "|router-overlap",
-                    $"Router '{node.Id}' has {passing} branches whose conditions pass at once; " +
+                GraphWarnings.Once(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|" + node.Id + "|router-overlap", 
+                    $"[GraphDialogue] Router '{node.Id}' has {passing} branches whose conditions pass at once; " +
                     $"taking the first ('{first}'). Make sibling branch conditions mutually exclusive (And/Not), " +
                     $"give an explicit priority, or add a default branch.");
             return first;
@@ -212,7 +211,7 @@ namespace Faolline.GraphDialogue
                     if (!_missingKeys.Contains(key))
                     {
                         _missingKeys.Add(key);
-                        Logging.Warning("GraphDialogue.Runtime", $"Missing localization key '{key}' for locale '{locale}'.");
+                        Debug.LogWarning($"[GraphDialogue] Missing localization key '{key}' for locale '{locale}'.");
                         OnMissingKey?.Invoke(key);
                     }
                     break;

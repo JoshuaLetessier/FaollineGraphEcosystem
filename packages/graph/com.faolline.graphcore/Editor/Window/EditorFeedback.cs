@@ -1,14 +1,12 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphLogging;
 
 namespace Faolline.GraphCore.Editor
 {
     /// <summary>
     /// Feedback for something the user just did in an editor window (an action refused, a hint), shown where they
-    /// are looking — a notification over the window — instead of a console line. Also logged as Info (off by
-    /// default) for traceability.
+    /// are looking — a notification over the window — instead of a console line.
     /// </summary>
     public static class EditorFeedback
     {
@@ -19,10 +17,9 @@ namespace Faolline.GraphCore.Editor
         /// Shows <paramref name="message"/> over the editor window that hosts <paramref name="source"/> (any element
         /// of it). Returns false when no window hosts it (a canvas built by a test).
         /// </summary>
-        public static bool Notify(VisualElement source, string message, string category = "GraphCore.Editor")
+        public static bool Notify(VisualElement source, string message)
         {
             LastMessage = message;
-            Logging.Info(category, message);
             var window = HostWindow(source);
             if (window == null) return false;
             window.ShowNotification(new GUIContent(message), 2.5);

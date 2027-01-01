@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphGameFlow
@@ -75,7 +74,7 @@ namespace Faolline.GraphGameFlow
             var driver = _targetDriver != null ? _targetDriver : GraphFlowDriver.Active;
             if (driver == null || driver.Context == null)
             {
-                Logging.Warning("GraphGameFlow.Runtime", $"ContextTrigger '{name}': no active GraphFlowDriver; ignored.");
+                GraphWarnings.Once(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) + "|no-driver", $"[GraphGameFlow] ContextTrigger '{name}': no active GraphFlowDriver; ignored.");
                 return;
             }
 

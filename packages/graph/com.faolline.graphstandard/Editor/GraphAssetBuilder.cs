@@ -4,7 +4,6 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using Faolline.GraphCore;
-using Faolline.GraphLogging;
 
 
 namespace Faolline.GraphStandard.Editor
@@ -26,12 +25,12 @@ namespace Faolline.GraphStandard.Editor
         {
             if (graph == null)
             {
-                Logging.Error("GraphStandard.Editor", "GraphAssetBuilder.Save: null graph; ignored.");
+                Debug.LogError("[GraphStandard] GraphAssetBuilder.Save: null graph; ignored.");
                 return null;
             }
             if (string.IsNullOrEmpty(path))
             {
-                Logging.Error("GraphStandard.Editor", "GraphAssetBuilder.Save: empty path; ignored.");
+                Debug.LogError("[GraphStandard] GraphAssetBuilder.Save: empty path; ignored.");
                 return graph;
             }
 

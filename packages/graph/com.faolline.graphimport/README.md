@@ -2,7 +2,7 @@
 
 **Version**: 0.9.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0,
 `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphdialoguesystem` ≥ 0.22.0,
-`com.faolline.graphlogging` ≥ 0.5.0, `com.unity.nuget.newtonsoft-json` ≥ 3.2.2
+`com.unity.nuget.newtonsoft-json` ≥ 3.2.2
 
 Editor-only tooling that generates real [`graphdialoguesystem`](../com.faolline.graphdialoguesystem/)
 `DialogueGraph`/`Speaker` assets from a dedicated dialogue interchange JSON format, through a pure
