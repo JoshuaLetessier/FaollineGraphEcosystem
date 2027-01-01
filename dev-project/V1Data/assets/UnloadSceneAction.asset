@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe503a32fc89403f9e6d59610f44cc33, type: 3}
+  m_Name: UnloadSceneAction
+  m_EditorClassIdentifier: com.faolline.graphgameflow.Runtime::Faolline.GraphGameFlow.UnloadSceneAction
+  _sceneName: v1 UnloadSceneAction _sceneName

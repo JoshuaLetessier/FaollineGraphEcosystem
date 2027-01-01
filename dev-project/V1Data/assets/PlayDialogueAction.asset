@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1b3938b5a801ea44a19c8f82f62df59, type: 3}
+  m_Name: PlayDialogueAction
+  m_EditorClassIdentifier: com.faolline.graphdialoguesystem.Runtime::Faolline.GraphDialogue.PlayDialogueAction
+  _dialogueGraph: {fileID: 11400000, guid: 8ac66d53d771d324db4ad56937cd586e, type: 2}
+  _signalName: v1 PlayDialogueAction _signalName
+  _titleFallback: 0

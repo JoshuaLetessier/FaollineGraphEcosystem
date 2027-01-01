@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c2c5e984338aff4bb73181e1c0c0b62, type: 3}
+  m_Name: AddToCollectionAction
+  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.AddToCollectionAction
+  _collection: {fileID: 11400000, guid: 8491cec6ef5b8dd4fa19a358dbde161e, type: 2}
+  _entry: {fileID: 11400000, guid: 6bfcae1be879d30469f2db50f6f25b34, type: 2}
+  _stack: 1
+  _count: 7

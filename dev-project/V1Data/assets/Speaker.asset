@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fa9388ecfef6ee44ab6f1f81beb5abc, type: 3}
+  m_Name: Speaker
+  m_EditorClassIdentifier: com.faolline.graphdialoguesystem.Runtime::Faolline.GraphDialogue.Speaker
+  _speakerId: v1 Speaker _speakerId
+  _displayNameFallback: v1 Speaker _displayNameFallback
+  _nameColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+  _localizationGroup: v1 Speaker _localizationGroup
+  _expressions:
+  - _key: v1 Speaker _expressions.Array.data[0]._key
+    _asset: {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+  _fallbackExpression: {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9195822e9f2b4a13a40b9329db72f21a, type: 3}
+  m_Name: VolumeCategory
+  m_EditorClassIdentifier: com.faolline.accessibility.Runtime::Faolline.Accessibility.VolumeCategory
+  id: adbd8bd2cdd645849375ce08b3bb82b9
+  owner: 8852ff0c35d71e24d8b24b43ce8f23ca
+  displayName: v1 VolumeCategory displayName

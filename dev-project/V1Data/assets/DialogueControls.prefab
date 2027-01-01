@@ -1,0 +1,345 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2721069800528673817
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1590313625137650519}
+  - component: {fileID: 5710586428154926300}
+  m_Layer: 0
+  m_Name: DialogueControls
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1590313625137650519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2721069800528673817}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5710586428154926300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2721069800528673817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 980e68cff7683904cb441fbf7dd9ad25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: com.faolline.graphdialoguesystem.UI::Faolline.GraphDialogue.UI.DialogueControls
+  advanceReference: {fileID: 0}
+  advance:
+    m_Name: v1 DialogueControls advance.m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls advance.m_ExpectedControlType
+    m_Id: v1 DialogueControls advance.m_Id
+    m_Processors: v1 DialogueControls advance.m_Processors
+    m_Interactions: v1 DialogueControls advance.m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Name
+      m_Id: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Id
+      m_Path: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Path
+      m_Interactions: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Interactions
+      m_Processors: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Processors
+      m_Groups: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Groups
+      m_Action: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[2].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Name
+      m_Id: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Id
+      m_Path: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Path
+      m_Interactions: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Interactions
+      m_Processors: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Processors
+      m_Groups: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Groups
+      m_Action: v1 DialogueControls advance.m_SingletonActionBindings.Array.data[3].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  replayReference: {fileID: 0}
+  replayVoice:
+    m_Name: v1 DialogueControls replayVoice.m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls replayVoice.m_ExpectedControlType
+    m_Id: v1 DialogueControls replayVoice.m_Id
+    m_Processors: v1 DialogueControls replayVoice.m_Processors
+    m_Interactions: v1 DialogueControls replayVoice.m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls replayVoice.m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  choiceActions:
+  - m_Name: v1 DialogueControls choiceActions.Array.data[0].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[0].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[0].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[0].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[0].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[0].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[1].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[1].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[1].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[1].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[1].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[1].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[2].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[2].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[2].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[2].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[2].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[2].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[3].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[3].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[3].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[3].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[3].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[3].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[4].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[4].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[4].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[4].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[4].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[4].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[5].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[5].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[5].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[5].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[5].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[5].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[6].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[6].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[6].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[6].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[6].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[6].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[7].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[7].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[7].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[7].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[7].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[7].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  - m_Name: v1 DialogueControls choiceActions.Array.data[8].m_Name
+    m_Type: 2
+    m_ExpectedControlType: v1 DialogueControls choiceActions.Array.data[8].m_ExpectedControlType
+    m_Id: v1 DialogueControls choiceActions.Array.data[8].m_Id
+    m_Processors: v1 DialogueControls choiceActions.Array.data[8].m_Processors
+    m_Interactions: v1 DialogueControls choiceActions.Array.data[8].m_Interactions
+    m_SingletonActionBindings:
+    - m_Name: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[0].m_Action
+      m_Flags: 8
+    - m_Name: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Name
+      m_Id: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Id
+      m_Path: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Path
+      m_Interactions: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Interactions
+      m_Processors: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Processors
+      m_Groups: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Groups
+      m_Action: v1 DialogueControls choiceActions.Array.data[8].m_SingletonActionBindings.Array.data[1].m_Action
+      m_Flags: 8
+    m_Flags: 1
+    m_Priority: 7
+  pointerAdvance: 0
+  focusChoices: 0
+  numberKeys: 0

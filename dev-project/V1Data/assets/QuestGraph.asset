@@ -1,0 +1,348 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bd1516d5498314429fe9693130cf7d1, type: 3}
+  m_Name: QuestGraph
+  m_EditorClassIdentifier: com.faolline.graphquest.Runtime::Faolline.GraphQuest.QuestGraph
+  _graphId: v1 QuestGraph _graphId
+  _nodes:
+  - rid: 5811853574044385367
+  - rid: 5811853574044385368
+  - rid: 5811853574044385369
+  - rid: 5811853574044385370
+  - rid: 5811853574044385371
+  - rid: 5811853574044385372
+  - rid: 5811853574044385373
+  - rid: 5811853574044385374
+  - rid: 5811853574044385375
+  _edges:
+  - rid: 5811853574044385383
+  _groups:
+  - _id: v1 QuestGraph _groups.Array.data[0]._id
+    _title: v1 QuestGraph _groups.Array.data[0]._title
+    _color: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+    _position: {x: 3, y: 4}
+    _size: {x: 3, y: 4}
+    _nodeIds:
+    - 'v1 QuestGraph _groups.Array.data[0]._nodeIds.Array.data[0]'
+    _isCollapsed: 1
+  _notes:
+  - _id: v1 QuestGraph _notes.Array.data[0]._id
+    _title: v1 QuestGraph _notes.Array.data[0]._title
+    _text: v1 QuestGraph _notes.Array.data[0]._text
+    _position: {x: 3, y: 4}
+    _size: {x: 3, y: 4}
+  _entryNodeId: v1 QuestGraph _entryNodeId
+  _historyDepth: 7
+  _questId: v1 QuestGraph _questId
+  _localizationFlags:
+    _defaultFlags: 32
+    _entries:
+    - NodeId: v1 QuestGraph _localizationFlags._entries.Array.data[0].NodeId
+      Flags: 32
+  _displayName: v1 QuestGraph _displayName
+  _description: v1 QuestGraph _description
+  _unlockCondition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+  _completionReward: {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+  _completionRule: 2
+  _completionThreshold: 7
+  references:
+    version: 2
+    RefIds:
+    - rid: 5811853574044385367
+      type: {class: ChoiceNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[0]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[0]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[0]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[0]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[0]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _choices:
+        - rid: 5811853574044385379
+        - rid: 5811853574044385380
+        - rid: 5811853574044385381
+        _isRouter: 1
+    - rid: 5811853574044385368
+      type: {class: DialogueLineNodeData, ns: Faolline.GraphDialogue, asm: com.faolline.graphdialoguesystem.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[1]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[1]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[1]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[1]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[1]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _speakerKey: v1 QuestGraph _nodes.Array.data[1]._speakerKey
+        _expressionKey: v1 QuestGraph _nodes.Array.data[1]._expressionKey
+    - rid: 5811853574044385369
+      type: {class: EndNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[2]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[2]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[2]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[2]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[2]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _endReason: 2
+        _outcomeLabel: v1 QuestGraph _nodes.Array.data[2]._outcomeLabel
+    - rid: 5811853574044385370
+      type: {class: GraphLinkNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[3]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[3]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[3]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[3]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[3]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _targetGraphGuid: v1 QuestGraph _nodes.Array.data[3]._targetGraphGuid
+        _note: v1 QuestGraph _nodes.Array.data[3]._note
+    - rid: 5811853574044385371
+      type: {class: ObjectiveNodeData, ns: Faolline.GraphQuest, asm: com.faolline.graphquest.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[4]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[4]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[4]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[4]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[4]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _completionCondition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _failCondition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _required: 0
+        _requiredPrerequisiteCount: 7
+        _reward: {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _timeLimitSeconds: 1.5
+        _progressCollection: {fileID: 11400000, guid: 8491cec6ef5b8dd4fa19a358dbde161e, type: 2}
+        _progressTarget: 7
+        _description: v1 QuestGraph _nodes.Array.data[4]._description
+        _isHideObjective: 1
+    - rid: 5811853574044385372
+      type: {class: StarterStatementNodeData, ns: Faolline.StarterGraph, asm: com.faolline.starterGraph.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[5]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[5]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[5]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[5]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[5]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _label: v1 QuestGraph _nodes.Array.data[5]._label
+    - rid: 5811853574044385373
+      type: {class: StartNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[6]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[6]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[6]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[6]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[6]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+    - rid: 5811853574044385374
+      type: {class: StatementNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[7]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[7]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[7]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[7]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[7]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+    - rid: 5811853574044385375
+      type: {class: SubGraphNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[8]._id
+        _nodeType: v1 QuestGraph _nodes.Array.data[8]._nodeType
+        _title: v1 QuestGraph _nodes.Array.data[8]._title
+        _position: {x: 3, y: 4}
+        _hasColorOverride: 1
+        _nodeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _entryConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _onEnterActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _onExitActions:
+        - {fileID: 11400000, guid: 25a959034ca9b5947a3fa2091a469457, type: 2}
+        _awaitSignalAsset: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignal: v1 QuestGraph _nodes.Array.data[8]._awaitSignal
+        _awaitSignals:
+        - {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+        _awaitSignalNamesExtra:
+        - 'v1 QuestGraph _nodes.Array.data[8]._awaitSignalNamesExtra.Array.data[0]'
+        _resumeConditions:
+        - {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _resumeIfSignalAlreadyRaised: 1
+        _waitDuration: 1.5
+        _isCheckpoint: 1
+        _targetGraph: {fileID: 11400000, guid: eae7ac7b5198872408f483604cc13c50, type: 2}
+        _inheritParentContext: 1
+        _opensScope: 1
+    - rid: 5811853574044385379
+      type: {class: BaseChoice, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[0]._id
+        _title: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[0]._title
+        _condition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+    - rid: 5811853574044385380
+      type: {class: DialogueChoice, ns: Faolline.GraphDialogue, asm: com.faolline.graphdialoguesystem.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[1]._id
+        _title: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[1]._title
+        _condition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+    - rid: 5811853574044385381
+      type: {class: StarterChoice, ns: Faolline.StarterGraph, asm: com.faolline.starterGraph.Runtime}
+      data:
+        _id: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[2]._id
+        _title: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[2]._title
+        _condition: {fileID: 11400000, guid: 84f0bb786b6f4854ca271d1502af1f92, type: 2}
+        _label: v1 QuestGraph _nodes.Array.data[0]._choices.Array.data[2]._label
+    - rid: 5811853574044385383
+      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      data:
+        _id: v1 QuestGraph _edges.Array.data[0]._id
+        _fromNodeId: v1 QuestGraph _edges.Array.data[0]._fromNodeId
+        _toNodeId: v1 QuestGraph _edges.Array.data[0]._toNodeId
+        _portName: v1 QuestGraph _edges.Array.data[0]._portName
+        _hasColorOverride: 1
+        _edgeColor: {r: 0.25, g: 0.5, b: 0.75, a: 1}
+        _waypoints:
+        - {x: 3, y: 4}

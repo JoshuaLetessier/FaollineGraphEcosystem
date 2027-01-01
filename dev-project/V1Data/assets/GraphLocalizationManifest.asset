@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7d2d6a78fc0db428d31d8eb701ab16, type: 3}
+  m_Name: GraphLocalizationManifest
+  m_EditorClassIdentifier: com.faolline.graphlocalization.Runtime::Faolline.GraphLocalization.GraphLocalizationManifest
+  _libs:
+  - LibName: v1 GraphLocalizationManifest _libs.Array.data[0].LibName
+    UnityCollections:
+    - 'v1 GraphLocalizationManifest _libs.Array.data[0].UnityCollections.Array.data[0]'
+    UnityAssetCollections:
+    - 'v1 GraphLocalizationManifest _libs.Array.data[0].UnityAssetCollections.Array.data[0]'
+    CsvFiles:
+    - {fileID: 0}
+    LastBuildTime: v1 GraphLocalizationManifest _libs.Array.data[0].LastBuildTime
+    TotalGraphsScanned: 7
+    TotalKeysFound: 7
+  _unityBackend: 1

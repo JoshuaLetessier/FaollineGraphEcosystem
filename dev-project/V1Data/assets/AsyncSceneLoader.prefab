@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5194141912901401152
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 279783889149686375}
+  - component: {fileID: 2033287354428141423}
+  m_Layer: 0
+  m_Name: AsyncSceneLoader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &279783889149686375
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5194141912901401152}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2033287354428141423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5194141912901401152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ea25299abba25f4d9ea7049786264f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: com.faolline.graphgameflow.Runtime::Faolline.GraphGameFlow.AsyncSceneLoader
+  _autoActivate: 0
+  _minimumDisplayDuration: 1.5
+  _persistAcrossLoad: 0
+  _loadCompletedSignal: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+  _unloadCompletedSignal: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+  _loadFailedSignal: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+  _unloadFailedSignal: {fileID: 11400000, guid: 4b07dc2774b2ee04780b648148d2803b, type: 2}
+  _signalDriver: {fileID: 0}
+  _pauseDriverWhileLoading: 1
+  _stuckOperationWarningAfter: 1.5

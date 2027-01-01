@@ -1,0 +1,14 @@
+{
+    "name": "Compatibility",
+    "references": [
+        "com.faolline.graphcore.Runtime",
+        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graphsave.Runtime",
+        "com.faolline.graphsave.savesystem.Runtime",
+        "SaveSystemCore",
+        "SaveSystemJson",
+        "SaveSystemPlayerprefs"
+    ],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

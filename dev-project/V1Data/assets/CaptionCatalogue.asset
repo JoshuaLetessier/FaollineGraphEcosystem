@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3408824aa2922438ce8da6a838a2c8, type: 3}
+  m_Name: CaptionCatalogue
+  m_EditorClassIdentifier: com.faolline.accessibility.Runtime::Faolline.Accessibility.CaptionCatalogue
+  entries:
+  - sounds:
+    - {fileID: 0}
+    textKey: v1 CaptionCatalogue entries.Array.data[0].textKey
+    text: v1 CaptionCatalogue entries.Array.data[0].text
+    category: 2
+    importance: 7
+    minimumSeconds: 1.5
+    loop: 2
+    repeatSeconds: 1.5
+    range: 1.5
