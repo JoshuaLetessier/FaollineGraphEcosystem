@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Faolline.Graph;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using UnityEditor;
 using UnityEngine;
 

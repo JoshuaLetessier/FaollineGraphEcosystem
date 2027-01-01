@@ -1,0 +1,29 @@
+{
+    "name": "com.faolline.graph.dialogue.Editor",
+    "rootNamespace": "Faolline.Graph.Dialogue.Editor",
+    "references": [
+        "com.faolline.foundation.editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
+        "com.faolline.graph.dialogue.Runtime",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.graph.localization.Editor",
+        "com.faolline.localization.Runtime",
+        "com.faolline.localization.Editor",
+        "com.faolline.accessibility.Runtime",
+        "com.faolline.accessibility.Editor",
+        "com.faolline.graph.dialogue.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

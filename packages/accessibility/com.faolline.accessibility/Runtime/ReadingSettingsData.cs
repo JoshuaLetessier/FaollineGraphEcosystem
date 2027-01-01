@@ -3,7 +3,7 @@ using System;
 namespace Faolline.Accessibility
 {
     /// <summary>
-    /// Serializable copy of the saved reading settings (field names are those of graphdialoguesystem 0.30.0), for the game's own save system (works with
+    /// Serializable copy of the saved reading settings (field names are those of graph.dialogue 0.30.0), for the game's own save system (works with
     /// <c>JsonUtility</c>). Its defaults are the settings' defaults.
     /// </summary>
     [Serializable]

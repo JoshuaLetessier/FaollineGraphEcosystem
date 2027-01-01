@@ -1,0 +1,26 @@
+{
+    "name": "com.faolline.graph.dialogue.Tests.PlayMode",
+    "rootNamespace": "Faolline.Graph.Dialogue.Tests.PlayMode",
+    "references": [
+        "com.faolline.graph.dialogue.Runtime",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.localization.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

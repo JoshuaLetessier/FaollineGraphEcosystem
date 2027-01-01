@@ -1,10 +1,10 @@
 # Faolline GraphImport
 
 **Version**: 0.9.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.44.0,
-`com.faolline.graph.standard` ≥ 0.18.0, `com.faolline.graphdialoguesystem` ≥ 0.22.0,
+`com.faolline.graph.standard` ≥ 0.18.0, `com.faolline.graph.dialogue` ≥ 0.22.0,
 `com.unity.nuget.newtonsoft-json` ≥ 3.2.2
 
-Editor-only tooling that generates real [`graphdialoguesystem`](../com.faolline.graphdialoguesystem/)
+Editor-only tooling that generates real [`graph.dialogue`](../com.faolline.graph.dialogue/)
 `DialogueGraph`/`Speaker` assets from a dedicated dialogue interchange JSON format, through a pure
 plan-then-apply pipeline. No source shape or column naming is assumed — only the pivot's own domain model
 (dialogue / line / choice / end / sub-dialogue) is opinionated. Never runs at gameplay time and produces no
@@ -220,7 +220,7 @@ com.faolline.graphimport/
 ## Layering
 
 **T4 · Generation tooling** (see [`../ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md)): the one sanctioned exception
-to "verticals never reference verticals" — graphimport may reference `graphdialoguesystem` (and, in
+to "verticals never reference verticals" — graphimport may reference `graph.dialogue` (and, in
 principle, other T2 verticals) because it never *executes* a graph, only *authors* assets through their
 public builder APIs, one-way, Editor-only. Nothing in T0–T3 is allowed to reference it back.
 

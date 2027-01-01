@@ -1,5 +1,5 @@
 using Faolline.Graph;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 
 namespace Faolline.GraphImport.Editor
 {

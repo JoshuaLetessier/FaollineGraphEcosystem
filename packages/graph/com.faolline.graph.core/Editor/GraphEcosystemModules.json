@@ -61,7 +61,7 @@
     },
     {
       "displayName": "Graph Dialogue System",
-      "package": "com.faolline.graphdialoguesystem",
+      "package": "com.faolline.graph.dialogue",
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
@@ -145,7 +145,7 @@
       "folder": "graph",
       "version": "0.9.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graphdialoguesystem" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graph.dialogue" ]
     }
   ]
 }

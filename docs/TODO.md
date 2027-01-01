@@ -194,7 +194,7 @@ graph. `BuildNoSelectionContent()`'s `if (Graph != null)` guard therefore always
 renders for a gameflow graph** — not just `GraphCategoryGroupInspectorExtension`, any such extension,
 present or future.
 
-Verified isolated to graphgameflow: `graphdialoguesystem`, `graph.quest`, `graphTest`, and
+Verified isolated to graphgameflow: `graph.dialogue`, `graph.quest`, `graphTest`, and
 `starterGraph`'s node-inspector views all rely on the inherited base `SetGraph`/`Graph` correctly — no
 local shadowing — so their no-selection panels work as designed.
 
@@ -272,7 +272,7 @@ covered by this fix and remains a possible future direction if it's ever actuall
 ### `BaseEdgeData.Condition` — redondant/mort dans tous les éditeurs shippés
 
 **Statut : remplacé, 2026-11-30 (graphcore 0.48.0 / graphstandard 0.20.0).** Le champ a finalement été
-supprimé, avec `EdgeRole.Conditional`, l'inspecteur d'edge de graphdialoguesystem et
+supprimé, avec `EdgeRole.Conditional`, l'inspecteur d'edge de graph.dialogue et
 `Edge/To(..., condition)` du builder. Le branchement automatique passe par un router Choice
 (`ChoiceNodeData.IsRouter`, `GraphRouting`, `GraphBuilderBase.AddRouter()`). `FlowRunner` fork désormais
 depuis un Choice le long des branches qui passent. Le texte ci-dessous est l'historique de la décision de
@@ -283,7 +283,7 @@ depuis un Choice le long des branches qui passent. Le texte ci-dessous est l'his
 suppression du champ (romprait `graph.standard`/Flow, réel consommateur, + la sérialisation d'assets
 existants), pas de flag d'opt-in par lib non plus (sur-ingénierie pour un périmètre d'un seul champ / un
 seul vrai consommateur / un seul endroit d'UI concerné) — juste corriger le point de friction réel :
-l'UI de `graphdialoguesystem` induisait en erreur sur ce que fait le champ. Fixé la même session :
+l'UI de `graph.dialogue` induisait en erreur sur ce que fait le champ. Fixé la même session :
 `DialogueNodeInspectorView.BindEdge` (`Editor/Inspector/DialogueNodeInspectorView.cs:67-92`) porte
 maintenant un tooltip + une note explicite ("No alternate routing") clarifiant qu'une condition d'edge
 qui échoue sur un graphe dialogue bloque comme une `EntryCondition` sur le node cible, sans redirection.
@@ -295,7 +295,7 @@ avec les conditions de nœud/choix ; l'utilisateur a contesté à raison une pre
 **Verdict, vérifié dans le code :**
 
 1. **Tous les nodes réguliers ont un output `Port.Capacity.Single`.** Vérifié sur Start/Statement/
-   SubGraph dans graphgameflow, graphdialoguesystem, graphTest ET starterGraph — jamais plus d'une edge
+   SubGraph dans graphgameflow, graph.dialogue, graphTest ET starterGraph — jamais plus d'une edge
    sortante possible à l'auteurage. Donc la boucle de `BaseRunner.SelectEdge`
    (`Runtime/Execution/BaseRunner.cs:844-859`, "parcourt les edges dans l'ordre, prend la première qui
    passe") ne voit jamais qu'une seule edge candidate dans un graphe réellement dessiné dans un éditeur.
@@ -319,7 +319,7 @@ avec les conditions de nœud/choix ; l'utilisateur a contesté à raison une pre
    éditeur visuel du tout (cf. [[authoring-is-code-first]]).
 
 **Historique de la clarification (pour ne pas relire tout le fil) :** une première réponse affirmait à
-tort (a) que `graph.core` n'avait aucun inspecteur d'edge du tout — faux, `graphdialoguesystem` en a un
+tort (a) que `graph.core` n'avait aucun inspecteur d'edge du tout — faux, `graph.dialogue` en a un
 fonctionnel et testé (`DialogueNodeInspectorView.BindEdge`, `FR-021`) — puis (b) que edge-Condition et
 choix/entry-conditions étaient trois mécanismes non-redondants avec un tableau à l'appui — l'utilisateur
 a contesté ce tableau sur les deux points (choix = peut aussi faire du if/else automatique ; nodes

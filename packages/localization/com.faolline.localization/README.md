@@ -4,7 +4,7 @@
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
-time (CSV or Unity's own localization tables). Other libs (e.g. `com.faolline.graphdialoguesystem`)
+time (CSV or Unity's own localization tables). Other libs (e.g. `com.faolline.graph.dialogue`)
 resolve their text through this package without taking a hard dependency on any specific backend.
 
 ---
@@ -225,7 +225,7 @@ language is loaded at launch. Measured on a phone, 2 200 voices of 3.8 s (mono, 
 - **Use Addressables** to download languages separately, to update voices without republishing the game, or when the
   project already uses it. It does not need the import change to stay light at launch.
 
-The editor's *Voices* list and the build warn when sounds are loaded at launch. `com.faolline.graphdialoguesystem`
+The editor's *Voices* list and the build warn when sounds are loaded at launch. `com.faolline.graph.dialogue`
 unloads the voices of a dialogue once it is over; if you play voices yourself, `AudioClip.UnloadAudioData` frees them
 (`Resources.UnloadUnusedAssets` does not).
 

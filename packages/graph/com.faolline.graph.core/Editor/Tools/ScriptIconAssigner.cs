@@ -55,7 +55,7 @@ namespace Faolline.Graph.Editor
             {
                 "Packages/com.faolline.graph.core",
                 "Packages/com.faolline.graph.standard",
-                "Packages/com.faolline.graphdialoguesystem",
+                "Packages/com.faolline.graph.dialogue",
                 "Packages/com.faolline.graphgameflow",
                 "Packages/com.faolline.graph.quest",
                 "Packages/com.faolline.graph.save",

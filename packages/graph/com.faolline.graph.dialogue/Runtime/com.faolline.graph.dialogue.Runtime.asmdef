@@ -1,0 +1,19 @@
+{
+    "name": "com.faolline.graph.dialogue.Runtime",
+    "rootNamespace": "Faolline.Graph.Dialogue",
+    "references": [
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.localization.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

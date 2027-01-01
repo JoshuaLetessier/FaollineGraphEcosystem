@@ -1,0 +1,24 @@
+{
+    "name": "com.faolline.graph.dialogue.UI",
+    "rootNamespace": "Faolline.Graph.Dialogue.UI",
+    "references": [
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.dialogue.Runtime",
+        "com.faolline.graph.localization.Runtime",
+        "com.faolline.localization.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "com.faolline.accessibility.Runtime", "com.faolline.accessibility.UGUI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

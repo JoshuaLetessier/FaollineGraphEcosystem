@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

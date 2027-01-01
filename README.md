@@ -31,13 +31,13 @@ package do I need").
 | [`com.faolline.accessibility`](packages/accessibility/com.faolline.accessibility/) | 0.12.0 | Player accessibility for any game (text size, opacity, high contrast, time limits, sound captions, volumes, motion, remapping, hold/toggle) — zero dependencies |
 | [`com.faolline.foundation.editor`](packages/foundation/com.faolline.foundation.editor/) | 0.1.0 | Language of the editor windows, English or French — editor only, zero dependencies |
 | [`com.faolline.graph.standard`](packages/graph/com.faolline.graph.standard/) | 0.22.0 | Reactive (k-of-N) and Flow (fork/join) execution engines, domain-neutral standard nodes |
-| [`com.faolline.graphdialoguesystem`](packages/graph/com.faolline.graphdialoguesystem/) | 0.41.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
+| [`com.faolline.graph.dialogue`](packages/graph/com.faolline.graph.dialogue/) | 0.41.0 | Dialogue graphs — speakers, branching choices, localized text, headless playback |
 | [`com.faolline.graphgameflow`](packages/graph/com.faolline.graphgameflow/) | 0.26.0 | The `MonoBehaviour`/scene adapter — drives a graph live in a Unity scene |
 | [`com.faolline.graphgameflow.addressables`](packages/integrations/com.faolline.graphgameflow.addressables/) | 0.8.0 | Bridges graphgameflow's scene loader to `com.unity.addressables` |
 | [`com.faolline.graph.quest`](packages/graph/com.faolline.graph.quest/) | 0.20.0 | Quests as objective DAGs, prerequisite gating, one-shot rewards |
 | [`com.faolline.graph.save`](packages/graph/com.faolline.graph.save/) | 0.12.1 | Neutral run-snapshot model + a pluggable save-store contract |
 | [`com.faolline.graphsave.savesystem`](packages/integrations/com.faolline.graphsave.savesystem/) | 0.3.0 | Bridges graphsave to `com.faolline.save.core` (UnitySaveSystem) |
-| [`com.faolline.graphimport`](packages/graph/com.faolline.graphimport/) | 0.9.0 | Editor-only: generates `graphdialoguesystem` dialogue/speaker assets from a dedicated interchange format |
+| [`com.faolline.graphimport`](packages/graph/com.faolline.graphimport/) | 0.9.0 | Editor-only: generates `graph.dialogue` dialogue/speaker assets from a dedicated interchange format |
 
 Each package has its own `README.md` (usage + API) and `CHANGELOG.md` (version history).
 

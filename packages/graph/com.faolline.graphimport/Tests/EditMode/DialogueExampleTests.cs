@@ -1,6 +1,6 @@
 using System.IO;
 using System.Linq;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using Faolline.GraphImport.Tests;
 using NUnit.Framework;
 using UnityEditor;

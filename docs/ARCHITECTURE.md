@@ -14,7 +14,7 @@ one of these tiers, and the whole matrix is locked by an automated test (see
                                    ▲                    ▲     │
         T1 · Capabilities      graphstandard  graphsave │   graph.localization (→ localization)
                                    ▲             ▲      │
-        T2 · Verticals         graphquest   graphgameflow   graphdialoguesystem
+        T2 · Verticals         graphquest   graphgameflow   graph.dialogue
                                                                  ▲
         T3 · Adapters          graphsave.savesystem   gameflow.addressables   *.Localization.Unity   dialoguesystem.UI
                                (→ UnitySaveSystem)    (→ com.unity.addressables)  (→ Unity.Localization) (→ TMP/UGUI/Input)
@@ -30,7 +30,7 @@ one of these tiers, and the whole matrix is locked by an automated test (see
 any game can use it alone. Its uGUI assembly compiles only with `com.unity.ugui`. The editor language (`Tr`, one `French.cs` per package) lives in `com.faolline.foundation.editor` (editor only, no dependencies), which every package with editor windows requires;
 `accessibility` has its own copy. Its editor assemblies hold the accessibility audit, which other
 packages extend: `localization` through an assembly compiled only when accessibility is there, so that it does not
-depend on it. `graphdialoguesystem/UI` uses it.
+depend on it. `graph.dialogue/UI` uses it.
 
 There is no logging package: messages go to the Unity console, prefixed with their lib (`[GraphCore] …`). A warning whose
 cause comes back every frame, evaluation or input is printed once (`GraphWarnings.Once`, `LocalizationWarnings.Once`).
@@ -50,7 +50,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 |---|---|---|---|
 | **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `localization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `localization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graph.standard`, `graph.save`, `graph.localization` | T0 | each other, T2+ |
-| **T2 · Verticals** | `graphdialoguesystem`, `graph.quest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
+| **T2 · Verticals** | `graph.dialogue`, `graph.quest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graphimport` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
 | **Dev tooling** | `graphTest`, `starterGraph` | T0, T1; `graphTest` also references `starterGraph` (its suite runs on the template's graph, window, view and inspector) | being installed in a consumer project |
@@ -75,11 +75,11 @@ Tier definitions:
     (`graphsave.savesystem` → UnitySaveSystem, `graphgameflow.addressables` → `com.unity.addressables`);
   - a **sub-assembly of the package** when it adapts an optional Unity package
     or module (`localization/Localization.Unity` → `com.unity.localization`,
-    `localization/Localization.BuiltIn` → the localization built into Unity 6.7, `graphdialoguesystem/UI`).
+    `localization/Localization.BuiltIn` → the localization built into Unity 6.7, `graph.dialogue/UI`).
 
 - **Generation tooling** — `graphimport` reads structured external data (spreadsheets, or a small
   dedicated dialogue interchange format) and *authors* real assets for one or more T2 verticals
-  (`graph.quest`, `graphgameflow`, `graphdialoguesystem`), through those verticals' own public
+  (`graph.quest`, `graphgameflow`, `graph.dialogue`), through those verticals' own public
   builder/authoring APIs — never by hand-assembling their node data. This is deliberately allowed to
   reference more than one vertical at once, which would otherwise violate rule 2. The distinction rule
   2 actually protects — no *graph-execution-time* coupling between verticals — still holds: `graphimport`

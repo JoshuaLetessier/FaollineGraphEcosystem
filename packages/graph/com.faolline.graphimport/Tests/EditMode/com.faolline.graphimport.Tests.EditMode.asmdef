@@ -9,7 +9,7 @@
         "com.faolline.graph.core.Editor",
         "com.faolline.graph.standard.Runtime",
         "com.faolline.graph.standard.Editor",
-        "com.faolline.graphdialoguesystem.Runtime",
+        "com.faolline.graph.dialogue.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

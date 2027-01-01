@@ -92,7 +92,7 @@ your own, use your own mixer as above.
 The source plays at your level times the player's volume, and `AudioSource.volume` then holds that product. You may
 **set** it to a value of your own: it becomes your level. A fade that **reads** it (from the current volume, towards
 another, or by steps) must use `VolumedSource.Volume` instead, or the player's volume would apply again. For an `AudioMixer`, FMOD or a voice chat, read `ReadingSettings.Current.VolumeOf(category)`
-(master included) and listen to `Changed`. Dialogue voices of `graphdialoguesystem` follow speech by themselves. A voice source the audit still reports (one
+(master included) and listen to `Changed`. Dialogue voices of `graph.dialogue` follow speech by themselves. A voice source the audit still reports (one
 your own code plays through) needs the component with the *Speech* category.
 
 ## Flashes and movement
@@ -169,7 +169,7 @@ which recommendation asks for it and what to do; *Show* selects the object.
 | Held commands | input actions with a *Hold* interaction, to check |
 | Sounds that follow no volume | `AudioSource`s without a `VolumedSource` and a category |
 
-`localization` adds the voices loaded at launch, `graphdialoguesystem` the voiced lines without text.
+`localization` adds the voices loaded at launch, `graph.dialogue` the voiced lines without text.
 
 - **Set aside** one finding or a whole group that is not a problem, with the reason; restore it any time.
 - **No information**: a sound that tells nothing. For a whole folder: right-click it,
@@ -272,7 +272,7 @@ var use = input.Pressed(useAction);
 if (use.WasPressed) Use();
 ```
 
-Held commands and `graphdialoguesystem`'s dialogue controls honour it too. Not concerned: actions your game reads
+Held commands and `graph.dialogue`'s dialogue controls honour it too. Not concerned: actions your game reads
 directly, menus driven by Unity's UI input module, movement and sticks, and mashing the player chose to keep.
 
 **Sticks and analog controls.** `SetSensitivity(look, 1.5f)` (0.1 to 3) and `SetInverted(look, false, true)`; your

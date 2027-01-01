@@ -2,7 +2,7 @@ namespace Faolline.Graph.Quest
 {
     /// <summary>
     /// Deterministic localization keys for quest/objective identity, mirroring the dialogue
-    /// pattern (<see cref="Faolline.GraphDialogue.DialogueLocalizationKeys"/>). Keys are derived
+    /// pattern (<see cref="Faolline.Graph.Dialogue.DialogueLocalizationKeys"/>). Keys are derived
     /// from quest/objective ids — never typed by hand, never drift.
     /// </summary>
     public static class QuestLocalizationKeys

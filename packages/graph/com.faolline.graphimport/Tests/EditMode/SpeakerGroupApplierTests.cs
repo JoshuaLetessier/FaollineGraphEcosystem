@@ -1,5 +1,5 @@
 using System;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

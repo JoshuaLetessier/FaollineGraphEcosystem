@@ -73,7 +73,7 @@ boot from an entry point, so everything that needs the live context is created a
 
 ```csharp
 using Faolline.Graph;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using Faolline.GraphGameFlow;
 using Faolline.Localization;
 using Faolline.Graph.Quest;
@@ -423,7 +423,7 @@ The libs deliberately ship no mandatory visuals. A dialogue Presenter depends on
 player class:
 
 ```csharp
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using UnityEngine;
 using VContainer;
 

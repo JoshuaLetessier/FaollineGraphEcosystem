@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Faolline.Graph;
-using Faolline.GraphDialogue;
+using Faolline.Graph.Dialogue;
 using Faolline.Graph.Standard.Editor;
 
 namespace Faolline.GraphImport.Editor
 {
     /// <summary>
-    /// Builds a graphdialoguesystem <see cref="DialogueGraph"/> asset from a <see cref="PivotDialogue"/>,
+    /// Builds a graph.dialogue <see cref="DialogueGraph"/> asset from a <see cref="PivotDialogue"/>,
     /// via <see cref="DialogueGraphBuilder"/> — never hand-assembling node data directly, so a built
     /// dialogue plays exactly as the builder already guarantees. Two passes: nodes first (so every
     /// node handle exists), then edges (so a "next" pointing to a not-yet-created node still resolves).

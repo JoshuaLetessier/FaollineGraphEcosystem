@@ -74,7 +74,7 @@ public void OpenDoor()  => _flow.RaiseSignal("door");  // resume a flow parked o
 - **AutoAdvance** (default on) walks the flow node-to-node; turn it off to advance only on `Advance()`. A
   **choice** node is never auto-resolved — it pauses for a deliberate `ChooseById(id)` (re-exposed like
   `Advance`), so a host can present options and pick a branch. This makes "render an embedded dialogue
-  subgraph" a ~10-line composition: resolve the host runner's current node with graphdialoguesystem's
+  subgraph" a ~10-line composition: resolve the host runner's current node with graph.dialogue's
   `DialoguePresenter`, then drive `Advance()` (lines, with AutoAdvance off) / `ChooseById(id)` (choices).
 - **Re-exposes** the runner's lifecycle as C# events (no `UnityEvent`): `OnNodeEntered`, `OnNodeCompleted`,
   `OnEnded`, `OnStuck`, `OnWaitingForSignal`.
