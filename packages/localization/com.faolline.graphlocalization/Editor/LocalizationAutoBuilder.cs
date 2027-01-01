@@ -58,7 +58,7 @@ namespace Faolline.GraphLocalization.Editor
 
             var obj = AssetDatabase.LoadMainAssetAtPath(path);
             // A localizable graph now carries its flags inline, so saving the graph asset is the rebuild trigger.
-            if (obj is GraphCore.BaseGraph) return true;
+            if (obj is Faolline.Graph.BaseGraph) return true;
             return false;
         }
 

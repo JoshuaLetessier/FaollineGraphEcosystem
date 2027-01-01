@@ -1,12 +1,12 @@
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 
 namespace Faolline.StarterGraph.Editor
 {
     /// <summary>
-    /// Canvas view for <see cref="Faolline.GraphCore.EndNodeData"/>. One input port named "in", no outputs.
+    /// Canvas view for <see cref="Faolline.Graph.EndNodeData"/>. One input port named "in", no outputs.
     /// </summary>
     public class EndNodeView : BaseNodeView
     {

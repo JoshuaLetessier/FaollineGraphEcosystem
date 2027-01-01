@@ -1,8 +1,8 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graphcore` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graph.core` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.unity.ugui` ≥ 2.0.0
 
-A graph-based dialogue library built **entirely on top of** `com.faolline.graphcore` (zero core
+A graph-based dialogue library built **entirely on top of** `com.faolline.graph.core` (zero core
 changes), following the `com.faolline.startergraph` package shape. Author branching, multi-speaker,
 localized dialogues as a visual graph and play them back headlessly.
 
@@ -10,20 +10,20 @@ localized dialogues as a visual graph and play them back headlessly.
 
 ## Installation
 
-Recommended — install `com.faolline.graphcore`, then **Window ▸ Faolline ▸ Graph Ecosystem Modules**
-and tick *Graph Dialogue System* (its dependencies `graphcore` + `graphlocalization` are added
+Recommended — install `com.faolline.graph.core`, then **Window ▸ Faolline ▸ Graph Ecosystem Modules**
+and tick *Graph Dialogue System* (its dependencies `graph.core` + `graphlocalization` are added
 automatically).
 
 Direct git URL (**Package Manager ▸ + ▸ Add package from git URL**) — add all three, since UPM does
 not auto-resolve git dependencies:
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphcore#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.graphlocalization#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphdialoguesystem#master
 ```
 
-Depends on: `com.faolline.graphcore`, `com.faolline.graphlocalization`. See
+Depends on: `com.faolline.graph.core`, `com.faolline.graphlocalization`. See
 [`../INSTALL.md`](../../../docs/INSTALL.md).
 
 ---

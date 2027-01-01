@@ -1,4 +1,4 @@
-using Faolline.GraphCore;
+using Faolline.Graph;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {

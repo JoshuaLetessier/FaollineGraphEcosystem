@@ -2,7 +2,7 @@ namespace Faolline.GraphQuest
 {
     /// <summary>
     /// The only place the quest collection-key string literals exist (graphcore Typed Context Contract). State is
-    /// held in three <see cref="Faolline.GraphCore.BaseContext"/> string-set collections, scoped per quest so
+    /// held in three <see cref="Faolline.Graph.BaseContext"/> string-set collections, scoped per quest so
     /// several quests can share one context without their objective ids colliding.
     /// </summary>
     public static class QuestContextKeys

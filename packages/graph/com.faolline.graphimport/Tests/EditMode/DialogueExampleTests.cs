@@ -56,7 +56,7 @@ namespace Faolline.GraphImport.Editor.Tests
 
             var victoire = AssetDatabase.LoadAssetAtPath<DialogueGraph>(ScratchFolder + "/DLG_006.asset");
             Assert.IsNotNull(victoire);
-            var subNode = victoire.Nodes.OfType<Faolline.GraphCore.SubGraphNodeData>().Single();
+            var subNode = victoire.Nodes.OfType<Faolline.Graph.SubGraphNodeData>().Single();
             Assert.IsNull(subNode.TargetGraph); // NullProjectAssetResolver — documented-safe unresolved state
         }
 
@@ -84,7 +84,7 @@ namespace Faolline.GraphImport.Editor.Tests
 
             var victoire = AssetDatabase.LoadAssetAtPath<DialogueGraph>(ScratchFolder + "/DLG_006.asset");
             var tsuki = AssetDatabase.LoadAssetAtPath<DialogueGraph>(ScratchFolder + "/DLG_008.asset");
-            var subNode = victoire.Nodes.OfType<Faolline.GraphCore.SubGraphNodeData>().Single();
+            var subNode = victoire.Nodes.OfType<Faolline.Graph.SubGraphNodeData>().Single();
             Assert.AreEqual(tsuki, subNode.TargetGraph, "the sub-dialogue link must resolve to the other dialogue generated in the same run");
 
             var antagoniste = victoire.Nodes.OfType<DialogueLineNodeData>().Single().SpeakerKey;

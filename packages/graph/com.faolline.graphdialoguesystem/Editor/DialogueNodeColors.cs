@@ -1,6 +1,6 @@
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {

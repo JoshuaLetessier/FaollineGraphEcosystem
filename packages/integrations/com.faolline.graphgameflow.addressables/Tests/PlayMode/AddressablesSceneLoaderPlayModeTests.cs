@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphGameFlow;
 #if UNITY_EDITOR
 using UnityEditor;

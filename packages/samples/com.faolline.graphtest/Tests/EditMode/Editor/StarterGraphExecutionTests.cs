@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphTest.Editor;
 using Faolline.StarterGraph;
 using Faolline.StarterGraph.Editor;

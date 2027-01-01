@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 
 namespace Faolline.GraphSave

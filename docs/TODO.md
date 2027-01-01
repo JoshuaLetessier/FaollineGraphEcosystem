@@ -319,7 +319,7 @@ avec les conditions de nœud/choix ; l'utilisateur a contesté à raison une pre
    éditeur visuel du tout (cf. [[authoring-is-code-first]]).
 
 **Historique de la clarification (pour ne pas relire tout le fil) :** une première réponse affirmait à
-tort (a) que `graphcore` n'avait aucun inspecteur d'edge du tout — faux, `graphdialoguesystem` en a un
+tort (a) que `graph.core` n'avait aucun inspecteur d'edge du tout — faux, `graphdialoguesystem` en a un
 fonctionnel et testé (`DialogueNodeInspectorView.BindEdge`, `FR-021`) — puis (b) que edge-Condition et
 choix/entry-conditions étaient trois mécanismes non-redondants avec un tableau à l'appui — l'utilisateur
 a contesté ce tableau sur les deux points (choix = peut aussi faire du if/else automatique ; nodes
@@ -337,7 +337,7 @@ prévoir dessus : rien à généraliser puisqu'il n'apporte rien sur les nodes r
 table ("if this table is right, isn't graphgameflow badly named?").
 
 Verified: `com.faolline.graphgameflow/package.json` does **not** depend on `com.faolline.graphstandard`
-at all (only `graphcore`, `graphsave`, `graphlogging`) — it structurally cannot use `FlowRunner`. Grepped
+at all (only `graph.core`, `graphsave`, `graphlogging`) — it structurally cannot use `FlowRunner`. Grepped
 the whole package: zero `.cs` references to `FlowRunner`/`ReactiveEvaluator`; the only two hits are prose
 mentions in `README.md`/`CHANGELOG.md` describing an *optional consumer-side integration pattern*
 (composing a `ReactiveEvaluator`/`FlowRunner` on the same `GameFlowContext` from your own game code), not
@@ -363,7 +363,7 @@ given yet on what needs reconsidering.
 
 The section describes modeling a menu→play→win→menu loop as a cyclic Linear graph with no End node
 (runner loops forever, no `OnEnded`, small `HistoryDepth` recommended since `GoBack` across the loop
-isn't meaningful). Audited against `graphcore`'s `BaseRunner.cs`: the "never ends, no `OnEnded`" claim is
+isn't meaningful). Audited against `graph.core`'s `BaseRunner.cs`: the "never ends, no `OnEnded`" claim is
 exact (`OnEnded` only fires on reaching an `EndNodeData`), and history is genuinely bounded (auto-trims
 oldest entry at `HistoryDepth`, default 20) — no memory-leak risk on an infinite loop. One undocumented
 nuance found: once `GoBack`/`GoBackToCheckpoint` hits the `HistoryDepth` boundary, `BaseRunner` warns

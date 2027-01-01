@@ -1,5 +1,5 @@
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphGameFlow
 {
@@ -10,6 +10,6 @@ namespace Faolline.GraphGameFlow
     /// asset is brandable, exactly as the sibling packages do (StarterGraph, DialogueGraph).
     /// </summary>
     [CreateAssetMenu(menuName = "GraphGameFlow/Game Flow Graph", fileName = "NewGameFlowGraph")]
-    [Icon("Packages/com.faolline.graphcore/Editor/Icons/ico_graph_gameflow.png")]
+    [Icon("Packages/com.faolline.graph.core/Editor/Icons/ico_graph_gameflow.png")]
     public class GameFlowGraph : BaseGraph { }
 }

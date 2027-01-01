@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 
 namespace Faolline.GraphGameFlow

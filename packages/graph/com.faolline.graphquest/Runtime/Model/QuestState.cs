@@ -2,7 +2,7 @@ namespace Faolline.GraphQuest
 {
     /// <summary>
     /// The derived progress state of a quest OR an objective. Recomputed from the shared
-    /// <see cref="Faolline.GraphCore.BaseContext"/> on each evaluation pass — never stored as the source of truth.
+    /// <see cref="Faolline.Graph.BaseContext"/> on each evaluation pass — never stored as the source of truth.
     /// </summary>
     public enum QuestState
     {

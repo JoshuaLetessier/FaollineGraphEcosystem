@@ -1,8 +1,8 @@
 using UnityEditor;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphGameFlow;
 
 

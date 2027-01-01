@@ -1,8 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 using Faolline.StarterGraph;
 using Faolline.StarterGraph.Editor;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;

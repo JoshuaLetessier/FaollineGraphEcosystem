@@ -3,13 +3,13 @@
   "version": "0.12.1",
   "license": "MIT",
   "displayName": "Faolline GraphSave",
-  "description": "Optional persistence layer for the Faolline graph ecosystem: a neutral, serializable GraphRunSnapshot (capture/restore a run's context state + execution stack over com.faolline.graphcore) and an IGraphSaveStore seam. Bring your own backend, or add the com.faolline.graphsave.savesystem bridge to persist through com.faolline.save.core.",
+  "description": "Optional persistence layer for the Faolline graph ecosystem: a neutral, serializable GraphRunSnapshot (capture/restore a run's context state + execution stack over com.faolline.graph.core) and an IGraphSaveStore seam. Bring your own backend, or add the com.faolline.graphsave.savesystem bridge to persist through com.faolline.save.core.",
   "unity": "6000.7",
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphsave/README.md",
   "dependencies": {
     "com.unity.modules.jsonserialize": "1.0.0",
-    "com.faolline.graphcore": "0.44.0"
+    "com.faolline.graph.core": "0.44.0"
   },
   "keywords": [
     "graph",

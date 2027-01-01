@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphLocalization;
 #if ENABLE_INPUT_SYSTEM

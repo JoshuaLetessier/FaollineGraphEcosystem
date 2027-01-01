@@ -2,7 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using System.Text.RegularExpressions;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 
 namespace Faolline.GraphDialogue.Tests

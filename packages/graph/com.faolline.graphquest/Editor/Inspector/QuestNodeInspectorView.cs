@@ -2,8 +2,8 @@ using Faolline.EditorTools;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphQuest.Editor
 {

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Faolline.GraphLocalization.Editor;
 using Faolline.GraphLocalization.Unity.Editor;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

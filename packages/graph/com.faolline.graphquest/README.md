@@ -1,9 +1,9 @@
 # Faolline GraphQuest
 
-**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
+**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
-[`com.faolline.graphcore`](../com.faolline.graphcore) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
+[`com.faolline.graph.core`](../com.faolline.graph.core) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
 
 Quests and objectives whose states — **`Locked` / `Active` / `Completed` / `Failed`** — are **derived from the
 shared `BaseContext`**, not stored by hand. One model covers two quest shapes:
@@ -58,7 +58,7 @@ smaller completed-set), never an undo.
 ## Quick example
 
 ```csharp
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphStandard;   // standard BaseConditions/BaseActions
 using Faolline.GraphQuest;
 
@@ -150,7 +150,7 @@ completed with its button), their states show on the canvas, and the Context tab
 
 ## Dependencies
 
-- `com.faolline.graphcore` 0.44.0
+- `com.faolline.graph.core` 0.44.0
 - `com.faolline.graphstandard` 0.18.0
 - `com.faolline.graphlocalization` 0.11.0 (the neutral text-resolution abstraction; localization is opt-in at
   runtime via `UseLocalization`, the CSV provider needs no Unity Localization)

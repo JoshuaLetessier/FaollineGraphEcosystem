@@ -1,4 +1,4 @@
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 
 namespace Faolline.GraphImport.Editor

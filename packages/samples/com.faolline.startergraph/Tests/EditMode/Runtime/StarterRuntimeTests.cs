@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.StarterGraph.Tests
 {

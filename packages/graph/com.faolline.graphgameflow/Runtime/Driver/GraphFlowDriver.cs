@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 
 namespace Faolline.GraphGameFlow

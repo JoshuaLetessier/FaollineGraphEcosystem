@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.StarterGraph;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;
 

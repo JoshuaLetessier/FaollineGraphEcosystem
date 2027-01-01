@@ -1,6 +1,6 @@
 # Faolline GraphImport
 
-**Version**: 0.9.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0,
+**Version**: 0.9.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.44.0,
 `com.faolline.graphstandard` ≥ 0.18.0, `com.faolline.graphdialoguesystem` ≥ 0.22.0,
 `com.unity.nuget.newtonsoft-json` ≥ 3.2.2
 
@@ -80,7 +80,7 @@ Node kinds (`InterchangeNodeKind`) — only the fields for that kind matter:
 |---|---|---|
 | `line` | `speakerKey`, `text`, `next` | a `DialogueLineHandle`, speaker resolved via `IProjectAssetResolver.ResolveSpeaker` |
 | `choice` | `options: [{ id, label, next }, …]` — `id` required, unique within the dialogue | a `DialogueChoiceHandle` with one option per entry |
-| `end` | `reason` (a `graphcore` `EndReason` name, e.g. `"Completed"`), `outcomeLabel` | a `DialogueEndHandle` |
+| `end` | `reason` (a `graph.core` `EndReason` name, e.g. `"Completed"`), `outcomeLabel` | a `DialogueEndHandle` |
 | `subDialogue` | `targetDialogue` (an id **or** a name — resolved unambiguously within the same file) | a `DialogueSubGraphHandle`, target resolved by `IProjectAssetResolver.ResolveGraph` |
 
 `DialoguePivotBuilder.Build()` validates before anything else runs: every node id unique within its
@@ -127,7 +127,7 @@ Dialogues that sub-dialogue-link to each other are generated in dependency order
 first) regardless of input order, so `ProjectAssetResolver.ResolveGraph` can always resolve a same-run
 target — the resolver only ever looks up assets that are part of the same plan, never the wider project; a
 target generated in an *earlier* run, or hand-authored outside this pipeline, resolves to `null` (the
-same documented-safe "incomplete node" state `graphcore` already uses for an unset `SubGraphNodeData`).
+same documented-safe "incomplete node" state `graph.core` already uses for an unset `SubGraphNodeData`).
 
 ## Stable ids → stable localization keys
 

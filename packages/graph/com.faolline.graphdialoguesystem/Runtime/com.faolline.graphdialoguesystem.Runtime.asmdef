@@ -2,8 +2,8 @@
     "name": "com.faolline.graphdialoguesystem.Runtime",
     "rootNamespace": "Faolline.GraphDialogue",
     "references": [
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graphlocalization.Runtime"
     ],
     "includePlatforms": [],

@@ -51,7 +51,7 @@ and `-quit` makes it exit before the test run starts.
 3. Add a `package.json` depending on `com.faolline.save.core`.
 4. Add a `.asmdef` referencing `com.faolline.save.core.Runtime`.
 5. Register the module in
-   `packages/graph/com.faolline.graphcore/Editor/GraphEcosystemModules.json` so it shows up in the
+   `packages/graph/com.faolline.graph.core/Editor/GraphEcosystemModules.json` so it shows up in the
    `Window > Faolline > Graph Ecosystem Modules` picker.
 6. Add EditMode tests under `Tests/EditMode/` following the existing packages' structure.
 

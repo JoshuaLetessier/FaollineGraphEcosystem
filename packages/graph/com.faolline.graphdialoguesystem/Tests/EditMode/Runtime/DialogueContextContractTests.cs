@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 
 namespace Faolline.GraphDialogue.Tests

@@ -2,7 +2,7 @@ using Faolline.EditorTools;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {

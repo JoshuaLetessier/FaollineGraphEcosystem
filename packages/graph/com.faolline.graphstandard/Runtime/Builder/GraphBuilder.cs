@@ -1,6 +1,6 @@
 using System.Linq;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphStandard
 {

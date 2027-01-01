@@ -1,4 +1,4 @@
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphQuest
 {

@@ -1,5 +1,5 @@
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphLocalization;
 
 namespace Faolline.GraphQuest
@@ -11,7 +11,7 @@ namespace Faolline.GraphQuest
     /// optional completion reward, and a completion rule.
     /// </summary>
     [CreateAssetMenu(menuName = "GraphQuest/Quest Graph", fileName = "NewQuest")]
-    [Icon("Packages/com.faolline.graphcore/Editor/Icons/ico_graph_quest.png")]
+    [Icon("Packages/com.faolline.graph.core/Editor/Icons/ico_graph_quest.png")]
     public sealed class QuestGraph : BaseGraph, ILocalizedGraph
     {
         [Header("Identity")]

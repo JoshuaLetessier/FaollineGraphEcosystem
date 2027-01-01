@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphDialogue
 {

@@ -1,6 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 using Faolline.GraphQuest.Editor;
 
 namespace Faolline.GraphQuest.Tests

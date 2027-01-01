@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Faolline.Graph.Editor;
+
+namespace Faolline.Graph.Tests
+{
+    /// <summary>
+    /// <see cref="GraphValidatorExtensionRegistry"/> is the generic seam a downstream lib (never
+    /// graphcore itself) plugs domain-specific validation opinions into, mirroring the ecosystem's
+    /// existing ContextKeyLabelRegistry shape. Empty by default; graphcore never registers into it.
+    /// </summary>
+    public class GraphValidatorExtensionRegistryTests
+    {
+        private sealed class FakeExtension : IGraphValidatorExtension
+        {
+            public string Result;
+            public string CheckSubGraphTarget(BaseGraph targetGraph) => Result;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var ext in new List<IGraphValidatorExtension>(GraphValidatorExtensionRegistry.Extensions))
+                GraphValidatorExtensionRegistry.Unregister(ext);
+        }
+
+        // No "empty by default" assertion here — a downstream lib present in the SAME project could
+        // self-register an extension via [InitializeOnLoadMethod] at domain-load, before any test runs,
+        // making the registry legitimately non-empty in a real project (exactly how SceneKeySourceRegistry's
+        // own AddressablesSceneKeyProvider behaves). Only relative (Contains/Count-delta) assertions are
+        // safe here, regardless of what else is registered.
+
+        [Test]
+        public void Register_AddsExtension()
+        {
+            var ext = new FakeExtension();
+            GraphValidatorExtensionRegistry.Register(ext);
+            Assert.IsTrue(GraphValidatorExtensionRegistry.Extensions.Contains(ext));
+        }
+
+        [Test]
+        public void Register_SameExtensionTwice_Idempotent()
+        {
+            var ext = new FakeExtension();
+            var before = GraphValidatorExtensionRegistry.Extensions.Count;
+            GraphValidatorExtensionRegistry.Register(ext);
+            GraphValidatorExtensionRegistry.Register(ext);
+
+            Assert.AreEqual(before + 1, GraphValidatorExtensionRegistry.Extensions.Count,
+                "registering the same instance twice must not duplicate it.");
+        }
+
+        [Test]
+        public void Register_Null_IsIgnored()
+        {
+            var before = GraphValidatorExtensionRegistry.Extensions.Count;
+            GraphValidatorExtensionRegistry.Register(null);
+            Assert.AreEqual(before, GraphValidatorExtensionRegistry.Extensions.Count);
+        }
+
+        [Test]
+        public void Unregister_RemovesExtension()
+        {
+            var ext = new FakeExtension();
+            GraphValidatorExtensionRegistry.Register(ext);
+            GraphValidatorExtensionRegistry.Unregister(ext);
+
+            Assert.IsFalse(GraphValidatorExtensionRegistry.Extensions.Contains(ext));
+        }
+    }
+}

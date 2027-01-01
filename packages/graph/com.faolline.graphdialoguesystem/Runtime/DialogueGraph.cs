@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphLocalization;
 
 namespace Faolline.GraphDialogue
@@ -13,7 +13,7 @@ namespace Faolline.GraphDialogue
     /// <see cref="DialoguePlayer"/>.
     /// </summary>
     [CreateAssetMenu(menuName = "GraphDialogue/Dialogue Graph", fileName = "NewDialogueGraph")]
-    [Icon("Packages/com.faolline.graphcore/Editor/Icons/ico_graph_dialogue.png")]
+    [Icon("Packages/com.faolline.graph.core/Editor/Icons/ico_graph_dialogue.png")]
     public class DialogueGraph : BaseGraph, ILocalizedGraph
     {
         [SerializeField, Tooltip("Speakers used by this dialogue. Line nodes pick from this list; the " +

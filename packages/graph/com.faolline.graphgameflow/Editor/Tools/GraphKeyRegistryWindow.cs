@@ -2,7 +2,7 @@ using Faolline.EditorTools;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphGameFlow.Editor
 {

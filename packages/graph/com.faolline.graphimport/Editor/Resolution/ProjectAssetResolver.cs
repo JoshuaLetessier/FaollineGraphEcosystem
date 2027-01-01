@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using UnityEditor;
 using UnityEngine;

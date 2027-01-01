@@ -3,14 +3,14 @@
   "version": "0.26.0",
   "license": "MIT",
   "displayName": "Faolline GraphGameFlow",
-  "description": "Orchestrator / host layer above com.faolline.graphcore: the Unity host bridge that runs the headless graph runtime inside a live scene. Provides a MonoBehaviour driver (GraphFlowDriver) and the standard scene actions (LoadSceneAction / UnloadSceneAction). This is the one ecosystem layer where Unity-specific concerns (MonoBehaviour, SceneManager, the frame tick) are intentionally allowed.",
+  "description": "Orchestrator / host layer above com.faolline.graph.core: the Unity host bridge that runs the headless graph runtime inside a live scene. Provides a MonoBehaviour driver (GraphFlowDriver) and the standard scene actions (LoadSceneAction / UnloadSceneAction). This is the one ecosystem layer where Unity-specific concerns (MonoBehaviour, SceneManager, the frame tick) are intentionally allowed.",
   "unity": "6000.7",
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphgameflow/README.md",
   "dependencies": {
     "com.faolline.foundation.editor": "0.1.0",
     "com.unity.modules.physics": "1.0.0",
-    "com.faolline.graphcore": "0.48.0",
+    "com.faolline.graph.core": "0.48.0",
     "com.faolline.graphsave": "0.11.0"
   },
   "keywords": [

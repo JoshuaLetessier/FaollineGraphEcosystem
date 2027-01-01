@@ -3,8 +3,8 @@
     "rootNamespace": "Faolline.GraphGameFlow.Tests.PlayMode",
     "references": [
         "com.faolline.graphgameflow.Runtime",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

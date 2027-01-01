@@ -1,7 +1,7 @@
 # Faolline Graph Ecosystem
 
 A modular graph-based toolkit for Unity: a headless data layer + execution runtime
-(`com.faolline.graphcore`), and a set of domain packages built on top — dialogue, quests, game-flow
+(`com.faolline.graph.core`), and a set of domain packages built on top — dialogue, quests, game-flow
 orchestration, save/restore, localization — all sharing the same three context primitives.
 
 **Status**: public repo, actively developed. Not on OpenUPM; install via git URL (below).
@@ -12,7 +12,7 @@ orchestration, save/restore, localization — all sharing the same three context
 ## Install
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphcore#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
 ```
 
 Then open **Window ▸ Faolline ▸ Graph Ecosystem Modules** to add the other packages with one click. See
@@ -25,7 +25,7 @@ package do I need").
 
 | Package | Version | What it is |
 |---|---|---|
-| [`com.faolline.graphcore`](packages/graph/com.faolline.graphcore/) | 0.51.0 | Base package — nodes, edges, runner, and the three context primitives (Variables / Signals / Collections) |
+| [`com.faolline.graph.core`](packages/graph/com.faolline.graph.core/) | 0.51.0 | Base package — nodes, edges, runner, and the three context primitives (Variables / Signals / Collections) |
 | [`com.faolline.graphlocalization`](packages/localization/com.faolline.graphlocalization/) | 0.17.0 | Locale tables: CSV, Unity 6.7's built-in localization or `com.unity.localization` |
 | [`com.faolline.accessibility`](packages/accessibility/com.faolline.accessibility/) | 0.12.0 | Player accessibility for any game (text size, opacity, high contrast, time limits, sound captions, volumes, motion, remapping, hold/toggle) — zero dependencies |
 | [`com.faolline.foundation.editor`](packages/foundation/com.faolline.foundation.editor/) | 0.1.0 | Language of the editor windows, English or French — editor only, zero dependencies |
@@ -55,7 +55,7 @@ Internal-only (never pulled into a consumer project — see [`INSTALL.md`](docs/
 ## The three context primitives
 
 Everything a running graph reads or writes is one of three sharply distinct primitives — read
-[`com.faolline.graphcore`'s README](packages/graph/com.faolline.graphcore/README.md#the-three-context-primitives) for the
+[`com.faolline.graph.core`'s README](packages/graph/com.faolline.graph.core/README.md#the-three-context-primitives) for the
 full comparison, but in short:
 
 - **Variable** — a durable, typed value that changes over time (hp, score, a flag). Governed via a

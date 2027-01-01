@@ -1,8 +1,8 @@
 # Extensibility — the `InspectorExtensionRegistry` seam
 
-`graphcore` owns the graph inspector, but it doesn't know about `graphlocalization`, `graphquest`, or
+`graph.core` owns the graph inspector, but it doesn't know about `graphlocalization`, `graphquest`, or
 any other downstream lib. `InspectorExtensionRegistry`
-(`com.faolline.graphcore/Editor/Registry/InspectorExtensionRegistry.cs`) is the seam that lets a
+(`com.faolline.graph.core/Editor/Registry/InspectorExtensionRegistry.cs`) is the seam that lets a
 downstream lib inject its own UI into that inspector without graphcore taking a compile-time dependency
 on it — consistent with the [tier rules](ARCHITECTURE.md) (T1+ never references its siblings, and
 graphcore never references anything above it).
@@ -63,7 +63,7 @@ public static class MyInspectorExtension
 
 | | Edits data on the inspected graph | Edits a foreign asset |
 |---|---|---|
-| Example | `LocalizationInspectorExtension` (`com.faolline.graphlocalization/Editor/`) | `GraphCategoryGroupInspectorExtension` (`com.faolline.graphcore/Editor/Grouping/`) |
+| Example | `LocalizationInspectorExtension` (`com.faolline.graphlocalization/Editor/`) | `GraphCategoryGroupInspectorExtension` (`com.faolline.graph.core/Editor/Grouping/`) |
 | What it reads | `graph` itself, cast to a marker interface (`ILocalizedGraph`) | Project-wide scan for a *different* asset type that references `graph` |
 | Dirtying | `EditorUtility.SetDirty(graph)` — the graph passed in | `EditorUtility.SetDirty(group)` — the foreign asset, not `graph` |
 | Reversibility | N/A (in-place field edit) | `Undo.RecordObject(group, ...)` before mutating, same as any other asset edit |
@@ -74,7 +74,7 @@ one graph — and is the one worth studying if your data doesn't live on the gra
 
 ## Worked example: `GraphCategoryGroup`
 
-**The asset** (`com.faolline.graphcore/Runtime/Grouping/GraphCategoryGroup.cs`) is a concrete,
+**The asset** (`com.faolline.graph.core/Runtime/Grouping/GraphCategoryGroup.cs`) is a concrete,
 `[CreateAssetMenu]`-exposed `ScriptableObject`: a label plus a `List<BaseGraph>`. No code required to
 create one — `Create > Faolline > Graph Category Group` in the Project window. A graph can belong to
 any number of groups at once (this is intentional: "Main" and "Chapter 1" aren't mutually exclusive).
@@ -84,7 +84,7 @@ do — those earn that machinery because the runtime looks them up by key. `Grap
 runtime consumers; it's pure editor-time organizational metadata, so it stays as simple as a label and a
 list.
 
-**The extension** (`com.faolline.graphcore/Editor/Grouping/GraphCategoryGroupInspectorExtension.cs`)
+**The extension** (`com.faolline.graph.core/Editor/Grouping/GraphCategoryGroupInspectorExtension.cs`)
 registers a graph section that:
 
 1. **Reverse-scans** `AssetDatabase.FindAssets("t:GraphCategoryGroup")` for every group that

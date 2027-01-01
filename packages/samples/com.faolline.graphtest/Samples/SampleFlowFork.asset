@@ -118,7 +118,7 @@ MonoBehaviour:
         _waitDuration: 0
         _label: Done
     - rid: 2948308848149266505
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 9bf4630d-a576-45fe-8f11-20849ce99543
         _fromNodeId: 921b665f-1435-4b79-bc24-1695b299deb7
@@ -129,7 +129,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266506
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 8138d88f-3919-4859-9b38-d810ae7d87a9
         _fromNodeId: 921b665f-1435-4b79-bc24-1695b299deb7
@@ -140,7 +140,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266507
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 8a764342-fa5b-4b55-9fba-a6b9ee98f98c
         _fromNodeId: dc4856f2-eb9a-4eae-8a49-a195e01b733b
@@ -151,7 +151,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266508
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: ab3e8e63-84f0-4109-b586-79b878816419
         _fromNodeId: 9036240e-c8d2-4eeb-ad79-f71af8b36ed2
@@ -162,7 +162,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266509
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 4698afc8-5f20-4114-8fed-d19eb5eae18d
         _fromNodeId: e717d273-265c-44b8-ace1-34fc2f6313f0

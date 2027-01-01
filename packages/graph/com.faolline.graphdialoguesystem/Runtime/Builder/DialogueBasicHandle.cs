@@ -6,7 +6,7 @@ namespace Faolline.GraphDialogue
     /// </summary>
     public sealed class DialogueBasicHandle : DialogueNodeHandle<DialogueBasicHandle>
     {
-        internal DialogueBasicHandle(DialogueGraphBuilder owner, Faolline.GraphCore.BaseNodeData node)
+        internal DialogueBasicHandle(DialogueGraphBuilder owner, Faolline.Graph.BaseNodeData node)
             : base(owner, node) { }
     }
 }

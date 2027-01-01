@@ -1,6 +1,6 @@
 using NUnit.Framework;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 using Faolline.GraphDialogue.Editor;
 
 namespace Faolline.GraphDialogue.Tests

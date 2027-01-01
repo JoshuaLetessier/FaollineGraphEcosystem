@@ -3,8 +3,8 @@
     "rootNamespace": "Faolline.GraphSave.Tests",
     "references": [
         "com.faolline.graphsave.Runtime",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

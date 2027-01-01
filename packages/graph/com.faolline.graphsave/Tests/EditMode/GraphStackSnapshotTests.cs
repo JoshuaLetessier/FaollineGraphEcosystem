@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Object = UnityEngine.Object;
 
 namespace Faolline.GraphSave.Tests

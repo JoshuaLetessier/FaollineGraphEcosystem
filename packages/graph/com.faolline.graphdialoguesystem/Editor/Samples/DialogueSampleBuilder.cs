@@ -1,8 +1,8 @@
 using System.IO;
 using UnityEditor;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphLocalization;
 
 namespace Faolline.GraphDialogue.Editor

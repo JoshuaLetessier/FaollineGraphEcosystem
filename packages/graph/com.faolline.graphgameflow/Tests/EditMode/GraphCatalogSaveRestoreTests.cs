@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphGameFlow;
 using Faolline.GraphSave;
 

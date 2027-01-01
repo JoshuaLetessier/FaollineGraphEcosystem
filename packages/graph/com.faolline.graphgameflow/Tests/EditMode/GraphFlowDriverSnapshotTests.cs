@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphSave;
 
 namespace Faolline.GraphGameFlow.Tests

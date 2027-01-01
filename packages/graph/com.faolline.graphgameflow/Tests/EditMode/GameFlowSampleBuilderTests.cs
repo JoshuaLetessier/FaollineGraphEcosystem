@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphGameFlow;
 using Faolline.GraphGameFlow.Editor;
 

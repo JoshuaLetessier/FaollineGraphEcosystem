@@ -5,9 +5,9 @@
         "com.faolline.foundation.editor",
         "com.faolline.starterGraph.Runtime",
         "com.faolline.starterGraph.Editor",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
-        "com.faolline.graphcore.Editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

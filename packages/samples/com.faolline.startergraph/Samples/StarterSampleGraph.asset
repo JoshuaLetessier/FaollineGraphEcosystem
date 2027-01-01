@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7115ef4e1d5eea4da6ca606e81b71ca, type: 3}
   m_Name: RightLog
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.LogAction
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.LogAction
   _message: Took Right
 --- !u!114 &-6326657826333250638
 MonoBehaviour:
@@ -24,7 +24,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7115ef4e1d5eea4da6ca606e81b71ca, type: 3}
   m_Name: LeftLog
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.LogAction
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.LogAction
   _message: Took Left
 --- !u!114 &-4669968169913574479
 MonoBehaviour:
@@ -37,7 +37,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccdfc9ba64ac4b440959f7b0de9e3b97, type: 3}
   m_Name: FlagCond
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.BoolCondition
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.BoolCondition
   _parameter: {fileID: -2098327230269790245}
   _expectedValue: 1
   _warnOnMissing: 0
@@ -52,7 +52,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f320543137850844b064c662393cc99, type: 3}
   m_Name: ToggleFlag
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.ToggleBoolAction
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.ToggleBoolAction
   _parameter: {fileID: -2098327230269790245}
 --- !u!114 &-2098327230269790245
 MonoBehaviour:
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0a0fd1b2fa829644b9fed270c3c71f3b, type: 3}
   m_Name: Flag
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.ParameterName
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.ParameterName
   _id: 94be6d74-f427-4e82-bb53-1e9e393e3842
   _name: flag
   _type: 0
@@ -110,7 +110,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 7709853779367559168
-      type: {class: StartNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: StartNodeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 88f9a55a-f857-4cdc-b243-6f5a3071f9fd
         _nodeType: graphcore/start
@@ -152,7 +152,7 @@ MonoBehaviour:
         _isCheckpoint: 0
         _label: Intro
     - rid: 7709853779367559170
-      type: {class: ChoiceNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: ChoiceNodeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 56ab3e1e-1af2-4d73-862c-f75390dbaa86
         _nodeType: graphcore/choice
@@ -220,7 +220,7 @@ MonoBehaviour:
         _isCheckpoint: 0
         _label: Right
     - rid: 7709853779367559173
-      type: {class: EndNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: EndNodeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 56021269-921c-4d6e-b01e-c1e32daa103a
         _nodeType: graphcore/end
@@ -242,7 +242,7 @@ MonoBehaviour:
         _endReason: 0
         _outcomeLabel: 
     - rid: 7709853779367559174
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: e6e4c0ae-ac68-47a1-abf5-390aefb1110c
         _fromNodeId: 88f9a55a-f857-4cdc-b243-6f5a3071f9fd
@@ -253,7 +253,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 7709853779367559175
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 7b616b72-27ca-4ff9-a5f8-0dd9d111147f
         _fromNodeId: cb597e84-172d-4aa7-a75c-6652e6a8b8e8
@@ -264,7 +264,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 7709853779367559176
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: e562c134-320a-4878-9139-b83f6b4c1175
         _fromNodeId: 56ab3e1e-1af2-4d73-862c-f75390dbaa86
@@ -275,7 +275,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 7709853779367559177
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 78bb004d-6e51-4560-92e7-6e086b306840
         _fromNodeId: 56ab3e1e-1af2-4d73-862c-f75390dbaa86
@@ -286,7 +286,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 7709853779367559178
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 2a20f26b-cb7f-4cb9-866f-cd148e052646
         _fromNodeId: f791bbe6-afec-42e0-99b3-97d53ae13ce8
@@ -297,7 +297,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 7709853779367559179
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: f298847c-57b3-4c1b-ada4-00bbb1964c3a
         _fromNodeId: 5a7819a4-74c8-417b-8e87-e901995898ec
@@ -332,5 +332,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7115ef4e1d5eea4da6ca606e81b71ca, type: 3}
   m_Name: IntroLog
-  m_EditorClassIdentifier: com.faolline.graphcore.Runtime::Faolline.GraphCore.LogAction
+  m_EditorClassIdentifier: com.faolline.graph.core.Runtime::Faolline.Graph.LogAction
   _message: Intro

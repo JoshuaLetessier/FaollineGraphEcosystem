@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphStandard.Editor;
 

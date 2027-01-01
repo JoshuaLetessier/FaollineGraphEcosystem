@@ -1,5 +1,5 @@
 using System.Linq;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue.Editor;
 using Faolline.GraphLocalization;
 using Faolline.GraphLocalization.Editor;

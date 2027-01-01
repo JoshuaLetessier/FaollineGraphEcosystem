@@ -4,9 +4,9 @@
     "references": [
         "com.faolline.graphimport.Runtime",
         "com.faolline.graphimport.Editor",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
-        "com.faolline.graphcore.Editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
         "com.faolline.graphstandard.Runtime",
         "com.faolline.graphstandard.Editor",
         "com.faolline.graphdialoguesystem.Runtime",

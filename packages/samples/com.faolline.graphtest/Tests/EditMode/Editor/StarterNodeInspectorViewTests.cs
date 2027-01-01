@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphTest.Editor;
 using Faolline.StarterGraph;
 using Faolline.StarterGraph.Editor;
@@ -103,7 +103,7 @@ namespace Faolline.GraphTest.Tests
             try
             {
                 bool accepted = inspector.SetSubGraphTarget(node, graphA);
-                StringAssert.Contains("Cycle refused", Faolline.GraphCore.Editor.EditorFeedback.LastMessage);
+                StringAssert.Contains("Cycle refused", Faolline.Graph.Editor.EditorFeedback.LastMessage);
 
                 Assert.IsFalse(accepted, "Assigning the graph as its own sub-graph must be refused");
                 Assert.IsNull(node.TargetGraph, "A refused target must not be stored");

@@ -1,6 +1,6 @@
 # Faolline GraphSave
 
-**Version**: 0.12.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.44.0
+**Version**: 0.12.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.44.0
 
 Optional persistence layer for the Faolline graph ecosystem. It is to saving what `graphlocalization` is to
 text: a neutral model plus a backend seam, so you plug in whatever store you want.
@@ -132,7 +132,7 @@ idempotent re-apply.
 
 ## Layering
 
-Sits above `com.faolline.graphcore` (it only uses `BaseContext`, `BaseRunner.GetExecutionPath`/`StartFrom`/
+Sits above `com.faolline.graph.core` (it only uses `BaseContext`, `BaseRunner.GetExecutionPath`/`StartFrom`/
 `StartFromPath` and `GraphRunPath`). Any host — a
 gameflow driver, a dialogue, a future quest lib — can capture and restore a run with it. Nothing in the
 ecosystem depends on graphsave; it is opt-in.

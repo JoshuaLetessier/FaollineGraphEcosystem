@@ -36,9 +36,9 @@ There is no logging package: messages go to the Unity console, prefixed with the
 cause comes back every frame, evaluation or input is printed once (`GraphWarnings.Once`, `LocalizationWarnings.Once`).
 No message is logged for a normal runtime event.
 
-`graphcore` is two Runtime assemblies, not one: `graphcore.Runtime.Core` is a `noEngineReferences` leaf (zero
+`graph.core` is two Runtime assemblies, not one: `graph.core.Runtime.Core` is a `noEngineReferences` leaf (zero
 UnityEngine usage, checkable by the compiler, not just convention) carrying the pure-C# run-state model
-(`BaseContext`, `SignalArgs`, the extensible `BaseContextTypeRegistry`/`GraphLog` seams); `graphcore.Runtime`
+(`BaseContext`, `SignalArgs`, the extensible `BaseContextTypeRegistry`/`GraphLog` seams); `graph.core.Runtime`
 is the Unity engine layer above it — nodes, actions, conditions, the runner, and every ScriptableObject
 asset type (`BaseGraph`, `BaseAction`, `BaseCondition`, `SignalDef`, `VariableDef`, `CollectionDef`).
 Everything downstream references both (see `DependencyMatrixTests.Allowed`); nothing outside graphcore
@@ -48,7 +48,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 
 | Tier | Members | May depend on | Never |
 |---|---|---|---|
-| **T0 · Foundation** | `graphcore.Runtime.Core`, `graphcore.Runtime`, `graphlocalization` | `graphcore.Runtime` → `graphcore.Runtime.Core`; `graphlocalization` and `graphcore.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
+| **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `graphlocalization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `graphlocalization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graphstandard`, `graphsave` | T0 | each other, T2+ |
 | **T2 · Verticals** | `graphdialoguesystem`, `graphquest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
@@ -57,11 +57,11 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 
 Tier definitions:
 
-- **Foundation** — the substrate everyone shares. `graphcore.Runtime` owns nodes, edges, the runner, and
-  the graph/def assets; its only dependency is `graphcore.Runtime.Core` (the engine-agnostic run-state
+- **Foundation** — the substrate everyone shares. `graph.core.Runtime` owns nodes, edges, the runner, and
+  the graph/def assets; its only dependency is `graph.core.Runtime.Core` (the engine-agnostic run-state
   primitives — `BaseContext`, signals, `noEngineReferences: true`). `graphlocalization` is likewise a
-  leaf (locale tables + provider contract). `graphcore.Runtime` and `graphlocalization` compile against
-  `UnityEngine` core; `graphcore.Runtime.Core` does not compile against `UnityEngine` at all.
+  leaf (locale tables + provider contract). `graph.core.Runtime` and `graphlocalization` compile against
+  `UnityEngine` core; `graph.core.Runtime.Core` does not compile against `UnityEngine` at all.
 - **Capabilities** — domain-neutral services above the substrate: extra execution engines and standard
   nodes (`graphstandard`), the neutral run-snapshot model + `IGraphSaveStore` port (`graphsave`).
 - **Verticals** — one gameplay domain each: dialogue, quests, scene-flow. A vertical composes T0/T1
@@ -92,7 +92,7 @@ Tier definitions:
   `LoadSceneAction`/`UnloadSceneAction`/`GraphKeyRegistryWindow` via opt-in registries the vertical's
   Editor assembly exposes — the vertical's own Editor assembly stays external-dependency-free, per
   rule 3). Since asmdef references are not transitive, `graphgameflow.addressables.Editor` also
-  references `graphcore.Runtime`/`graphcore.Runtime.Core` directly wherever it needs a T0 type
+  references `graph.core.Runtime`/`graph.core.Runtime.Core` directly wherever it needs a T0 type
   (e.g. `BaseGraph`) that `graphgameflow.Editor` merely re-exposes rather than owns.
 
 ## The rules
@@ -135,7 +135,7 @@ Two layers:
    sub-assembly or a sibling `.bridge` package — never in the Runtime itself.
 4. Declare the new assemblies in `DependencyMatrixTests.Allowed` and add them to the diagram above.
 5. Add the package to `INSTALL.md`'s dependency graph and (if consumer-installable) to the module
-   selector whitelist (`com.faolline.graphcore/Editor/GraphEcosystemModules.json`).
+   selector whitelist (`com.faolline.graph.core/Editor/GraphEcosystemModules.json`).
 
 ## Relationship to Clean Architecture
 

@@ -1,6 +1,6 @@
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 using Faolline.StarterGraph;
 
 namespace Faolline.StarterGraph.Editor

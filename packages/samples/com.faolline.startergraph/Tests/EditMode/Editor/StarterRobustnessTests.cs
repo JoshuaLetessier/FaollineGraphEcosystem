@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor.Experimental.GraphView;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.StarterGraph.Editor;
 
 namespace Faolline.StarterGraph.Tests

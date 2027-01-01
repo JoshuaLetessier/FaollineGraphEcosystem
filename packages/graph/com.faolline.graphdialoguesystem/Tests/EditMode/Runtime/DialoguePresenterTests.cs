@@ -1,6 +1,6 @@
 using System.Linq;
 using Faolline.GraphLocalization;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;

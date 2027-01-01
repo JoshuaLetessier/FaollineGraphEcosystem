@@ -1,0 +1,13 @@
+using UnityEngine;
+
+namespace Faolline.Graph
+{
+    /// <summary>Condition that always evaluates to true, regardless of context state. Canonical home in GraphCore;
+    /// downstream libs subclass this.</summary>
+    [CreateAssetMenu(menuName = "Faolline/Conditions/Always True", fileName = "AlwaysTrueCondition")]
+    public class AlwaysTrueCondition : BaseCondition
+    {
+        /// <inheritdoc/>
+        public override bool Evaluate(BaseContext context) => true;
+    }
+}

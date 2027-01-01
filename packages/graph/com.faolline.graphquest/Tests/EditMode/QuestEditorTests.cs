@@ -1,8 +1,8 @@
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Faolline.GraphCore;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph;
+using Faolline.Graph.Editor;
 using Faolline.GraphQuest.Editor;
 
 namespace Faolline.GraphQuest.Tests

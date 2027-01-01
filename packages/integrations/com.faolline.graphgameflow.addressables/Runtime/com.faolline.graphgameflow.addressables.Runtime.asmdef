@@ -3,8 +3,8 @@
     "rootNamespace": "Faolline.GraphGameFlow.Addressables",
     "references": [
         "com.faolline.graphgameflow.Runtime",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "Unity.Addressables",
         "Unity.ResourceManager"
     ],

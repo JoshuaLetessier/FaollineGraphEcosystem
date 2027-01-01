@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphQuest
 {
@@ -82,7 +82,7 @@ namespace Faolline.GraphQuest
         /// <summary>Target count for progress (the denominator). Ignored when <see cref="ProgressCollectionKey"/> is empty.</summary>
         public int ProgressTarget { get => _progressTarget; set => _progressTarget = value; }
 
-        /// <summary>Optional longer description for a quest journal/tracker UI (the short label is the inherited <see cref="Faolline.GraphCore.BaseNodeData.Title"/>). Never null.</summary>
+        /// <summary>Optional longer description for a quest journal/tracker UI (the short label is the inherited <see cref="Faolline.Graph.BaseNodeData.Title"/>). Never null.</summary>
         public string Description { get => _description; set => _description = value ?? string.Empty; }
 
         /// <summary>

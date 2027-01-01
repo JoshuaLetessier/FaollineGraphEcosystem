@@ -140,7 +140,7 @@ namespace Faolline.GraphDialogue.Tests
             CollectionAssert.DoesNotContain(Boxes(), "Text");
             CollectionAssert.Contains(Boxes(), "Sprite");
 
-            var choice = new Faolline.GraphCore.ChoiceNodeData { Id = "c", NodeType = Faolline.GraphCore.ChoiceNodeData.NodeTypeId };
+            var choice = new Faolline.Graph.ChoiceNodeData { Id = "c", NodeType = Faolline.Graph.ChoiceNodeData.NodeTypeId };
             Graph.AddNode(choice);
             _inspector.BindNode(choice);
             CollectionAssert.Contains(Boxes(), "Audio");

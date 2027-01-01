@@ -1,6 +1,6 @@
 # com.faolline.graphtest
 
-**Version**: 0.6.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.startergraph` ≥ 0.10.0, `com.faolline.graphcore` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0
+**Version**: 0.6.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.startergraph` ≥ 0.10.0, `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0
 
 **Internal verification package — not for distribution.**
 
@@ -51,7 +51,7 @@ alias `using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;`.
 
 1. Open **Window ▸ General ▸ Test Runner** in Unity.
 2. Select the **EditMode** tab.
-3. Run all tests under `Faolline.GraphTest` and `Faolline.GraphCore.Tests`.
+3. Run all tests under `Faolline.GraphTest` and `Faolline.Graph.Tests`.
 
 All tests run headless (no Play mode required). The test assemblies use `[assembly: InternalsVisibleTo]`
 to access internal graphcore APIs where needed.

@@ -40,7 +40,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 6350023396253237302
-      type: {class: StartNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: StartNodeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: e24f250b-6f2a-478e-8464-7c0e978e0358
         _nodeType: graphcore/start
@@ -66,7 +66,7 @@ MonoBehaviour:
         _nodeColor: {r: 0, g: 0, b: 0, a: 0}
         _label: Child
     - rid: 6350023396253237304
-      type: {class: EndNodeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: EndNodeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: cda29518-e9a5-45e6-86e5-0410f390f384
         _nodeType: graphcore/end
@@ -79,7 +79,7 @@ MonoBehaviour:
         _nodeColor: {r: 0, g: 0, b: 0, a: 0}
         _endReason: 0
     - rid: 6350023396253237305
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: db85470e-effe-4473-a462-c653e1734ada
         _fromNodeId: e24f250b-6f2a-478e-8464-7c0e978e0358
@@ -89,7 +89,7 @@ MonoBehaviour:
         _hasColorOverride: 0
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
     - rid: 6350023396253237306
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 36422e54-9c1f-4161-ac7f-4d1198df243c
         _fromNodeId: 57cc6f56-8628-4a7e-9bb6-6de7db0989e5

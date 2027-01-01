@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphQuest.Tests
 {

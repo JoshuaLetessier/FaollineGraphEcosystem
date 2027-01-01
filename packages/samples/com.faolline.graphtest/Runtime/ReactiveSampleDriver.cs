@@ -1,5 +1,5 @@
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphStandard;
 
 namespace Faolline.GraphTest

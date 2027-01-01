@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphDialogue.UI;
 using Faolline.GraphLocalization;

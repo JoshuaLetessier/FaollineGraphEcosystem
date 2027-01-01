@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor.PackageManager;
 using Audit = Faolline.Accessibility.Editor.Tr;
-using Graph = Faolline.EditorTools.Tr;
+using Shared = Faolline.EditorTools.Tr;
 
 namespace Faolline.GraphTest.Tests
 {
@@ -20,19 +20,19 @@ namespace Faolline.GraphTest.Tests
         private bool? _graph, _audit;
 
         [SetUp]
-        public void SetUp() => (_graph, _audit) = (Graph.Override, Audit.Override);
+        public void SetUp() => (_graph, _audit) = (Shared.Override, Audit.Override);
 
         [TearDown]
-        public void TearDown() => (Graph.Override, Audit.Override) = (_graph, _audit);
+        public void TearDown() => (Shared.Override, Audit.Override) = (_graph, _audit);
 
         [Test]
         public void TheChosenLanguageIsUsed_AndEnglishStandsForWhatHasNoFrench()
         {
-            Graph.Override = false;
-            Assert.AreEqual("Save", Graph.T("Save"));
-            Graph.Override = true;
-            Assert.AreEqual("Enregistrer", Graph.T("Save"));
-            Assert.AreEqual("No such text", Graph.T("No such text"));
+            Shared.Override = false;
+            Assert.AreEqual("Save", Shared.T("Save"));
+            Shared.Override = true;
+            Assert.AreEqual("Enregistrer", Shared.T("Save"));
+            Assert.AreEqual("No such text", Shared.T("No such text"));
         }
 
         [Test]

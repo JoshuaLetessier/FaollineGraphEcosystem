@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphLocalization.Editor;
 using Faolline.EditorTools;
 using UnityEditor;

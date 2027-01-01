@@ -102,7 +102,7 @@ After running the full EditMode test suite (**Window ▸ General ▸ Test Runner
 
 - ✅ All ~30 tests green (Runtime + Editor)
 - ✅ No `[GraphDialogue]` or `[GraphCore]` **errors** (only expected `[GraphDialogue]` **warnings** on missing keys in intentional tests)
-- ✅ `git diff com.faolline.graphcore/` is **empty** (zero core changes)
+- ✅ `git diff com.faolline.graph.core/` is **empty** (zero core changes)
 
 ---
 

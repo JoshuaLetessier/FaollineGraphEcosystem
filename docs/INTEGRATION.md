@@ -23,7 +23,7 @@ You can mix per area: posture B for flow/dialogue (deeply coupled to your conten
 for persistence (where "swap the backend" is a real scenario — and the lib already gives you the port:
 `IGraphSaveStore`).
 
-**A note on `graphcore.Runtime.Core`:** since 0.38.0, `graphcore` is two Runtime assemblies — an
+**A note on `graph.core.Runtime.Core`:** since 0.38.0, `graph.core` is two Runtime assemblies — an
 engine-agnostic `Runtime.Core` (`noEngineReferences`, the run-state model: `BaseContext`, signals) under
 `Runtime` (nodes, actions, conditions, and every graph/def asset). Whether this changes anything for you
 comes down to one question per use case: **does it touch an asset, or only the context primitives?**
@@ -72,7 +72,7 @@ The one real subtlety is **boot order**: `GraphFlowDriver.Boot()` creates the ru
 boot from an entry point, so everything that needs the live context is created after `Boot()`:
 
 ```csharp
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphGameFlow;
 using Faolline.GraphLocalization;

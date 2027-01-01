@@ -4,8 +4,8 @@
     "references": [
         "com.faolline.graphsave.savesystem.Runtime",
         "com.faolline.graphsave.Runtime",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "com.faolline.save.core.Runtime",
         "com.faolline.save.json.Runtime",
         "UnityEngine.TestRunner",

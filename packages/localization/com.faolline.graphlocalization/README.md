@@ -1,6 +1,6 @@
 # com.faolline.graphlocalization
 
-**Version**: 0.17.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.51.0, `com.faolline.foundation.editor` ≥ 0.1.0
+**Version**: 0.17.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.51.0, `com.faolline.foundation.editor` ≥ 0.1.0
 
 Provider-agnostic localization for the Faolline graph ecosystem. Resolves localized text at runtime
 through a pluggable `ILocalizationProvider`, and builds translation tables from your graphs at edit
@@ -11,7 +11,7 @@ resolve their text through this package without taking a hard dependency on any 
 
 ## Installation
 
-Use the **module selector** (recommended): install `com.faolline.graphcore`, then
+Use the **module selector** (recommended): install `com.faolline.graph.core`, then
 **Window ▸ Faolline ▸ Graph Ecosystem Modules** and tick *Graph Localization*.
 
 Or add it directly — **Package Manager ▸ + ▸ Add package from git URL**:

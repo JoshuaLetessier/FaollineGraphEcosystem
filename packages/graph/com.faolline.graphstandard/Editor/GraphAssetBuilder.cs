@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 
 namespace Faolline.GraphStandard.Editor

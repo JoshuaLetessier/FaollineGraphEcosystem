@@ -20,10 +20,10 @@ namespace Faolline.GraphTest.Tests
     public class DependencyMatrixTests
     {
         // ── Ecosystem assembly names ────────────────────────────────────────────
-        private const string CoreRuntime         = "com.faolline.graphcore.Runtime";
-        private const string CoreRuntimeCore     = "com.faolline.graphcore.Runtime.Core";
-        private const string CoreEditor          = "com.faolline.graphcore.Editor";
-        private const string CoreTests           = "com.faolline.graphcore.Tests.EditMode";
+        private const string CoreRuntime         = "com.faolline.graph.core.Runtime";
+        private const string CoreRuntimeCore     = "com.faolline.graph.core.Runtime.Core";
+        private const string CoreEditor          = "com.faolline.graph.core.Editor";
+        private const string CoreTests           = "com.faolline.graph.core.Tests.EditMode";
         private const string LocRuntime          = "com.faolline.graphlocalization.Runtime";
         private const string LocEditor           = "com.faolline.graphlocalization.Editor";
         private const string LocUnity            = "com.faolline.graphlocalization.Localization.Unity";

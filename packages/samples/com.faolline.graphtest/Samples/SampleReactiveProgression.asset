@@ -117,7 +117,7 @@ MonoBehaviour:
         _waitDuration: 0
         _label: Region Done
     - rid: 2948308848149266515
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 650200fb-4732-4301-8b38-0927c2d04d07
         _fromNodeId: 0acb2baa-a5a8-4d46-958a-b0c320b26fa1
@@ -128,7 +128,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266516
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 05ead3f8-8a77-48b0-80dd-6d6d68745d18
         _fromNodeId: f17ffa87-7ee3-481f-9545-a03a89e8e13b
@@ -139,7 +139,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266517
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 04669978-5eb6-40ac-b138-bffd7463c570
         _fromNodeId: bcb56524-8cfc-429a-8a6e-ffd624254362
@@ -150,7 +150,7 @@ MonoBehaviour:
         _edgeColor: {r: 0, g: 0, b: 0, a: 0}
         _waypoints: []
     - rid: 2948308848149266518
-      type: {class: BaseEdgeData, ns: Faolline.GraphCore, asm: com.faolline.graphcore.Runtime}
+      type: {class: BaseEdgeData, ns: Faolline.Graph, asm: com.faolline.graph.core.Runtime}
       data:
         _id: 3d413c40-7ebc-478f-a5bf-eec87027d231
         _fromNodeId: 7842940e-94bc-4a75-8a69-daec27a21e7c

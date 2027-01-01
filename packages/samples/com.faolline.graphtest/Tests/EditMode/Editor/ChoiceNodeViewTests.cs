@@ -1,7 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor.Experimental.GraphView;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphTest.Editor;
 using Faolline.StarterGraph;
 using Faolline.StarterGraph.Editor;

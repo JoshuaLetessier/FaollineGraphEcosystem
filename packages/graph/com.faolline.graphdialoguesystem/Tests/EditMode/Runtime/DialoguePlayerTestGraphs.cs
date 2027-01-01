@@ -1,5 +1,5 @@
 ﻿using Faolline.GraphLocalization;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using UnityEngine;
 

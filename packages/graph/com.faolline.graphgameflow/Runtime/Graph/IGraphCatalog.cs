@@ -1,5 +1,5 @@
 using System;
-using Faolline.GraphCore;
+using Faolline.Graph;
 
 namespace Faolline.GraphGameFlow
 {

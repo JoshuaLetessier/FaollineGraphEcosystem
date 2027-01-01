@@ -11,17 +11,17 @@ Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
 
 1. Install the base package once — **Package Manager ▸ + ▸ Add package from git URL**:
    ```
-   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphcore#master
+   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
    ```
    For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=/packages/graph/com.faolline.graphcore#v1.10.1`.
+   trying it), use a tag instead of `#master` — e.g. `...?path=/packages/graph/com.faolline.graph.core#v1.10.1`.
 2. Open **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
 3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
    added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.
 
 The offered list is the whitelist in
-`com.faolline.graphcore/Editor/GraphEcosystemModules.json` — samples/tests are deliberately not listed.
-Every module the selector adds is pinned to whatever ref `com.faolline.graphcore` was itself actually
+`com.faolline.graph.core/Editor/GraphEcosystemModules.json` — samples/tests are deliberately not listed.
+Every module the selector adds is pinned to whatever ref `com.faolline.graph.core` was itself actually
 installed at (read back from its resolved package id) — so once step 1 uses a tag, every module ticked in
 step 3 follows the same tag automatically, not the `master` this file shows as the bootstrap default. The
 window's status line names the ref it's about to use before you click Apply.
@@ -32,7 +32,7 @@ Add the git URLs you need directly (UPM does **not** auto-resolve git dependenci
 you need, dependencies included):
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphcore#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.graphlocalization#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphdialoguesystem#master
 ```
@@ -44,7 +44,7 @@ Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 ```
 com.faolline.accessibility         (no deps)               — player reading comfort, usable without graphs
 com.faolline.foundation.editor     (no deps)               — language of the editor windows; the packages with windows need it
-com.faolline.graphcore             → foundation.editor      — nodes, edges, runner, context
+com.faolline.graph.core             → foundation.editor      — nodes, edges, runner, context
 com.faolline.graphlocalization     → foundation.editor, graphcore — locale tables, CSV/Unity provider
 com.faolline.graphstandard         → graphcore              — reactive/flow engines, collections
 com.faolline.graphdialoguesystem   → graphcore, graphlocalization, accessibility — dialogue graph, speakers, UI
@@ -67,7 +67,7 @@ com.faolline.graphtest             → starterGraph, graphcore, graphstandard �
 
 | I want to…                                    | Install                                     |
 |------------------------------------------------|----------------------------------------------|
-| Build and run any graph (nodes, edges, runner) | `graphcore`                                  |
+| Build and run any graph (nodes, edges, runner) | `graph.core`                                  |
 | Localize node text / speaker names             | `graphlocalization`                          |
 | Write dialogue trees with speakers & choices   | `graphdialoguesystem` (pulls graphcore + loc + accessibility) |
 | Let the player size any text of your game      | `accessibility`                              |

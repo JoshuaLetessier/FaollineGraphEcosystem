@@ -1,6 +1,6 @@
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphQuest.Editor
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 
 namespace Faolline.GraphQuest.Editor
 {

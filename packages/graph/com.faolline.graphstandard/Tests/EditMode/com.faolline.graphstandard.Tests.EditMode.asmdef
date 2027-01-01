@@ -4,8 +4,8 @@
     "references": [
         "com.faolline.graphstandard.Runtime",
         "com.faolline.graphstandard.Editor",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -2,8 +2,8 @@
     "name": "com.faolline.starterGraph.Runtime",
     "rootNamespace": "Faolline.StarterGraph",
     "references": [
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core"
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

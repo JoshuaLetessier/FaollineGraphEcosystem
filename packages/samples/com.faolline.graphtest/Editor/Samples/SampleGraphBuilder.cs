@@ -1,7 +1,7 @@
 using UnityEditor;
-using Faolline.GraphCore.Editor;
+using Faolline.Graph.Editor;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphTest;
 using Faolline.StarterGraph;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;

@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphStandard;
 using Faolline.GraphLocalization;
 

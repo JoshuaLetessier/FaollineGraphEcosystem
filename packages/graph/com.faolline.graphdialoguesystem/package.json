@@ -3,13 +3,13 @@
     "version": "0.41.0",
     "license": "MIT",
     "displayName": "Faolline GraphDialogue System",
-    "description": "Graph-based dialogue library built on com.faolline.graphcore. Spoken lines, speakers, localized text, branching choices, inline conditions/effects, and a headless playback engine.",
+    "description": "Graph-based dialogue library built on com.faolline.graph.core. Spoken lines, speakers, localized text, branching choices, inline conditions/effects, and a headless playback engine.",
     "unity": "6000.7",
     "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/graph/com.faolline.graphdialoguesystem/README.md",
     "dependencies": {
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.accessibility": "0.12.0",
-        "com.faolline.graphcore": "0.49.0",
+        "com.faolline.graph.core": "0.49.0",
         "com.faolline.graphlocalization": "0.15.0",
         "com.unity.ugui": "2.0.0"
     },

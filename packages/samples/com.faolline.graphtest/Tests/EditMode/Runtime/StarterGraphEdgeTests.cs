@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.StarterGraph;
 using Faolline.StarterGraph.Editor;
 using StarterGraphAsset = Faolline.StarterGraph.StarterGraph;
@@ -51,7 +51,7 @@ namespace Faolline.GraphTest.Tests
         public void TestEdgeView_ImplementsBaseEdgeView()
         {
             Assert.IsTrue(
-                typeof(Faolline.GraphCore.Editor.BaseEdgeView)
+                typeof(Faolline.Graph.Editor.BaseEdgeView)
                     .IsAssignableFrom(typeof(StarterEdgeView)),
                 "StarterEdgeView must extend BaseEdgeView");
         }

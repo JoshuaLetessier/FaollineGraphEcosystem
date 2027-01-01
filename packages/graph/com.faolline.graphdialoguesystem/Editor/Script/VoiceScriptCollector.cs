@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphLocalization.Editor;
 
 namespace Faolline.GraphDialogue.Editor

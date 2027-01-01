@@ -3,9 +3,9 @@
     "rootNamespace": "Faolline.StarterGraph.Editor",
     "references": [
         "com.faolline.foundation.editor",
-        "com.faolline.graphcore.Runtime",
-        "com.faolline.graphcore.Runtime.Core",
-        "com.faolline.graphcore.Editor",
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core",
+        "com.faolline.graph.core.Editor",
         "com.faolline.starterGraph.Runtime"
     ],
     "includePlatforms": [

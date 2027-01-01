@@ -1,0 +1,143 @@
+{
+  "repository": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git",
+  "branch": "master",
+  "basePath": "/packages",
+  "modules": [
+    {
+      "displayName": "Editor Tools (shared by the editor windows)",
+      "package": "com.faolline.foundation.editor",
+      "folder": "foundation",
+      "version": "0.1.0",
+      "required": true,
+      "dependsOn": []
+    },
+    {
+      "displayName": "Graph Core (base)",
+      "package": "com.faolline.graph.core",
+      "folder": "graph",
+      "version": "0.51.0",
+      "required": true,
+      "dependsOn": [ "com.faolline.foundation.editor" ]
+    },
+    {
+      "displayName": "Graph Standard (buffer)",
+      "package": "com.faolline.graphstandard",
+      "folder": "graph",
+      "version": "0.22.0",
+      "required": true,
+      "dependsOn": [ "com.faolline.graph.core" ]
+    },
+    {
+      "displayName": "Graph Localization",
+      "package": "com.faolline.graphlocalization",
+      "folder": "localization",
+      "version": "0.17.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core" ]
+    },
+    {
+      "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
+      "package": "com.unity.localization",
+      "version": "1.5.11",
+      "required": false,
+      "dependsOn": [ "com.faolline.graphlocalization" ],
+      "registry": true
+    },
+    {
+      "displayName": "Accessibility (reading and input)",
+      "package": "com.faolline.accessibility",
+      "folder": "accessibility",
+      "version": "0.12.0",
+      "required": false,
+      "dependsOn": []
+    },
+    {
+      "displayName": "Graph Dialogue System",
+      "package": "com.faolline.graphdialoguesystem",
+      "folder": "graph",
+      "version": "0.41.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.graphlocalization" ]
+    },
+    {
+      "displayName": "Graph Save",
+      "package": "com.faolline.graphsave",
+      "folder": "graph",
+      "version": "0.12.1",
+      "required": false,
+      "dependsOn": [ "com.faolline.graph.core" ]
+    },
+    {
+      "displayName": "Graph Save — Save System bridge",
+      "package": "com.faolline.graphsave.savesystem",
+      "folder": "integrations",
+      "version": "0.3.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.graphsave", "com.faolline.save.core" ]
+    },
+    {
+      "displayName": "↳ Save System (backend)",
+      "package": "com.faolline.save.core",
+      "folder": "save",
+      "version": "1.0.0",
+      "required": false,
+      "dependsOn": []
+    },
+    {
+      "displayName": "↳ Save System — JSON files",
+      "package": "com.faolline.save.json",
+      "folder": "save",
+      "version": "1.0.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.save.core" ]
+    },
+    {
+      "displayName": "↳ Save System — PlayerPrefs",
+      "package": "com.faolline.save.playerprefs",
+      "folder": "save",
+      "version": "1.0.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.save.core" ]
+    },
+    {
+      "displayName": "Graph GameFlow",
+      "package": "com.faolline.graphgameflow",
+      "folder": "graph",
+      "version": "0.26.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graphsave" ]
+    },
+    {
+      "displayName": "Graph GameFlow — Addressables bridge",
+      "package": "com.faolline.graphgameflow.addressables",
+      "folder": "integrations",
+      "version": "0.8.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.graphgameflow" ]
+    },
+    {
+      "displayName": "↳ Addressables backend",
+      "package": "com.unity.addressables",
+      "version": "2.2.2",
+      "required": false,
+      "dependsOn": [ "com.faolline.graphgameflow.addressables" ],
+      "registry": true
+    },
+    {
+      "displayName": "Graph Quest",
+      "package": "com.faolline.graphquest",
+      "folder": "graph",
+      "version": "0.20.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graphstandard", "com.faolline.graphlocalization" ]
+    },
+    {
+      "displayName": "Graph Import (data → graph generation)",
+      "package": "com.faolline.graphimport",
+      "folder": "graph",
+      "version": "0.9.0",
+      "required": false,
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graphstandard", "com.faolline.graphdialoguesystem" ]
+    }
+  ]
+}

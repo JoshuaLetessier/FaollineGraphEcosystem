@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphStandard;
 
 // Deliberately OUTSIDE namespace Faolline.GraphStandard: this is a consumer file importing both namespaces (the
@@ -19,9 +19,9 @@ namespace ConsumerCompile.Tests
             var remove = ScriptableObject.CreateInstance<RemoveFromCollectionAction>();
             try
             {
-                Assert.AreEqual(typeof(Faolline.GraphCore.AddToCollectionAction), add.GetType());
-                Assert.AreEqual(typeof(Faolline.GraphCore.ClearCollectionAction), clear.GetType());
-                Assert.AreEqual(typeof(Faolline.GraphCore.RemoveFromCollectionAction), remove.GetType());
+                Assert.AreEqual(typeof(Faolline.Graph.AddToCollectionAction), add.GetType());
+                Assert.AreEqual(typeof(Faolline.Graph.ClearCollectionAction), clear.GetType());
+                Assert.AreEqual(typeof(Faolline.Graph.RemoveFromCollectionAction), remove.GetType());
             }
             finally
             {

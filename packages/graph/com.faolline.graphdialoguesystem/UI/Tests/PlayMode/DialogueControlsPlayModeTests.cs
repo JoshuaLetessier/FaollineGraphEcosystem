@@ -13,7 +13,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.Accessibility;
 using Faolline.GraphLocalization;
 using UguiButton = UnityEngine.UI.Button;

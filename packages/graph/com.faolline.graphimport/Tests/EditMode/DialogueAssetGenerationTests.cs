@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.GraphDialogue;
 using NUnit.Framework;
 using UnityEditor;
@@ -62,10 +62,10 @@ namespace Faolline.GraphImport.Editor.Tests
             Assert.AreEqual("tsuki", lineNode.SpeakerKey);
             Assert.AreEqual("Bonjour", lineNode.Title);
 
-            var choiceNode = graph.Nodes.OfType<Faolline.GraphCore.ChoiceNodeData>().Single();
+            var choiceNode = graph.Nodes.OfType<Faolline.Graph.ChoiceNodeData>().Single();
             Assert.AreEqual(2, choiceNode.Choices.Count);
 
-            Assert.AreEqual(2, graph.Nodes.OfType<Faolline.GraphCore.EndNodeData>().Count());
+            Assert.AreEqual(2, graph.Nodes.OfType<Faolline.Graph.EndNodeData>().Count());
         }
 
         [Test]
@@ -135,7 +135,7 @@ namespace Faolline.GraphImport.Editor.Tests
 
             var graph = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entry.ProposedPath);
             var lineNode = graph.Nodes.OfType<DialogueLineNodeData>().Single();
-            var endNode = graph.Nodes.OfType<Faolline.GraphCore.EndNodeData>().Single();
+            var endNode = graph.Nodes.OfType<Faolline.Graph.EndNodeData>().Single();
 
             Assert.AreEqual("DLG_001_IO1R3hKAREHK", lineNode.Id);
             Assert.AreEqual("DLG_001_zVJgGpqd19rh", endNode.Id);
@@ -176,7 +176,7 @@ namespace Faolline.GraphImport.Editor.Tests
             new DialogueAssetGenerator(new NullProjectAssetResolver()).Generate(entry);
 
             var graph = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entry.ProposedPath);
-            var choiceNode = graph.Nodes.OfType<Faolline.GraphCore.ChoiceNodeData>().Single();
+            var choiceNode = graph.Nodes.OfType<Faolline.Graph.ChoiceNodeData>().Single();
             var keys = choiceNode.Choices.Select(DialogueLocalizationKeys.ForChoice).ToList();
 
             // The bug: these were choice_{fresh GUID}, so the authoring tool's exported translations
@@ -185,7 +185,7 @@ namespace Faolline.GraphImport.Editor.Tests
             Assert.AreEqual(keys[0], DialogueLocalizationKeys.ChoicePrefix + DialogueAssetGenerator.StableOptionId(dialogue, "kQ3vX9aLm2Pz"));
 
             // The option id is also the edge port — each option must still reach its own target.
-            var endByOutcome = graph.Nodes.OfType<Faolline.GraphCore.EndNodeData>().ToDictionary(n => n.OutcomeLabel, n => n.Id);
+            var endByOutcome = graph.Nodes.OfType<Faolline.Graph.EndNodeData>().ToDictionary(n => n.OutcomeLabel, n => n.Id);
             var targetOf = graph.Edges.Where(e => e.FromNodeId == choiceNode.Id).ToDictionary(e => e.PortName, e => e.ToNodeId);
             Assert.AreEqual(endByOutcome["asked"], targetOf["DLG_001_kQ3vX9aLm2Pz"]);
             Assert.AreEqual(endByOutcome["left"], targetOf["DLG_001_Hn7tR4wYc8Bd"]);
@@ -203,7 +203,7 @@ namespace Faolline.GraphImport.Editor.Tests
             generator.Generate(second);
 
             List<string> KeysOf(PlanEntry e) => AssetDatabase.LoadAssetAtPath<DialogueGraph>(e.ProposedPath)
-                .Nodes.OfType<Faolline.GraphCore.ChoiceNodeData>().Single().Choices.Select(DialogueLocalizationKeys.ForChoice).ToList();
+                .Nodes.OfType<Faolline.Graph.ChoiceNodeData>().Single().Choices.Select(DialogueLocalizationKeys.ForChoice).ToList();
 
             CollectionAssert.AreEqual(KeysOf(first), KeysOf(second));
         }
@@ -223,8 +223,8 @@ namespace Faolline.GraphImport.Editor.Tests
             generator.Generate(entryA);
             generator.Generate(entryB);
 
-            var endA = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entryA.ProposedPath).Nodes.OfType<Faolline.GraphCore.EndNodeData>().Single();
-            var endB = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entryB.ProposedPath).Nodes.OfType<Faolline.GraphCore.EndNodeData>().Single();
+            var endA = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entryA.ProposedPath).Nodes.OfType<Faolline.Graph.EndNodeData>().Single();
+            var endB = AssetDatabase.LoadAssetAtPath<DialogueGraph>(entryB.ProposedPath).Nodes.OfType<Faolline.Graph.EndNodeData>().Single();
 
             Assert.AreNotEqual(endA.Id, endB.Id, "same raw node id 'n1' in two different dialogues must not collide once namespaced by dialogue id");
             Assert.AreEqual("DLG_A_n1", endA.Id);

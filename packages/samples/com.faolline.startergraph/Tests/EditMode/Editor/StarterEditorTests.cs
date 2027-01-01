@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor.Experimental.GraphView;
-using Faolline.GraphCore;
+using Faolline.Graph;
 using Faolline.StarterGraph.Editor;
 
 namespace Faolline.StarterGraph.Tests
@@ -102,7 +102,7 @@ namespace Faolline.StarterGraph.Tests
             inspector.SetGraph(_graph);
             var sg = new SubGraphNodeData { Id = "sg", NodeType = SubGraphNodeData.NodeTypeId };
             bool ok = inspector.SetSubGraphTarget(sg, _graph); // target == current graph → cycle
-            StringAssert.Contains("Cycle refused", Faolline.GraphCore.Editor.EditorFeedback.LastMessage);
+            StringAssert.Contains("Cycle refused", Faolline.Graph.Editor.EditorFeedback.LastMessage);
             Assert.IsFalse(ok);
             Assert.IsNull(sg.TargetGraph);
         }

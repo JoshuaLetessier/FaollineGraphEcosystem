@@ -1,8 +1,8 @@
 # com.faolline.graphstandard
 
-**Version**: 0.22.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphcore` ≥ 0.48.0
+**Version**: 0.22.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0
 
-Buffer library **above** `com.faolline.graphcore`. graphcore is the universal **data substrate** (graph,
+Buffer library **above** `com.faolline.graph.core`. graphcore is the universal **data substrate** (graph,
 nodes, edges, conditions, actions, context) plus the **Linear** reference runner (`BaseRunner`, single
 cursor, select-one). graphstandard hosts the **non-linear execution engines** that read the *same* graph
 data with different semantics — and, in the future, domain-neutral standard nodes built on top of them.
