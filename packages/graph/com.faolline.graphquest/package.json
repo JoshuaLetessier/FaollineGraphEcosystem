@@ -12,7 +12,7 @@
     "com.faolline.graph.core": "0.48.0",
     "com.faolline.graph.standard": "0.20.0",
     "com.faolline.graph.localization": "0.1.0",
-    "com.faolline.graphlocalization": "0.11.0"
+    "com.faolline.localization": "0.11.0"
   },
   "keywords": [
     "graph",

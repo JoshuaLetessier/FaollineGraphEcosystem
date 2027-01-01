@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Faolline.Graph;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue
 {

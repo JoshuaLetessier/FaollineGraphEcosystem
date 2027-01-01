@@ -4,7 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization.Editor;
 using Faolline.EditorTools;
 
 namespace Faolline.GraphDialogue.Editor
@@ -51,7 +51,7 @@ namespace Faolline.GraphDialogue.Editor
                     Paragraph("line", text.Length > 0 ? text : Tr.F("(no text in this language; source: {0})", Plain(line.SourceText)));
                     if (line.Note.Length > 0) Paragraph("note", Tr.F("Note: {0}", line.Note));
                     if (line.RecordedText.Length > 0) Paragraph("info", Tr.F("Recorded from: “{0}”", Plain(line.RecordedText)));
-                    if (line.Take == GraphLocalization.VoiceTakeState.ToRedo) Paragraph("info", Tr.T("To redo"));
+                    if (line.Take == Faolline.Localization.VoiceTakeState.ToRedo) Paragraph("info", Tr.T("To redo"));
                     if (HasVariable(line)) Paragraph("info", Tr.T("Contains a variable: ask for its value."));
                     Paragraph("info", Tr.F("File name: {0}", line.FileName));
                     html.Append("</article>\n");

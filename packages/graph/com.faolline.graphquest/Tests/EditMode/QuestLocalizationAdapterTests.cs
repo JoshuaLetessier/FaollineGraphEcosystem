@@ -2,7 +2,7 @@ using Faolline.Graph.Localization;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using Faolline.GraphQuest.Editor;
 
 namespace Faolline.GraphQuest.Tests

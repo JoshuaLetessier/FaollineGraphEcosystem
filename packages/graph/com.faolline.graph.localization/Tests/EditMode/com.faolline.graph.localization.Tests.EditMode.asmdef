@@ -4,11 +4,11 @@
     "references": [
         "com.faolline.graph.core.Runtime",
         "com.faolline.graph.core.Runtime.Core",
-        "com.faolline.graphlocalization.Runtime",
-        "com.faolline.graphlocalization.Editor",
+        "com.faolline.localization.Runtime",
+        "com.faolline.localization.Editor",
         "com.faolline.graph.localization.Runtime",
         "com.faolline.graph.localization.Editor",
-        "com.faolline.graphlocalization.Tests.EditMode",
+        "com.faolline.localization.Tests.EditMode",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

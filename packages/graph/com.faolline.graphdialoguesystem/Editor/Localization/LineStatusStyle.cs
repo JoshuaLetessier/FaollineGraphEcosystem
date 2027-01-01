@@ -1,6 +1,6 @@
 using Faolline.Graph.Localization.Editor;
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 using UnityEngine;
 
 namespace Faolline.GraphDialogue.Editor

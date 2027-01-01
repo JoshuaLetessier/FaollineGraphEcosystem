@@ -26,7 +26,7 @@ package do I need").
 | Package | Version | What it is |
 |---|---|---|
 | [`com.faolline.graph.core`](packages/graph/com.faolline.graph.core/) | 0.51.0 | Base package — nodes, edges, runner, and the three context primitives (Variables / Signals / Collections) |
-| [`com.faolline.graphlocalization`](packages/localization/com.faolline.graphlocalization/) | 0.17.0 | Locale tables: CSV, Unity 6.7's built-in localization or `com.unity.localization` |
+| [`com.faolline.localization`](packages/localization/com.faolline.localization/) | 0.17.0 | Locale tables: CSV, Unity 6.7's built-in localization or `com.unity.localization` |
 | [`com.faolline.graph.localization`](packages/graph/com.faolline.graph.localization/) | 0.1.0 | Localization of graphs: per-node flags, inspector section, the texts and voices of one graph |
 | [`com.faolline.accessibility`](packages/accessibility/com.faolline.accessibility/) | 0.12.0 | Player accessibility for any game (text size, opacity, high contrast, time limits, sound captions, volumes, motion, remapping, hold/toggle) — zero dependencies |
 | [`com.faolline.foundation.editor`](packages/foundation/com.faolline.foundation.editor/) | 0.1.0 | Language of the editor windows, English or French — editor only, zero dependencies |

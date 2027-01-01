@@ -1,12 +1,12 @@
-using Faolline.GraphLocalization.Tests;
-using Faolline.GraphLocalization;
+using Faolline.Localization.Tests;
+using Faolline.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLocalization.Unity.Editor;
+using Faolline.Localization.Editor;
+using Faolline.Localization.Unity.Editor;
 using Faolline.Graph;
 using NUnit.Framework;
 using UnityEditor;

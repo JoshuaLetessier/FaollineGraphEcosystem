@@ -1,0 +1,24 @@
+{
+    "name": "com.faolline.localization.Localization.BuiltIn",
+    "rootNamespace": "Faolline.Localization.BuiltIn",
+    "references": [
+        "com.faolline.localization.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.localizationruntime",
+            "expression": "1.0.0",
+            "define": "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+        }
+    ],
+    "noEngineReferences": false
+}

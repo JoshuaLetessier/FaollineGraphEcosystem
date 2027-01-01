@@ -1,8 +1,8 @@
 using System.Linq;
 using Faolline.Graph;
 using Faolline.GraphDialogue.Editor;
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.UIElements;

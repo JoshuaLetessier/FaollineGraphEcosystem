@@ -28,8 +28,8 @@
       "dependsOn": [ "com.faolline.graph.core" ]
     },
     {
-      "displayName": "Graph Localization",
-      "package": "com.faolline.graphlocalization",
+      "displayName": "Localization",
+      "package": "com.faolline.localization",
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
@@ -41,14 +41,14 @@
       "folder": "graph",
       "version": "0.1.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graphlocalization" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.localization" ]
     },
     {
       "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
       "package": "com.unity.localization",
       "version": "1.5.11",
       "required": false,
-      "dependsOn": [ "com.faolline.graphlocalization" ],
+      "dependsOn": [ "com.faolline.localization" ],
       "registry": true
     },
     {
@@ -65,7 +65,7 @@
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.graphlocalization", "com.faolline.graph.localization" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.localization", "com.faolline.graph.localization" ]
     },
     {
       "displayName": "Graph Save",
@@ -137,7 +137,7 @@
       "folder": "graph",
       "version": "0.20.0",
       "required": false,
-      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graphlocalization", "com.faolline.graph.localization" ]
+      "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.localization", "com.faolline.graph.localization" ]
     },
     {
       "displayName": "Graph Import (data → graph generation)",

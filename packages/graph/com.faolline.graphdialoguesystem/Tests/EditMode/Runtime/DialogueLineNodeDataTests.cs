@@ -1,4 +1,4 @@
-﻿using Faolline.GraphLocalization;
+﻿using Faolline.Localization;
 using NUnit.Framework;
 using Faolline.Graph;
 using Faolline.GraphDialogue;

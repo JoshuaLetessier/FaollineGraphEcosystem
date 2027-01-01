@@ -2,7 +2,7 @@
 
 **Version**: 0.12.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.44.0
 
-Optional persistence layer for the Faolline graph ecosystem. It is to saving what `graphlocalization` is to
+Optional persistence layer for the Faolline graph ecosystem. It is to saving what `localization` is to
 text: a neutral model plus a backend seam, so you plug in whatever store you want.
 
 ---

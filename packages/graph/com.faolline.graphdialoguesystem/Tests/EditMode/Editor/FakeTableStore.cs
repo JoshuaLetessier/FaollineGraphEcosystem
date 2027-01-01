@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 
 namespace Faolline.GraphDialogue.Tests
 {

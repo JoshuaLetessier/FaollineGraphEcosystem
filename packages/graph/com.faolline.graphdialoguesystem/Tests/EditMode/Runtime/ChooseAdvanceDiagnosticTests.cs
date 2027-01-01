@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Faolline.Graph;
 using Faolline.GraphDialogue;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue.Tests
 {

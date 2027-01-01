@@ -6,7 +6,7 @@
         "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graph.standard.Runtime",
         "com.faolline.graph.localization.Runtime",
-        "com.faolline.graphlocalization.Runtime"
+        "com.faolline.localization.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -3,7 +3,7 @@ using UnityEditor;
 using Faolline.Graph.Editor;
 using UnityEngine;
 using Faolline.Graph;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue.Editor
 {

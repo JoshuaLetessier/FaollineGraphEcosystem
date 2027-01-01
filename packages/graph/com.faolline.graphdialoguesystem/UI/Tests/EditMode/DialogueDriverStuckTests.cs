@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphDialogue.UI;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue.UI.Tests
 {

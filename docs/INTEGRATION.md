@@ -75,7 +75,7 @@ boot from an entry point, so everything that needs the live context is created a
 using Faolline.Graph;
 using Faolline.GraphDialogue;
 using Faolline.GraphGameFlow;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using Faolline.GraphQuest;
 using Faolline.Graph.Save;
 using Faolline.GraphSave.UnitySaveSystem;

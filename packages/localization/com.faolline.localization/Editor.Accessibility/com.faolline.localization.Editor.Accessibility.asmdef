@@ -1,0 +1,22 @@
+{
+    "name": "com.faolline.localization.Editor.Accessibility",
+    "rootNamespace": "Faolline.Localization.Editor",
+    "references": [
+        "com.faolline.localization.Editor",
+        "com.faolline.accessibility.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GRAPHLOCALIZATION_ACCESSIBILITY_AUDIT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.faolline.accessibility",
+            "expression": "0.7.0",
+            "define": "GRAPHLOCALIZATION_ACCESSIBILITY_AUDIT"
+        }
+    ]
+}

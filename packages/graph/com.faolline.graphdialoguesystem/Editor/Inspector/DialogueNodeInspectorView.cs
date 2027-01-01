@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Faolline.Graph;
 using Faolline.Graph.Editor;
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {

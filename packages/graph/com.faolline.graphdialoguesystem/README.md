@@ -1,6 +1,6 @@
 # com.faolline.graphdialoguesystem
 
-**Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graph.core` ≥ 0.49.0, `com.faolline.graphlocalization` ≥ 0.15.0, `com.unity.ugui` ≥ 2.0.0
+**Version**: 0.41.0 — **Unity**: 6000.7+ — depends on `com.faolline.accessibility` ≥ 0.12.0, `com.faolline.graph.core` ≥ 0.49.0, `com.faolline.localization` ≥ 0.15.0, `com.unity.ugui` ≥ 2.0.0
 
 A graph-based dialogue library built **entirely on top of** `com.faolline.graph.core` (zero core
 changes), following the `com.faolline.startergraph` package shape. Author branching, multi-speaker,
@@ -11,7 +11,7 @@ localized dialogues as a visual graph and play them back headlessly.
 ## Installation
 
 Recommended — install `com.faolline.graph.core`, then **Window ▸ Faolline ▸ Graph Ecosystem Modules**
-and tick *Graph Dialogue System* (its dependencies `graph.core` + `graphlocalization` are added
+and tick *Graph Dialogue System* (its dependencies `graph.core` + `localization` are added
 automatically).
 
 Direct git URL (**Package Manager ▸ + ▸ Add package from git URL**) — add all three, since UPM does
@@ -19,11 +19,11 @@ not auto-resolve git dependencies:
 
 ```
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.graphlocalization#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphdialoguesystem#master
 ```
 
-Depends on: `com.faolline.graph.core`, `com.faolline.graphlocalization`. See
+Depends on: `com.faolline.graph.core`, `com.faolline.localization`. See
 [`../INSTALL.md`](../../../docs/INSTALL.md).
 
 ---
@@ -32,7 +32,7 @@ Depends on: `com.faolline.graph.core`, `com.faolline.graphlocalization`. See
 
 ```
 com.faolline.graphdialoguesystem
-├── Runtime/                         (refs graphcore.Runtime + graphlocalization.Runtime)
+├── Runtime/                         (refs graphcore.Runtime + localization.Runtime)
 │   ├── DialogueGraph                BaseGraph subclass ([CreateAssetMenu]); owns its Speakers
 │   ├── DialogueContext / Keys       BaseContext + typed bool/int/float/string (Principle VI)
 │   ├── Nodes/DialogueLineNodeData   StatementNodeData + SpeakerKey + ExpressionKey (line key DERIVED)
@@ -50,7 +50,7 @@ com.faolline.graphdialoguesystem
 
 Nodes reuse graphcore's built-ins (`StartNodeData`, `ChoiceNodeData`, `EndNodeData`,
 `SubGraphNodeData`) unchanged; only `DialogueLineNodeData` and `DialogueChoice` are added. **Localization**
-(providers, build pipeline, dashboard, manifest) lives in the separate **`com.faolline.graphlocalization`**
+(providers, build pipeline, dashboard, manifest) lives in the separate **`com.faolline.localization`**
 package (a dependency): the player resolves text through its `ILocalizationProvider`, and keys are never
 hand-typed — they are derived from node/choice/speaker identity by `DialogueLocalizationKeys`.
 
@@ -327,7 +327,7 @@ passing branch is a stuck dialogue (add a default/unconditional branch to avoid 
 
 ## Localization
 
-Localization is provided by the **`com.faolline.graphlocalization`** package (a dependency). The player
+Localization is provided by the **`com.faolline.localization`** package (a dependency). The player
 resolves every line/choice/speaker through its `ILocalizationProvider`, returning a defined `#key` fallback
 (with a warning) when a key is missing — never empty.
 
@@ -363,7 +363,7 @@ the `com.unity.localization` package the rest works the same. In CSV mode there 
 In game, `DialogueDriver` plays each line's voice, and unloads the audio of the voices it played once the dialogue is
 over (ended, stuck or destroyed). A voice another running dialogue uses stays loaded, and a released one is loaded again
 when played again. Untick **Release Voices At End** on the driver (`ReleaseVoices` on the controller) to keep them. How
-to keep voices out of memory at launch: see *Voices and memory* in `com.faolline.graphlocalization`.
+to keep voices out of memory at launch: see *Voices and memory* in `com.faolline.localization`.
 
 To let the player hear voices in another language than the texts:
 
@@ -406,7 +406,7 @@ logs one warning per lib listing the ones that differ (the node is out of date, 
   `Title` / `Display Name Fallback` (with Undo). Nothing is ever copied automatically.
 
 A project-side validator can do the same per finding through `GraphTextSync.FindDrifts()` / `GraphTextSync.Apply(drift)`
-(`com.faolline.graphlocalization`).
+(`com.faolline.localization`).
 
 ### Separate tables per chapter (Addressables)
 
@@ -425,7 +425,7 @@ Changing a speaker's group (or renaming a dialogue) keeps its translations: the 
 the new table. Two speakers sharing a `SpeakerId` must share a group — otherwise the build reports an error naming
 both assets.
 
-See the `com.faolline.graphlocalization` README for the full workflow.
+See the `com.faolline.localization` README for the full workflow.
 
 ---
 

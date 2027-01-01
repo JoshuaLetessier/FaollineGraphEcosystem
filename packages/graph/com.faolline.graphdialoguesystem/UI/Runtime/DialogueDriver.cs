@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Faolline.Graph;
 using Faolline.GraphDialogue;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif

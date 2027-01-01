@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using Faolline.Graph;
 using Faolline.GraphDialogue.Editor;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization.Editor;
 using Faolline.EditorTools;
 using NUnit.Framework;
 using UnityEditor;
@@ -297,7 +297,7 @@ namespace Faolline.GraphDialogue.Tests
             var other = UnityEngine.ScriptableObject.CreateInstance<DialogueGraph>();
             other.name = "Other";
             other.AddNode(new DialogueLineNodeData { Id = "z", NodeType = DialogueLineNodeData.NodeTypeId, Title = "Elsewhere", SpeakerKey = "Ann" });
-            other.LocalizationFlags.SetFlags("z", Faolline.GraphLocalization.LocalizedAssetFlags.Audio);
+            other.LocalizationFlags.SetFlags("z", Faolline.Localization.LocalizedAssetFlags.Audio);
             Lines.SetVoiced(Line("a"), true);
             try
             {

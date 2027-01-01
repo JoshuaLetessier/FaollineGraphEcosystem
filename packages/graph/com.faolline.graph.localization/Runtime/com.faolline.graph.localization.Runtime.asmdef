@@ -2,7 +2,7 @@
     "name": "com.faolline.graph.localization.Runtime",
     "rootNamespace": "Faolline.Graph.Localization",
     "references": [
-        "com.faolline.graphlocalization.Runtime"
+        "com.faolline.localization.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

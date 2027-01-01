@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphQuest.Tests
 {

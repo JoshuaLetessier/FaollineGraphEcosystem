@@ -1,6 +1,6 @@
 using Faolline.Graph.Localization;
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 
 namespace Faolline.GraphQuest.Editor
 {

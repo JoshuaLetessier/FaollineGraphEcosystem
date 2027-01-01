@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using Faolline.Graph;
 using Faolline.GraphDialogue;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue.Tests
 {

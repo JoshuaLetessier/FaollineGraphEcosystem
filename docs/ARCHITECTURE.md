@@ -8,11 +8,11 @@ one of these tiers, and the whole matrix is locked by an automated test (see
 ## The tiers
 
 ```
-        T0 · Foundation        graphcore.Runtime.Core   graphlocalization
+        T0 · Foundation        graphcore.Runtime.Core   localization
                                    ▲                          ▲
                                graphcore.Runtime              │
                                    ▲                    ▲     │
-        T1 · Capabilities      graphstandard  graphsave │   graph.localization (→ graphlocalization)
+        T1 · Capabilities      graphstandard  graphsave │   graph.localization (→ localization)
                                    ▲             ▲      │
         T2 · Verticals         graphquest   graphgameflow   graphdialoguesystem
                                                                  ▲
@@ -29,7 +29,7 @@ one of these tiers, and the whole matrix is locked by an automated test (see
 `accessibility` is a second zero-dependency leaf: player reading comfort, with no reference to the ecosystem so that
 any game can use it alone. Its uGUI assembly compiles only with `com.unity.ugui`. The editor language (`Tr`, one `French.cs` per package) lives in `com.faolline.foundation.editor` (editor only, no dependencies), which every package with editor windows requires;
 `accessibility` has its own copy. Its editor assemblies hold the accessibility audit, which other
-packages extend: `graphlocalization` through an assembly compiled only when accessibility is there, so that it does not
+packages extend: `localization` through an assembly compiled only when accessibility is there, so that it does not
 depend on it. `graphdialoguesystem/UI` uses it.
 
 There is no logging package: messages go to the Unity console, prefixed with their lib (`[GraphCore] …`). A warning whose
@@ -48,7 +48,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 
 | Tier | Members | May depend on | Never |
 |---|---|---|---|
-| **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `graphlocalization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `graphlocalization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
+| **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `localization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `localization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
 | **T1 · Capabilities** | `graph.standard`, `graph.save`, `graph.localization` | T0 | each other, T2+ |
 | **T2 · Verticals** | `graphdialoguesystem`, `graphquest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
@@ -59,12 +59,12 @@ Tier definitions:
 
 - **Foundation** — the substrate everyone shares. `graph.core.Runtime` owns nodes, edges, the runner, and
   the graph/def assets; its only dependency is `graph.core.Runtime.Core` (the engine-agnostic run-state
-  primitives — `BaseContext`, signals, `noEngineReferences: true`). `graphlocalization` is likewise a
-  leaf (locale tables + provider contract). `graph.core.Runtime` and `graphlocalization` compile against
+  primitives — `BaseContext`, signals, `noEngineReferences: true`). `localization` is likewise a
+  leaf (locale tables + provider contract). `graph.core.Runtime` and `localization` compile against
   `UnityEngine` core; `graph.core.Runtime.Core` does not compile against `UnityEngine` at all.
 - **Capabilities** — domain-neutral services above the substrate: extra execution engines and standard
   nodes (`graph.standard`), the neutral run-snapshot model + `IGraphSaveStore` port (`graph.save`), and what ties graphs
-  to the localization tools (`graph.localization`), so that `graphlocalization` itself knows nothing about graphs.
+  to the localization tools (`graph.localization`), so that `localization` itself knows nothing about graphs.
 - **Verticals** — one gameplay domain each: dialogue, quests, scene-flow. A vertical composes T0/T1
   but knows nothing about its sibling verticals; cross-domain links happen in the **consumer project**
   (via shared context primitives — signals, variables, collections — never via a compile-time edge).
@@ -74,8 +74,8 @@ Tier definitions:
   - a **separate package** when the external dependency can't be assumed installed
     (`graphsave.savesystem` → UnitySaveSystem, `graphgameflow.addressables` → `com.unity.addressables`);
   - a **sub-assembly of the package** when it adapts an optional Unity package
-    or module (`graphlocalization/Localization.Unity` → `com.unity.localization`,
-    `graphlocalization/Localization.BuiltIn` → the localization built into Unity 6.7, `graphdialoguesystem/UI`).
+    or module (`localization/Localization.Unity` → `com.unity.localization`,
+    `localization/Localization.BuiltIn` → the localization built into Unity 6.7, `graphdialoguesystem/UI`).
 
 - **Generation tooling** — `graphimport` reads structured external data (spreadsheets, or a small
   dedicated dialogue interchange format) and *authors* real assets for one or more T2 verticals

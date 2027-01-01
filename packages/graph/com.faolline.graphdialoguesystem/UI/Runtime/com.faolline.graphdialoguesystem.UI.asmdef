@@ -6,7 +6,7 @@
         "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graphdialoguesystem.Runtime",
         "com.faolline.graph.localization.Runtime",
-        "com.faolline.graphlocalization.Runtime",
+        "com.faolline.localization.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",

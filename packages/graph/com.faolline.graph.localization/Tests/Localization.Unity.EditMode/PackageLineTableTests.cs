@@ -1,5 +1,5 @@
-using Faolline.GraphLocalization.Editor;
-using Faolline.GraphLocalization.Unity.Editor;
+using Faolline.Localization.Editor;
+using Faolline.Localization.Unity.Editor;
 using UnityEditor;
 
 namespace Faolline.Graph.Localization.Unity.Tests

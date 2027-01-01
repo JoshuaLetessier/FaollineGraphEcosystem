@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Faolline.Graph;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization.Editor;
 
 namespace Faolline.GraphDialogue.Editor
 {

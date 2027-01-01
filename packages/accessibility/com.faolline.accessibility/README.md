@@ -169,7 +169,7 @@ which recommendation asks for it and what to do; *Show* selects the object.
 | Held commands | input actions with a *Hold* interaction, to check |
 | Sounds that follow no volume | `AudioSource`s without a `VolumedSource` and a category |
 
-`graphlocalization` adds the voices loaded at launch, `graphdialoguesystem` the voiced lines without text.
+`localization` adds the voices loaded at launch, `graphdialoguesystem` the voiced lines without text.
 
 - **Set aside** one finding or a whole group that is not a problem, with the reason; restore it any time.
 - **No information**: a sound that tells nothing. For a whole folder: right-click it,

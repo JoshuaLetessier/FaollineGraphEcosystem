@@ -1,6 +1,6 @@
 # Extensibility — the `InspectorExtensionRegistry` seam
 
-`graph.core` owns the graph inspector, but it doesn't know about `graphlocalization`, `graphquest`, or
+`graph.core` owns the graph inspector, but it doesn't know about `localization`, `graphquest`, or
 any other downstream lib. `InspectorExtensionRegistry`
 (`com.faolline.graph.core/Editor/Registry/InspectorExtensionRegistry.cs`) is the seam that lets a
 downstream lib inject its own UI into that inspector without graphcore taking a compile-time dependency

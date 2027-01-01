@@ -6,7 +6,7 @@
         "com.faolline.graph.core.Runtime",
         "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graph.localization.Runtime",
-        "com.faolline.graphlocalization.Runtime",
+        "com.faolline.localization.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

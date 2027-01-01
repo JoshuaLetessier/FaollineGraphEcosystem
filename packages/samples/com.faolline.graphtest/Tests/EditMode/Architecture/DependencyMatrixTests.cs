@@ -24,15 +24,15 @@ namespace Faolline.GraphTest.Tests
         private const string CoreRuntimeCore     = "com.faolline.graph.core.Runtime.Core";
         private const string CoreEditor          = "com.faolline.graph.core.Editor";
         private const string CoreTests           = "com.faolline.graph.core.Tests.EditMode";
-        private const string LocRuntime          = "com.faolline.graphlocalization.Runtime";
-        private const string LocEditor           = "com.faolline.graphlocalization.Editor";
-        private const string LocUnity            = "com.faolline.graphlocalization.Localization.Unity";
-        private const string LocUnityEditor      = "com.faolline.graphlocalization.Localization.Unity.Editor";
-        private const string LocBuiltIn          = "com.faolline.graphlocalization.Localization.BuiltIn";
-        private const string LocBuiltInEditor    = "com.faolline.graphlocalization.Localization.BuiltIn.Editor";
-        private const string LocTests            = "com.faolline.graphlocalization.Tests.EditMode";
-        private const string LocBuiltInTests     = "com.faolline.graphlocalization.Localization.BuiltIn.Tests.EditMode";
-        private const string LocUnityTests       = "com.faolline.graphlocalization.Localization.Unity.Tests.EditMode";
+        private const string LocRuntime          = "com.faolline.localization.Runtime";
+        private const string LocEditor           = "com.faolline.localization.Editor";
+        private const string LocUnity            = "com.faolline.localization.Localization.Unity";
+        private const string LocUnityEditor      = "com.faolline.localization.Localization.Unity.Editor";
+        private const string LocBuiltIn          = "com.faolline.localization.Localization.BuiltIn";
+        private const string LocBuiltInEditor    = "com.faolline.localization.Localization.BuiltIn.Editor";
+        private const string LocTests            = "com.faolline.localization.Tests.EditMode";
+        private const string LocBuiltInTests     = "com.faolline.localization.Localization.BuiltIn.Tests.EditMode";
+        private const string LocUnityTests       = "com.faolline.localization.Localization.Unity.Tests.EditMode";
         private const string GraphLocRuntime     = "com.faolline.graph.localization.Runtime";
         private const string GraphLocEditor      = "com.faolline.graph.localization.Editor";
         private const string GraphLocTests       = "com.faolline.graph.localization.Tests.EditMode";
@@ -87,7 +87,7 @@ namespace Faolline.GraphTest.Tests
         private const string A11yEditorUGui      = "com.faolline.accessibility.Editor.UGUI";
         private const string A11yEditorInput     = "com.faolline.accessibility.Editor.InputSystem";
         private const string A11yEditorTests     = "com.faolline.accessibility.Tests.Editor";
-        private const string LocA11yEditor       = "com.faolline.graphlocalization.Editor.Accessibility";
+        private const string LocA11yEditor       = "com.faolline.localization.Editor.Accessibility";
 
         // ── External assembly names (Unity + UnitySaveSystem) ───────────────────
         private const string TestRunner        = "UnityEngine.TestRunner";
@@ -232,7 +232,7 @@ namespace Faolline.GraphTest.Tests
             {
                 if (!path.EndsWith(".asmdef", StringComparison.Ordinal)) continue;
                 if (!path.Contains("com.faolline.graph") && !path.Contains("com.faolline.startergraph")
-                    && !path.Contains("com.faolline.accessibility") && !path.Contains("com.faolline.foundation")) continue;
+                    && !path.Contains("com.faolline.accessibility") && !path.Contains("com.faolline.foundation") && !path.Contains("com.faolline.localization")) continue;
 
                 var dto = ParseAsmdef(path);
                 found[dto.name] = (dto.references ?? new string[0]).Select(ResolveReferenceName).ToArray();

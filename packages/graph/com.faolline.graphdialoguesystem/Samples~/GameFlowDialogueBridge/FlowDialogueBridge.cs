@@ -3,7 +3,7 @@ using UnityEngine;
 using Faolline.GraphDialogue;
 using Faolline.GraphDialogue.UI;
 using Faolline.GraphGameFlow;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue.Samples.GameFlowBridge
 {

@@ -10,8 +10,8 @@
         "com.faolline.graph.standard.Runtime",
         "com.faolline.graph.localization.Runtime",
         "com.faolline.graph.localization.Editor",
-        "com.faolline.graphlocalization.Runtime",
-        "com.faolline.graphlocalization.Editor"
+        "com.faolline.localization.Runtime",
+        "com.faolline.localization.Editor"
     ],
     "includePlatforms": [
         "Editor"

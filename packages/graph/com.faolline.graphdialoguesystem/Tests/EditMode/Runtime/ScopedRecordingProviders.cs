@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using UnityEngine;
 
 namespace Faolline.GraphDialogue.Tests

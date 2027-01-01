@@ -176,7 +176,7 @@ Narrateur,
 - Rejected before anything is written: a missing `SpeakerKey`/`Table` column, an empty key, one key listed with
   two different groups.
 
-Translations follow a speaker whose group changes on the next localization table build (graphlocalization carries
+Translations follow a speaker whose group changes on the next localization table build (localization carries
 them over).
 
 ## Architecture

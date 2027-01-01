@@ -1,6 +1,6 @@
 # Faolline Graph Localization
 
-What ties graphs to `com.faolline.graphlocalization`, which knows nothing about graphs:
+What ties graphs to `com.faolline.localization`, which knows nothing about graphs:
 
 - `ILocalizedGraph` and `GraphLocalizationFlags`: which nodes have a localized text, voice or asset.
 - The "Localization" section of the node and graph inspectors.

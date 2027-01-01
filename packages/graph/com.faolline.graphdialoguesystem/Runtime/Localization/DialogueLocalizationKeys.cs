@@ -1,5 +1,5 @@
 using Faolline.Graph;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphDialogue
 {

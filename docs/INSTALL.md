@@ -33,7 +33,7 @@ you need, dependencies included):
 
 ```
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.graphlocalization#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.localization#master
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graphdialoguesystem#master
 ```
@@ -46,13 +46,13 @@ Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 com.faolline.accessibility         (no deps)               — player reading comfort, usable without graphs
 com.faolline.foundation.editor     (no deps)               — language of the editor windows; the packages with windows need it
 com.faolline.graph.core             → foundation.editor      — nodes, edges, runner, context
-com.faolline.graphlocalization     → foundation.editor      — locale tables, CSV/Unity provider
-com.faolline.graph.localization    → graphcore, graphlocalization — localization of graphs
+com.faolline.localization     → foundation.editor      — locale tables, CSV/Unity provider
+com.faolline.graph.localization    → graphcore, localization — localization of graphs
 com.faolline.graph.standard         → graphcore              — reactive/flow engines, collections
-com.faolline.graphdialoguesystem   → graphcore, graph.localization, graphlocalization, accessibility — dialogue graph, speakers, UI
+com.faolline.graphdialoguesystem   → graphcore, graph.localization, localization, accessibility — dialogue graph, speakers, UI
 com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
 com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
-com.faolline.graphquest            → graphcore, graphstandard, graph.localization, graphlocalization — quest DAG, journal
+com.faolline.graphquest            → graphcore, graphstandard, graph.localization, localization — quest DAG, journal
 com.faolline.graph.save             → graphcore              — snapshot persistence (neutral)
 com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
 com.faolline.graphimport           → graphcore, graphstandard, graphdialoguesystem — Editor-only asset generation

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Faolline.Graph;
 using Faolline.Graph.Standard;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 
 namespace Faolline.GraphQuest
 {

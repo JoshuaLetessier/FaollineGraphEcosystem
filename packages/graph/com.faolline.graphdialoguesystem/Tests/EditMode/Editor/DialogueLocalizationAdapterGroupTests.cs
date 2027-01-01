@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Faolline.GraphDialogue.Editor;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

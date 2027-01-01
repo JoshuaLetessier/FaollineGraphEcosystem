@@ -77,7 +77,7 @@ namespace Faolline.GraphImport
         private static string Cell(List<string> row, int index) => index < row.Count ? row[index].Trim() : string.Empty;
 
         // Minimal RFC4180 reader (quoted fields may hold commas, doubled quotes and line breaks). This assembly is
-        // noEngineReferences and cannot use graphlocalization's LocalizationCsv, so it carries its own small copy.
+        // noEngineReferences and cannot use localization's LocalizationCsv, so it carries its own small copy.
         private static List<List<string>> ReadRecords(string text)
         {
             var records = new List<List<string>>();

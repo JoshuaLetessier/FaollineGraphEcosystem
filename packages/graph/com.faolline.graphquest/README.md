@@ -1,6 +1,6 @@
 # Faolline GraphQuest
 
-**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graph.standard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
+**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graph.standard` ≥ 0.20.0, `com.faolline.localization` ≥ 0.11.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
 [`com.faolline.graph.core`](../com.faolline.graph.core) and [`com.faolline.graph.standard`](../com.faolline.graph.standard).
@@ -42,7 +42,7 @@ smaller completed-set), never an undo.
 - **Time-limited objectives** — `.WithTimeLimit(seconds)`; the host ticks `Evaluate(now)` with a game clock and an
   objective Fails if it isn't completed in time. `GetRemainingSeconds(id)` drives a countdown.
 - **Localized text (optional)** — `evaluator.UseLocalization(provider)` resolves objective/quest names &
-  descriptions as keys via `com.faolline.graphlocalization` (CSV or Unity Localization); without a provider the
+  descriptions as keys via `com.faolline.localization` (CSV or Unity Localization); without a provider the
   text stays literal. With Unity Localization, the texts are looked up in the quest's own table only (its graph's
   `_Text` collection), so displaying a quest never loads other tables. The quest's `DisplayName`/`Description`
   and each objective's `Title`/`Description` only **seed** the table on its first build: once a text is in the table,
@@ -152,5 +152,5 @@ completed with its button), their states show on the canvas, and the Context tab
 
 - `com.faolline.graph.core` 0.44.0
 - `com.faolline.graph.standard` 0.18.0
-- `com.faolline.graphlocalization` 0.11.0 (the neutral text-resolution abstraction; localization is opt-in at
+- `com.faolline.localization` 0.11.0 (the neutral text-resolution abstraction; localization is opt-in at
   runtime via `UseLocalization`, the CSV provider needs no Unity Localization)

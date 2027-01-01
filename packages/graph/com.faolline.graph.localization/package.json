@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "license": "MIT",
   "displayName": "Faolline Graph Localization",
-  "description": "What ties graphs to com.faolline.graphlocalization: which nodes have localized texts, voices and assets, their inspector section, and the texts and voices of one graph as a single table.",
+  "description": "What ties graphs to com.faolline.localization: which nodes have localized texts, voices and assets, their inspector section, and the texts and voices of one graph as a single table.",
   "unity": "6000.7",
   "unityRelease": "0f1",
   "dependencies": {
     "com.faolline.foundation.editor": "0.1.0",
     "com.faolline.graph.core": "0.51.0",
-    "com.faolline.graphlocalization": "0.17.0"
+    "com.faolline.localization": "0.17.0"
   },
   "keywords": [
     "graph",

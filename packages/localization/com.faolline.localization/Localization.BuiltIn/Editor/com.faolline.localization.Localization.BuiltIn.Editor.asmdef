@@ -1,0 +1,28 @@
+{
+    "name": "com.faolline.localization.Localization.BuiltIn.Editor",
+    "rootNamespace": "Faolline.Localization.BuiltIn.Editor",
+    "references": [
+        "com.faolline.localization.Runtime",
+        "com.faolline.localization.Editor",
+        "com.faolline.localization.Localization.BuiltIn"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.localizationruntime",
+            "expression": "1.0.0",
+            "define": "GRAPHLOCALIZATION_BUILTIN_LOCALIZATION"
+        }
+    ],
+    "noEngineReferences": false
+}

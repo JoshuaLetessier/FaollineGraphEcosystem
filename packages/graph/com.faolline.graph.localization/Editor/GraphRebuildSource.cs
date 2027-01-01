@@ -1,4 +1,4 @@
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization.Editor;
 using UnityEditor;
 
 namespace Faolline.Graph.Localization.Editor

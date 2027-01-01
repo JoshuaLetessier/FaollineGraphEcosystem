@@ -1,4 +1,4 @@
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using UnityEngine;
 using Faolline.EditorTools;
 using System;

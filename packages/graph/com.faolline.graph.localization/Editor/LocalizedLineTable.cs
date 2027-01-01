@@ -1,5 +1,5 @@
-using Faolline.GraphLocalization;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization;
+using Faolline.Localization.Editor;
 using System;
 using System.Collections.Generic;
 using System.Linq;

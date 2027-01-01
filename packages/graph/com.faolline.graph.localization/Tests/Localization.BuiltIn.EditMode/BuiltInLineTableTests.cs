@@ -1,5 +1,5 @@
-using Faolline.GraphLocalization.BuiltIn.Editor;
-using Faolline.GraphLocalization.Editor;
+using Faolline.Localization.BuiltIn.Editor;
+using Faolline.Localization.Editor;
 using Unity.Localization;
 using Unity.Localization.Editor;
 using UnityEditor;

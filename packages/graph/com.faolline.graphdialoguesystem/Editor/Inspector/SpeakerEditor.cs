@@ -1,6 +1,6 @@
 using Faolline.EditorTools;
 using System.Collections.Generic;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;

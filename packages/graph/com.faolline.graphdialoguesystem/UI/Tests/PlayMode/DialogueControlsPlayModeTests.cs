@@ -15,7 +15,7 @@ using UnityEngine.UI;
 using UnityEngine.UIElements;
 using Faolline.Graph;
 using Faolline.Accessibility;
-using Faolline.GraphLocalization;
+using Faolline.Localization;
 using UguiButton = UnityEngine.UI.Button;
 
 namespace Faolline.GraphDialogue.UI.Tests
