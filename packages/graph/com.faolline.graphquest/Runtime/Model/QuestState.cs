@@ -9,7 +9,7 @@ namespace Faolline.GraphQuest
         /// <summary>Prerequisites are unmet (or the owning quest's unlock condition is unmet).</summary>
         Locked = 0,
 
-        /// <summary>Unlocked and in progress (maps to <see cref="Faolline.GraphStandard.ReactiveNodeState.Available"/>).</summary>
+        /// <summary>Unlocked and in progress (maps to <see cref="Faolline.Graph.Standard.ReactiveNodeState.Available"/>).</summary>
         Active = 1,
 
         /// <summary>The completion condition has held; the id is recorded in the completed-set.</summary>

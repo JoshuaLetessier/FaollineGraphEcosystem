@@ -34,7 +34,7 @@ namespace Faolline.GraphQuest.Tests
             {
                 StringAssert.DoesNotStartWith("com.faolline.graphgameflow", asm.Name,
                     "graphquest runtime must not reference gameflow");
-                StringAssert.DoesNotStartWith("com.faolline.graphsave", asm.Name,
+                StringAssert.DoesNotStartWith("com.faolline.graph.save", asm.Name,
                     "graphquest runtime must not reference graphsave");
             }
         }

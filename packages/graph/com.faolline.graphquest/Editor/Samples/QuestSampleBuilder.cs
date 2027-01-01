@@ -2,7 +2,7 @@ using UnityEditor;
 using Faolline.Graph.Editor;
 using UnityEngine;
 using Faolline.Graph;
-using Faolline.GraphStandard;
+using Faolline.Graph.Standard;
 
 namespace Faolline.GraphQuest.Editor
 {

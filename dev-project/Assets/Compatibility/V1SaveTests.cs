@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
-using Faolline.GraphSave;
+using Faolline.Graph.Save;
 using Faolline.GraphSave.UnitySaveSystem;
 using NUnit.Framework;
 using Faolline.Save.Json;

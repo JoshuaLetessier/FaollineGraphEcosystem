@@ -1,6 +1,6 @@
 # Faolline GraphSave — UnitySaveSystem Bridge
 
-**Version**: 0.3.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graphsave` ≥ 0.11.0, `com.faolline.save.core` ≥ 1.0.0
+**Version**: 0.3.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.save` ≥ 0.11.0, `com.faolline.save.core` ≥ 1.0.0
 
 Thin bridge that adapts a UnitySaveSystem backend (`ISaveSystem<T>`) to graphsave's
 `IGraphSaveStore` contract. Install this only if you want to use UnitySaveSystem for persistence;
@@ -24,7 +24,7 @@ backend sub-package (e.g. `com.faolline.save.json` for JSON files, `com.faolline
 ## Usage
 
 ```csharp
-using Faolline.GraphSave;
+using Faolline.Graph.Save;
 using Faolline.GraphSave.UnitySaveSystem;
 using Faolline.Save.Json;
 
@@ -77,5 +77,5 @@ com.faolline.graphsave.savesystem/
     SaveSystemGraphStore.cs   ← IGraphSaveStore adapter wrapping ISaveSystem<GraphRunSnapshot>
 ```
 
-One file, one class. All the heavy lifting is done by `com.faolline.graphsave` (the snapshot model)
+One file, one class. All the heavy lifting is done by `com.faolline.graph.save` (the snapshot model)
 and `com.faolline.save.core` (the actual I/O). Messages go to the Unity console, prefixed `[GraphSave]`.

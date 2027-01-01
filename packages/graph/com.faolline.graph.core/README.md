@@ -494,7 +494,7 @@ returns into its parent exactly as an uninterrupted run would.
 
 ```csharp
 var path = runner.GetExecutionPath();                 // e.g. [Chapter @ zoneSubGraph, Zone @ start]
-// … persist it (com.faolline.graphsave does this in GraphRunSnapshot) …
+// … persist it (com.faolline.graph.save does this in GraphRunSnapshot) …
 
 if (!GraphRunPath.TryResolve(chapterGraph, path, out var error))   // pure check, nothing modified
     Debug.LogError(error.Message);                    // error.Reason / FrameIndex / DeepestValidFrameIndex

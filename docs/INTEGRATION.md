@@ -77,7 +77,7 @@ using Faolline.GraphDialogue;
 using Faolline.GraphGameFlow;
 using Faolline.GraphLocalization;
 using Faolline.GraphQuest;
-using Faolline.GraphSave;
+using Faolline.Graph.Save;
 using Faolline.GraphSave.UnitySaveSystem;
 using UnityEngine;
 using VContainer;

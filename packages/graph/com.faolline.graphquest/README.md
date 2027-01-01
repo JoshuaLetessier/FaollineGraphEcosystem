@@ -1,9 +1,9 @@
 # Faolline GraphQuest
 
-**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graphstandard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
+**Version**: 0.20.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graph.standard` ≥ 0.20.0, `com.faolline.graphlocalization` ≥ 0.11.0
 
 `com.faolline.graphquest` — a **quest & objective** domain library above
-[`com.faolline.graph.core`](../com.faolline.graph.core) and [`com.faolline.graphstandard`](../com.faolline.graphstandard).
+[`com.faolline.graph.core`](../com.faolline.graph.core) and [`com.faolline.graph.standard`](../com.faolline.graph.standard).
 
 Quests and objectives whose states — **`Locked` / `Active` / `Completed` / `Failed`** — are **derived from the
 shared `BaseContext`**, not stored by hand. One model covers two quest shapes:
@@ -59,7 +59,7 @@ smaller completed-set), never an undo.
 
 ```csharp
 using Faolline.Graph;
-using Faolline.GraphStandard;   // standard BaseConditions/BaseActions
+using Faolline.Graph.Standard;   // standard BaseConditions/BaseActions
 using Faolline.GraphQuest;
 
 QuestGraph rescue = QuestBuilder.Create("rescue")
@@ -123,7 +123,7 @@ derived set.
 
 ## Persistence & host
 
-All quest state lives in `BaseContext` collections, so a `com.faolline.graphsave` context snapshot restores quest
+All quest state lives in `BaseContext` collections, so a `com.faolline.graph.save` context snapshot restores quest
 progress with **no quest-specific snapshot type and no runtime graphsave dependency**. `QuestEvaluator` takes any
 `BaseContext`, so a gameflow host can drive quests on its own blackboard — **graphquest references neither graphsave
 nor gameflow at runtime**.
@@ -151,6 +151,6 @@ completed with its button), their states show on the canvas, and the Context tab
 ## Dependencies
 
 - `com.faolline.graph.core` 0.44.0
-- `com.faolline.graphstandard` 0.18.0
+- `com.faolline.graph.standard` 0.18.0
 - `com.faolline.graphlocalization` 0.11.0 (the neutral text-resolution abstraction; localization is opt-in at
   runtime via `UseLocalization`, the CSV provider needs no Unity Localization)

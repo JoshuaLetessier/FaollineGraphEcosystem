@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Faolline.Graph;
 using Faolline.GraphDialogue;
-using Faolline.GraphStandard.Editor;
+using Faolline.Graph.Standard.Editor;
 
 namespace Faolline.GraphImport.Editor
 {

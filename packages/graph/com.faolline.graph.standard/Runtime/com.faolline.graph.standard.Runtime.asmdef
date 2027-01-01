@@ -1,0 +1,17 @@
+{
+    "name": "com.faolline.graph.standard.Runtime",
+    "rootNamespace": "Faolline.Graph.Standard",
+    "references": [
+        "com.faolline.graph.core.Runtime",
+        "com.faolline.graph.core.Runtime.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -3,7 +3,7 @@
     "references": [
         "com.faolline.graph.core.Runtime",
         "com.faolline.graph.core.Runtime.Core",
-        "com.faolline.graphsave.Runtime",
+        "com.faolline.graph.save.Runtime",
         "com.faolline.graphsave.savesystem.Runtime",
         "com.faolline.save.core.Runtime",
         "com.faolline.save.json.Runtime",

@@ -280,7 +280,7 @@ depuis un Choice le long des branches qui passent. Le texte ci-dessous est l'his
 
 **Statut d'origine :** résolu, 2026-08-18 — verdict inverse de la première passe (voir historique ci-dessous) ;
 `BaseEdgeData.Condition` n'apporte rien d'utilisable sur un graphe Linear aujourd'hui. Décision : pas de
-suppression du champ (romprait `graphstandard`/Flow, réel consommateur, + la sérialisation d'assets
+suppression du champ (romprait `graph.standard`/Flow, réel consommateur, + la sérialisation d'assets
 existants), pas de flag d'opt-in par lib non plus (sur-ingénierie pour un périmètre d'un seul champ / un
 seul vrai consommateur / un seul endroit d'UI concerné) — juste corriger le point de friction réel :
 l'UI de `graphdialoguesystem` induisait en erreur sur ce que fait le champ. Fixé la même session :
@@ -336,8 +336,8 @@ prévoir dessus : rien à généraliser puisqu'il n'apporte rien sur les nodes r
 **Origin:** doc review session, 2026-08-17 — user question while reading graphstandard's README engine
 table ("if this table is right, isn't graphgameflow badly named?").
 
-Verified: `com.faolline.graphgameflow/package.json` does **not** depend on `com.faolline.graphstandard`
-at all (only `graph.core`, `graphsave`, `graphlogging`) — it structurally cannot use `FlowRunner`. Grepped
+Verified: `com.faolline.graphgameflow/package.json` does **not** depend on `com.faolline.graph.standard`
+at all (only `graph.core`, `graph.save`, `graphlogging`) — it structurally cannot use `FlowRunner`. Grepped
 the whole package: zero `.cs` references to `FlowRunner`/`ReactiveEvaluator`; the only two hits are prose
 mentions in `README.md`/`CHANGELOG.md` describing an *optional consumer-side integration pattern*
 (composing a `ReactiveEvaluator`/`FlowRunner` on the same `GameFlowContext` from your own game code), not

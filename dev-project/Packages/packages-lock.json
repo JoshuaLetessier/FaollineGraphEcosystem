@@ -24,6 +24,23 @@
         "com.faolline.foundation.editor": "0.1.0"
       }
     },
+    "com.faolline.graph.save": {
+      "version": "file:../../packages/graph/com.faolline.graph.save",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.faolline.graph.core": "0.44.0"
+      }
+    },
+    "com.faolline.graph.standard": {
+      "version": "file:../../packages/graph/com.faolline.graph.standard",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.faolline.graph.core": "0.48.0"
+      }
+    },
     "com.faolline.graphdialoguesystem": {
       "version": "file:../../packages/graph/com.faolline.graphdialoguesystem",
       "depth": 0,
@@ -44,7 +61,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.unity.modules.physics": "1.0.0",
         "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graphsave": "0.11.0"
+        "com.faolline.graph.save": "0.11.0"
       }
     },
     "com.faolline.graphgameflow.addressables": {
@@ -63,7 +80,7 @@
       "dependencies": {
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.graph.core": "0.44.0",
-        "com.faolline.graphstandard": "0.18.0",
+        "com.faolline.graph.standard": "0.18.0",
         "com.faolline.graphdialoguesystem": "0.22.0",
         "com.unity.nuget.newtonsoft-json": "3.2.2"
       }
@@ -84,17 +101,8 @@
       "dependencies": {
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graphstandard": "0.20.0",
+        "com.faolline.graph.standard": "0.20.0",
         "com.faolline.graphlocalization": "0.11.0"
-      }
-    },
-    "com.faolline.graphsave": {
-      "version": "file:../../packages/graph/com.faolline.graphsave",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.unity.modules.jsonserialize": "1.0.0",
-        "com.faolline.graph.core": "0.44.0"
       }
     },
     "com.faolline.graphsave.savesystem": {
@@ -102,16 +110,8 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.faolline.graphsave": "0.11.0",
+        "com.faolline.graph.save": "0.11.0",
         "com.faolline.save.core": "1.0.0"
-      }
-    },
-    "com.faolline.graphstandard": {
-      "version": "file:../../packages/graph/com.faolline.graphstandard",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.faolline.graph.core": "0.48.0"
       }
     },
     "com.faolline.graphtest": {
@@ -122,7 +122,7 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.startergraph": "0.10.0",
         "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graphstandard": "0.20.0"
+        "com.faolline.graph.standard": "0.20.0"
       }
     },
     "com.faolline.save.core": {

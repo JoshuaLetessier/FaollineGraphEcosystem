@@ -1,6 +1,6 @@
 # com.faolline.graphgameflow
 
-**Version**: 0.26.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graphsave` ≥ 0.11.0
+**Version**: 0.26.0 — **Unity**: 6000.7+ — **Depends on**: `com.faolline.graph.core` ≥ 0.48.0, `com.faolline.graph.save` ≥ 0.11.0
 
 The **orchestrator / host layer** of the Faolline graph ecosystem. graphcore and graphstandard are strictly
 **headless** (no `MonoBehaviour`, no scene knowledge); graphgameflow is the adapter that **runs** those graphs
@@ -434,7 +434,7 @@ the flow resumes and loads B — all over one shared `GameFlowContext`.
 
 ## Additional driver features
 
-- **`Boot(GraphRunSnapshot)`**: restore a saved flow by booting from a `com.faolline.graphsave` snapshot,
+- **`Boot(GraphRunSnapshot)`**: restore a saved flow by booting from a `com.faolline.graph.save` snapshot,
   resuming execution at the persisted node and context state. A snapshot captured from the runner
   (`GraphRunSnapshot.Capture(driver.Runner, driver.Context)`, e.g. in `OnNodeEntered` on checkpoints and Start
   nodes) carries the whole stack (since 0.20.0): set `Graph` to its ROOT (`snapshot.RootGraphId`) and a save

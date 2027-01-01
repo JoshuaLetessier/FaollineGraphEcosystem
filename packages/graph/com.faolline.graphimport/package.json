@@ -10,7 +10,7 @@
   "dependencies": {
     "com.faolline.foundation.editor": "0.1.0",
     "com.faolline.graph.core": "0.44.0",
-    "com.faolline.graphstandard": "0.18.0",
+    "com.faolline.graph.standard": "0.18.0",
     "com.faolline.graphdialoguesystem": "0.22.0",
     "com.unity.nuget.newtonsoft-json": "3.2.2"
   },

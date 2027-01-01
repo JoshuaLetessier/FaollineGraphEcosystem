@@ -34,11 +34,11 @@ namespace Faolline.GraphTest.Tests
         private const string LocBuiltInTests     = "com.faolline.graphlocalization.Localization.BuiltIn.Tests.EditMode";
         private const string LocUnityTests       = "com.faolline.graphlocalization.Localization.Unity.Tests.EditMode";
         private const string EditorTools         = "com.faolline.foundation.editor";
-        private const string StdRuntime          = "com.faolline.graphstandard.Runtime";
-        private const string StdEditor           = "com.faolline.graphstandard.Editor";
-        private const string StdTests            = "com.faolline.graphstandard.Tests.EditMode";
-        private const string SaveRuntime         = "com.faolline.graphsave.Runtime";
-        private const string SaveTests           = "com.faolline.graphsave.Tests.EditMode";
+        private const string StdRuntime          = "com.faolline.graph.standard.Runtime";
+        private const string StdEditor           = "com.faolline.graph.standard.Editor";
+        private const string StdTests            = "com.faolline.graph.standard.Tests.EditMode";
+        private const string SaveRuntime         = "com.faolline.graph.save.Runtime";
+        private const string SaveTests           = "com.faolline.graph.save.Tests.EditMode";
         private const string SaveBridgeRuntime   = "com.faolline.graphsave.savesystem.Runtime";
         private const string SaveBridgeTests     = "com.faolline.graphsave.savesystem.Tests.EditMode";
         private const string AddrBridgeRuntime   = "com.faolline.graphgameflow.addressables.Runtime";

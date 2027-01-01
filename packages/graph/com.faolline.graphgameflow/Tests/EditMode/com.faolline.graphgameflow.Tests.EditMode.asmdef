@@ -7,7 +7,7 @@
         "com.faolline.graph.core.Runtime",
         "com.faolline.graph.core.Runtime.Core",
         "com.faolline.graph.core.Editor",
-        "com.faolline.graphsave.Runtime",
+        "com.faolline.graph.save.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

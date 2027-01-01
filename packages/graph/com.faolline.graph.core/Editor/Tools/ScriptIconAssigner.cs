@@ -54,11 +54,11 @@ namespace Faolline.Graph.Editor
             var guids = AssetDatabase.FindAssets("t:MonoScript", new[]
             {
                 "Packages/com.faolline.graph.core",
-                "Packages/com.faolline.graphstandard",
+                "Packages/com.faolline.graph.standard",
                 "Packages/com.faolline.graphdialoguesystem",
                 "Packages/com.faolline.graphgameflow",
                 "Packages/com.faolline.graphquest",
-                "Packages/com.faolline.graphsave",
+                "Packages/com.faolline.graph.save",
                 "Packages/com.faolline.startergraph",
             });
 

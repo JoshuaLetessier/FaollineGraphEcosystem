@@ -2,7 +2,7 @@
     "name": "com.faolline.graphsave.savesystem.Runtime",
     "rootNamespace": "Faolline.GraphSave.UnitySaveSystem",
     "references": [
-        "com.faolline.graphsave.Runtime",
+        "com.faolline.graph.save.Runtime",
         "com.faolline.save.core.Runtime"
     ],
     "includePlatforms": [],

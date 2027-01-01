@@ -49,7 +49,7 @@ Core (their own coupling to ScriptableObject types runs too deep to be worth res
 | Tier | Members | May depend on | Never |
 |---|---|---|---|
 | **T0 · Foundation** | `graph.core.Runtime.Core`, `graph.core.Runtime`, `graphlocalization` | `graph.core.Runtime` → `graph.core.Runtime.Core`; `graphlocalization` and `graph.core.Runtime.Core`: nothing (zero asmdef references) | anything outside that |
-| **T1 · Capabilities** | `graphstandard`, `graphsave` | T0 | each other, T2+ |
+| **T1 · Capabilities** | `graph.standard`, `graph.save` | T0 | each other, T2+ |
 | **T2 · Verticals** | `graphdialoguesystem`, `graphquest`, `graphgameflow` | T0, T1 | **another vertical**, external packages |
 | **T3 · Adapters** | `graphsave.savesystem`, `graphgameflow.addressables`; the `Localization.Unity`, `Localization.BuiltIn` and `UI` sub-assemblies | the package they adapt + **one** external dependency family | other adapters |
 | **T4 · Generation tooling** | `graphimport` | T0, T1, **any number of T2 verticals** (Editor-only) | being referenced BY a T0–T3 assembly (one-way: tooling depends on verticals, never the reverse); doing anything at gameplay/runtime |
@@ -63,7 +63,7 @@ Tier definitions:
   leaf (locale tables + provider contract). `graph.core.Runtime` and `graphlocalization` compile against
   `UnityEngine` core; `graph.core.Runtime.Core` does not compile against `UnityEngine` at all.
 - **Capabilities** — domain-neutral services above the substrate: extra execution engines and standard
-  nodes (`graphstandard`), the neutral run-snapshot model + `IGraphSaveStore` port (`graphsave`).
+  nodes (`graph.standard`), the neutral run-snapshot model + `IGraphSaveStore` port (`graph.save`).
 - **Verticals** — one gameplay domain each: dialogue, quests, scene-flow. A vertical composes T0/T1
   but knows nothing about its sibling verticals; cross-domain links happen in the **consumer project**
   (via shared context primitives — signals, variables, collections — never via a compile-time edge).

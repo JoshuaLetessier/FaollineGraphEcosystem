@@ -9,6 +9,6 @@
         "com.faolline.foundation.editor": "0.1.0",
         "com.faolline.startergraph": "0.10.0",
         "com.faolline.graph.core": "0.48.0",
-        "com.faolline.graphstandard": "0.20.0"
+        "com.faolline.graph.standard": "0.20.0"
     }
 }

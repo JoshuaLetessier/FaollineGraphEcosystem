@@ -3,7 +3,7 @@
     "rootNamespace": "Faolline.GraphSave.UnitySaveSystem.Tests",
     "references": [
         "com.faolline.graphsave.savesystem.Runtime",
-        "com.faolline.graphsave.Runtime",
+        "com.faolline.graph.save.Runtime",
         "com.faolline.graph.core.Runtime",
         "com.faolline.graph.core.Runtime.Core",
         "com.faolline.save.core.Runtime",

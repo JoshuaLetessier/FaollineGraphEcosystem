@@ -63,7 +63,7 @@ namespace Faolline.GraphQuest.Tests
             // .Key back below instead of the (purely cosmetic) asset names.
             var itemsCol = ScriptableObject.CreateInstance<CollectionDef>(); itemsCol.name = "items";
             var keyEntry = ScriptableObject.CreateInstance<CollectionEntry>(); keyEntry.name = "key";
-            var containsCond = ScriptableObject.CreateInstance<Faolline.GraphStandard.CollectionContainsCondition>();
+            var containsCond = ScriptableObject.CreateInstance<Faolline.Graph.Standard.CollectionContainsCondition>();
             containsCond.Collection = itemsCol;
             containsCond.Entry = keyEntry;
 

@@ -10,9 +10,9 @@
     "com.faolline.graphimport": "file:../../packages/graph/com.faolline.graphimport",
     "com.faolline.graphlocalization": "file:../../packages/localization/com.faolline.graphlocalization",
     "com.faolline.graphquest": "file:../../packages/graph/com.faolline.graphquest",
-    "com.faolline.graphsave": "file:../../packages/graph/com.faolline.graphsave",
+    "com.faolline.graph.save": "file:../../packages/graph/com.faolline.graph.save",
     "com.faolline.graphsave.savesystem": "file:../../packages/integrations/com.faolline.graphsave.savesystem",
-    "com.faolline.graphstandard": "file:../../packages/graph/com.faolline.graphstandard",
+    "com.faolline.graph.standard": "file:../../packages/graph/com.faolline.graph.standard",
     "com.faolline.startergraph": "file:../../packages/samples/com.faolline.startergraph",
     "com.faolline.save.core": "file:../../packages/save/com.faolline.save.core",
     "com.faolline.save.json": "file:../../packages/save/com.faolline.save.json",
@@ -83,9 +83,9 @@
     "com.faolline.graphimport",
     "com.faolline.graphlocalization",
     "com.faolline.graphquest",
-    "com.faolline.graphsave",
+    "com.faolline.graph.save",
     "com.faolline.graphsave.savesystem",
-    "com.faolline.graphstandard",
+    "com.faolline.graph.standard",
     "com.faolline.startergraph"
   ]
 }

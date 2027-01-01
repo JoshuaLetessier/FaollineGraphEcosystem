@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using Faolline.Graph;
-using Faolline.GraphStandard;
+using Faolline.Graph.Standard;
 using Faolline.GraphLocalization;
 
 namespace Faolline.GraphQuest

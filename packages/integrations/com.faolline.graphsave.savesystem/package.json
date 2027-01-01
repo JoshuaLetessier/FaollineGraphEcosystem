@@ -3,12 +3,12 @@
   "version": "0.3.0",
   "license": "MIT",
   "displayName": "Faolline GraphSave — UnitySaveSystem bridge",
-  "description": "Optional bridge: an IGraphSaveStore (from com.faolline.graphsave) backed by a com.faolline.save.core (UnitySaveSystem) backend, so GraphRunSnapshots persist through your SaveManager backends. Add only if you use UnitySaveSystem; graphsave core stays dependency-free.",
+  "description": "Optional bridge: an IGraphSaveStore (from com.faolline.graph.save) backed by a com.faolline.save.core (UnitySaveSystem) backend, so GraphRunSnapshots persist through your SaveManager backends. Add only if you use UnitySaveSystem; graphsave core stays dependency-free.",
   "unity": "6000.7",
   "unityRelease": "0f1",
   "documentationUrl": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem/blob/master/packages/integrations/com.faolline.graphsave.savesystem/README.md",
   "dependencies": {
-    "com.faolline.graphsave": "0.11.0",
+    "com.faolline.graph.save": "0.11.0",
     "com.faolline.save.core": "1.0.0"
   },
   "keywords": [

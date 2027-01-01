@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Faolline.Graph;
 using Faolline.GraphGameFlow;
-using Faolline.GraphSave;
+using Faolline.Graph.Save;
 
 namespace Faolline.GraphGameFlow.Tests
 {

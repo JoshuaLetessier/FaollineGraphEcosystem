@@ -208,9 +208,9 @@ namespace Faolline.GraphGameFlow
         }
 
         /// <summary>
-        /// Restores a flow from a <see cref="Faolline.GraphSave.GraphRunSnapshot"/>: applies the snapshot
+        /// Restores a flow from a <see cref="Faolline.Graph.Save.GraphRunSnapshot"/>: applies the snapshot
         /// to the context, then starts the runner at the saved node. The snapshot's context values overwrite
-        /// the graph's defaults — this is the "load game" path. Requires a <c>com.faolline.graphsave</c>
+        /// the graph's defaults — this is the "load game" path. Requires a <c>com.faolline.graph.save</c>
         /// dependency.
         /// <para>
         /// A snapshot captured from a runner carries the whole execution stack: <see cref="Graph"/> must then be
@@ -221,7 +221,7 @@ namespace Faolline.GraphGameFlow
         /// with <c>snapshot.TryValidate(Graph, out var error)</c> to handle that case yourself.
         /// </para>
         /// </summary>
-        public void Boot(GraphSave.GraphRunSnapshot snapshot, GameFlowContext context = null, NodeExecutorRegistry registry = null)
+        public void Boot(Faolline.Graph.Save.GraphRunSnapshot snapshot, GameFlowContext context = null, NodeExecutorRegistry registry = null)
         {
             if (_dispatchDepth > 0) { _pendingBoot = () => Boot(snapshot, context, registry); return; }
             BeginDispatch();

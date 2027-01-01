@@ -46,12 +46,12 @@ com.faolline.accessibility         (no deps)               — player reading co
 com.faolline.foundation.editor     (no deps)               — language of the editor windows; the packages with windows need it
 com.faolline.graph.core             → foundation.editor      — nodes, edges, runner, context
 com.faolline.graphlocalization     → foundation.editor, graphcore — locale tables, CSV/Unity provider
-com.faolline.graphstandard         → graphcore              — reactive/flow engines, collections
+com.faolline.graph.standard         → graphcore              — reactive/flow engines, collections
 com.faolline.graphdialoguesystem   → graphcore, graphlocalization, accessibility — dialogue graph, speakers, UI
 com.faolline.graphgameflow         → graphcore, graphsave   — scene driver, triggers, scene loader
 com.faolline.graphgameflow.addressables → graphgameflow, com.unity.addressables — Addressables scene loader bridge
 com.faolline.graphquest            → graphcore, graphstandard, graphlocalization — quest DAG, journal
-com.faolline.graphsave             → graphcore              — snapshot persistence (neutral)
+com.faolline.graph.save             → graphcore              — snapshot persistence (neutral)
 com.faolline.graphsave.savesystem  → graphsave, save.core — UnitySaveSystem bridge
 com.faolline.graphimport           → graphcore, graphstandard, graphdialoguesystem — Editor-only asset generation
 ```
@@ -73,9 +73,9 @@ com.faolline.graphtest             → starterGraph, graphcore, graphstandard �
 | Let the player size any text of your game      | `accessibility`                              |
 | Drive a game flow from a scene (driver, triggers) | `graphgameflow`                           |
 | Load scenes by Addressable key instead of Build Settings | `graphgameflow.addressables` (needs `com.unity.addressables`) |
-| Use reactive (k-of-N) or flow (fork/join) engines | `graphstandard`                           |
+| Use reactive (k-of-N) or flow (fork/join) engines | `graph.standard`                           |
 | Model quests as objective DAGs with rewards    | `graphquest` (pulls standard + loc)          |
-| Save / restore a running graph                 | `graphsave` (+ `graphsave.savesystem` for UnitySaveSystem) |
+| Save / restore a running graph                 | `graph.save` (+ `graphsave.savesystem` for UnitySaveSystem) |
 | Generate dialogue/speaker assets from an external interchange file (Editor-only, not for gameplay) | `graphimport` (pulls graphcore + graphstandard + graphdialoguesystem) |
 
 ## Authoring paths

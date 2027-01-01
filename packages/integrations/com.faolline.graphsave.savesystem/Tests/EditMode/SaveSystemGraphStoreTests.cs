@@ -8,7 +8,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Faolline.Graph;
-using Faolline.GraphSave;
+using Faolline.Graph.Save;
 using Faolline.Save;
 using Faolline.Save.Json;
 

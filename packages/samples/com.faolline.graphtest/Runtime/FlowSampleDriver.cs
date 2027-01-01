@@ -1,6 +1,6 @@
 using UnityEngine;
 using Faolline.Graph;
-using Faolline.GraphStandard;
+using Faolline.Graph.Standard;
 
 namespace Faolline.GraphTest
 {
