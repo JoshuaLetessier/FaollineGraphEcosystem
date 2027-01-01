@@ -131,10 +131,22 @@ Chaque lot a sa propre spec et se termine avec tous les tests verts.
 2. **Sauvegarde** (section 5).
 3. **Bugs de l'audit**, chacun avec son test d'abord.
 4. **Changements d'API** : arrêt d'un runner, résultats au lieu d'échecs silencieux, clés de quête, code commun dans
-   `foundation.editor`.
+   `foundation.editor`, retrait du mode CSV (voir ci-dessous).
 5. **ROADMAP** : lecteur d'écran, son mono, journal « où j'en suis », voix sur les choix, import des voix par lot,
-   préchargement des voix.
+   préchargement des voix. Le panneau des voix liste aussi les choix, pour écrire leur texte sans passer par les
+   fenêtres de Unity.
 6. **Publication** : documentation, guide de migration, essai sur un projet v1 réel, tag `v2.0.0`.
+
+**Retrait du mode CSV** (ajouté le 1er janvier 2027). La localisation est intégrée à Unity 6.7, version minimale de la
+v2, et le panneau des voix ne fonctionne pas en CSV.
+
+- Les textes du jeu ne sont plus stockés ni lus dans des fichiers CSV : ils sont dans les tables de Unity.
+- L'import et l'export CSV pour les traducteurs restent.
+- CSV est le réglage par défaut en v1 : une conversion verse les traductions des fichiers CSV dans les tables, vérifiée
+  sur des données v1.
+- Question ouverte : garder ou non le support de l'ancien système du package `com.unity.localization` (projets pas
+  encore convertis au système natif). Le package lui-même reste utile au système natif, notamment pour charger les
+  contenus par Addressables.
 
 Les constats mineurs des audits sont traités dans le lot qui touche leur paquet. Chacun finit corrigé, ou refusé avec sa
 raison.
