@@ -68,7 +68,7 @@
       "dependsOn": [ "com.faolline.graphcore", "com.faolline.graphlogging" ]
     },
     {
-      "displayName": "Graph Save — UnitySaveSystem bridge",
+      "displayName": "Graph Save — Save System bridge",
       "package": "com.faolline.graphsave.savesystem",
       "folder": "integrations",
       "version": "0.3.0",
@@ -76,12 +76,12 @@
       "dependsOn": [ "com.faolline.graphsave", "com.faolline.savesystem.core", "com.faolline.graphlogging" ]
     },
     {
-      "displayName": "↳ UnitySaveSystem (external backend)",
+      "displayName": "↳ Save System (backend)",
       "package": "com.faolline.savesystem.core",
+      "folder": "save",
       "version": "1.0.0",
       "required": false,
-      "dependsOn": [],
-      "gitUrl": "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/com.faolline.savesystem.core#master"
+      "dependsOn": []
     },
     {
       "displayName": "Graph GameFlow",

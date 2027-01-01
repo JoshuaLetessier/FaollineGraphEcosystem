@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -323,6 +325,13 @@ namespace Faolline.GraphSave.UnitySaveSystem.Tests
             public void DeleteAll() => Map.Clear();
             public bool Exists(string key) => Map.ContainsKey(key);
             public IEnumerable<string> GetAllKeys() => Map.Keys;
+            public Task SaveAsync(string key, GraphRunSnapshot data, CancellationToken cancellationToken = default)
+            {
+                Save(key, data);
+                return Task.CompletedTask;
+            }
+            public Task<GraphRunSnapshot> LoadAsync(string key, CancellationToken cancellationToken = default)
+                => Task.FromResult(Load(key));
         }
 
         // A less-defensive custom backend that throws on every call — the scenario the bridge must survive.
@@ -334,6 +343,10 @@ namespace Faolline.GraphSave.UnitySaveSystem.Tests
             public void DeleteAll() => throw new System.InvalidOperationException("backend deleteAll failure");
             public bool Exists(string key) => throw new System.InvalidOperationException("backend exists failure");
             public IEnumerable<string> GetAllKeys() => throw new System.InvalidOperationException("backend getAllKeys failure");
+            public Task SaveAsync(string key, GraphRunSnapshot data, CancellationToken cancellationToken = default)
+                => throw new System.InvalidOperationException("backend saveAsync failure");
+            public Task<GraphRunSnapshot> LoadAsync(string key, CancellationToken cancellationToken = default)
+                => throw new System.InvalidOperationException("backend loadAsync failure");
         }
 
         // Stands in for a backend whose Exists() is a raw presence check while Load() additionally
@@ -347,6 +360,10 @@ namespace Faolline.GraphSave.UnitySaveSystem.Tests
             public void Delete(string key) { }
             public void DeleteAll() { }
             public IEnumerable<string> GetAllKeys() => System.Array.Empty<string>();
+            public Task SaveAsync(string key, GraphRunSnapshot data, CancellationToken cancellationToken = default)
+                => Task.CompletedTask;
+            public Task<GraphRunSnapshot> LoadAsync(string key, CancellationToken cancellationToken = default)
+                => Task.FromResult<GraphRunSnapshot>(null);
         }
     }
 }

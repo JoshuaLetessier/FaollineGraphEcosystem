@@ -19,11 +19,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UNITY_VERSION = "6000.7.0f1"
 
-# Packages of this publisher that live elsewhere. A package.json cannot point at git, so the project does.
-_SAVE = "https://github.com/JoshuaLetessier/UnitySaveSystem.git?path=/Packages/{}#51a609a1a00b95b1c43fe5d7449342ddfcf3dc86"
-EXTERNAL = {name: _SAVE.format(name) for name in ("com.faolline.savesystem.core", "com.faolline.savesystem.json")}
-
-
 def read_packages():
     manifests = sorted(ROOT.glob("packages/*/*/package.json"))
     return {d["name"]: (p.parent, d) for p in manifests for d in [json.loads(p.read_text(encoding="utf-8-sig"))]}
@@ -44,14 +39,12 @@ def write_project(folder, name, packages, extra=()):
         current = pending.pop()
         if current in wanted:
             continue
-        if current in EXTERNAL:
-            wanted[current] = EXTERNAL[current]
-        elif current in packages:
+        if current in packages:
             path, data = packages[current]
             wanted[current] = "file:" + reference(path, folder / "Packages")
             pending += [d for d in data.get("dependencies", {}) if d.startswith("com.faolline.")]
         else:
-            sys.exit(f"{name}: depends on {current}, which is neither in this repository nor known elsewhere")
+            sys.exit(f"{name}: depends on {current}, which is not in this repository")
     wanted.update(extra)
     (folder / "Assets").mkdir(parents=True, exist_ok=True)
     (folder / "Packages").mkdir(exist_ok=True)

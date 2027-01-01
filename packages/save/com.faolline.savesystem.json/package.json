@@ -1,0 +1,24 @@
+{
+  "name": "com.faolline.savesystem.json",
+  "version": "1.0.0",
+  "displayName": "Save System Module - JSON",
+  "description": "Save System Module - JSON",
+  "unity": "2020.3",
+  "author": {
+    "name": "Faolline",
+    "email": "faolline@gmail.com",
+    "url": "https://github.com/JoshuaLetessier/UnitySaveSystem.git"
+  },
+  "dependencies": {
+    "com.faolline.savesystem.core": "1.0.0"
+  },
+  "keywords": [ "save", "json"],
+  "license": "MIT",
+  "samples": [
+    {
+      "displayName": "Basic Usage",
+      "description": "Minimal SaveManager<T> + JsonSaveSystem<T> example: save, load, delete, list slots.",
+      "path": "Samples~/BasicUsage"
+    }
+  ]
+}
