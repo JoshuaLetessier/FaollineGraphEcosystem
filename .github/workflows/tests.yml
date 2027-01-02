@@ -83,10 +83,14 @@ jobs:
 
   install:
     name: Install alone
-    needs: list_packages
+    # Each job activates the Unity licence, and a Personal licence does not take a score of activations at once: the
+    # installs wait for the tests, then run one after the other.
+    needs: [list_packages, tests, player]
+    if: ${{ !cancelled() && needs.list_packages.result == 'success' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         package: ${{ fromJson(needs.list_packages.outputs.names) }}
 
