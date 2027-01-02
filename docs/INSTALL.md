@@ -9,18 +9,18 @@ Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
 
 ## Recommended: the module selector
 
-1. Install the base package once — **Package Manager ▸ + ▸ Add package from git URL**:
+1. Install the installer once — **Package Manager ▸ + ▸ Add package from git URL**:
    ```
-   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
+   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#master
    ```
    For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=/packages/graph/com.faolline.graph.core#v1.10.1`.
-2. Open **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
+   trying it), use a tag instead of `#master` — e.g. `...?path=/packages/foundation/com.faolline.foundation.installer#v2.0.0`.
+2. Open **Window ▸ Faolline ▸ Faolline Tools**.
 3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
    added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.
 
 The offered list is the whitelist in
-`com.faolline.graph.core/Editor/GraphEcosystemModules.json` — samples/tests are deliberately not listed.
+`com.faolline.foundation.installer/Editor/FaollineModules.json` — samples/tests are deliberately not listed.
 Every module the selector adds is pinned to whatever ref `com.faolline.graph.core` was itself actually
 installed at (read back from its resolved package id) — so once step 1 uses a tag, every module ticked in
 step 3 follows the same tag automatically, not the `master` this file shows as the bootstrap default. The

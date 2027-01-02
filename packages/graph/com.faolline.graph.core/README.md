@@ -15,10 +15,10 @@ graphcore is the **base package** of the ecosystem. Install it via **Package Man
 package from git URL**:
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#master
 ```
 
-Then open **Window ▸ Faolline ▸ Graph Ecosystem Modules** to add the other packages (Graph
+Then open **Window ▸ Faolline ▸ Faolline Tools** to add the other packages (Graph
 Localization, Graph Dialogue System) with one click — dependencies are resolved automatically. Pin
 `#master` to a tag (e.g. `#graphcore-v0.2.0`) for reproducible installs.
 

@@ -10,7 +10,7 @@ localized dialogues as a visual graph and play them back headlessly.
 
 ## Installation
 
-Recommended — install `com.faolline.graph.core`, then **Window ▸ Faolline ▸ Graph Ecosystem Modules**
+Recommended — install `com.faolline.graph.core`, then **Window ▸ Faolline ▸ Faolline Tools**
 and tick *Graph Dialogue System* (its dependencies `graph.core` + `localization` are added
 automatically).
 

@@ -38,6 +38,8 @@ namespace Faolline.Graph.Sandbox.Tests
         private const string GraphLocTests       = "com.faolline.graph.localization.Tests.EditMode";
         private const string GraphLocBuiltInTests = "com.faolline.graph.localization.Localization.BuiltIn.Tests.EditMode";
         private const string GraphLocUnityTests  = "com.faolline.graph.localization.Localization.Unity.Tests.EditMode";
+        private const string InstallerEditor     = "com.faolline.foundation.installer.Editor";
+        private const string InstallerTests      = "com.faolline.foundation.installer.Tests.Editor";
         private const string EditorTools         = "com.faolline.foundation.editor";
         private const string StdRuntime          = "com.faolline.graph.standard.Runtime";
         private const string StdEditor           = "com.faolline.graph.standard.Editor";
@@ -149,6 +151,8 @@ namespace Faolline.Graph.Sandbox.Tests
             [LocUnityEditor] = new[] { LocRuntime, LocEditor, LocUnity, UnityLoc, UnityLocEditor },
             [LocBuiltInEditor] = new[] { LocRuntime, LocEditor, LocBuiltIn },
             [EditorTools]    = new string[0],
+            [InstallerEditor] = new string[0], // installs alone, by git URL
+            [InstallerTests]  = new[] { InstallerEditor, TestRunner, TestRunnerEditor },
             [StdEditor]      = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, StdRuntime },
             [DialogueEditor] = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, DialogueRuntime, LocRuntime, GraphLocRuntime, LocEditor, GraphLocEditor, A11yRuntime, A11yEditor, DialogueUI },
             [QuestEditor]    = new[] { EditorTools, CoreRuntime, CoreRuntimeCore, CoreEditor, QuestRuntime, StdRuntime, LocRuntime, GraphLocRuntime, LocEditor, GraphLocEditor },

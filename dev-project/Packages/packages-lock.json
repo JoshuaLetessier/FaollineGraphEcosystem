@@ -16,6 +16,12 @@
       "source": "local",
       "dependencies": {}
     },
+    "com.faolline.foundation.installer": {
+      "version": "file:../../packages/foundation/com.faolline.foundation.installer",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
+    },
     "com.faolline.graph.core": {
       "version": "file:../../packages/graph/com.faolline.graph.core",
       "depth": 0,

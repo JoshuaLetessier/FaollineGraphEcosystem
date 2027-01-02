@@ -9,7 +9,7 @@ example node, the editor panel/view/inspector, and a sample builder. Copy it to 
 Actions, conditions and standard nodes live in graphcore / graphstandard — reference them, don't copy them.
 
 It is **not** part of the consumable ecosystem: it is intentionally absent from the module selector
-whitelist (`com.faolline.graph.core/Editor/GraphEcosystemModules.json`) and nothing depends on it, so a
+whitelist (`com.faolline.foundation.installer/Editor/FaollineModules.json`) and nothing depends on it, so a
 consumer project never receives it. Kept in the repo for development only. Its own EditMode tests keep
 the template compiling and working as graphcore evolves.
 
@@ -55,8 +55,8 @@ This package is designed to be forked and renamed. Follow these steps:
    based on how much of the starter behavior you're keeping.
 
 7. **Register in the module selector** *(optional)* — add an entry in
-   `com.faolline.graph.core/Editor/GraphEcosystemModules.json` if you want your lib to appear in
-   **Window ▸ Faolline ▸ Graph Ecosystem Modules**.
+   `com.faolline.foundation.installer/Editor/FaollineModules.json` if you want your lib to appear in
+   **Window ▸ Faolline ▸ Faolline Tools**.
 
 ---
 

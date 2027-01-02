@@ -1,0 +1,18 @@
+{
+  "name": "com.faolline.foundation.installer",
+  "version": "0.1.0",
+  "license": "MIT",
+  "displayName": "Faolline Tools Installer",
+  "description": "The window that adds the Faolline packages to a project, with their dependencies. Editor only, no dependencies.",
+  "unity": "6000.7",
+  "dependencies": {},
+  "keywords": [
+    "editor",
+    "installer",
+    "faolline"
+  ],
+  "author": {
+    "name": "JoshuaLetessier",
+    "email": "faolline@gmail.com"
+  }
+}

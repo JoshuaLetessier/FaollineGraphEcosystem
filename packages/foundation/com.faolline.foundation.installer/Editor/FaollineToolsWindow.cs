@@ -1,4 +1,3 @@
-using Faolline.EditorTools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,11 +6,11 @@ using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 
-namespace Faolline.Graph.Editor
+namespace Faolline.Installer
 {
     /// <summary>
-    /// Lets a consumer of the Faolline graph ecosystem pick which packages to install via a checkbox UI.
-    /// The installable set (the "whitelist") is declared in <c>GraphEcosystemModules.json</c> shipped beside
+    /// Lets a consumer of the Faolline tools pick which tools to install via a checkbox UI.
+    /// The installable set (the "whitelist") is declared in <c>FaollineModules.json</c> shipped beside
     /// this script — sample/verification packages are intentionally omitted, so they are never offered.
     /// Selections are applied with the official <see cref="Client.AddAndRemove(string[], string[])"/> API
     /// (UPM rewrites the manifest correctly), and module dependencies are resolved automatically.
@@ -20,15 +19,18 @@ namespace Faolline.Graph.Editor
     /// package from a different git repo (<c>"gitUrl"</c> override, e.g. the external UnitySaveSystem
     /// backend) — those are prefixed "↳" and pulled in automatically via <c>dependsOn</c> once the
     /// bridge package that needs them is ticked.
-    /// Menu: <c>Window ▸ Faolline ▸ Graph Ecosystem Modules</c>.
+    /// Menu: <c>Window ▸ Faolline ▸ Faolline Tools</c>.
     /// </summary>
-    public class GraphEcosystemModuleSelector : EditorWindow
+    public class FaollineToolsWindow : EditorWindow
     {
         [Serializable]
         internal class ModuleEntry
         {
             public string displayName;
             public string package;
+
+            /// <summary>The heading the window lists the module under: one of <see cref="Categories"/>.</summary>
+            public string category;
 
             /// <summary>Domain folder holding the package under <see cref="ModuleConfig.basePath"/>.</summary>
             public string folder;
@@ -56,7 +58,10 @@ namespace Faolline.Graph.Editor
             public List<ModuleEntry> modules;
         }
 
+        private static readonly string[] Categories = { "Common", "Graph", "Localization", "Accessibility", "Save" };
+
         private ModuleConfig _config;
+        private Vector2 _scroll;
         private readonly Dictionary<string, bool> _installed = new Dictionary<string, bool>();
         private readonly Dictionary<string, string> _installedVersions = new Dictionary<string, string>();
         private readonly Dictionary<string, string> _installedPackageIds = new Dictionary<string, string>();
@@ -66,16 +71,16 @@ namespace Faolline.Graph.Editor
         private string _status;
         private int _updatesAvailable;
 
-        [MenuItem("Window/Faolline/Graph Ecosystem Modules")]
+        [MenuItem("Window/Faolline/Faolline Tools")]
         public static void ShowWindow()
         {
-            var win = GetWindow<GraphEcosystemModuleSelector>(Tr.T("Graph Ecosystem"));
+            var win = GetWindow<FaollineToolsWindow>(Tr.T("Faolline Tools"));
             win.minSize = new Vector2(420, 240);
         }
 
         private void OnEnable()
         {
-            titleContent = new GUIContent(Tr.T("Graph Ecosystem"));
+            titleContent = new GUIContent(Tr.T("Faolline Tools"));
             _status = Tr.T("Loading…");
             LoadConfig();
             RefreshInstalled();
@@ -86,17 +91,17 @@ namespace Faolline.Graph.Editor
         private void LoadConfig()
         {
             string json = null;
-            foreach (var guid in AssetDatabase.FindAssets("GraphEcosystemModules"))
+            foreach (var guid in AssetDatabase.FindAssets("FaollineModules"))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!path.EndsWith("GraphEcosystemModules.json", StringComparison.Ordinal)) continue;
+                if (!path.EndsWith("FaollineModules.json", StringComparison.Ordinal)) continue;
                 var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
                 if (asset != null) { json = asset.text; break; }
             }
 
             if (string.IsNullOrEmpty(json))
             {
-                _status = Tr.T("GraphEcosystemModules.json not found.");
+                _status = Tr.T("FaollineModules.json not found.");
                 return;
             }
 
@@ -168,7 +173,7 @@ namespace Faolline.Graph.Editor
         private void OnGUI()
         {
             EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField(Tr.T("Faolline Graph Ecosystem — Modules"), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(Tr.T("Faolline Tools — Modules"), EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 Tr.T("Tick the packages to install. Dependencies are added automatically. Only the packages listed here are offered — samples and verification packages are never pulled in."),
                 MessageType.None);
@@ -179,11 +184,11 @@ namespace Faolline.Graph.Editor
                 var pinnedToCore = _installedPackageIds.ContainsKey("com.faolline.graph.core") &&
                                    !string.IsNullOrEmpty(gitRef) && gitRef != _config.branch;
                 var refLabel = string.IsNullOrEmpty(gitRef) ? Tr.T("(no ref)") : gitRef;
-                EditorGUILayout.LabelField(
+                GUILayout.Label(
                     pinnedToCore
                         ? Tr.F("New/updated packages will be pinned to '{0}' — matching the installed Graph Core.", refLabel)
                         : Tr.F("New/updated packages will be pulled from '{0}' (this repo's configured default).", refLabel),
-                    EditorStyles.miniLabel);
+                    EditorStyles.wordWrappedMiniLabel);
             }
 
             bool busy = _listRequest != null || _modifyRequest != null;
@@ -196,44 +201,17 @@ namespace Faolline.Graph.Editor
 
             using (new EditorGUI.DisabledScope(busy))
             {
-                EditorGUILayout.BeginVertical("box");
-                foreach (var m in _config.modules)
+                _scroll = EditorGUILayout.BeginScrollView(_scroll);
+                foreach (var group in ByCategory(_config.modules))
                 {
-                    EditorGUILayout.BeginHorizontal();
-
-                    bool current = _desired.TryGetValue(m.package, out var d) && d;
-                    using (new EditorGUI.DisabledScope(m.required))
-                    {
-                        bool next = EditorGUILayout.ToggleLeft($"{m.displayName}   ({m.package})", current);
-                        if (next != current) _desired[m.package] = next;
-                    }
-
-                    GUILayout.FlexibleSpace();
-
-                    bool isInstalled = _installed.ContainsKey(m.package);
-                    if (isInstalled && _installedVersions.TryGetValue(m.package, out var installedVer))
-                    {
-                        if (IsUpdateAvailable(m))
-                        {
-                            var prev = GUI.color;
-                            GUI.color = new Color(1f, 0.75f, 0.2f);
-                            GUILayout.Label($"{installedVer} → {m.version}", EditorStyles.miniLabel);
-                            GUI.color = prev;
-                        }
-                        else
-                        {
-                            GUILayout.Label(installedVer, EditorStyles.miniLabel);
-                        }
-                    }
-
-                    string tag = m.required ? "required"
-                        : isInstalled ? "installed" : "";
-                    if (!string.IsNullOrEmpty(tag))
-                        GUILayout.Label(tag, EditorStyles.miniLabel);
-
-                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.Space(10);
+                    EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+                    DrawHeader(group);
+                    foreach (var m in group) DrawModule(m);
+                    EditorGUILayout.Space(2);
+                    EditorGUILayout.EndVertical();
                 }
-                EditorGUILayout.EndVertical();
+                EditorGUILayout.EndScrollView();
             }
 
             EditorGUILayout.Space(8);
@@ -254,6 +232,68 @@ namespace Faolline.Graph.Editor
 
             EditorGUILayout.Space(4);
             EditorGUILayout.LabelField(_status, EditorStyles.miniLabel);
+        }
+
+        // A coloured band with the category's name and how many of its packages are installed.
+        private void DrawHeader(IGrouping<string, ModuleEntry> group)
+        {
+            var band = EditorGUILayout.GetControlRect(false, 22);
+            EditorGUI.DrawRect(band, EditorGUIUtility.isProSkin ? new Color(0.17f, 0.36f, 0.53f) : new Color(0.62f, 0.76f, 0.9f));
+
+            var name = new Rect(band.x + 6, band.y, band.width - 66, band.height);
+            var count = new Rect(band.xMax - 60, band.y, 54, band.height);
+            var right = new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleRight };
+            GUI.Label(name, CategoryLabel(group.Key), new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleLeft });
+            GUI.Label(count, $"{group.Count(m => _installed.ContainsKey(m.package))} / {group.Count()}", right);
+        }
+
+        // One row: the name takes the width left by the version and the state; the package id is its tooltip.
+        private void DrawModule(ModuleEntry m)
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            bool current = _desired.TryGetValue(m.package, out var d) && d;
+            using (new EditorGUI.DisabledScope(m.required))
+            {
+                bool next = EditorGUILayout.ToggleLeft(new GUIContent(m.displayName, m.package), current,
+                    GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
+                if (next != current) _desired[m.package] = next;
+            }
+
+            var version = string.Empty;
+            bool isInstalled = _installed.ContainsKey(m.package);
+            bool outdated = isInstalled && IsUpdateAvailable(m);
+            if (isInstalled && _installedVersions.TryGetValue(m.package, out var installedVersion))
+                version = outdated ? $"{installedVersion} → {m.version}" : installedVersion;
+
+            var color = GUI.color;
+            if (outdated) GUI.color = new Color(1f, 0.75f, 0.2f);
+            GUILayout.Label(version, EditorStyles.miniLabel, GUILayout.Width(90));
+            GUI.color = color;
+
+            var state = m.required ? Tr.T("required") : isInstalled ? Tr.T("installed") : string.Empty;
+            GUILayout.Label(state, EditorStyles.miniLabel, GUILayout.Width(56));
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        /// <summary>The modules under their categories, in <see cref="Categories"/> order, unknown ones last.</summary>
+        internal static List<IGrouping<string, ModuleEntry>> ByCategory(IEnumerable<ModuleEntry> modules)
+            => modules.GroupBy(m => m.category)
+                .OrderBy(g => Array.IndexOf(Categories, g.Key) is var i && i < 0 ? Categories.Length : i)
+                .ToList();
+
+        private static string CategoryLabel(string category)
+        {
+            switch (category)
+            {
+                case "Common": return Tr.T("Common");
+                case "Graph": return Tr.T("Graph");
+                case "Localization": return Tr.T("Localization");
+                case "Accessibility": return Tr.T("Accessibility");
+                case "Save": return Tr.T("Save");
+                default: return category;
+            }
         }
 
         // ── Version check ───────────────────────────────────────────────────

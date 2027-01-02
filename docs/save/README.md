@@ -28,7 +28,7 @@ https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/sav
 https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.playerprefs
 ```
 
-With the graph packages installed, **Window > Faolline > Graph Ecosystem Modules** adds them for you.
+With the graph packages installed, **Window > Faolline > Faolline Tools** adds them for you.
 
 ---
 

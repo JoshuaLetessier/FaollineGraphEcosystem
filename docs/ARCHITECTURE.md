@@ -139,7 +139,7 @@ Two layers:
    sub-assembly or a sibling `.bridge` package — never in the Runtime itself.
 4. Declare the new assemblies in `DependencyMatrixTests.Allowed` and add them to the diagram above.
 5. Add the package to `INSTALL.md`'s dependency graph and (if consumer-installable) to the module
-   selector whitelist (`com.faolline.graph.core/Editor/GraphEcosystemModules.json`).
+   selector whitelist (`com.faolline.foundation.installer/Editor/FaollineModules.json`).
 
 ## Relationship to Clean Architecture
 

@@ -4,8 +4,9 @@
   "basePath": "/packages",
   "modules": [
     {
-      "displayName": "Editor Tools (shared by the editor windows)",
+      "displayName": "Editor Tools",
       "package": "com.faolline.foundation.editor",
+      "category": "Common",
       "folder": "foundation",
       "version": "0.1.0",
       "required": true,
@@ -14,6 +15,7 @@
     {
       "displayName": "Graph Core (base)",
       "package": "com.faolline.graph.core",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.51.0",
       "required": true,
@@ -22,6 +24,7 @@
     {
       "displayName": "Graph Standard (buffer)",
       "package": "com.faolline.graph.standard",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.22.0",
       "required": true,
@@ -30,6 +33,7 @@
     {
       "displayName": "Localization",
       "package": "com.faolline.localization",
+      "category": "Localization",
       "folder": "localization",
       "version": "0.17.0",
       "required": false,
@@ -38,14 +42,16 @@
     {
       "displayName": "↳ Graph localization (needed by dialogues and quests)",
       "package": "com.faolline.graph.localization",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.1.0",
       "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.localization" ]
     },
     {
-      "displayName": "↳ Unity Localization backend (not needed on Unity 6.7+, built in)",
+      "displayName": "↳ Unity Localization package (Addressables, CSV, XLIFF)",
       "package": "com.unity.localization",
+      "category": "Localization",
       "version": "1.5.11",
       "required": false,
       "dependsOn": [ "com.faolline.localization" ],
@@ -54,6 +60,7 @@
     {
       "displayName": "Accessibility (reading and input)",
       "package": "com.faolline.accessibility",
+      "category": "Accessibility",
       "folder": "accessibility",
       "version": "0.12.0",
       "required": false,
@@ -62,6 +69,7 @@
     {
       "displayName": "Graph Dialogue System",
       "package": "com.faolline.graph.dialogue",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.41.0",
       "required": false,
@@ -70,6 +78,7 @@
     {
       "displayName": "Graph Save",
       "package": "com.faolline.graph.save",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.12.1",
       "required": false,
@@ -78,6 +87,7 @@
     {
       "displayName": "Graph Save — Save System bridge",
       "package": "com.faolline.graphsave.savesystem",
+      "category": "Graph",
       "folder": "integrations",
       "version": "0.3.0",
       "required": false,
@@ -86,6 +96,7 @@
     {
       "displayName": "↳ Save System (backend)",
       "package": "com.faolline.save.core",
+      "category": "Save",
       "folder": "save",
       "version": "1.0.0",
       "required": false,
@@ -94,6 +105,7 @@
     {
       "displayName": "↳ Save System — JSON files",
       "package": "com.faolline.save.json",
+      "category": "Save",
       "folder": "save",
       "version": "1.0.0",
       "required": false,
@@ -102,6 +114,7 @@
     {
       "displayName": "↳ Save System — PlayerPrefs",
       "package": "com.faolline.save.playerprefs",
+      "category": "Save",
       "folder": "save",
       "version": "1.0.0",
       "required": false,
@@ -110,6 +123,7 @@
     {
       "displayName": "Graph GameFlow",
       "package": "com.faolline.graph.gameflow",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.26.0",
       "required": false,
@@ -118,6 +132,7 @@
     {
       "displayName": "Graph GameFlow — Addressables bridge",
       "package": "com.faolline.graph.gameflow.addressables",
+      "category": "Graph",
       "folder": "integrations",
       "version": "0.8.0",
       "required": false,
@@ -126,6 +141,7 @@
     {
       "displayName": "↳ Addressables backend",
       "package": "com.unity.addressables",
+      "category": "Graph",
       "version": "2.2.2",
       "required": false,
       "dependsOn": [ "com.faolline.graph.gameflow.addressables" ],
@@ -134,6 +150,7 @@
     {
       "displayName": "Graph Quest",
       "package": "com.faolline.graph.quest",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.20.0",
       "required": false,
@@ -142,6 +159,7 @@
     {
       "displayName": "Graph Import (data → graph generation)",
       "package": "com.faolline.graph.import",
+      "category": "Graph",
       "folder": "graph",
       "version": "0.9.0",
       "required": false,

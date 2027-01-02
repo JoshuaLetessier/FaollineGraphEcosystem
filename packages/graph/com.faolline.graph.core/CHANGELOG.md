@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and the p
 ## [Unreleased]
 
 ### Changed — BREAKING
+- The module selector (`Window ▸ Faolline ▸ Graph Ecosystem Modules`) left this package: install
+  `com.faolline.foundation.installer` and open **Window ▸ Faolline ▸ Faolline Tools**.
 - The package is `com.faolline.graph.core` (was `com.faolline.graphcore`), its assemblies follow, and the namespace
   `Faolline.GraphCore` is now `Faolline.Graph`. Graphs made with v1 open unchanged.
 
