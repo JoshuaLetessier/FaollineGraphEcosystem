@@ -10,7 +10,7 @@ nothing.
 ## Installation
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/accessibility/com.faolline.accessibility#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/accessibility/com.faolline.accessibility#v2.0.0
 ```
 
 ## Make your own texts follow (no code)

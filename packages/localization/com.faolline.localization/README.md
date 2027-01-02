@@ -11,16 +11,14 @@ resolve their text through this package without taking a hard dependency on any 
 
 ## Installation
 
-Use the **module selector** (recommended): install `com.faolline.graph.core`, then
-**Window ▸ Faolline ▸ Faolline Tools** and tick *Graph Localization*.
+With the installer (see [`INSTALL.md`](../../../docs/INSTALL.md)): tick *Localization*.
 
-Or add it directly — **Package Manager ▸ + ▸ Add package from git URL**:
+By hand (**Package Manager ▸ + ▸ Add package from git URL**):
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.editor#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#v2.0.0
 ```
-
-Pin `#master` to a tag (e.g. `#localization-v0.1.0`) for reproducible installs.
 
 ---
 

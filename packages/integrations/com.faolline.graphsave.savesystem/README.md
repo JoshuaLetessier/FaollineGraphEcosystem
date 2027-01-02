@@ -13,11 +13,15 @@ otherwise implement `IGraphSaveStore` yourself or serialize `GraphRunSnapshot` d
 See [`../INSTALL.md`](../../../docs/INSTALL.md) for the full install guide.
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/integrations/com.faolline.graphsave.savesystem#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.editor#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.save#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.core#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.json#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/integrations/com.faolline.graphsave.savesystem#v2.0.0
 ```
 
-You also need `com.faolline.save.core` (the UnitySaveSystem core package) plus at least one
-backend sub-package (e.g. `com.faolline.save.json` for JSON files, `com.faolline.save.playerprefs` for PlayerPrefs).
+These entries use the JSON backend (`com.faolline.save.json`); `com.faolline.save.playerprefs` stores in PlayerPrefs.
 
 ---
 

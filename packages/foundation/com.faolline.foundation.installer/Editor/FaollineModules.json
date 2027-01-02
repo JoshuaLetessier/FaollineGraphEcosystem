@@ -1,6 +1,4 @@
 {
-  "repository": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git",
-  "branch": "master",
   "basePath": "/packages",
   "modules": [
     {
@@ -9,7 +7,6 @@
       "category": "Common",
       "folder": "foundation",
       "version": "0.1.0",
-      "required": true,
       "dependsOn": []
     },
     {
@@ -18,7 +15,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.51.0",
-      "required": true,
       "dependsOn": [ "com.faolline.foundation.editor" ]
     },
     {
@@ -27,7 +23,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.22.0",
-      "required": true,
       "dependsOn": [ "com.faolline.graph.core" ]
     },
     {
@@ -36,7 +31,6 @@
       "category": "Localization",
       "folder": "localization",
       "version": "0.17.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor" ]
     },
     {
@@ -45,7 +39,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.1.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.localization" ]
     },
     {
@@ -53,7 +46,6 @@
       "package": "com.unity.localization",
       "category": "Localization",
       "version": "1.5.11",
-      "required": false,
       "dependsOn": [ "com.faolline.localization" ],
       "registry": true
     },
@@ -63,7 +55,6 @@
       "category": "Accessibility",
       "folder": "accessibility",
       "version": "0.12.0",
-      "required": false,
       "dependsOn": []
     },
     {
@@ -72,7 +63,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.41.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.accessibility", "com.faolline.graph.core", "com.faolline.localization", "com.faolline.graph.localization" ]
     },
     {
@@ -81,7 +71,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.12.1",
-      "required": false,
       "dependsOn": [ "com.faolline.graph.core" ]
     },
     {
@@ -90,7 +79,6 @@
       "category": "Graph",
       "folder": "integrations",
       "version": "0.3.0",
-      "required": false,
       "dependsOn": [ "com.faolline.graph.save", "com.faolline.save.core" ]
     },
     {
@@ -99,7 +87,6 @@
       "category": "Save",
       "folder": "save",
       "version": "1.0.0",
-      "required": false,
       "dependsOn": []
     },
     {
@@ -108,7 +95,6 @@
       "category": "Save",
       "folder": "save",
       "version": "1.0.0",
-      "required": false,
       "dependsOn": [ "com.faolline.save.core" ]
     },
     {
@@ -117,7 +103,6 @@
       "category": "Save",
       "folder": "save",
       "version": "1.0.0",
-      "required": false,
       "dependsOn": [ "com.faolline.save.core" ]
     },
     {
@@ -126,7 +111,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.26.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.save" ]
     },
     {
@@ -135,7 +119,6 @@
       "category": "Graph",
       "folder": "integrations",
       "version": "0.8.0",
-      "required": false,
       "dependsOn": [ "com.faolline.graph.gameflow" ]
     },
     {
@@ -143,7 +126,6 @@
       "package": "com.unity.addressables",
       "category": "Graph",
       "version": "2.2.2",
-      "required": false,
       "dependsOn": [ "com.faolline.graph.gameflow.addressables" ],
       "registry": true
     },
@@ -153,7 +135,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.20.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.localization", "com.faolline.graph.localization" ]
     },
     {
@@ -162,7 +143,6 @@
       "category": "Graph",
       "folder": "graph",
       "version": "0.9.0",
-      "required": false,
       "dependsOn": [ "com.faolline.foundation.editor", "com.faolline.graph.core", "com.faolline.graph.standard", "com.faolline.graph.dialogue" ]
     }
   ]

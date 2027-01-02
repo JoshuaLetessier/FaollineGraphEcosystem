@@ -14,17 +14,19 @@ Recommended — install `com.faolline.graph.core`, then **Window ▸ Faolline �
 and tick *Graph Dialogue System* (its dependencies `graph.core` + `localization` are added
 automatically).
 
-Direct git URL (**Package Manager ▸ + ▸ Add package from git URL**) — add all three, since UPM does
-not auto-resolve git dependencies:
+By hand (**Package Manager ▸ + ▸ Add package from git URL**), add every package below, since UPM does not resolve
+git dependencies:
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.dialogue#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.editor#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/accessibility/com.faolline.accessibility#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.localization#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.dialogue#v2.0.0
 ```
 
-Depends on: `com.faolline.graph.core`, `com.faolline.localization`. See
-[`../INSTALL.md`](../../../docs/INSTALL.md).
+See [`../INSTALL.md`](../../../docs/INSTALL.md).
 
 ---
 

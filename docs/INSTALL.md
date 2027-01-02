@@ -7,38 +7,46 @@ installs (plus their declared dependencies) — the sample/verification packages
 
 Requires **Unity 6.7 (6000.7) or later**. For an older Unity, use tag `v1.8.2`.
 
-## Recommended: the module selector
+## Recommended: the installer
 
-1. Install the installer once — **Package Manager ▸ + ▸ Add package from git URL**:
+1. Install the installer once: **Package Manager ▸ + ▸ Add package from git URL**:
    ```
-   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#master
+   https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#v2.0.0
    ```
-   For a reproducible install (recommended once you're building against the ecosystem rather than just
-   trying it), use a tag instead of `#master` — e.g. `...?path=/packages/foundation/com.faolline.foundation.installer#v2.0.0`.
 2. Open **Window ▸ Faolline ▸ Faolline Tools**.
-3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Dependencies are
-   added automatically; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.
+3. Tick the packages you want (e.g. *Graph Dialogue System*) and click **Apply**. Everything a ticked package
+   depends on is added with it; UPM rewrites your `manifest.json` for you. Un-tick + Apply to remove.
 
-The offered list is the whitelist in
-`com.faolline.foundation.installer/Editor/FaollineModules.json` — samples/tests are deliberately not listed.
-Every module the selector adds is pinned to whatever ref `com.faolline.graph.core` was itself actually
-installed at (read back from its resolved package id) — so once step 1 uses a tag, every module ticked in
-step 3 follows the same tag automatically, not the `master` this file shows as the bootstrap default. The
-window's status line names the ref it's about to use before you click Apply.
+Every package is added from the repository and the tag of the installer itself. **Apply** does not touch the packages
+already installed: one that is on another tag, branch or commit is named on its row. To upgrade, change the
+installer's tag, then click **Align All**. Without `#tag` in its URL, the installer pins the others to
+the exact commit it was taken from. An installer that was not added by git URL (local copy) adds nothing.
 
-## Manual alternative (no selector)
+The offered list is `com.faolline.foundation.installer/Editor/FaollineModules.json`; samples are not listed.
 
-Add the git URLs you need directly (UPM does **not** auto-resolve git dependencies, so add every package
-you need, dependencies included):
+## Manual alternative (no installer)
 
+UPM does **not** resolve git dependencies between packages: add to the `dependencies` of `Packages/manifest.json`
+the packages you want **and everything they depend on** (see the graph below), all at the same tag. Every entry:
+
+```json
+"com.faolline.accessibility": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/accessibility/com.faolline.accessibility#v2.0.0",
+"com.faolline.foundation.editor": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.editor#v2.0.0",
+"com.faolline.graph.core": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#v2.0.0",
+"com.faolline.graph.dialogue": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.dialogue#v2.0.0",
+"com.faolline.graph.gameflow": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.gameflow#v2.0.0",
+"com.faolline.graph.gameflow.addressables": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/integrations/com.faolline.graph.gameflow.addressables#v2.0.0",
+"com.faolline.graph.import": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.import#v2.0.0",
+"com.faolline.graph.localization": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.localization#v2.0.0",
+"com.faolline.graph.quest": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.quest#v2.0.0",
+"com.faolline.graph.save": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.save#v2.0.0",
+"com.faolline.graph.standard": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.standard#v2.0.0",
+"com.faolline.graphsave.savesystem": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/integrations/com.faolline.graphsave.savesystem#v2.0.0",
+"com.faolline.localization": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#v2.0.0",
+"com.faolline.save.core": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.core#v2.0.0",
+"com.faolline.save.json": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.json#v2.0.0",
+"com.faolline.save.playerprefs": "https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/save/com.faolline.save.playerprefs#v2.0.0"
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/localization/com.faolline.localization#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.localization#master
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.dialogue#master
-```
-
-Pin `#master` to a tag (e.g. `#v0.1.0`) for reproducible installs.
 
 ## Package dependency graph
 

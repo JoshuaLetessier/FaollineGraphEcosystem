@@ -12,11 +12,11 @@ orchestration, save/restore, localization — all sharing the same three context
 ## Install
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.installer#v2.0.0
 ```
 
 Then open **Window ▸ Faolline ▸ Faolline Tools** to add the other packages with one click. See
-[`INSTALL.md`](docs/INSTALL.md) for the full guide (module selector, manual URLs, dependency graph, "which
+[`INSTALL.md`](docs/INSTALL.md) for the full guide (installer, manual entries, dependency graph, "which
 package do I need").
 
 ---

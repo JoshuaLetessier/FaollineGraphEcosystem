@@ -10,15 +10,9 @@ namespace Faolline.Installer
 {
     /// <summary>
     /// Lets a consumer of the Faolline tools pick which tools to install via a checkbox UI.
-    /// The installable set (the "whitelist") is declared in <c>FaollineModules.json</c> shipped beside
-    /// this script — sample/verification packages are intentionally omitted, so they are never offered.
-    /// Selections are applied with the official <see cref="Client.AddAndRemove(string[], string[])"/> API
-    /// (UPM rewrites the manifest correctly), and module dependencies are resolved automatically.
-    /// A row can also represent an external backend rather than an ecosystem package — a plain Unity
-    /// registry package (<c>"registry": true</c>, e.g. the optional Unity Localization backend) or a
-    /// package from a different git repo (<c>"gitUrl"</c> override, e.g. the external UnitySaveSystem
-    /// backend) — those are prefixed "↳" and pulled in automatically via <c>dependsOn</c> once the
-    /// bridge package that needs them is ticked.
+    /// The installable set is declared in <c>FaollineModules.json</c> shipped beside this script (samples are not
+    /// offered). A ticked tool is added with everything it depends on, from the repository and the ref the installer
+    /// itself comes from. A row can also be a plain Unity registry package (<c>"registry": true</c>).
     /// Menu: <c>Window ▸ Faolline ▸ Faolline Tools</c>.
     /// </summary>
     public class FaollineToolsWindow : EditorWindow
@@ -36,24 +30,16 @@ namespace Faolline.Installer
             public string folder;
 
             public string version;
-            public bool required;
             public string[] dependsOn;
 
-            /// <summary>True for a plain registry package (e.g. Unity's own com.unity.* packages) —
-            /// added by package name/version instead of a git URL built from <see cref="ModuleConfig.repository"/>.</summary>
+            /// <summary>True for a plain registry package (e.g. Unity's own com.unity.* packages), added by name and
+            /// version instead of a git URL.</summary>
             public bool registry;
-
-            /// <summary>Explicit override for modules living in a different git repository than this
-            /// ecosystem (e.g. the external UnitySaveSystem backend). Takes precedence over the default
-            /// git URL built from <see cref="ModuleConfig.repository"/>/<see cref="ModuleConfig.basePath"/>.</summary>
-            public string gitUrl;
         }
 
         [Serializable]
         private class ModuleConfig
         {
-            public string repository;
-            public string branch;
             public string basePath;
             public List<ModuleEntry> modules;
         }
@@ -64,7 +50,8 @@ namespace Faolline.Installer
         private Vector2 _scroll;
         private readonly Dictionary<string, bool> _installed = new Dictionary<string, bool>();
         private readonly Dictionary<string, string> _installedVersions = new Dictionary<string, string>();
-        private readonly Dictionary<string, string> _installedPackageIds = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _installedRefs = new Dictionary<string, string>();
+        private InstallSource _source;
         private readonly Dictionary<string, bool> _desired = new Dictionary<string, bool>();
         private ListRequest _listRequest;
         private AddAndRemoveRequest _modifyRequest;
@@ -82,6 +69,7 @@ namespace Faolline.Installer
         {
             titleContent = new GUIContent(Tr.T("Faolline Tools"));
             _status = Tr.T("Loading…");
+            _source = OwnSource();
             LoadConfig();
             RefreshInstalled();
         }
@@ -109,7 +97,16 @@ namespace Faolline.Installer
             _desired.Clear();
             if (_config?.modules != null)
                 foreach (var m in _config.modules)
-                    _desired[m.package] = m.required;
+                    _desired[m.package] = false;
+        }
+
+        // Null when the installer was not added by git URL (local or embedded copy): there is then nothing to add from.
+        private static InstallSource OwnSource()
+        {
+            var own = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(FaollineToolsWindow).Assembly);
+            return own != null && own.source == PackageSource.Git
+                ? InstallSource.FromPackageId(own.packageId, own.git.hash)
+                : null;
         }
 
         private void RefreshInstalled()
@@ -128,12 +125,14 @@ namespace Faolline.Installer
                 {
                     _installed.Clear();
                     _installedVersions.Clear();
-                    _installedPackageIds.Clear();
+                    _installedRefs.Clear();
                     foreach (var p in _listRequest.Result)
                     {
                         _installed[p.name] = true;
                         _installedVersions[p.name] = p.version;
-                        _installedPackageIds[p.name] = p.packageId;
+                        _installedRefs[p.name] = p.source == PackageSource.Git
+                            ? InstallSource.FromPackageId(p.packageId, p.git.hash).Ref
+                            : null;
                     }
 
                     _updatesAvailable = 0;
@@ -141,7 +140,7 @@ namespace Faolline.Installer
                     {
                         foreach (var m in _config.modules)
                         {
-                            _desired[m.package] = m.required || _installed.ContainsKey(m.package);
+                            _desired[m.package] = _installed.ContainsKey(m.package);
                             if (IsUpdateAvailable(m)) _updatesAvailable++;
                         }
                     }
@@ -178,18 +177,10 @@ namespace Faolline.Installer
                 Tr.T("Tick the packages to install. Dependencies are added automatically. Only the packages listed here are offered — samples and verification packages are never pulled in."),
                 MessageType.None);
 
-            if (_config != null)
-            {
-                var gitRef = ResolveRef();
-                var pinnedToCore = _installedPackageIds.ContainsKey("com.faolline.graph.core") &&
-                                   !string.IsNullOrEmpty(gitRef) && gitRef != _config.branch;
-                var refLabel = string.IsNullOrEmpty(gitRef) ? Tr.T("(no ref)") : gitRef;
-                GUILayout.Label(
-                    pinnedToCore
-                        ? Tr.F("New/updated packages will be pinned to '{0}' — matching the installed Graph Core.", refLabel)
-                        : Tr.F("New/updated packages will be pulled from '{0}' (this repo's configured default).", refLabel),
-                    EditorStyles.wordWrappedMiniLabel);
-            }
+            if (_source != null)
+                GUILayout.Label(Tr.F("Packages are added from '{0}', like this installer.", _source.Ref), EditorStyles.wordWrappedMiniLabel);
+            else
+                EditorGUILayout.HelpBox(Tr.T("This installer was not added by git URL: it cannot add or update packages here."), MessageType.Info);
 
             bool busy = _listRequest != null || _modifyRequest != null;
 
@@ -202,12 +193,13 @@ namespace Faolline.Installer
             using (new EditorGUI.DisabledScope(busy))
             {
                 _scroll = EditorGUILayout.BeginScrollView(_scroll);
+                var needed = Needed();
                 foreach (var group in ByCategory(_config.modules))
                 {
                     EditorGUILayout.Space(10);
                     EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                     DrawHeader(group);
-                    foreach (var m in group) DrawModule(m);
+                    foreach (var m in group) DrawModule(m, needed.Contains(m.package));
                     EditorGUILayout.Space(2);
                     EditorGUILayout.EndVertical();
                 }
@@ -215,7 +207,7 @@ namespace Faolline.Installer
             }
 
             EditorGUILayout.Space(8);
-            using (new EditorGUI.DisabledScope(busy))
+            using (new EditorGUI.DisabledScope(busy || _source == null))
             {
                 EditorGUILayout.BeginHorizontal();
                 if (GUILayout.Button(Tr.T("Apply"), GUILayout.Height(28)))
@@ -225,8 +217,8 @@ namespace Faolline.Installer
                     if (GUILayout.Button(Tr.F("Update All ({0})", _updatesAvailable), GUILayout.Height(28), GUILayout.MinWidth(140), GUILayout.ExpandWidth(false)))
                         UpdateAll();
                 }
-                if (GUILayout.Button(Tr.T("Force Update All"), GUILayout.Height(28), GUILayout.MinWidth(140), GUILayout.ExpandWidth(false)))
-                        ForceUpdateAll();
+                if (GUILayout.Button(Tr.T("Align All"), GUILayout.Height(28), GUILayout.MinWidth(140), GUILayout.ExpandWidth(false)))
+                        AlignAll();
                 EditorGUILayout.EndHorizontal();
             }
 
@@ -247,17 +239,25 @@ namespace Faolline.Installer
             GUI.Label(count, $"{group.Count(m => _installed.ContainsKey(m.package))} / {group.Count()}", right);
         }
 
+        // The modules a ticked one depends on: ticked and locked in the list.
+        private HashSet<string> Needed()
+            => WithDependencies(_config.modules, Ticked()
+                .SelectMany(p => _config.modules.First(m => m.package == p).dependsOn ?? new string[0]));
+
+        private IEnumerable<string> Ticked()
+            => _config.modules.Where(m => _desired.TryGetValue(m.package, out var on) && on).Select(m => m.package);
+
         // One row: the name takes the width left by the version and the state; the package id is its tooltip.
-        private void DrawModule(ModuleEntry m)
+        private void DrawModule(ModuleEntry m, bool needed)
         {
             EditorGUILayout.BeginHorizontal();
 
             bool current = _desired.TryGetValue(m.package, out var d) && d;
-            using (new EditorGUI.DisabledScope(m.required))
+            using (new EditorGUI.DisabledScope(needed))
             {
-                bool next = EditorGUILayout.ToggleLeft(new GUIContent(m.displayName, m.package), current,
+                bool next = EditorGUILayout.ToggleLeft(new GUIContent(m.displayName, m.package), current || needed,
                     GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
-                if (next != current) _desired[m.package] = next;
+                if (!needed && next != current) _desired[m.package] = next;
             }
 
             var version = string.Empty;
@@ -271,8 +271,14 @@ namespace Faolline.Installer
             GUILayout.Label(version, EditorStyles.miniLabel, GUILayout.Width(90));
             GUI.color = color;
 
-            var state = m.required ? Tr.T("required") : isInstalled ? Tr.T("installed") : string.Empty;
-            GUILayout.Label(state, EditorStyles.miniLabel, GUILayout.Width(56));
+            // A package the user put on another ref is named, and left there until "Align All".
+            var other = isInstalled && _installedRefs.TryGetValue(m.package, out var gitRef) ? _source?.OtherRef(gitRef) : null;
+            var state = other != null
+                ? new GUIContent(other, Tr.F("Installed at '{0}', the installer is at '{1}'.", other, _source.Ref))
+                : new GUIContent(needed ? Tr.T("required") : isInstalled ? Tr.T("installed") : string.Empty);
+            if (other != null) GUI.color = new Color(1f, 0.75f, 0.2f);
+            GUILayout.Label(state, EditorStyles.miniLabel, GUILayout.Width(70));
+            GUI.color = color;
 
             EditorGUILayout.EndHorizontal();
         }
@@ -332,25 +338,22 @@ namespace Faolline.Installer
         private void UpdateAll()
         {
             if (_config?.modules == null) return;
-            var toAdd = new List<string>();
-            foreach (var m in _config.modules)
-                if (IsUpdateAvailable(m))
-                    toAdd.Add(BuildIdentifier(m));
+            var toAdd = _config.modules.Where(IsUpdateAvailable).Select(Identifier).ToList();
 
             if (toAdd.Count == 0) { _status = Tr.T("Nothing to update."); return; }
             _status = Tr.F("Updating {0} package(s)…", toAdd.Count);
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
         }
 
-        /// <summary>Fetches every installed module again, whatever its version. Adds nothing else than the dependencies
-        /// an update may have gained.</summary>
-        private void ForceUpdateAll()
+        /// <summary>Brings every installed module to the installer's ref, fetching it again. Adds nothing else than the
+        /// dependencies it may have gained.</summary>
+        private void AlignAll()
         {
             if (_config?.modules == null) return;
             var modules = WithDependencies(_config.modules, _installed.Keys);
-            var toAdd = _config.modules.Where(m => modules.Contains(m.package)).Select(BuildIdentifier).ToList();
+            var toAdd = _config.modules.Where(m => modules.Contains(m.package)).Select(Identifier).ToList();
 
-            _status = Tr.F("Force-updating {0} package(s)…", toAdd.Count);
+            _status = Tr.F("Aligning {0} package(s)…", toAdd.Count);
             _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), new string[0]);
         }
 
@@ -358,29 +361,18 @@ namespace Faolline.Installer
 
         private void Apply()
         {
-            var final = WithDependencies(_config.modules, _config.modules
-                .Where(m => m.required || (_desired.TryGetValue(m.package, out var on) && on))
-                .Select(m => m.package));
-
-            var toAdd = new List<string>();
-            var toRemove = new List<string>();
-            foreach (var m in _config.modules)
-            {
-                bool want = final.Contains(m.package);
-                bool have = _installed.ContainsKey(m.package);
-                if (want && !have) toAdd.Add(BuildIdentifier(m));
-                else if (!want && have && !m.required) toRemove.Add(m.package);
-            }
-
-            if (toAdd.Count == 0 && toRemove.Count == 0)
+            var plan = InstallPlan.Build(_config.modules, Ticked(), _installedRefs, _source, _config.basePath);
+            if (plan.Add.Count == 0 && plan.Remove.Count == 0)
             {
                 _status = Tr.T("Nothing to change.");
                 return;
             }
 
-            _status = Tr.F("Applying  (+{0} / -{1})…", toAdd.Count, toRemove.Count);
-            _modifyRequest = Client.AddAndRemove(toAdd.ToArray(), toRemove.ToArray());
+            _status = Tr.F("Applying  (+{0} / -{1})…", plan.Add.Count, plan.Remove.Count);
+            _modifyRequest = Client.AddAndRemove(plan.Add.ToArray(), plan.Remove.ToArray());
         }
+
+        private string Identifier(ModuleEntry m) => InstallPlan.Identifier(m, _source, _config.basePath);
 
         /// <summary>The given packages that are modules, and every module they depend on.</summary>
         internal static HashSet<string> WithDependencies(IEnumerable<ModuleEntry> modules, IEnumerable<string> packages)
@@ -394,43 +386,6 @@ namespace Faolline.Installer
             }
             foreach (var package in packages) Add(package);
             return result;
-        }
-
-        /// <summary>UPM identifier for a module: a bare package name for <see cref="ModuleEntry.registry"/>
-        /// packages (resolved via the registry, e.g. com.unity.*), an explicit <see cref="ModuleEntry.gitUrl"/>
-        /// override for packages living in a different repo (e.g. UnitySaveSystem), or otherwise the default
-        /// git URL built from this ecosystem's repo + basePath (+ <see cref="ResolveRef"/>).</summary>
-        private string BuildIdentifier(ModuleEntry m)
-        {
-            if (m.registry) return m.package;
-            if (!string.IsNullOrEmpty(m.gitUrl)) return m.gitUrl;
-            var url = $"{_config.repository}?path={_config.basePath}/{m.folder}/{m.package}";
-            var gitRef = ResolveRef();
-            if (!string.IsNullOrEmpty(gitRef)) url += $"#{gitRef}";
-            return url;
-        }
-
-        /// <summary>
-        /// The git ref every module this window installs should be pinned to. Mirrors whatever
-        /// <c>com.faolline.graph.core</c> is <em>actually</em> resolved at (read back from its own
-        /// <see cref="UnityEditor.PackageManager.PackageInfo.packageId"/>, which carries the resolved
-        /// <c>#ref</c> — a tag, branch, or commit — for a git-sourced package) rather than the fixed
-        /// <see cref="ModuleConfig.branch"/> from the config. A project pinned to a tag (see
-        /// <c>INSTALL.md</c>'s tagged-link guidance) would otherwise still pull every OTHER module from
-        /// <c>#master</c>, defeating the pin. Falls back to <see cref="ModuleConfig.branch"/> only when
-        /// graphcore isn't installed yet (first bootstrap) or wasn't installed from git at all (no <c>#</c>
-        /// in its <c>packageId</c> — e.g. a local/embedded/tarball install).
-        /// </summary>
-        private string ResolveRef()
-        {
-            if (_installedPackageIds.TryGetValue("com.faolline.graph.core", out var packageId) &&
-                !string.IsNullOrEmpty(packageId))
-            {
-                var hashIndex = packageId.LastIndexOf('#');
-                if (hashIndex >= 0 && hashIndex < packageId.Length - 1)
-                    return packageId.Substring(hashIndex + 1);
-            }
-            return _config?.branch;
         }
     }
 }

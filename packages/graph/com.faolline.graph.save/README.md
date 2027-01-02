@@ -9,10 +9,12 @@ text: a neutral model plus a backend seam, so you plug in whatever store you wan
 
 ## Installation
 
-See [`../INSTALL.md`](../../../docs/INSTALL.md) for the full install guide (module selector or manual git URL).
+See [`../INSTALL.md`](../../../docs/INSTALL.md) for the full install guide (installer, or by hand with every dependency).
 
 ```
-https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.save#master
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/foundation/com.faolline.foundation.editor#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.core#v2.0.0
+https://github.com/JoshuaLetessier/FaollineGraphEcosystem.git?path=/packages/graph/com.faolline.graph.save#v2.0.0
 ```
 
 ## What it gives you
