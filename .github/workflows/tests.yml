@@ -71,7 +71,7 @@ jobs:
           buildMethod: CompilePlayer.Run
           allowDirtyBuild: true
 
-  list-packages:
+  list_packages:
     name: List packages
     runs-on: ubuntu-latest
     outputs:
@@ -83,12 +83,12 @@ jobs:
 
   install:
     name: Install alone
-    needs: list-packages
+    needs: list_packages
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJson(needs.list-packages.outputs.names) }}
+        package: ${{ fromJson(needs.list_packages.outputs.names) }}
 
     steps:
       - uses: actions/checkout@v4
